@@ -4428,6 +4428,7 @@
     // ─────────────────────────────────────────────────────────────────────────
     let currentAgent = 'agent0'; // Agente 0 é o padrão inicial!
     let isAgentRunning = false;
+    let isStartingAgent = false;
     let runningAgentName = null;
     let executionOwnerAgent = null; // Guarda qual agente é dono da execução ativa ou recente
     let wasRecentlyCompleted = false; // Guarda se a execução concluiu recentemente
@@ -5070,8 +5071,21 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      // Inicia com o Agente 0 selecionado
-      switchAgent('agent0', false);
+      // Inicia com o Agente selecionado pela URL verticalizada (/agent0, /agent1, etc)
+      let initialAgent = 'agent0';
+      const pathMatch = window.location.pathname.match(/\/agent([0-4])/i);
+      const urlParams = new URLSearchParams(window.location.search);
+      if (pathMatch) {
+        initialAgent = gent\;
+      } else if (urlParams.get('agent') && ['agent0','agent1','agent2','agent3','agent4'].includes(urlParams.get('agent'))) {
+        initialAgent = urlParams.get('agent');
+      } else if (window.location.hash) {
+        const hashAgent = window.location.hash.replace('#', '').toLowerCase();
+        if (['agent0', 'agent1', 'agent2', 'agent3', 'agent4'].includes(hashAgent)) {
+          initialAgent = hashAgent;
+        }
+      }
+      switchAgent(initialAgent, false);
       initNotificationSystem();
 
       // Sincroniza modelo de IA ativo no backend
@@ -5162,6 +5176,19 @@
 
       // 8. O painel de execução aparece SOMENTE dentro do agente que está executando!
       updateLiveCardVisibility();
+
+      // Sincroniza permalink verticalizado no navegador (/agent0, /agent1, /agent2, etc)
+      try {
+        if (window.history && window.history.replaceState) {
+          const currentPath = window.location.pathname;
+          if (currentPath === '/' || currentPath.startsWith('/agent') || currentPath === '/painel') {
+            const newPath = /\;
+            if (currentPath !== newPath) {
+              window.history.replaceState({ agent: agentId }, '', newPath + window.location.search);
+            }
+          }
+        }
+      } catch (e) { }
     }
 
     function updateHeroActionBar(agentId) {
@@ -5847,6 +5874,8 @@
     async function sendAgentStartRequest(payload) {
       try {
         executionOwnerAgent = payload.agent || currentAgent;
+        runningAgentName = executionOwnerAgent;
+        isStartingAgent = true;
         isAgentRunning = true;
         wasRecentlyCompleted = false;
         updateLiveCardVisibility();
@@ -5857,6 +5886,7 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
+        isStartingAgent = false;
         if (data.error) {
           isAgentRunning = false;
           updateLiveCardVisibility();
@@ -5866,6 +5896,9 @@
         }
         showToast(`Robô iniciado com sucesso!`);
       } catch (err) {
+        isStartingAgent = false;
+        isAgentRunning = false;
+        updateLiveCardVisibility();
         showToast(`Falha de conexão: ${err.message}`, true);
       }
     }
@@ -6800,11 +6833,12 @@
           if (heroBtn) heroBtn.classList.remove('running');
           if (heroBtnText && config && config.heroAction) heroBtnText.textContent = config.heroAction.btnText;
 
-          if (isAgentRunning) {
+          if (isAgentRunning && !isStartingAgent) {
             // Estava rodando e acabou de terminar
             isAgentRunning = false;
             wasRecentlyCompleted = true;
             const isSuccess = !telemetry || telemetry.status !== 'error';
+            const detailMsg = (telemetry && (telemetry.lastError || telemetry.stepDetail || (telemetry.currentStep !== 'Finalizado com erro' ? telemetry.currentStep : null))) || null;
             if (isSuccess) {
               if (liveStepTitle) liveStepTitle.textContent = '✅ Execução Concluída!';
               if (liveStepDetail) liveStepDetail.textContent = 'Todas as etapas deste agente foram finalizadas com sucesso.';
@@ -6813,12 +6847,12 @@
                 liveProgressFill.style.background = '';
               }
               if (liveProgressPercent) liveProgressPercent.textContent = '100%';
-              handleAgentCompleted(runningAgentName, true);
+              handleAgentCompleted(runningAgentName || executionOwnerAgent || currentAgent, true);
             } else {
               if (liveStepTitle) liveStepTitle.textContent = '❌ Execução com Falha ou Interrompida!';
-              if (liveStepDetail) liveStepDetail.textContent = 'O processo encerrou com erro. Confira os detalhes no terminal.';
+              if (liveStepDetail) liveStepDetail.textContent = detailMsg || 'O processo encerrou com erro. Confira os detalhes no terminal.';
               if (liveProgressFill) liveProgressFill.style.background = '#ef4444';
-              handleAgentCompleted(runningAgentName, false);
+              handleAgentCompleted(runningAgentName || executionOwnerAgent || currentAgent, false, detailMsg);
             }
           }
         }
@@ -6895,10 +6929,12 @@
       }
     }
 
-    function handleAgentCompleted(agentId, isSuccess = true) {
+    function handleAgentCompleted(agentId, isSuccess = true, detail = null) {
+      if (!agentId || agentId === 'null') agentId = currentAgent || 'agent3';
       if (!isSuccess) {
         showToast(`⚠️ O ${AGENT_CONFIGS[agentId]?.name || agentId} finalizou com erro.`, true);
-        appendBotMessage(agentId, `❌ **A execução do ${AGENT_CONFIGS[agentId]?.name || agentId} encerrou com erro ou pendência.**\n\nConfira o terminal de logs para verificar os detalhes antes de prosseguir.`);
+        const errDetailText = detail ? `\n\n📌 **Detalhe:** ` + detail : '';
+        appendBotMessage(agentId, `❌ **A execução do ${AGENT_CONFIGS[agentId]?.name || agentId} encerrou com erro ou pendência.**${errDetailText}\n\nConfira o terminal de logs para verificar os detalhes antes de prosseguir.`);
         triggerAgentNotification(agentId, false, `A execução do ${AGENT_CONFIGS[agentId]?.name || agentId} encerrou com falha ou pendência.`);
         return;
       }
