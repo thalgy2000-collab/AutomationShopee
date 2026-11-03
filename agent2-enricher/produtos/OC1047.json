@@ -1,0 +1,102 @@
+{
+  "sku": "OC1047",
+  "titulo_shopee": "Óculos de Sol Polarizado BRK Round Black Lente Escura Unissex",
+  "titulos_alternativos": [
+    "Óculos BRK Round Black Polarizado Lente Cinza Escuro",
+    "Óculos de Sol BRK Round Black Esportivo Unissex"
+  ],
+  "marca": "BRK",
+  "modelo": "Round Black",
+  "categoria_sugerida": "Acessórios de Moda > Óculos > Óculos de sol",
+  "descricao": "O Óculos de Sol BRK Round Black é a escolha ideal para quem busca proteção ocular de alta performance aliada a um design moderno e esportivo. Desenvolvido pela BRK, referência em acessórios para pesca e atividades ao ar livre, este modelo oferece conforto e estilo para o dia a dia.\n\nPrincipais Características:\n- Lentes Polarizadas: Reduzem drasticamente os reflexos e o brilho, proporcionando uma visão mais nítida e confortável, especialmente em ambientes com muita luz, como a água e asfalto.\n- Proteção UV: Bloqueio total contra raios UVA e UVB, preservando a saúde dos seus olhos.\n- Design Round Black: Armação preta com formato arredondado que se adapta a diversos tipos de rosto, conferindo um visual versátil e elegante.\n- Leveza e Conforto: Estrutura ergonômica que garante estabilidade e conforto mesmo em longos períodos de uso.\n- Acabamento Premium: Materiais de alta resistência que garantem durabilidade e resistência a impactos.\n\nO que acompanha o produto:\n- 1 Óculos de Sol BRK Round Black\n- 1 Estojo rígido de proteção\n- 1 Flanela para limpeza\n\nIdeal para pescadores, motociclistas, corredores e para o uso casual em dias ensolarados.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "condicao": "Novo",
+    "material": "Plástico",
+    "quantidade_por_pacote": 1,
+    "quantidade_da_embalagem": 1,
+    "produto_personalizado": "Não"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "óculos de sol",
+    "brk",
+    "polarizado",
+    "round black",
+    "lente escura",
+    "protecao uv",
+    "unissex",
+    "esportivo"
+  ],
+  "revisao_categoria": false,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 80,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "61/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": false,
+      "score": 5,
+      "maxScore": 25,
+      "reason": "5/25 pts (Intro: ✅, Benefícios: ❌, Indicado: ❌, Especificações: ❌, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "6 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "8 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "8 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "ia_provedor": "Groq / LLaMA",
+  "ia_etiqueta": "🦙 Gerado com LLaMA / Groq",
+  "ia_modelo": "qwen/qwen3.8-27b (Groq)",
+  "ia_data": "2026-10-08T18:01:53.353Z",
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "OC1047",
+  "is_parent": false,
+  "cod_sankhya": "70158",
+  "imagens": [
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\01.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\02.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\03.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\04.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\05.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\06.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\OC\\OC1047\\07.jpg"
+  ],
+  "is_published": false,
+  "status": "enriched"
+}

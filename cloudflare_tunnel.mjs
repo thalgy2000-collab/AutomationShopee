@@ -25,7 +25,7 @@ if (existsSync(envPath)) {
   } catch {}
 }
 
-const PORT = process.env.PORT || '80';
+const PORT = process.env.PORT || '3000';
 const CLOUDFLARED_BIN = resolve('./bin/cloudflared.exe');
 
 if (!existsSync(CLOUDFLARED_BIN)) {

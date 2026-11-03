@@ -42,6 +42,7 @@ export const CATEGORIAS_OFICIAIS = {
   acessorios_pesca: "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Acessórios de Pesca",
   copos_termicos: "Esportes e Atividades ao Ar Livre > Acessórios Esportivos e Atividades ao Ar Livre > Garrafas e Copos Térmicos",
   pet_caes_coleiras: "Animais Domésticos > Cães > Coleiras, Guias e Peitorais",
+  cutelaria_facas: "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
 };
 
 /**
@@ -347,6 +348,10 @@ export const CATEGORY_RULES = [
     status: "definida",
     categoria: CATEGORIAS_OFICIAIS.iscas_artificiais,
     match: (textHeader, sku) => {
+      const skuUpper = (sku || "").toUpperCase();
+      const isKnownShirtSku = /^(C0\d|CAX|FUSION|CBT|CMB|APC|ADV|HYB)/i.test(skuUpper);
+      const isShirtTerm = /\b(?:camisa|camisetas?|baby\s*look|manga\s*(?:longa|curta)|regata|polo|jaleco)\b/i.test(textHeader);
+      if (isKnownShirtSku || isShirtTerm) return false;
       return (
         /isca|popper|minnow|zara|stick|crank|shad|frog|sapo|jumping|is-f009|crayfish/i.test(textHeader) ||
         /^IS-/i.test(sku || "")
@@ -372,6 +377,10 @@ export const CATEGORY_RULES = [
     status: "definida",
     categoria: CATEGORIAS_OFICIAIS.anzois_pesca,
     match: (textHeader, sku) => {
+      const skuUpper = (sku || "").toUpperCase();
+      const isKnownShirtSku = /^(C0\d|CAX|FUSION|CBT|CMB|APC|ADV|HYB)/i.test(skuUpper);
+      const isShirtTerm = /\b(?:camisa|camisetas?|baby\s*look|manga\s*(?:longa|curta)|regata|polo|jaleco)\b/i.test(textHeader);
+      if (isKnownShirtSku || isShirtTerm) return false;
       return /anzol|encastoado|garat[eé]ia|hook/i.test(textHeader);
     },
     atributos: {
@@ -381,6 +390,46 @@ export const CATEGORY_RULES = [
       quantidade_por_pacote: 1,
       produto_personalizado: "Não",
     },
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 9b. CUTELARIA, FACAS, CANIVETES E BAINHAS — Prioridade 45
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    id: "cutelaria_facas",
+    nome: "Cutelaria, Facas e Canivetes",
+    prioridade: 45,
+    status: "definida",
+    categoria: CATEGORIAS_OFICIAIS.cutelaria_facas,
+    match: (textHeader, sku) => {
+      const skuUpper = (sku || "").toUpperCase();
+      const isKnownKnifeSku = /^(FACA|CANIV|KITFACA|BAINHA)/i.test(skuUpper);
+      const isKnifeTerm = /\b(?:facas?|canivetes?|cutelaria|bainhas?|lamina|lâmina)\b/i.test(textHeader);
+      return isKnownKnifeSku || isKnifeTerm;
+    },
+    atributos: {
+      pais_de_origem: "Brazil",
+      tipo_de_garantia: "Garantia do Fornecedor",
+      duracao_da_garantia: "12 Meses",
+      condicao: "Novo",
+      material: "Aço e Madeira",
+      comprimento: "8",
+      contem_bluetooth_wifi_rf: "Não",
+      produto_personalizado: "",
+      quantidade_da_embalagem: "",
+      quantidade_por_pacote: "",
+      tamanho_do_pacote: "",
+      numero_de_registro_inmetro: "",
+      funcionalidades: "",
+    },
+    blankFields: [
+      "quantidadeporpacote",
+      "quantidadedaembalagem",
+      "tamanhodopacote",
+      "produtopersonalizado",
+      "numeroderegistroinmetro",
+      "funcionalidades",
+    ],
   },
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -397,7 +446,7 @@ export const CATEGORY_RULES = [
     categoria: CATEGORIAS_OFICIAIS.camisas_masculinas,
     match: (textHeader, sku) => {
       const skuUpper = (sku || "").toUpperCase();
-      const isKnownShirtSku = /^(C0\d|CAX|FUSION|CBT|CMB|APC|ADV)/i.test(skuUpper);
+      const isKnownShirtSku = /^(C0\d|CAX|FUSION|CBT|CMB|APC|ADV|HYB)/i.test(skuUpper);
       const isShirtTerm = /\b(?:camisa|camisetas?|baby\s*look|manga\s*(?:longa|curta)|regata|polo|jaleco)\b/i.test(textHeader);
       return isKnownShirtSku || isShirtTerm;
     },

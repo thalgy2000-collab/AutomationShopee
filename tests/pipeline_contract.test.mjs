@@ -15,12 +15,13 @@ const FIXTURES_DIR = path.resolve("tests/fixtures");
 const DUMMY_IMAGE = path.join(FIXTURES_DIR, "dummy.jpg");
 const TEST_XLSX = path.join(FIXTURES_DIR, "teste_planilha.xlsx");
 
-test.before(() => {
+test.before(async () => {
   fs.mkdirSync(FIXTURES_DIR, { recursive: true });
-  // Cria uma imagem dummy de 1x1 pixel JPEG se não existir
-  if (!fs.existsSync(DUMMY_IMAGE)) {
-    fs.writeFileSync(DUMMY_IMAGE, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, 0x00, 0x48, 0x00, 0x48, 0x00, 0x00, 0xff, 0xdb, 0x00, 0x43, 0x00, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xff, 0xc4, 0x00, 0x14, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0xbf, 0xff, 0xd9]));
-  }
+  // Cria uma imagem dummy válida JPEG se não existir
+  const { sharp } = await import("../agent1-scraper/image3x4.mjs");
+  await sharp({ create: { width: 50, height: 50, channels: 3, background: { r: 255, g: 255, b: 255 } } })
+    .jpeg()
+    .toFile(DUMMY_IMAGE);
 
   // Gera planilha simulada de teste com colunas fora de ordem ou formato real com erro de deslocamento
   const rows = [
@@ -618,6 +619,30 @@ test("FRONTEND SINCRONIA: Arquivos raiz e vercel.json estão sincronizados com a
   assert.ok(agent1Rewrite, "vercel.json deve conter rewrite para /agent1");
   assert.strictEqual(agent1Rewrite.destination, "/painel.html", "/agent1 deve apontar para /painel.html");
 });
+
+test("AGENTE 3 IMAGENS: Fotos resolvidas para upload no Magis5 são estritamente 1:1 (quadradas)", async () => {
+  const { resolveProductImages, resolveVariationImage } = await import("../agent3-rpa-magis5/src/publisher.mjs");
+  const { sharp } = await import("../agent1-scraper/image3x4.mjs");
+
+  const testProduct = {
+    sku: "C02272",
+    imagens: [DUMMY_IMAGE],
+    variacoes: [{ sku: "C02272PP", nome: "PP", imagens: [DUMMY_IMAGE] }]
+  };
+
+  const general = await resolveProductImages(testProduct);
+  assert.ok(general.length > 0, "Deve resolver imagens gerais");
+  for (const img of general) {
+    const meta = await sharp(img).metadata();
+    assert.strictEqual(meta.width, meta.height, `Imagem geral ${path.basename(img)} deve ser 1:1 (width == height)`);
+  }
+
+  const varImg = await resolveVariationImage(testProduct, testProduct.variacoes[0], general);
+  assert.ok(varImg, "Deve resolver imagem de variação");
+  const metaVar = await sharp(varImg).metadata();
+  assert.strictEqual(metaVar.width, metaVar.height, `Imagem de variação deve ser 1:1 (width == height)`);
+});
+
 
 
 

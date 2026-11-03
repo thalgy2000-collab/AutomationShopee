@@ -21,6 +21,7 @@ import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
 import { extractParentSku, extractVariationSuffix } from "../agent2-enricher/grouping.mjs";
 import { setupLockAutoRelease } from "../agent2-enricher/lock_manager.mjs";
+import { enquadrar3x4, enquadrar1x1, enquadrarDual } from "./image3x4.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_INPUT = resolve(SCRIPT_DIR, "lote_d1fae5.csv");
@@ -89,6 +90,7 @@ function parseArgs() {
   let targetSku = null;
   let collection = null;
   let retryErrors = false;
+  let resize3x4 = true;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--input") {
@@ -111,10 +113,12 @@ function parseArgs() {
       i++;
     } else if (args[i] === "--retry-errors" || args[i] === "--retry") {
       retryErrors = true;
+    } else if (args[i] === "--no-3x4" || args[i] === "--disable-3x4") {
+      resize3x4 = false;
     }
   }
 
-  return { inputFile: resolve(inputFile), limit, targetSku, collection, retryErrors };
+  return { inputFile: resolve(inputFile), limit, targetSku, collection, retryErrors, resize3x4 };
 }
 
 export function getModelCategory(skuOrModel) {
@@ -355,10 +359,10 @@ export async function fetchProductFromShopify(sku, fallbackParentSku = null, raw
 }
 
 /**
- * Baixa uma imagem e valida se o buffer gravado é válido (> 0 bytes).
+ * Baixa uma imagem, gera as versões enquadradas (1:1 e 3:4) e valida se o buffer gravado é válido (> 0 bytes).
  * Suporta URL direta como string ou objeto contendo { src: string }.
  */
-export async function downloadAndEnhanceImage(imgItem, destPath) {
+export async function downloadAndEnhanceImage(imgItem, destPath, options = {}) {
   let url = typeof imgItem === "string" ? imgItem : (imgItem?.src || "");
   if (!url) {
     throw new Error("URL de imagem vazia ou objeto inválido");
@@ -378,25 +382,56 @@ export async function downloadAndEnhanceImage(imgItem, destPath) {
   }
 
   const arrayBuffer = await response.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  let buffer = Buffer.from(arrayBuffer);
 
   if (!buffer || buffer.length === 0) {
     throw new Error("Imagem baixada com tamanho 0 bytes (arquivo corrompido ou vazio)");
   }
 
-  // Salva a imagem no disco
-  await writeFile(destPath, buffer);
+  // 1. Gera versão 1:1 (quadrada 1200x1200) se caminho 1x1 informado
+  let buffer1x1 = null;
+  if (options.dest1x1) {
+    try {
+      const res1x1 = await enquadrar1x1(buffer, options);
+      buffer1x1 = res1x1.buffer;
+      await writeFile(options.dest1x1, res1x1.buffer);
+    } catch (err) {
+      console.warn(`  ⚠️ Falha ao enquadrar em 1:1 (${basename(options.dest1x1)}): ${err.message}. Salvando original.`);
+      await writeFile(options.dest1x1, buffer);
+    }
+  }
+
+  // 2. Gera versão 3:4 (vertical 900x1200) no padrão Shopee
+  let buffer3x4 = buffer;
+  if (options.resize3x4 !== false) {
+    try {
+      const res3x4 = await enquadrar3x4(buffer, options);
+      buffer3x4 = res3x4.buffer;
+    } catch (err) {
+      console.warn(`  ⚠️ Falha ao enquadrar em 3:4 (${basename(destPath || options.dest3x4 || '')}): ${err.message}. Mantendo original.`);
+    }
+  }
+
+  if (options.dest3x4) {
+    await writeFile(options.dest3x4, buffer3x4);
+  }
+
+  // 3. Salva no destino principal (raiz do SKU): prioriza 1:1 para alinhamento com os rascunhos Magis5
+  if (destPath) {
+    await writeFile(destPath, buffer1x1 || buffer3x4);
+  }
 }
 
 async function main() {
   setupLockAutoRelease("agent1");
-  const { inputFile, limit, targetSku, collection: argCollection, retryErrors } = parseArgs();
+  const { inputFile, limit, targetSku, collection: argCollection, retryErrors, resize3x4 } = parseArgs();
 
   console.log("═══════════════════════════════════════════════════════════════");
-  console.log("  🎣 AGENTE 1 — SCRAPER COM ENHANCEMENT DE IMAGENS (OPÇÃO A)");
+  console.log("  🎣 AGENTE 1 — SCRAPER COM ENQUADRAMENTO DUAL (1:1 & 3:4)");
   console.log(`  Arquivo de entrada: ${inputFile}`);
   if (limit) console.log(`  Limite: ${limit} produtos`);
   if (targetSku) console.log(`  SKU específico: ${targetSku}`);
+  console.log(`  Subpastas: 1x1 (1200x1200) e 3x4 (900x1200) ativadas`);
   console.log("═══════════════════════════════════════════════════════════════\n");
 
   let records = [];
@@ -511,8 +546,8 @@ async function main() {
     const variation = extractVariationSuffix(sku, item.titulo_bruto || "");
     const isShirtSize = isShirtOrClothingSize(item, parentSku, variation);
     const categoryFolder = getModelCategory(parentSku || sku);
-    const categoryBaseDir = collection ? targetBaseDir : join(targetBaseDir, categoryFolder);
-    const skuDir = join(categoryBaseDir, sku);
+    const skuDir = collection ? join(targetBaseDir, sku) : join(DOWNLOADS_DIR, sku);
+    const catSkuDir = (!collection && categoryFolder !== "OUTROS") ? join(DOWNLOADS_DIR, categoryFolder, sku) : null;
 
     // REGRA 1: Se for variação de tamanho da mesma camisa e já baixamos uma variação deste modelo nesta execução
     if (isShirtSize && downloadedShirtModels.has(parentSku)) {
@@ -521,12 +556,18 @@ async function main() {
 
       try {
         if (!existsSync(skuDir)) {
-          await mkdir(categoryBaseDir, { recursive: true });
+          await mkdir(dirname(skuDir), { recursive: true });
           try {
             symlinkSync(parentInfo.sourceDir, skuDir, "junction");
           } catch {
             await cp(parentInfo.sourceDir, skuDir, { recursive: true });
           }
+        }
+        if (catSkuDir && !existsSync(catSkuDir)) {
+          try {
+            await mkdir(dirname(catSkuDir), { recursive: true });
+            symlinkSync(skuDir, catSkuDir, "junction");
+          } catch {}
         }
         item.status = "scraped";
         sucessos++;
@@ -621,24 +662,48 @@ async function main() {
 
       await mkdir(skuDir, { recursive: true });
 
-      console.log(`${progresso} 📥 Baixando e validando ${images.length} fotos para ${sku}...`);
+      // Cria subpastas 1x1 e 3x4 dentro da pasta do SKU
+      const dir1x1 = join(skuDir, "1x1");
+      const dir3x4 = join(skuDir, "3x4");
+      await mkdir(dir1x1, { recursive: true });
+      await mkdir(dir3x4, { recursive: true });
+
+      console.log(`${progresso} 📥 Baixando fotos para ${sku}: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...`);
 
       for (let idx = 0; idx < images.length; idx++) {
         const imgItem = images[idx];
         const numStr = String(idx + 1).padStart(2, "0");
-        const destPath = join(skuDir, `${numStr}.jpg`);
+        const dest1x1 = join(dir1x1, `${numStr}.jpg`);
+        const dest3x4 = join(dir3x4, `${numStr}.jpg`);
 
-        await downloadAndEnhanceImage(imgItem, destPath);
+        // REGRA ESTRITA: Salva exclusivamente nas subpastas 1x1 e 3x4 (zero fotos soltas na raiz do SKU)
+        await downloadAndEnhanceImage(imgItem, null, { resize3x4, dest1x1, dest3x4 });
+      }
+
+      // Vincula a pasta de categoria (ex: downloads/C0/<sku>) à pasta do SKU para retrocompatibilidade
+      if (catSkuDir && catSkuDir !== skuDir && !existsSync(catSkuDir)) {
+        try {
+          await mkdir(dirname(catSkuDir), { recursive: true });
+          symlinkSync(skuDir, catSkuDir, "junction");
+        } catch {}
       }
 
       // Se for camisa com variação de tamanho, vincula também à pasta do código pai
-      if (isShirtSize) {
-        const parentDir = join(categoryBaseDir, parentSku);
+      if (isShirtSize && parentSku) {
+        const parentDir = collection ? join(targetBaseDir, parentSku) : join(DOWNLOADS_DIR, parentSku);
         if (!existsSync(parentDir)) {
           try {
             symlinkSync(skuDir, parentDir, "junction");
           } catch {
             await cp(skuDir, parentDir, { recursive: true });
+          }
+        }
+        if (catSkuDir) {
+          const catParentDir = join(DOWNLOADS_DIR, categoryFolder, parentSku);
+          if (!existsSync(catParentDir)) {
+            try {
+              symlinkSync(skuDir, catParentDir, "junction");
+            } catch {}
           }
         }
         downloadedShirtModels.set(parentSku, { sourceDir: skuDir, sku, count: images.length });

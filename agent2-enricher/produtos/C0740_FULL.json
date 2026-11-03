@@ -1,0 +1,56 @@
+{
+  "sku": "C0740_FULL",
+  "cod_sankhya": 58637,
+  "titulo_shopee": "Camisa Agro BRK Trator Verde Brasil com Proteção Solar UV50+",
+  "marca": "BRK",
+  "modelo": "Trator Verde Brasil",
+  "descricao": "Camisa BRK Agro com Proteção UV50+ As Camisas UV50 da BRK Agro foram desenvolvidas para oferecer o máximo de resistência, conforto e proteção para quem vive a rotina do campo e da pesca esportiva. Produzidas com o exclusivo tecido XTech Pro, elas entregam a performance necessária para enfrentar longas jornadas de trabalho e exposição solar. Leves e de secagem ultrarrápida, mantêm o corpo protegido e com sensação térmica agradável mesmo sob sol intenso.\n\nPrincipais características:\n- Proteção UV50+ que bloqueia até 98 por cento dos raios solares, essencial para o dia a dia.\n- Tecnologia Dry que evapora o suor rapidamente, evitando o desconforto da roupa úmida.\n- Tecido XTech Pro desenvolvido para alta durabilidade e conforto térmico em ambientes externos.\n- Proteção solar permanente que não sai na lavagem.\n- Modelagem anatômica que garante total liberdade de movimentos.\n- Estampas e cores exclusivas com alta definição.\n\nCuidados e lavagem:\n- Lavar em água fria utilizando sabão neutro.\n- Secagem rápida à sombra.\n- Não utilizar amaciantes ou alvejantes à base de cloro.\n- Dispensa o uso de ferro de passar.",
+  "categoria_sugerida": "Roupas Masculinas > Blusas > Camisas",
+  "preco": {
+    "preco_sem_promocao": 169.9,
+    "preco_com_promocao": null,
+    "preco_atual": 169.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "atributos": {
+    "marca": "BRK",
+    "genero": "Masculino",
+    "manga": "Manga Longa",
+    "protecao_solar": "Sim, UV50+"
+  },
+  "imagens": [
+    "agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg",
+    "agent1-scraper\\downloads\\C0740_FULL\\foto_02.jpg",
+    "agent1-scraper\\downloads\\C0740_FULL\\foto_03.jpg",
+    "agent1-scraper\\downloads\\C0740_FULL\\foto_04.jpg",
+    "agent1-scraper\\downloads\\C0740_FULL\\foto_05.jpg",
+    "agent1-scraper\\downloads\\C0740_FULL\\tabela_medidas.jpg"
+  ],
+  "variacoes": [
+    {
+      "sku": "C0740G_FULL",
+      "cod_sankhya": 58637,
+      "tamanho": "G",
+      "estoque": 1,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C0740GG_FULL",
+      "cod_sankhya": 58640,
+      "tamanho": "GG",
+      "estoque": 0,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C0740G2_FULL",
+      "cod_sankhya": 58639,
+      "tamanho": "G2",
+      "estoque": 0,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    }
+  ]
+}

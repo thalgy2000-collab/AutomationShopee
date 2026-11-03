@@ -1,0 +1,100 @@
+{
+  "sku": "FACA11",
+  "titulo_shopee": "Faca De Cozinha Artesanal Brk A Roça Venceu Com Cabo De Madeira E Bainha Em Couro Churrasco",
+  "titulos_alternativos": [
+    "Faca Campeira Brk A Roça Venceu Cabo Madeira Churrasco Com Bainha",
+    "Faca Profissional Brk A Roça Venceu Aço Inox Churrasco E Lazer"
+  ],
+  "marca": "BRK",
+  "modelo": "A Roça Venceu",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca De Cozinha Artesanal Brk A Roça Venceu Com Cabo De Madeira E Bainha Em Couro Churrasco\n\nA Faca Brk A Roça Venceu foi projetada para oferecer precisão, durabilidade e estilo inconfundível. Com acabamento impecável e lâmina de alta performance, é a escolha perfeita para o seu churrasco, cortes na cozinha ou atividades no campo.\n\nPor que escolher esta faca:\n- Lâmina em aço de alta resistência: fio duradouro e cortes precisos em qualquer tipo de carne\n- Cabo anatômico em madeira nobre: pegada firme, confortável e segura durante o uso prolongado\n- Design exclusivo com gravação a laser: visual rústico e marcante com a identidade Brk\n- Acompanha bainha em couro legítimo: proteção segura e facilidade para transporte no dia a dia\n- Construção robusta e equilibrada: excelente distribuição de peso para maior controle no corte\n\nIndicado para usar em:\nChurrascos, cozinha diária, cortes de carnes, lida no campo, camping e pesca.\n\nEspecificações:\n- Marca: BRK\n- Modelo: A Roça Venceu\n- Material da Lâmina: Aço Inoxidável\n- Material do Cabo: Madeira\n- Acompanha Bainha: Sim (Couro)\n- Cor: Madeira com Lâmina Prata\n\nDicas de uso:\nApós o uso, lave a faca com água e detergente neutro, seque bem antes de guardar na bainha para preservar o fio e a integridade do material por muito mais tempo.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "350g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável e Madeira",
+    "estampa": "A Roça Venceu",
+    "condicao": "Novo",
+    "comprimento": "30 cm",
+    "dimensoes_do_produto": "4 x 5 x 32 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 35 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca brk",
+    "faca de churrasco",
+    "faca artesanal",
+    "faca com bainha",
+    "faca a roca venceu"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "91/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA11",
+  "is_parent": false,
+  "cod_sankhya": "84822",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA11\\07.jpg"
+  ]
+}

@@ -39,9 +39,9 @@ const PRODUTOS_DIR = resolve(SCRIPT_DIR, "./produtos");
 const IMAGE_RESIZE_PX = 512;
 
 const MODEL_CHAIN = [
-  "gemini-2.5-flash",
-  "gemini-flash-latest",
-  "gemini-3.1-pro-preview",
+  "gemini-flash-lite-latest",
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
 ];
 
 function sleep(ms) {

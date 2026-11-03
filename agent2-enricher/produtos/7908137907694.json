@@ -1,0 +1,94 @@
+{
+  "sku": "7908137907694",
+  "titulo_shopee": "Faca De Pesca Para Filetar Marine Sports Fillet Knife Mfk75t",
+  "titulos_alternativos": [
+    "Faca De Filé Marine Sports 19cm Cabo Emborrachado Pesca",
+    "Faca Para Cortar Peixe Marine Sports Fillet Knife 19cm"
+  ],
+  "marca": "Marine Sports",
+  "modelo": "FACA DE PESCA",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca De Pesca Para Filetar Marine Sports Fillet Knife Mfk75t\n\nA Faca de Pesca Para Filetar Marine Sports Fillet Knife Mfk75t é projetada para oferecer precisão e eficiência no corte e filetagem de pescados. Com lâmina flexível e cabo ergonômico, proporciona firmeza e segurança durante o manuseio, sendo indispensável para suas pescarias e acampamentos.\n\nPor que escolher esta faca:\n- Lâmina flexível em aço inoxidável: facilita cortes precisos rente às espinhas\n- Cabo ergonômico e emborrachado: maior aderência e conforto mesmo com as mãos molhadas\n- Design especializado para filetagem: lâmina longa e curvada ideal para o preparo do peixe\n- Alta durabilidade e resistência à corrosão em ambientes marinhos\n- Acompanha bainha protetora para transporte seguro\n\nIndicado para pescar:\nPreparação de peixes em pescarias de praia, rio, represa ou alto-mar (Tucunaré, Robalo, Dourado, Pargo, Corvina, etc.).\n\nEspecificações:\n- Marca: Marine Sports\n- Modelo: Técnico\n- Material: Aço inoxidável e cabo emborrachado\n- Peso: 120g\n- Tipo / Ação: Faca para filetagem\n- Cor / Variação: Preto e Azul",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "120g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "comprimento": "32 cm",
+    "dimensoes_do_produto": "3 x 4 x 32 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 8 x 38 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca de pesca",
+    "faca para filetar",
+    "faca marine sports",
+    "faca de filete",
+    "faca para peixe"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 95,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "60/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 20,
+      "maxScore": 25,
+      "reason": "20/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 89.9,
+    "preco_com_promocao": 73.19,
+    "preco_atual": 73.19,
+    "em_promocao": true,
+    "desconto_percentual": 19,
+    "manual": false
+  },
+  "parent_sku": "7908137907694",
+  "is_parent": false,
+  "cod_sankhya": "53883",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\7908137907694\\01.jpg"
+  ]
+}

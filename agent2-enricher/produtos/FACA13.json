@@ -1,0 +1,100 @@
+{
+  "sku": "FACA13",
+  "titulo_shopee": "Faca Artesanal BRK Nossa Senhora Cabo Madeira Resina e Bainha Couro",
+  "titulos_alternativos": [
+    "Faca Tática De Pesca E Churrasco BRK Nossa Senhora Com Abridor",
+    "Faca Campanha BRK Cabo Misto Resina E Madeira Com Bainha Couro"
+  ],
+  "marca": "BRK",
+  "modelo": "Nossa Senhora",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca Artesanal BRK Nossa Senhora Cabo Madeira E Resina Bainha Couro\n\nA Faca Artesanal BRK Nossa Senhora é projetada para atender às mais altas expectativas dos amantes da pesca, churrasco e atividades ao ar livre. Com design exclusivo e acabamento impecável, oferece corte preciso e durabilidade incomparável para suas aventuras.\n\nPor que escolher essa faca:\n- Fabricada em aço de alta resistência: lâmina robusta e afiada para cortes precisos e eficientes\n- Cabo ergonômico em madeira e resina transparente: pegada firme, confortável e visual único com detalhes de Nossa Senhora\n- Abridor integrado na lâmina: praticidade extra para momentos de lazer e acampamento\n- Bainha em couro legítimo inclusa: proteção segura e transporte facilitado no dia a dia\n- Acabamento artesanal refinado: resistência superior à corrosão e desgaste\n\nIndicado para pescar:\nAtividades de pesca, camping, trilhas, churrascos e uso geral em aventuras ao ar livre.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Nossa Senhora\n- Material: Aço Inoxidável e Cabo em Madeira com Resina\n- Comprimento Total: 26 cm\n- Tipo: Faca Esportiva / Utilitária\n- Acessórios: Bainha em Couro\n- Cor: Madeira e Resina Transparente com Detalhes Azuis\n\nDicas de uso:\nMantenha a lâmina limpa e seca após o uso. Realize a afiação periódica para garantir o máximo desempenho de corte em suas pescarias e acampamentos.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "350g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável e Madeira com Resina",
+    "estampa": "Nossa Senhora",
+    "condicao": "Novo",
+    "comprimento": "26 cm",
+    "dimensoes_do_produto": "3 x 5 x 26 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 30 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca brk",
+    "faca artesanal",
+    "faca de pesca",
+    "faca com bainha de couro",
+    "faca nossa senhora"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "67/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 229.9,
+    "preco_com_promocao": null,
+    "preco_atual": 229.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA13",
+  "is_parent": false,
+  "cod_sankhya": "84824",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA13\\07.jpg"
+  ]
+}

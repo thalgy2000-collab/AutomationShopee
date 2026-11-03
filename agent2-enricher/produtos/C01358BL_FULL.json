@@ -1,0 +1,80 @@
+{
+  "sku": "C01358BL_FULL",
+  "cod_sankhya": 80899,
+  "titulo_shopee": "Camisa Feminina Agro Preta BRK Bruta Uv50+",
+  "marca": "BRK",
+  "modelo": "Sistema Bruto Escavadeira",
+  "descricao": "Camisa BRK Agro com Proteção UV50+ As Camisas UV50 da BRK Agro foram desenvolvidas para oferecer o máximo de resistência, conforto e proteção para quem vive a rotina do campo. Produzidas com o exclusivo tecido XTech Pro, elas entregam a performance necessária para enfrentar longas jornadas de trabalho e exposição solar. Leves e de secagem ultrarrápida, são ideais para a lida no campo, manejo agrícola, operação de máquinas e atividades ao ar livre, mantendo o corpo protegido e com sensação térmica agradável mesmo sob sol intenso. Principais características: - Proteção UV50+ que bloqueia até 98 por cento dos raios solares, essencial para o dia a dia no campo. - Tecnologia Dry que evapora o suor rapidamente, evitando o desconforto e o peso da roupa úmida. - Tecido XTech Pro desenvolvido para alta durabilidade e conforto térmico em ambientes externos. - Proteção solar permanente que não sai na lavagem. - Modelagem anatômica que garante total liberdade de movimentos na lida. - Estampas e cores exclusivas com a identidade do agronegócio brasileiro. Cuidados e lavagem: - Lavar em água fria utilizando sabão neutro. - Secagem rápida à sombra. - Não utilizar amaciantes ou alvejantes à base de cloro. - Dispensa o uso de ferro de passar. Seja na lavoura, na pecuária ou no dia a dia da fazenda, a Camisa BRK Agro é a peça indispensável para quem busca proteção, durabilidade e conforto no campo.",
+  "categoria_sugerida": "Roupas Femininas > Blusas > Camisas e Blusas",
+  "preco": {
+    "preco_sem_promocao": 169.9,
+    "preco_com_promocao": null,
+    "preco_atual": 169.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "atributos": {
+    "marca": "BRK",
+    "genero": "Feminino",
+    "manga": "Manga Longa",
+    "protecao_solar": "Sim, UV50+"
+  },
+  "imagens": [
+    "agent1-scraper\\downloads\\C01358BL_FULL\\foto_01.jpg",
+    "agent1-scraper\\downloads\\C01358BL_FULL\\foto_02.jpg",
+    "agent1-scraper\\downloads\\C01358BL_FULL\\foto_03.jpg",
+    "agent1-scraper\\downloads\\C01358BL_FULL\\foto_04.jpg",
+    "agent1-scraper\\downloads\\C01358BL_FULL\\foto_05.jpg",
+    "agent1-scraper\\downloads\\C01358BL_FULL\\foto_06.jpg"
+  ],
+  "variacoes": [
+    {
+      "sku": "C01358BLG_FULL",
+      "cod_sankhya": 80899,
+      "tamanho": "G",
+      "estoque": 10,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C01358BLGG_FULL",
+      "cod_sankhya": 80900,
+      "tamanho": "GG",
+      "estoque": 10,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C01358BLG1_FULL",
+      "cod_sankhya": 80901,
+      "tamanho": "G1",
+      "estoque": 5,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C01358BLG2_FULL",
+      "cod_sankhya": 80902,
+      "tamanho": "G2",
+      "estoque": 5,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C01358BLM_FULL",
+      "cod_sankhya": 80898,
+      "tamanho": "M",
+      "estoque": 10,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C01358BLP_FULL",
+      "cod_sankhya": 80897,
+      "tamanho": "P",
+      "estoque": 5,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    }
+  ]
+}

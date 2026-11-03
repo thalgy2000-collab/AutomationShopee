@@ -22,8 +22,8 @@ export function extractParentSku(sku, rawTitle = "") {
     return cleanSku.replace(/_\d+_\d+$/, "");
   }
 
-  // Regra 1: remove sufixo de canal/fulfillment antes de analisar vestuário (ex: _FULL, _SHOPEE, _ML, _MAGIS5, _BRK)
-  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|SHOPEE|ML|MAGIS5|BRK)$/i, "");
+  // Regra 1: remove sufixo de canal/fulfillment antes de analisar vestuário (ex: _FULL, _SHOPEE, _ML, _MAGIS5, _BRK, _OUT, _OUTLET)
+  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, "");
 
   // Regra 2: vestuário com tamanho colado diretamente após o código numérico ou após modificador (BL, I, FEM, MASC)
   // Ex: C02846BLG_FULL -> skuWithoutChannel: C02846BLG -> Pai: C02846BL
@@ -91,7 +91,7 @@ export function extractVariationSuffix(sku, rawTitle = "") {
   }
 
   // Regra 2: remove sufixo de canal para ver se é vestuário com tamanho
-  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|SHOPEE|ML|MAGIS5|BRK)$/i, "");
+  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, "");
 
   // Regra 3: vestuário com tamanho colado diretamente após o código numérico ou após modificador
   if (!skuWithoutChannel.toUpperCase().startsWith("VP")) {
@@ -174,11 +174,13 @@ export function groupRecordsByParent(records) {
     }
 
     const group = groupsMap.get(pSku);
-    // Evita duplicar o mesmo SKU/variação se houver linhas redundantes no CSV
-    if (!group.items.some((it) => it.sku === r.sku)) {
+    // Evita duplicar o mesmo SKU ou a mesma variação (ex: mesmo tamanho vindo de estoque regular e _OUT)
+    const varName = suffix || r.sku;
+    const alreadyHasVar = group.items.some((it) => it.sku === r.sku || (suffix && it.variationName === varName));
+    if (!alreadyHasVar) {
       group.items.push({
         sku: r.sku,
-        variationName: suffix || r.sku,
+        variationName: varName,
         rawTitle: r.titulo_bruto,
         status: r.status,
         record: r,

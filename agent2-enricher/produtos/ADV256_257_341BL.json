@@ -4,19 +4,82 @@
   "cod_sankhya": "ADV256_257_341BL",
   "is_multi_model": true,
   "modelos_inclusos": [
-    "ADV256BL",
-    "ADV257BL",
-    "ADV341BL"
+    "C0740_FULL",
+    "C02260_FULL",
+    "C02348_FULL"
+  ],
+  "modelos_info": [
+    {
+      "sku": "C0740_FULL",
+      "nome": "Trator",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\tabela_medidas.jpg"
+      ]
+    },
+    {
+      "sku": "C02260_FULL",
+      "nome": "Azul",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\tabela_medidas.jpg"
+      ]
+    },
+    {
+      "sku": "C02348_FULL",
+      "nome": "Eu Sou do",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\tabela_medidas.jpg"
+      ]
+    }
+  ],
+  "atributos_magis5": [
+    {
+      "nome": "Modelo",
+      "valores": [
+        "Trator",
+        "Azul",
+        "Eu Sou do"
+      ]
+    },
+    {
+      "nome": "Tamanho",
+      "valores": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG",
+        "G1",
+        "G2"
+      ]
+    }
   ],
   "total_variacoes": 21,
-  "titulo_shopee": "Camisa Baby Look Feminina Proteção Solar UV50+ Térmica Várias Estampas BRK Agro",
+  "titulo_shopee": "Camisa Manga Longa Masculina Proteção Solar UV50+ Térmica Várias Estampas BRK Agro",
   "titulos_alternativos": [
-    "Camiseta Feminino Manga Longa UV50+ Vários Modelos e Estampas BRK",
-    "Camisa Térmica Solar UV50+ Feminino Estampada BRK Agro e Pesca"
+    "Camiseta Masculino Manga Longa UV50+ Vários Modelos e Estampas BRK",
+    "Camisa Térmica Solar UV50+ Masculino Estampada BRK Agro e Pesca"
   ],
   "marca": "BRK",
-  "modelo": "Multi-Modelos",
-  "categoria_sugerida": "Roupas Femininas > Blusas > Camisas e Blusas",
+  "modelo": "Manga Longa UV50+",
+  "categoria_sugerida": "Roupas Masculinas > Blusas > Camisas",
   "preco": {
     "preco_sem_promocao": 139.9,
     "preco_com_promocao": null,
@@ -24,9 +87,10 @@
     "em_promocao": false,
     "desconto_percentual": 0
   },
-  "descricao": "🌟 **Camisa Baby Look Feminina Proteção Solar UV50+ Térmica Várias Estampas BRK Agro**\n\nEscolha o seu modelo favorito e o seu tamanho ideal no seletor de variações acima!\nAs camisas BRK contam com a exclusiva tecnologia de proteção solar UV50+, tecido térmico com toque gelado e secagem ultra-rápida, perfeitas para o trabalho no campo, pesca, esportes e dia a dia.\n\n📦 **MODELOS DISPONÍVEIS NESTE ANÚNCIO:**\n• **Modelo ADV256BL:** Estampa exclusiva de alta definição com cores vivas.\n• **Modelo ADV257BL:** Estampa exclusiva de alta definição com cores vivas.\n• **Modelo ADV341BL:** Estampa exclusiva de alta definição com cores vivas.\n\n✨ **DIFERENCIAIS DA LINHA BRK:**\n- Proteção Solar UV50+ homologada que bloqueia até 98% dos raios UVA e UVB.\n- Tecido inteligente de secagem rápida (não precisa passar a ferro).\n- Costura reforçada com tecnologia antidesfiamento.\n- Modelagem confortável com total liberdade de movimentos.\n\n📏 **TABELA DE MEDIDAS (TÓRAX x ALTURA x MANGA):**\n• Baby Look PP: 81cm x 54cm x 61cm\n• Baby Look P: 86cm x 56cm x 62cm\n• Baby Look M: 94cm x 58cm x 63cm\n• Baby Look G: 97cm x 60cm x 65,5cm\n• Baby Look GG: 102cm x 62cm x 66,5cm\n• Baby Look G1: 110cm x 65cm x 67cm\n• Baby Look G2: 118cm x 66cm x 69cm\n\n💡 **Dica:** Para verificar seu tamanho, meça uma peça que você já usa confortavelmente e compare com as medidas acima.\n🚚 **Envio Rápido e Seguro direto de fábrica!**",
+  "descricao": "Camisa Manga Longa Masculina Proteção Solar UV50+ Térmica Várias Estampas BRK Agro\n\nAlta performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n\nVista-se com as vibrantes Camisas Brk, que não desbotam, não precisam ser passadas, possuem costura reforçada e secagem ultra rápida.\n\nEscolha a sua estampa favorita e o seu tamanho ideal no seletor de variações acima.\n\nCuidados para Conservação:\nAs Camisas Brk são uma inovação no segmento, unindo qualidade, estilo e performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\nPara preservar as propriedades do tecido e a eficácia da tecnologia utilizada, atente-se aos seguintes cuidados:\n- Lave em água fria com detergente líquido.\n- Após a lavagem, deixe secar na sombra.\n- Não utilize máquina de secar e nem lavagem a seco.\n- Não passe sua camisa com ferro elétrico.\n\nDiferenciais da Camisa Brk:\n- Costura reforçada com tecnologia.\n- Tecido XTech Pro® exclusivo.\n- Proteção solar UV50+ homologada.\n- Estampas exclusivas.\n- Garantia de 1 ano contra defeitos de fábrica.\n- Troca fácil.\n\nTabela de Medidas Total:\n\nMasculino Tamanho PP: Tórax: 99cm - Altura: 67cm - Manga: 56cm.\nMasculino Tamanho P: Tórax: 103cm - Altura: 69cm - Manga: 59,5cm.\nMasculino Tamanho M: Tórax: 108cm - Altura: 71cm - Manga: 62cm.\nMasculino Tamanho G: Tórax: 112cm - Altura: 72cm - Manga: 64cm.\nMasculino Tamanho GG: Tórax: 118cm - Altura: 74cm - Manga: 64,5cm.\nMasculino Tamanho G1: Tórax: 124cm - Altura: 75cm - Manga: 66cm.\nMasculino Tamanho G2: Tórax: 130cm - Altura: 76,5cm - Manga: 66,5cm.\n\nFeminino Tamanho Baby Look PP: Tórax: 81cm - Altura: 54cm - Manga: 61cm.\nFeminino Tamanho Baby Look P: Tórax: 86cm - Altura: 56cm - Manga: 62cm.\nFeminino Tamanho Baby Look M: Tórax: 94cm - Altura: 58cm - Manga: 63cm.\nFeminino Tamanho Baby Look G: Tórax: 97cm - Altura: 60cm - Manga: 65,5cm.\nFeminino Tamanho Baby Look GG: Tórax: 102cm - Altura: 62cm - Manga: 66,5cm.\nFeminino Tamanho Baby Look G1: Tórax: 110cm - Altura: 65cm - Manga: 67cm.\nFeminino Tamanho Baby Look G2: Tórax: 118cm - Altura: 66cm - Manga: 69cm.\n\nInfantil Tamanho PP: Tórax: 59cm - Altura: 38,5cm - Manga: 35,5cm.\nInfantil Tamanho P: Tórax: 63cm - Altura: 42cm - Manga: 38cm.\nInfantil Tamanho M: Tórax: 70cm - Altura: 43,5cm - Manga: 39,5cm.\nInfantil Tamanho G: Tórax: 73cm - Altura: 47,5cm - Manga: 41,5cm.\nInfantil Tamanho GG: Tórax: 79cm - Altura: 53cm - Manga: 46cm.\nInfantil Tamanho G1: Tórax: 88cm - Altura: 58,5cm - Manga: 49,5cm.\nInfantil Tamanho G2: Tórax: 95cm - Altura: 61,5cm - Manga: 51,5cm.\n\nNossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!",
   "atributos": {
-    "genero": "Feminino",
+    "modelo": "Manga Longa UV50+",
+    "genero": "Masculino",
     "pais_de_origem": "Brasil",
     "material": "Poliéster",
     "manga_comprida": "Manga Longa",
@@ -41,11 +105,12 @@
   },
   "variacoes": [
     {
-      "sku": "ADV256BLPP",
-      "cod_sankhya": "ADV256BLPP",
+      "sku": "C0740_FULLPP",
+      "cod_sankhya": "C0740_FULLPP",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - PP",
-      "modelo": "ADV256BL",
+      "nome": "Trator - PP",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "PP",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -54,15 +119,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV256BLP",
-      "cod_sankhya": "ADV256BLP",
+      "sku": "C0740_FULLP",
+      "cod_sankhya": "C0740_FULLP",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - P",
-      "modelo": "ADV256BL",
+      "nome": "Trator - P",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "P",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -71,15 +137,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV256BLM",
-      "cod_sankhya": "ADV256BLM",
+      "sku": "C0740_FULLM",
+      "cod_sankhya": "C0740_FULLM",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - M",
-      "modelo": "ADV256BL",
+      "nome": "Trator - M",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "M",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -88,15 +155,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV256BLG",
-      "cod_sankhya": "ADV256BLG",
+      "sku": "C0740_FULLG",
+      "cod_sankhya": "C0740_FULLG",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - G",
-      "modelo": "ADV256BL",
+      "nome": "Trator - G",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "G",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -105,15 +173,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV256BLGG",
-      "cod_sankhya": "ADV256BLGG",
+      "sku": "C0740_FULLGG",
+      "cod_sankhya": "C0740_FULLGG",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - GG",
-      "modelo": "ADV256BL",
+      "nome": "Trator - GG",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "GG",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -122,15 +191,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV256BLG1",
-      "cod_sankhya": "ADV256BLG1",
+      "sku": "C0740_FULLG1",
+      "cod_sankhya": "C0740_FULLG1",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - G1",
-      "modelo": "ADV256BL",
+      "nome": "Trator - G1",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "G1",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -139,15 +209,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV256BLG2",
-      "cod_sankhya": "ADV256BLG2",
+      "sku": "C0740_FULLG2",
+      "cod_sankhya": "C0740_FULLG2",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV256BL - G2",
-      "modelo": "ADV256BL",
+      "nome": "Trator - G2",
+      "modelo": "C0740_FULL",
+      "modelo_nome": "Trator",
       "tamanho": "G2",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -156,15 +227,16 @@
       "em_promocao": false,
       "desconto_percentual": 0,
       "imagens": [
-        "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg"
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg"
       ]
     },
     {
-      "sku": "ADV257BLPP",
-      "cod_sankhya": "ADV257BLPP",
+      "sku": "C02260_FULLPP",
+      "cod_sankhya": "C02260_FULLPP",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - PP",
-      "modelo": "ADV257BL",
+      "nome": "Azul - PP",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "PP",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -172,14 +244,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV257BLP",
-      "cod_sankhya": "ADV257BLP",
+      "sku": "C02260_FULLP",
+      "cod_sankhya": "C02260_FULLP",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - P",
-      "modelo": "ADV257BL",
+      "nome": "Azul - P",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "P",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -187,14 +262,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV257BLM",
-      "cod_sankhya": "ADV257BLM",
+      "sku": "C02260_FULLM",
+      "cod_sankhya": "C02260_FULLM",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - M",
-      "modelo": "ADV257BL",
+      "nome": "Azul - M",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "M",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -202,14 +280,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV257BLG",
-      "cod_sankhya": "ADV257BLG",
+      "sku": "C02260_FULLG",
+      "cod_sankhya": "C02260_FULLG",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - G",
-      "modelo": "ADV257BL",
+      "nome": "Azul - G",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "G",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -217,14 +298,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV257BLGG",
-      "cod_sankhya": "ADV257BLGG",
+      "sku": "C02260_FULLGG",
+      "cod_sankhya": "C02260_FULLGG",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - GG",
-      "modelo": "ADV257BL",
+      "nome": "Azul - GG",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "GG",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -232,14 +316,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV257BLG1",
-      "cod_sankhya": "ADV257BLG1",
+      "sku": "C02260_FULLG1",
+      "cod_sankhya": "C02260_FULLG1",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - G1",
-      "modelo": "ADV257BL",
+      "nome": "Azul - G1",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "G1",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -247,14 +334,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV257BLG2",
-      "cod_sankhya": "ADV257BLG2",
+      "sku": "C02260_FULLG2",
+      "cod_sankhya": "C02260_FULLG2",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV257BL - G2",
-      "modelo": "ADV257BL",
+      "nome": "Azul - G2",
+      "modelo": "C02260_FULL",
+      "modelo_nome": "Azul",
       "tamanho": "G2",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -262,14 +352,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLPP",
-      "cod_sankhya": "ADV341BLPP",
+      "sku": "C02348_FULLPP",
+      "cod_sankhya": "C02348_FULLPP",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - PP",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - PP",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "PP",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -277,14 +370,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLP",
-      "cod_sankhya": "ADV341BLP",
+      "sku": "C02348_FULLP",
+      "cod_sankhya": "C02348_FULLP",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - P",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - P",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "P",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -292,14 +388,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLM",
-      "cod_sankhya": "ADV341BLM",
+      "sku": "C02348_FULLM",
+      "cod_sankhya": "C02348_FULLM",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - M",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - M",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "M",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -307,14 +406,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLG",
-      "cod_sankhya": "ADV341BLG",
+      "sku": "C02348_FULLG",
+      "cod_sankhya": "C02348_FULLG",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - G",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - G",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "G",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -322,14 +424,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLGG",
-      "cod_sankhya": "ADV341BLGG",
+      "sku": "C02348_FULLGG",
+      "cod_sankhya": "C02348_FULLGG",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - GG",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - GG",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "GG",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -337,14 +442,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLG1",
-      "cod_sankhya": "ADV341BLG1",
+      "sku": "C02348_FULLG1",
+      "cod_sankhya": "C02348_FULLG1",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - G1",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - G1",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "G1",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -352,14 +460,17 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     },
     {
-      "sku": "ADV341BLG2",
-      "cod_sankhya": "ADV341BLG2",
+      "sku": "C02348_FULLG2",
+      "cod_sankhya": "C02348_FULLG2",
       "parent_sku": "ADV256_257_341BL",
-      "nome": "ADV341BL - G2",
-      "modelo": "ADV341BL",
+      "nome": "Eu Sou do - G2",
+      "modelo": "C02348_FULL",
+      "modelo_nome": "Eu Sou do",
       "tamanho": "G2",
       "preco": 139.9,
       "preco_sem_promocao": 139.9,
@@ -367,15 +478,18 @@
       "preco_atual": 139.9,
       "em_promocao": false,
       "desconto_percentual": 0,
-      "imagens": []
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg"
+      ]
     }
   ],
   "imagens": [
-    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\01.jpg",
-    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\02.jpg",
-    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\03.jpg",
-    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\04.jpg",
-    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV\\ADV256BL\\05.jpg"
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0740_FULL\\foto_02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02260_FULL\\foto_02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C02348_FULL\\foto_02.jpg"
   ],
   "medidas": {
     "altura_cm": 3,
@@ -384,7 +498,7 @@
     "peso_kg": 0.25
   },
   "seo_score": 95,
-  "data_criacao": "2026-09-15T18:09:52.938Z",
-  "is_published": true,
-  "status": "concluido"
+  "data_criacao": "2026-10-30T16:48:14.467Z",
+  "is_published": false,
+  "status": "enriched"
 }

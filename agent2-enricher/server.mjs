@@ -11,6 +11,9 @@ import { runDiagnostics, applySolution, applyAllCategoryFixes } from '../agent4-
 import { getQuotaData, isModelBlocked, resetAllQuotas, formatResetTime } from './quota_manager.mjs';
 import { loadHistory, recordExecution } from './history_manager.mjs';
 import { acquireAgentLock, releaseLock, checkAndCleanOrphanLock, LOCK_FILE } from './lock_manager.mjs';
+import * as chatRepo from './chat_repository.mjs';
+import * as roomOrchestrator from './room_orchestrator.mjs';
+import * as pipelineRunner from './pipeline_runner.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
@@ -26,6 +29,7 @@ const CSV_PATH = path.resolve(__dirname, '../agent1-scraper/lote_d1fae5.csv');
 const PRODUTOS_DIR = path.join(__dirname, 'produtos');
 const SCRAPER_DIR = path.resolve(__dirname, '../agent1-scraper');
 const RPA_DIR = path.resolve(__dirname, '../agent3-rpa-magis5');
+const IMPORT_DIR = path.resolve(__dirname, '../agent5-import-shopee-magis5');
 const SANKHYA_DIR = path.resolve(__dirname, '../agent0-sankhya');
 const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
 
@@ -65,7 +69,7 @@ function escapeHtml(str) {
 let currentProcess = null;
 let currentAgent = null; // 'agent0', 'agent1', 'agent2', 'agent3'
 let currentAgentOptions = {};
-let agent2ActiveModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+let agent2ActiveModel = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 let agentStatus = 'idle'; // 'idle', 'running', 'done', 'error'
 const logBuffer = [];
 const MAX_LOGS = 500;
@@ -270,7 +274,8 @@ const agentTelemetry = {
     agent1: { lastRun: null, status: 'idle', lastAction: 'Pronto para download de fotos e extração de planilhas', count: 0 },
     agent2: { lastRun: null, status: 'idle', lastAction: '17 JSONs enriquecidos com títulos e ficha técnica IA', count: 17, lastModel: 'gemini-2.5-flash' },
     agent3: { lastRun: null, status: 'idle', lastAction: '11 produtos publicados na Shopee via Magis5', count: 11, lastSku: 'C02821I', lastScreenshot: null },
-    agent4: { lastRun: null, status: 'idle', lastAction: 'Catálogo de regras ativo e diagnóstico pronto', count: 0 }
+    agent4: { lastRun: null, status: 'idle', lastAction: 'Catálogo de regras ativo e diagnóstico pronto', count: 0 },
+    agent5: { lastRun: null, status: 'idle', lastAction: 'Pronto para importar anúncios da Shopee na Magis5', count: 0, lastChannel: 'filial' }
   }
 };
 
@@ -367,14 +372,22 @@ async function startAgent(agentId, options = {}) {
     throw new Error('Os agentes de RPA não rodam na Vercel. Use o servidor local/VPS.');
   }
 
-  // Grace period de até 4s para aguardar processo anterior finalizar (evita rejeição prematura no avanço entre etapas)
+  // Grace period para aguardar processo anterior finalizar (evita rejeição no avanço entre etapas)
   let existingLock = isAgentLocked();
   if (currentProcess || existingLock) {
-    await waitForAgentAvailable(4000);
+    const waitTime = options.fromPipeline ? 30000 : 5000;
+    await waitForAgentAvailable(waitTime);
     existingLock = isAgentLocked();
     if (currentProcess || existingLock) {
       const runningId = currentAgent || existingLock?.agentId || 'agente';
       throw new Error(`Um agente já está em execução (${runningId}). Aguarde a finalização ou interrompa antes.`);
+    }
+  }
+
+  // Se a esteira estiver em andamento na Sala dos Agentes e o agente solicitado concorrer por navegador (RPA / Playwright)
+  if (!options.fromPipeline && pipelineRunner.isPipelineRunning()) {
+    if (pipelineRunner.isBrowserResourceLocked() && (agentId === 'agent3' || agentId === 'agent5' || (agentId === 'agent0' && options.action === 'login'))) {
+      throw new Error(`O robô do ${agentId.toUpperCase()} está atualmente ocupado executando uma etapa da esteira na Sala dos Agentes. Aguarde a finalização da esteira para executar individualmente.`);
     }
   }
 
@@ -516,10 +529,10 @@ async function startAgent(agentId, options = {}) {
       args.push('--input', fullPath);
       addLog(`📄 [AGENTE 2] Vinculado ao lote: ${path.basename(fullPath)}`);
     }
-    let chosenModel = options.model || agent2ActiveModel || 'gemini-2.5-flash';
+    let chosenModel = options.model || agent2ActiveModel || 'gemini-flash-lite-latest';
     const qCheck = isModelBlocked(chosenModel);
     if (qCheck.blocked) {
-      const fallback = chosenModel === 'gemini-2.5-flash' ? 'groq' : 'gemini-2.5-flash';
+      const fallback = chosenModel === 'gemini-flash-lite-latest' ? 'groq' : 'gemini-flash-lite-latest';
       addLog(`⚠️ Modelo '${chosenModel}' atingiu o limite de cota diária até ${formatResetTime(qCheck.resetAt)}. Alternando automaticamente para '${fallback}'.`);
       chosenModel = fallback;
     }
@@ -637,6 +650,39 @@ async function startAgent(agentId, options = {}) {
   } else if (agentId === 'agent4') {
     cwd = path.resolve(__dirname, '../agent4-diagnostician');
     args = ['pipeline_reporter.mjs'];
+  } else if (agentId === 'agent5' || agentId === 'agent6' || agentId === 'agent-import') {
+    cwd = IMPORT_DIR;
+    args = ['src/runner.mjs'];
+    if (options.channel) {
+      args.push('--channel', options.channel.trim());
+    }
+    if (options.sync) {
+      args.push('--sync');
+    }
+    if (options.import) {
+      args.push('--import');
+    }
+    if (options.all) {
+      args.push('--all');
+    }
+    if (options.dryRun) {
+      args.push('--dry-run');
+    }
+    if (options.headed) {
+      args.push('--headed');
+    }
+    if (options.ids) {
+      args.push('--ids', options.ids.trim());
+    } else if (options.single) {
+      args.push('--single', options.single.trim());
+    }
+    if (options.sku) {
+      args.push('--sku', options.sku.trim());
+    }
+    if (options.lastAgent3) {
+      args.push('--last-agent3');
+    }
+    addLog(`📦 [AGENTE 5] Importador Shopee Magis5 (${options.channel || 'filial'})${options.ids ? ` | IDs: ${options.ids}` : options.single ? ` | ID: ${options.single}` : ''}${options.sku ? ` | SKU: ${options.sku}` : ''}${options.lastAgent3 ? ' | Último SKU do Agente 3' : ''}...`);
   } else if (agentId === 'sync-report') {
     cwd = __dirname;
     args = ['report.mjs'];
@@ -744,11 +790,23 @@ async function startAgent(agentId, options = {}) {
       }
 
       // Agente 2
-      if (line.includes('Enriquecendo com IA') || line.includes('Gerando')) {
+      if (line.includes('Produto Pai:')) {
+        const pMatch = line.match(/Produto Pai:\s*([A-Za-z0-9_-]+)/i);
+        if (pMatch) agentTelemetry.currentSku = pMatch[1];
+        const progMatch = line.match(/\[(\d+)\/(\d+)\]/);
+        if (progMatch) {
+          agentTelemetry.progress = { current: parseInt(progMatch[1], 10), total: parseInt(progMatch[2], 10) };
+        }
+        agentTelemetry.currentStep = 'Enriquecimento IA';
+        agentTelemetry.stepDetail = line.trim();
+      } else if (line.includes('Enviando ao Gemini') || line.includes('Tentando') || line.includes('Enriquecendo com IA')) {
         agentTelemetry.currentStep = 'Enriquecimento IA';
         agentTelemetry.stepDetail = line.trim();
       } else if (line.includes('JSON salvo') || line.includes('salvo com sucesso')) {
         agentTelemetry.currentStep = 'JSON Gravado';
+        agentTelemetry.stepDetail = line.trim();
+      } else if (line.includes('Gerando relatório HTML') || line.includes('Processando imagens:')) {
+        agentTelemetry.currentStep = 'Gerando Relatório';
         agentTelemetry.stepDetail = line.trim();
       }
 
@@ -848,16 +906,18 @@ async function startAgent(agentId, options = {}) {
       // Node.js internals
       'NativeCommandError', 'RemoteException', 'FullyQualifiedErrorId',
       'CategoryInfo', 'ParentContainsErrorRecordException',
-      'No linha:', 'caractere:',
+      'No linha:', 'caractere:', 'Node.js v',
       // General informational prefixes
       '⚠️', '⏳', '🔄', '💡', '👉',
     ];
     const errLines = text.split('\n').map(l => l.trim()).filter(l => {
       if (l.length <= 5) return false;
+      if (l.startsWith('at ') || l.startsWith('file:///')) return false;
       return !ignoredPatterns.some(p => l.includes(p));
     });
     if (errLines.length > 0) {
-      agentTelemetry.lastError = errLines[errLines.length - 1];
+      const explicitError = errLines.find(l => l.startsWith('Error:') || l.includes('Error:'));
+      agentTelemetry.lastError = explicitError ? explicitError.replace(/^Error:\s*/, '').trim() : errLines[errLines.length - 1];
       if (!agentTelemetry.lastStderrLines) agentTelemetry.lastStderrLines = [];
       agentTelemetry.lastStderrLines.push(...errLines);
       if (agentTelemetry.lastStderrLines.length > 5) {
@@ -1010,7 +1070,23 @@ async function startAgent(agentId, options = {}) {
     currentAgent = null;
   });
 
-  return { success: true, agentId, cmd: `${cmd} ${args.join(' ')}` };
+  if (options.fromPipeline || options.waitForCompletion) {
+    return new Promise((resolve, reject) => {
+      child.on('close', (code) => {
+        if (code === 0) {
+          resolve({ success: true, agentId, code, telemetry: agentTelemetry });
+        } else {
+          const errMsg = agentTelemetry.lastError || `Processo do ${agentId} encerrou com código de saída ${code}`;
+          reject(new Error(errMsg));
+        }
+      });
+      child.on('error', (err) => {
+        reject(err);
+      });
+    });
+  }
+
+  return { success: true, agentId, cmd: `${cmd} ${safeArgs.join(' ')}` };
 }
 
 function getPipelineStats() {
@@ -1462,7 +1538,7 @@ const server = http.createServer(async (req, res) => {
         const payload = JSON.parse(body || '{}');
         const { agent, options } = payload;
         if (!agent) {
-          return sendJson(400, { error: 'Campo "agent" é obrigatório (agent0, agent1, agent2, agent3, agent4)' });
+          return sendJson(400, { error: 'Campo "agent" é obrigatório (agent0, agent1, agent2, agent3, agent4, agent5)' });
         }
         const result = await startAgent(agent, options || {});
         return sendJson(200, result);
@@ -1657,6 +1733,424 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       return sendJson(500, { error: e.message });
     }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 6c. APIs de Persistência de Conversas & Histórico (SQLite Nativo)
+  // ─────────────────────────────────────────────────────────────────────────
+  
+  // Resumo de todas as conversas (sidebar)
+  if (req.method === 'GET' && urlPath === '/api/chats') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const summary = chatRepo.getConversationsSummary();
+      return sendJson(200, { success: true, conversations: summary });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Mensagens paginadas de uma conversa
+  const chatMessagesGetMatch = urlPath.match(/^\/api\/chats\/([a-zA-Z0-9_-]+)(?:\/messages)?$/);
+  if (req.method === 'GET' && chatMessagesGetMatch) {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const targetAgent = chatMessagesGetMatch[1];
+      const limit = parsedUrl.searchParams.get('limit') || 50;
+      const before = parsedUrl.searchParams.get('before') || null;
+      const result = chatRepo.getMessages(targetAgent, { limit, before });
+      return sendJson(200, { success: true, ...result });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Salvar mensagem de forma idempotente (usuário, agente ou sistema)
+  const chatMessagesPostMatch = urlPath.match(/^\/api\/chats\/([a-zA-Z0-9_-]+)\/messages$/);
+  if (req.method === 'POST' && chatMessagesPostMatch) {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const targetAgent = chatMessagesPostMatch[1];
+        const payload = JSON.parse(body || '{}');
+        const message = chatRepo.saveMessage({
+          id: payload.id || crypto.randomUUID(),
+          agentId: targetAgent,
+          role: payload.role || 'user',
+          type: payload.type || 'text',
+          content: payload.content || '',
+          metadata: payload.metadata || null,
+          status: payload.status || 'enviada',
+          createdAt: payload.createdAt || new Date().toISOString()
+        });
+        return sendJson(200, { success: true, message });
+      } catch (err) {
+        return sendJson(500, { error: err.message });
+      }
+    });
+    return;
+  }
+
+  // Resolver / Atualizar Card de Aprovação (Checkpoint)
+  const chatApprovalMatch = urlPath.match(/^\/api\/chats\/messages\/([^/]+)\/approval$/);
+  if (req.method === 'PATCH' && chatApprovalMatch) {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const messageId = chatApprovalMatch[1];
+        const payload = JSON.parse(body || '{}');
+        const result = chatRepo.updateApproval(messageId, {
+          decision: payload.decision,
+          decidedAt: payload.decidedAt || new Date().toISOString(),
+          metadata: payload.metadata
+        });
+        return sendJson(200, { success: true, ...result });
+      } catch (err) {
+        return sendJson(500, { error: err.message });
+      }
+    });
+    return;
+  }
+
+  // Marcar conversa como lida (zera contador)
+  const chatReadMatch = urlPath.match(/^\/api\/chats\/([a-zA-Z0-9_-]+)\/read$/);
+  if (req.method === 'POST' && chatReadMatch) {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const targetAgent = chatReadMatch[1];
+      const result = chatRepo.markAsRead(targetAgent);
+      return sendJson(200, result);
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Salvar rascunho de texto digitado no input
+  const chatDraftMatch = urlPath.match(/^\/api\/chats\/([a-zA-Z0-9_-]+)\/draft$/);
+  if (req.method === 'PUT' && chatDraftMatch) {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const targetAgent = chatDraftMatch[1];
+        const payload = JSON.parse(body || '{}');
+        const result = chatRepo.saveDraft(targetAgent, payload.draft || '');
+        return sendJson(200, result);
+      } catch (err) {
+        return sendJson(500, { error: err.message });
+      }
+    });
+    return;
+  }
+
+  // Limpar conversa do agente selecionado
+  const chatDeleteMatch = urlPath.match(/^\/api\/chats\/([a-zA-Z0-9_-]+)$/);
+  if (req.method === 'DELETE' && chatDeleteMatch) {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const targetAgent = chatDeleteMatch[1];
+      const result = chatRepo.clearConversation(targetAgent);
+      return sendJson(200, result);
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Exportar histórico da conversa (JSON ou TXT)
+  const chatExportMatch = urlPath.match(/^\/api\/chats\/([a-zA-Z0-9_-]+)\/export$/);
+  if (req.method === 'GET' && chatExportMatch) {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const targetAgent = chatExportMatch[1];
+      const format = parsedUrl.searchParams.get('format') || 'json';
+      const exp = chatRepo.exportConversation(targetAgent, format);
+      res.writeHead(200, {
+        'Content-Type': exp.mime,
+        'Content-Disposition': `attachment; filename="${exp.filename}"`,
+        'Cache-Control': 'no-cache'
+      });
+      res.end(exp.data);
+      return;
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // APIs da Sala dos Agentes (Discussão Compartilhada & Ações Propostas)
+  // ═══════════════════════════════════════════════════════════════════════
+
+  // Registro de Agentes Participantes da Sala
+  if (req.method === 'GET' && urlPath === '/api/room/registry') {
+    if (!authenticateRequest(req, res)) return;
+    return sendJson(200, {
+      success: true,
+      agents: roomOrchestrator.AGENTS_REGISTRY,
+      config: roomOrchestrator.ROOM_CONFIG
+    });
+  }
+
+  // Dispara uma rodada de discussão na Sala dos Agentes ou processa intenção da esteira
+  if (req.method === 'POST' && urlPath === '/api/room/discuss') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const roomId = payload.roomId || 'group_room';
+
+        // Se o usuário incluiu uma nova mensagem, grava antes de analisar
+        if (payload.userMessage) {
+          const userContent = payload.userMessage.content || '';
+          chatRepo.saveMessage({
+            id: payload.userMessage.id || crypto.randomUUID(),
+            agentId: roomId,
+            senderId: 'user',
+            round: payload.round || 0,
+            role: 'user',
+            type: 'text',
+            content: userContent,
+            metadata: payload.userMessage.metadata || null,
+            status: 'enviada',
+            createdAt: payload.userMessage.createdAt || new Date().toISOString()
+          });
+
+          // Analisa a intenção da mensagem (Determinístico em código)
+          const intent = pipelineRunner.parseRoomIntent(userContent);
+
+          // 1. Comando da Esteira (pausar, retomar, cancelar, retomar falhos)
+          if (intent.type === 'COMMAND') {
+            if (intent.command === 'pausar') {
+              pipelineRunner.pausePipeline();
+              return sendJson(200, { success: true, isCommand: true, command: 'pausar' });
+            }
+            if (intent.command === 'retomar') {
+              pipelineRunner.resumePipeline();
+              return sendJson(200, { success: true, isCommand: true, command: 'retomar' });
+            }
+            if (intent.command === 'cancelar') {
+              pipelineRunner.cancelPipeline();
+              return sendJson(200, { success: true, isCommand: true, command: 'cancelar' });
+            }
+            if (intent.command === 'retomar_falhos') {
+              const retryRes = await pipelineRunner.retryFailedSkus((ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
+              return sendJson(200, { success: true, isCommand: true, command: 'retomar_falhos', retryRes });
+            }
+          }
+
+          // 2. Disparo Determinístico da Esteira (apenas lista de SKUs ou comando /esteira)
+          if (intent.type === 'PIPELINE_TRIGGER') {
+            const startRes = await pipelineRunner.startPipelineRun(
+              intent.skus,
+              payload.options || {},
+              (ag, opts) => startAgent(ag, { ...opts, fromPipeline: true })
+            );
+            return sendJson(200, { success: true, isPipeline: true, ...startRes });
+          }
+
+          // 3. Mensagem Ambígua (texto misturado com SKUs) -> Pergunta ao operador
+          if (intent.type === 'AMBIGUOUS') {
+            const skusList = intent.skus;
+            const skusAttr = (skusList.join(', ')).replace(/"/g, '&quot;');
+            const skusJsonStr = JSON.stringify(skusList).replace(/"/g, '&quot;');
+            const clarifyCard = `
+              <div class="chat-ambiguous-card" style="border-left: 4px solid #F59E0B; background: rgba(245, 158, 11, 0.08); border-radius: 8px; padding: 12px; margin-top: 8px;">
+                <div style="font-size: 0.75rem; font-weight: 700; color: #FBBF24; letter-spacing: 0.05em; margin-bottom: 4px;">
+                  ⚠️ CONFIRMAÇÃO DE INTENÇÃO &bull; SALA DOS AGENTES
+                </div>
+                <div style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 10px; line-height: 1.4;">
+                  Identifiquei <strong>${skusList.length} código(s) de SKU</strong> na sua mensagem (${skusList.map(s => `<code>${s}</code>`).join(', ')}). Deseja iniciar a esteira automática completa para eles ou continuar a discussão entre os agentes?
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button class="btn-action-primary" style="background: #3B82F6; border-color: #2563EB; padding: 6px 14px; font-size: 0.82rem;" onclick="triggerPipelineForSkus(${skusJsonStr})">
+                    🚀 Iniciar Esteira para ${skusAttr}
+                  </button>
+                  <button class="btn-action-secondary" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); padding: 6px 14px; font-size: 0.82rem;" onclick="triggerRoomDiscussionAfterAmbiguous()">
+                    💬 Apenas Discutir na Sala
+                  </button>
+                </div>
+              </div>
+            `;
+            chatRepo.sendMessage(roomId, {
+              id: 'clarify_' + Date.now(),
+              role: 'system',
+              sender_id: 'system',
+              type: 'status',
+              content: `Aguardando sua escolha sobre como proceder com os SKUs identificados:`,
+              metadata: { extraHtml: clarifyCard, ambiguousSkus: skusList },
+              status: 'respondida'
+            });
+            return sendJson(200, { success: true, isAmbiguous: true, skus: skusList });
+          }
+
+          // Se a mensagem for discussão pura, coloca a sala em discussing
+          chatRepo.updateRoomState(roomId, { status: 'discussing' });
+        }
+
+        const result = await roomOrchestrator.runDiscussionStep(roomId, {
+          forceResume: payload.forceResume || false
+        });
+
+        return sendJson(200, { success: true, ...result });
+      } catch (err) {
+        return sendJson(500, { error: err.message });
+      }
+    });
+    return;
+  }
+
+  // --- Rotas da Esteira Integrada (Pipeline) ---
+  
+  // Status da esteira ativa ou último run
+  if (req.method === 'GET' && urlPath === '/api/pipeline/active') {
+    if (!authenticateRequest(req, res)) return;
+    const run = pipelineRunner.getActiveRun();
+    return sendJson(200, { success: true, isRunning: pipelineRunner.isPipelineRunning(), run });
+  }
+
+  // Iniciar esteira diretamente via API
+  if (req.method === 'POST' && urlPath === '/api/pipeline/start') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const skus = Array.isArray(payload.skus) ? payload.skus : (payload.sku ? [payload.sku] : []);
+        const result = await pipelineRunner.startPipelineRun(skus, payload.options || {}, (ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
+        return sendJson(200, result);
+      } catch (e) {
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Comandos de controle da esteira (pausar, retomar, cancelar, retomar_falhos)
+  if (req.method === 'POST' && urlPath === '/api/pipeline/command') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const cmd = (payload.command || '').toLowerCase();
+        if (cmd === 'pausar') {
+          pipelineRunner.pausePipeline();
+          return sendJson(200, { success: true, command: 'pausar' });
+        }
+        if (cmd === 'retomar') {
+          pipelineRunner.resumePipeline();
+          return sendJson(200, { success: true, command: 'retomar' });
+        }
+        if (cmd === 'cancelar') {
+          pipelineRunner.cancelPipeline();
+          return sendJson(200, { success: true, command: 'cancelar' });
+        }
+        if (cmd === 'retomar_falhos') {
+          const resRetry = await pipelineRunner.retryFailedSkus((ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
+          return sendJson(200, { success: true, command: 'retomar_falhos', ...resRetry });
+        }
+        return sendJson(400, { error: `Comando desconhecido: ${cmd}` });
+      } catch (e) {
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Checkpoint de aprovação de publicação (Wall-E)
+  if (req.method === 'POST' && urlPath === '/api/pipeline/approve-publish') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { sku, approved } = payload;
+        if (!sku) return sendJson(400, { error: 'SKU é obrigatório' });
+        const resolved = pipelineRunner.resolvePublishApproval(sku, Boolean(approved));
+        return sendJson(200, { success: true, resolved, sku, approved: Boolean(approved) });
+      } catch (e) {
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Pausar discussão da sala
+  if (req.method === 'POST' && urlPath === '/api/room/pause') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const state = chatRepo.updateRoomState('group_room', { status: 'paused' });
+      return sendJson(200, { success: true, state });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Retomar discussão da sala
+  if (req.method === 'POST' && urlPath === '/api/room/resume') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      chatRepo.updateRoomState('group_room', { status: 'discussing' });
+      const result = await roomOrchestrator.runDiscussionStep('group_room', { forceResume: true });
+      return sendJson(200, { success: true, ...result });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Encerrar discussão da sala (volta para idle e reseta rodada)
+  if (req.method === 'POST' && urlPath === '/api/room/stop') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      chatRepo.saveMessage({
+        id: 'sys_stop_' + Date.now(),
+        agentId: 'group_room',
+        senderId: 'system',
+        round: 0,
+        role: 'system',
+        type: 'status',
+        content: '⏹️ **Discussão encerrada manualmente pelo usuário.** Os agentes aguardam novo chamado.',
+        status: 'enviada'
+      });
+      const state = chatRepo.updateRoomState('group_room', { status: 'idle', currentRound: 0 });
+      return sendJson(200, { success: true, state });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // Executar Ação Aprovada pelo Usuário
+  if (req.method === 'POST' && urlPath === '/api/room/execute-action') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const roomId = payload.roomId || 'group_room';
+        const messageId = payload.messageId;
+        const proposal = payload.proposal;
+
+        if (!messageId || !proposal) {
+          return sendJson(400, { error: 'messageId e proposal são obrigatórios' });
+        }
+
+        const result = await roomOrchestrator.executeApprovedProposal(roomId, messageId, proposal);
+        return sendJson(200, { success: true, ...result });
+      } catch (err) {
+        return sendJson(500, { error: err.message });
+      }
+    });
+    return;
   }
 
   // 6c. API: Abrir Pasta Localmente no Windows Explorer
@@ -1894,9 +2388,9 @@ const server = http.createServer(async (req, res) => {
     return sendJson(200, {
       activeModel: agent2ActiveModel,
       availableModels: [
-        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', desc: 'Mais Rápido & Estável (Recomendado)', tag: 'Google AI' },
+        { id: 'gemini-flash-lite-latest', name: 'Gemini Flash Lite', desc: 'Ultra Rápido & Sem Espera (Recomendado)', tag: 'Google AI' },
+        { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash Lite', desc: 'Rápido & Alta Eficiência', tag: 'Google AI' },
         { id: 'gemini-3.5-flash', name: 'Gemini 3.5 Flash', desc: 'Alta Inteligência & Estabilidade', tag: 'Google AI' },
-        { id: 'gemini-flash-latest', name: 'Gemini Flash Latest', desc: 'Google Flash Recente', tag: 'Google AI' },
         { id: 'groq', name: 'Groq / Qwen 3.8', desc: 'Ultra Rápido (Sem Cota do Gemini)', tag: 'Groq Cloud' }
       ]
     });
@@ -2161,10 +2655,16 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 11. Páginas HTML
-  const isAgentRoute = /^\/agent[0-4](\.html)?$/i.test(urlPath);
-  if (urlPath === '/' || urlPath === '/painel' || urlPath === '/painel.html' || isAgentRoute) {
+  const isAgentRoute = /^\/agent[0-6](\.html)?$/i.test(urlPath);
+  const isChatRoute = /^\/chat(\/[a-zA-Z0-9_-]+)?$/i.test(urlPath);
+  if (urlPath === '/' || urlPath === '/painel' || urlPath === '/painel.html' || isAgentRoute || isChatRoute) {
     if (fs.existsSync(PAINEL_PATH)) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
       fs.createReadStream(PAINEL_PATH).pipe(res);
       return;
     }
@@ -2528,20 +3028,34 @@ process.on('unhandledRejection', (reason) => {
   console.error('⚠️ [server] unhandledRejection interceptado para evitar queda:', reason?.message || reason);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  const currentPort = server.address()?.port || PORT;
+const PRIMARY_PORT = process.env.PORT && process.env.PORT !== '80' ? parseInt(process.env.PORT, 10) : 3000;
+const ALT_PORT = 80;
+
+server.listen(PRIMARY_PORT, '0.0.0.0', () => {
   console.log(`\n=============================================================`);
-  console.log(`🚀 Painel de Automação ativo em: http://localhost:${currentPort}`);
+  console.log(`🚀 Painel de Automação ativo em: http://localhost:${PRIMARY_PORT}`);
+  console.log(`🌐 Painel Principal:             http://localhost:${PRIMARY_PORT}/painel.html`);
   if (!PANEL_TOKEN) {
     console.warn(`⚠️ [AVISO DE SEGURANÇA] PANEL_TOKEN não configurado. Endpoints protegidos funcionarão apenas a partir de localhost.`);
   } else {
     console.log(`🔒 [AUTH] Autenticação por token ativada.`);
   }
   console.log(`🌐 Link Permanente Ngrok:        ${NGROK_URL}`);
-  console.log(`📊 Relatório de Auditoria:       ${NGROK_URL}/relatorio.html`);
-  console.log(`🗺️ Roadmap Estratégico Shopee:   ${NGROK_URL}/roadmap.html`);
-  console.log(`📋 Quadro Kanban Interativo:    ${NGROK_URL}/kanban`);
+  console.log(`📊 Relatório de Auditoria:       http://localhost:${PRIMARY_PORT}/relatorio.html`);
+  console.log(`🗺️ Roadmap Estratégico Shopee:   http://localhost:${PRIMARY_PORT}/roadmap.html`);
+  console.log(`📋 Quadro Kanban Interativo:    http://localhost:${PRIMARY_PORT}/kanban`);
   console.log(`📂 Pasta de Uploads:             ${UPLOADS_DIR}`);
   console.log(`=============================================================\n`);
 });
+
+// Listener redundante na porta 80 (cobre tanto http://localhost quanto http://localhost:3000)
+try {
+  const altServer = http.createServer(server._events.request);
+  altServer.on('error', (e) => {
+    // Silencioso se a porta 80 estiver ocupada
+  });
+  altServer.listen(ALT_PORT, '0.0.0.0', () => {
+    console.log(`✨ Listener redundante ativo em: http://localhost (porta 80)`);
+  });
+} catch (e) {}
 

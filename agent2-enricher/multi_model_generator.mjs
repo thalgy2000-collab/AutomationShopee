@@ -80,12 +80,28 @@ function findLocalPhotos(sku) {
     join(DOWNLOADS_DIR, prefix2, clean.replace(/_FULL$/i, "")),
   ];
 
+  // Busca em subpastas conhecidas (ex: Planilha/, São Bento/, etc.)
+  if (existsSync(DOWNLOADS_DIR)) {
+    try {
+      const entries = readdirSync(DOWNLOADS_DIR, { withFileTypes: true });
+      for (const ent of entries) {
+        if (ent.isDirectory()) {
+          candidates.push(join(DOWNLOADS_DIR, ent.name, clean));
+          candidates.push(join(DOWNLOADS_DIR, ent.name, clean.replace(/BL$/i, "")));
+          candidates.push(join(DOWNLOADS_DIR, ent.name, prefix2, clean));
+        }
+      }
+    } catch (_) {}
+  }
+
   for (const dir of candidates) {
     if (existsSync(dir)) {
-      const files = readdirSync(dir).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
-      if (files.length > 0) {
-        return files.sort().map(f => join(dir, f));
-      }
+      try {
+        const files = readdirSync(dir).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
+        if (files.length > 0) {
+          return files.sort().map(f => join(dir, f));
+        }
+      } catch (_) {}
     }
   }
   return [];

@@ -1,0 +1,100 @@
+{
+  "sku": "CARBONO25",
+  "titulo_shopee": "Faca Artesanal Gaúcha Churrasco Aço Carbono 12 Cabo Híbrido",
+  "titulos_alternativos": [
+    "Faca De Churrasco Artesanal 12 Aço Carbono Cabo Híbrido Bainha",
+    "Faca Gaúcha Para Carne Aço Carbono 12 Polegadas Cutelaria"
+  ],
+  "marca": "Cutelaria D'Ávila",
+  "modelo": "Cabo Híbrido",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca Artesanal Gaúcha Churrasco Aço Carbono 12 Cabo Híbrido\n\nA Faca Artesanal Gaúcha é desenvolvida para quem exige alta performance e precisão no corte. Com lâmina robusta em aço carbono e acabamento impecável, é o utensílio indispensável para churrascos, carneadas e uso no campo.\n\nPor que escolher este produto:\n- Lâmina em aço carbono de alta dureza: fio duradouro e corte extremamente preciso\n- Cabo híbrido com design ergonômico: pegada firme, confortável e visual exclusivo\n- Acompanha bainha resistente: proteção e facilidade no transporte\n- Ideal para diferentes ocasiões: excelente desempenho em churrascos, cozinha e lida campeira\n- Acabamento artesanal de alta qualidade: durabilidade e sofisticação em cada detalhe\n\nIndicado para:\nChurrascos, corte de carnes em geral, carneadas, uso em fazendas, camping e na cozinha.\n\nEspecificações:\n- Marca: Cutelaria D'Ávila\n- Modelo: Cabo Híbrido\n- Material da Lâmina: Aço Carbono\n- Material do Cabo: Madeira e Resina\n- Tipo: Faca Gaúcha Artesanal\n- Acompanha Bainha: Sim\n\nDicas de uso:\nApós o uso, limpe a lâmina com água e seque completamente antes de guardar. Aplique uma leve camada de óleo mineral ou vegetal na lâmina para preservar o aço carbono e evitar oxidação.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "450g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Carbono",
+    "estampa": "Cabo Híbrido",
+    "condicao": "Novo",
+    "comprimento": "12 Polegadas",
+    "dimensoes_do_produto": "5 x 5 x 45 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "6 x 8 x 50 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca artesanal",
+    "faca de churrasco",
+    "faca gaucha",
+    "faca aco carbono",
+    "faca 12 polegadas"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "59/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 439,
+    "preco_com_promocao": null,
+    "preco_atual": 439,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "CARBONO25",
+  "is_parent": false,
+  "cod_sankhya": "53878",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\CARBONO25\\07.jpg"
+  ]
+}

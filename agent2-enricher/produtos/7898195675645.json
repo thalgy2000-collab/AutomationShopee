@@ -1,0 +1,96 @@
+{
+  "sku": "7898195675645",
+  "titulo_shopee": "Canivete Tático Deyu Dobrável Aço Inoxidável Compacto Caça Pesca",
+  "titulos_alternativos": [
+    "Canivete Esportivo Deyu Lâmina Inox Dobrável Pesca Camping",
+    "Canivete de Bolso Deyu Tático Multiuso Pesca e Aventura"
+  ],
+  "marca": "Deyu",
+  "modelo": "Tático Inox",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Canivete Tático Deyu Dobrável Aço Inoxidável Compacto Caça Pesca\n\nO Canivete Tático Deyu é um equipamento indispensável para suas pescarias, acampamentos e aventuras ao ar livre. Projetado com materiais de alta qualidade, oferece corte preciso, ergonomia e durabilidade superior em qualquer situação.\n\nPor que escolher este produto:\n- Lâmina em aço inoxidável de alta resistência: proporciona corte afiado e duradouro com excelente retenção de fio\n- Cabo ergonômico com design texturizado: garante firmeza e segurança durante o manuseio, mesmo com as mãos molhadas\n- Sistema de fechamento seguro: trava eficiente que evita acidentes durante o uso ou transporte\n- Design compacto e leve: fácil de carregar no bolso, na caixa de pesca ou no cinto\n- Acabamento premium: tratamento anticorrosivo ideal para ambientes úmidos e pescaria\n\nIndicado para pescar:\nAtividades de pesca esportiva, corte de linhas, preparo de iscas, camping, trilhas e uso diário em geral.\n\nEspecificações:\n- Marca: Deyu\n- Modelo: Tático Inox\n- Material: Aço Inoxidável\n- Peso: Aprox. 100g\n- Tipo: Canivete dobrável\n- Cor / Variação: Cabo texturizado com lâmina preta e prata\n\nDicas de uso:\nApós o uso em ambientes de água salgada ou doce, limpe a lâmina com água doce e seque bem antes de guardar. Mantenha a lâmina sempre afiada para garantir cortes precisos e seguros.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "100g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Liso / Texturizado",
+    "condicao": "Novo",
+    "comprimento": "15 cm",
+    "dimensoes_do_produto": "2 x 3 x 15 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "3 x 5 x 18 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "canivete tatico",
+    "canivete de pesca",
+    "canivete deyu",
+    "canivete inox",
+    "canivete dobravel"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "64/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 25.9,
+    "preco_com_promocao": null,
+    "preco_atual": 25.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "7898195675645",
+  "is_parent": false,
+  "cod_sankhya": "66636",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\7898195675645\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\7898195675645\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\7898195675645\\03.jpg"
+  ]
+}

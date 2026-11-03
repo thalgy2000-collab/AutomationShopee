@@ -1,0 +1,17 @@
+{
+  "name": "agent5-import-shopee-magis5",
+  "version": "1.0.0",
+  "description": "Agente automatizador para sincronização e importação de anúncios da Shopee para o catálogo da Magis5",
+  "type": "module",
+  "main": "src/runner.mjs",
+  "scripts": {
+    "start": "node src/runner.mjs",
+    "sync": "node src/runner.mjs --sync",
+    "import": "node src/runner.mjs --import",
+    "all": "node src/runner.mjs --all"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "playwright": "^1.47.0"
+  }
+}

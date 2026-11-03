@@ -20,7 +20,7 @@ function parseArgs() {
     const arg = args[i];
     if (arg === "--skus" || arg === "--sku") {
       const raw = args[++i] || "";
-      options.skus = raw.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
+      options.skus = raw.split(/[\s,;]+/).map((s) => s.replace(/;/g, "").trim()).filter(Boolean);
     } else if (arg === "--collection" || arg === "--keyword") {
       options.collection = args[++i];
     } else if (arg === "--filter-full") {

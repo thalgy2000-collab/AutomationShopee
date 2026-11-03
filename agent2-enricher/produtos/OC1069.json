@@ -1,0 +1,109 @@
+{
+  "sku": "OC1069",
+  "titulo_shopee": "Óculos de Sol Polarizado Aviator Shadow BRK Lente Cinza Escuro com Estojo e Flanela",
+  "titulos_alternativos": [
+    "Óculos de Sol BRK Aviator Shadow Polarizado Lente Cinza com Estojo Premium",
+    "Óculos de Sol Masculino BRK Aviator Shadow Lente Cinza Escuro Proteção UV"
+  ],
+  "marca": "BRK",
+  "modelo": "Aviator Shadow",
+  "categoria_sugerida": "Acessórios de Moda > Óculos > Óculos de sol",
+  "descricao": "O Óculos de Sol BRK Aviator Shadow é a escolha perfeita para quem busca estilo e proteção em um só acessório. Com design clássico e moderno, este modelo apresenta lentes polarizadas de alta qualidade que reduzem o brilho e melhoram a nitidez da visão, ideal para dirigir, praticar esportes ou aproveitar o dia a dia ao ar livre.\n\nA armação em metal leve e resistente garante conforto durante o uso prolongado, enquanto a cor cinza escuro das lentes oferece um visual sofisticado e versátil. O produto acompanha um estojo rígido de alta durabilidade e uma flanela de limpeza, garantindo a conservação e a longevidade do seu óculos.\n\nDiferenciais do Produto:\n- Lentes Polarizadas: Reduzem reflexos e melhoram o contraste.\n- Proteção UV: Bloqueia raios UVA e UVB, protegendo a saúde dos seus olhos.\n- Armação Metálica: Leve, resistente e com acabamento premium.\n- Design Aviator: Estilo atemporal que combina com qualquer look.\n- Acompanha Estojo e Flanela: Praticidade e proteção para o seu acessório.\n\nCuidados de Conservação:\n- Limpe as lentes com a flanela fornecida ou um pano de microfibra seco.\n- Evite deixar o óculos em locais de alta temperatura, como o interior de veículos.\n- Guarde sempre no estojo para evitar riscos e danos à armação.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "condicao": "Novo",
+    "material": "Metal e Policarbonato",
+    "quantidade_por_pacote": 1,
+    "quantidade_da_embalagem": 1,
+    "produto_personalizado": "Não",
+    "peso_do_produto": "10g",
+    "duracao_da_garantia": "1 Mês",
+    "estampa": "Pintura Realista",
+    "comprimento": "9 cm",
+    "dimensoes_do_produto": "2 x 2 x 9 cm",
+    "tamanho_do_pacote": "3 x 20 x 30 cm",
+    "tipo_isca": "Meia-Água (Minnow / Twitch)"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "óculos de sol",
+    "brk",
+    "polarizado",
+    "aviator",
+    "lente cinza",
+    "proteção uv",
+    "masculino",
+    "estilo",
+    "acessório"
+  ],
+  "revisao_categoria": false,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 80,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "83/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": false,
+      "score": 5,
+      "maxScore": 25,
+      "reason": "5/25 pts (Intro: ✅, Benefícios: ❌, Indicado: ❌, Especificações: ❌, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "13 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "9 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "8 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "ia_provedor": "Groq / LLaMA",
+  "ia_etiqueta": "🦙 Gerado com LLaMA / Groq",
+  "ia_modelo": "qwen/qwen3.8-27b (Groq)",
+  "ia_data": "2026-10-08T17:42:20.740Z",
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "OC1069",
+  "is_parent": false,
+  "cod_sankhya": "70180",
+  "imagens": [
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1069\\01.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1069\\02.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1069\\03.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1069\\04.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1069\\05.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1069\\06.jpg"
+  ],
+  "is_published": false,
+  "status": "enriched"
+}

@@ -722,14 +722,33 @@ function renderExecutiveReportHtml(data) {
 
   <!-- Funil SKU a SKU do Lote Ativo -->
   <div class="funnel-table-box">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 12px;">
       <h2 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
         <span>🎯</span> Funil de Conversão do Lote Ativo (SKU a SKU)
       </h2>
-      <span style="font-size: 0.8rem; color: var(--text-muted);">Mostrando ${funnel.length} produtos agrupados</span>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="position: relative; display: flex; align-items: center;">
+          <input 
+            type="text" 
+            id="skuSearchInput" 
+            placeholder="🔍 Buscar por SKU ou Título..." 
+            onkeyup="filterFunnelTable()"
+            style="background: #0B0E17; border: 1px solid var(--card-border); color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; width: 260px; outline: none; transition: border-color 0.2s;"
+            onfocus="this.style.borderColor='var(--primary)'"
+            onblur="this.style.borderColor='var(--card-border)'"
+          />
+          <button 
+            type="button" 
+            onclick="document.getElementById('skuSearchInput').value=''; filterFunnelTable();"
+            style="position: absolute; right: 8px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.85rem;"
+            title="Limpar busca"
+          >✕</button>
+        </div>
+        <span id="funnelCountDisplay" style="font-size: 0.8rem; color: var(--text-muted);">Mostrando ${funnel.length} produtos agrupados</span>
+      </div>
     </div>
 
-    <table>
+    <table id="funnelTable">
       <thead>
         <tr>
           <th>Código Pai</th>
@@ -782,6 +801,37 @@ function renderExecutiveReportHtml(data) {
     </div>
   </div>
 
+  <script>
+    function filterFunnelTable() {
+      const input = document.getElementById('skuSearchInput');
+      const filter = (input ? input.value : '').toLowerCase().trim();
+      const table = document.getElementById('funnelTable');
+      if (!table) return;
+      const rows = table.getElementsByTagName('tr');
+      let visibleCount = 0;
+      const totalRows = rows.length - 1; // desconta thead
+
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        const text = row.innerText.toLowerCase();
+        if (!filter || text.includes(filter)) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      }
+
+      const counter = document.getElementById('funnelCountDisplay');
+      if (counter) {
+        if (!filter) {
+          counter.innerText = 'Mostrando ' + visibleCount + ' produtos agrupados';
+        } else {
+          counter.innerText = 'Encontrados ' + visibleCount + ' de ' + totalRows + ' produtos';
+        }
+      }
+    }
+  </script>
 </body>
 </html>`;
 }

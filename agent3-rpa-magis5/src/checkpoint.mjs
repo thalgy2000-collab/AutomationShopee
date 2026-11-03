@@ -132,13 +132,21 @@ export function validateProduct(product) {
 
 /**
  * Lê todos os JSONs de produtos e valida em lote.
+ * Opcionalmente filtra apenas os SKUs permitidos para execução instantânea.
  */
-export async function loadAndValidateAll() {
+export async function loadAndValidateAll(allowedSkus = null) {
   if (!existsSync(PRODUTOS_DIR)) {
     return { total: 0, validos: 0, invalidos: 0, items: [] };
   }
 
-  const files = (await readdir(PRODUTOS_DIR)).filter((f) => f.endsWith(".json"));
+  let files = (await readdir(PRODUTOS_DIR)).filter((f) => f.endsWith(".json"));
+  if (allowedSkus && (allowedSkus.size > 0 || (Array.isArray(allowedSkus) && allowedSkus.length > 0))) {
+    const set = allowedSkus instanceof Set ? allowedSkus : new Set(allowedSkus.map(s => String(s).toUpperCase()));
+    files = files.filter((f) => {
+      const sku = f.replace(".json", "");
+      return set.has(sku) || set.has(sku.toUpperCase());
+    });
+  }
   const results = [];
 
   for (const file of files) {

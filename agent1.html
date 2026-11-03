@@ -3806,6 +3806,14 @@
           </div>
           <span class="shopee-nav-title">04 • Diagnóstico</span>
         </button>
+
+        <!-- Agente 5 -->
+        <button type="button" class="shopee-nav-item shopee-nav-agent" id="sidebar-agent-agent5" onclick="switchAgent('agent5')" title="Agente 5: Importador Shopee Magis5">
+          <div class="shopee-nav-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </div>
+          <span class="shopee-nav-title">05 • Importar Shopee</span>
+        </button>
       </div>
 
       <!-- 3. FERRAMENTAS OPERACIONAIS -->
@@ -4036,6 +4044,26 @@
           </button>
         </div>
       </div>
+
+      <svg class="agent-sep-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+
+      <!-- Agente 5 -->
+      <div class="agent-tab" id="tab-agent5" onclick="switchAgent('agent5')">
+        <div class="agent-tab-main">
+          <span class="agent-num-badge">05</span>
+          <div class="agent-tab-info">
+            <div class="agent-tab-title">Agente 5</div>
+            <div class="agent-tab-role">Importar Shopee Magis5</div>
+          </div>
+        </div>
+        <div class="agent-tab-actions">
+          <span class="agent-tab-status" id="tab-status-agent5">Pronto</span>
+          <button class="tab-quick-play" onclick="event.stopPropagation(); triggerAgentQuick('agent5')"
+            title="Importar anúncios da Shopee para o catálogo Magis5">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -4065,10 +4093,10 @@
       <span class="model-bar-label">ENGINE IA:</span>
     </div>
     <div class="model-options-track">
-      <button class="model-btn active" id="btn-model-gemini-2-5-flash" onclick="selectAiModel('gemini-2.5-flash')"
-        title="Gemini 2.5 Flash: Mais rápido, estável e com alta cota">
-        <span class="m-title">Gemini 2.5 Flash</span>
-        <span class="m-badge" id="badge-model-gemini-2-5-flash">PADRÃO</span>
+      <button class="model-btn active" id="btn-model-gemini-flash-lite-latest" onclick="selectAiModel('gemini-flash-lite-latest')"
+        title="Gemini Flash Lite: Mais rápido, estável e com alta cota">
+        <span class="m-title">Gemini Flash Lite</span>
+        <span class="m-badge" id="badge-model-gemini-flash-lite-latest">PADRÃO</span>
       </button>
 
       <button class="model-btn" id="btn-model-gemini-3-5-flash" onclick="selectAiModel('gemini-3.5-flash')"
@@ -4087,6 +4115,13 @@
         title="Gemini Flash Latest: Versão mais nova do Google">
         <span class="m-title">Flash Latest</span>
         <span class="m-badge" id="badge-model-gemini-flash-latest" style="display:none;">ATIVO</span>
+      </button>
+
+      <button class="model-btn" id="btn-toggle-force-overwrite" onclick="toggleForceOverwrite()"
+        title="Quando ativado, o Agente 2 regrava e sobrescreve mesmo produtos que já foram enriquecidos anteriormente"
+        style="border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08);">
+        <span class="m-title" id="force-overwrite-title" style="color: #F87171; font-weight: 700;">⚡ Sobrescrever: OFF</span>
+        <span class="m-badge" id="badge-force-overwrite" style="display:none; background: #EF4444; color: #fff;">ATIVO</span>
       </button>
 
       <button class="model-btn btn-quota-reset" onclick="resetAiQuotas()"
@@ -4150,11 +4185,11 @@
         <div class="live-model-row" id="live-model-row" style="display: none;">
           <div class="live-model-left">
             <span>MODELO IA:</span>
-            <span class="live-model-val" id="live-model-val">gemini-2.5-flash</span>
+            <span class="live-model-val" id="live-model-val">gemini-flash-lite-latest</span>
           </div>
           <div class="live-model-switches">
-            <button class="btn-swap-pill" onclick="selectAiModel('gemini-2.5-flash')"
-              title="Mudar imediatamente para Gemini 2.5 Flash">2.5 Flash</button>
+            <button class="btn-swap-pill" onclick="selectAiModel('gemini-flash-lite-latest')"
+              title="Mudar imediatamente para Gemini Flash Lite">2.5 Flash</button>
             <button class="btn-swap-pill" onclick="selectAiModel('gemini-2.5-pro')"
               title="Mudar imediatamente para Gemini 2.5 Pro">2.5 Pro</button>
             <button class="btn-swap-pill" onclick="selectAiModel('groq')"
@@ -4219,6 +4254,7 @@
     <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent2" style="display: none;"></div>
     <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent3" style="display: none;"></div>
     <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent4" style="display: none;"></div>
+    <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent5" style="display: none;"></div>
 
     <!-- Bottom Dock -->
     <div class="chat-dock">
@@ -4231,6 +4267,12 @@
       <div class="input-box-wrapper">
         <input type="file" id="file-upload-input" style="display:none;" accept=".xlsx,.xls,.csv"
           onchange="handleFileChosen(this)">
+        <button type="button" id="btn-dock-overwrite" onclick="toggleForceOverwrite()"
+          title="Ativar ou desativar modo sobrescrever para forçar reprocessamento de produtos já existentes"
+          style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #FCA5A5; padding: 0 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; height: 38px; white-space: nowrap; margin-right: 4px; transition: all 0.2s;">
+          <span style="font-size: 0.95rem;">⚡</span>
+          <span id="dock-overwrite-label">Sobrescrever: OFF</span>
+        </button>
         <button class="btn-attach" title="Anexar Planilha (.xlsx, .xls, .csv)"
           onclick="document.getElementById('file-upload-input').click()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -4435,6 +4477,67 @@
     // ─────────────────────────────────────────────────────────────────────────
     // Configurações & Estado Global do Chat
     // ─────────────────────────────────────────────────────────────────────────
+    let isForceOverwriteEnabled = false;
+
+    function toggleForceOverwrite() {
+      isForceOverwriteEnabled = !isForceOverwriteEnabled;
+      
+      // Atualiza botão da barra de modelos (se visível)
+      const btnModel = document.getElementById('btn-toggle-force-overwrite');
+      const titleModel = document.getElementById('force-overwrite-title');
+      const badgeModel = document.getElementById('badge-force-overwrite');
+      
+      // Atualiza botão fixo do rodapé (sempre visível ao lado do clipe)
+      const btnDock = document.getElementById('btn-dock-overwrite');
+      const labelDock = document.getElementById('dock-overwrite-label');
+
+      if (isForceOverwriteEnabled) {
+        if (btnModel) {
+          btnModel.style.borderColor = '#EF4444';
+          btnModel.style.background = 'rgba(239, 68, 68, 0.22)';
+        }
+        if (titleModel) {
+          titleModel.textContent = '⚡ Sobrescrever: ATIVADO';
+          titleModel.style.color = '#FCA5A5';
+        }
+        if (badgeModel) badgeModel.style.display = 'inline-block';
+
+        if (btnDock) {
+          btnDock.style.background = '#EF4444';
+          btnDock.style.borderColor = '#DC2626';
+          btnDock.style.color = '#FFFFFF';
+          btnDock.style.boxShadow = '0 0 14px rgba(239, 68, 68, 0.5)';
+        }
+        if (labelDock) {
+          labelDock.textContent = '⚡ Sobrescrever: LIGADO';
+        }
+
+        showToast('⚡ Modo Sobrescrever LIGADO: A IA regrava e substitui todos os produtos!');
+      } else {
+        if (btnModel) {
+          btnModel.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+          btnModel.style.background = 'rgba(239, 68, 68, 0.08)';
+        }
+        if (titleModel) {
+          titleModel.textContent = '⚡ Sobrescrever: OFF';
+          titleModel.style.color = '#F87171';
+        }
+        if (badgeModel) badgeModel.style.display = 'none';
+
+        if (btnDock) {
+          btnDock.style.background = 'rgba(239, 68, 68, 0.14)';
+          btnDock.style.borderColor = 'rgba(239, 68, 68, 0.45)';
+          btnDock.style.color = '#FCA5A5';
+          btnDock.style.boxShadow = 'none';
+        }
+        if (labelDock) {
+          labelDock.textContent = 'Sobrescrever: OFF';
+        }
+
+        showToast('Modo Sobrescrever desligado.');
+      }
+    }
+
     let currentAgent = 'agent0'; // Agente 0 é o padrão inicial!
     let isAgentRunning = false;
     let isStartingAgent = false;
@@ -4621,6 +4724,67 @@
     }
 
     const AGENT_CONFIGS = {
+      agent5: {
+        name: 'Agente 5 - Importador Shopee Magis5',
+        avatarClass: 'avatar-agent3',
+        icon: '05',
+        role: 'Sincronização & Importação de Anúncios',
+        placeholder: 'Cole o ID do anúncio (ex: 48220345992), digite um SKU ou use os botões...',
+        welcome: "Olá! Sou o **Agente 5 (Importador Shopee Magis5)**.\n\nMinha função é automatizar a aba **'Importar anúncio'** na Magis5, baixando anúncios específicos por ID da Shopee, buscando IDs pelo último produto do Agente 3, ou sincronizando em lote!\n\n📦 **Ações rápidas disponíveis em 1 clique:**",
+        welcomeExtraHtml: `
+          <div class="agent-msg-actions-card">
+            <!-- 1. Importação Específica por ID ou SKU -->
+            <div class="agent-msg-section-box">
+              <div class="agent-msg-section-header">
+                <span>1. BAIXAR ANÚNCIO ESPECÍFICO (SHOPEE FILIAL):</span>
+              </div>
+              <div class="agent-msg-btn-group">
+                <button class="agent-msg-btn btn-accent" onclick="executeChipAction('runAgent5ImportLastAgent3')" title="Consulta o último SKU cadastrado pelo Agente 3 na Magis5, descobre o ID na Shopee e baixa o anúncio">
+                  <span>⚡ Último Produto do Agente 3</span>
+                </button>
+                <button class="agent-msg-btn" onclick="executeChipAction('runAgent5ImportSpecificId')" title="Inserir o ID numérico da Shopee diretamente (ex: 48220345992)">
+                  <span>🎯 Baixar por ID Shopee...</span>
+                </button>
+                <button class="agent-msg-btn btn-ghost" onclick="executeChipAction('runAgent5PromptSku')" title="Digitar SKU (ex: C02237_FULL) para buscar ID na Shopee e baixar">
+                  <span>🔍 Buscar por SKU...</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Importação e Sincronização em Lote -->
+            <div class="agent-msg-section-box" style="margin-top: 10px;">
+              <div class="agent-msg-section-header">
+                <span>2. IMPORTAÇÃO EM LOTE DA SHOPEE:</span>
+              </div>
+              <div class="agent-msg-btn-group">
+                <button class="agent-msg-btn" onclick="executeChipAction('runAgent5ImportFilial')" title="Importa todos os anúncios pendentes da BRK FILIAL para a Magis5">
+                  <span>📥 Importar Fila (Filial)</span>
+                </button>
+                <button class="agent-msg-btn" onclick="executeChipAction('runAgent5SyncFilial')" title="Dispara 'Baixar anúncios para importação' na Shopee BRK FILIAL">
+                  <span>🔄 Sincronizar Shopee (Filial)</span>
+                </button>
+                <button class="agent-msg-btn btn-ghost" onclick="executeChipAction('runAgent5DryRunFilial')" title="Simulação segura sem salvar em produção">
+                  <span>🛡️ Simular (Dry-Run)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `,
+        heroAction: {
+          badge: 'AÇÃO RÁPIDA 1-CLIQUE',
+          title: 'Importar Último Produto do Agente 3',
+          desc: 'Localiza o último SKU publicado pelo Agente 3 na Magis5, busca o ID do anúncio na Shopee e baixa automaticamente.',
+          btnText: 'IMPORTAR ÚLTIMO PRODUTO',
+          execute: () => executeChipAction('runAgent5ImportLastAgent3')
+        },
+        chips: [
+          { label: '⚡ Último do Agente 3', action: 'runAgent5ImportLastAgent3' },
+          { label: '🎯 Baixar por ID Shopee...', action: 'runAgent5ImportSpecificId' },
+          { label: '🔍 Buscar por SKU...', action: 'runAgent5PromptSku' },
+          { label: '📥 Importar Fila (Filial)', action: 'runAgent5ImportFilial' },
+          { label: '🔄 Sincronizar Loja (Filial)', action: 'runAgent5SyncFilial' }
+        ]
+      },
       agent0: {
         name: 'Agente 0 — Sankhya Scout',
         avatarClass: 'avatar-agent0',
@@ -4751,8 +4915,9 @@
           { label: 'Digitar SKU Manual', action: 'promptManualSku' },
           { label: 'Motors (BA0112)', action: 'enrichMotorsExample' },
           { label: 'Agro (C02820)', action: 'enrichAgroExample' },
-          { label: 'Gemini 2.5 Flash', action: 'useGemini25Flash' },
+          { label: 'Gemini Flash Lite', action: 'useGemini25Flash' },
           { label: 'Groq / Qwen', action: 'useGroq' },
+          { label: '⚡ Forçar Reenriquecer Lote (Sobrescrever)', action: 'runAgent2ForceAll' },
           { label: 'Resetar Limites de IA', action: 'resetAiQuotas' }
         ]
       },
@@ -5155,7 +5320,7 @@
       }
 
       // 2. Alterna os feeds de chat: exibe apenas o do agente selecionado
-      const allAgents = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4'];
+      const allAgents = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4', 'agent5'];
       allAgents.forEach(id => {
         const feed = document.getElementById(`chat-feed-${id}`);
         if (feed) {
@@ -5259,7 +5424,7 @@
     // ─────────────────────────────────────────────────────────────────────────
     // Seletor Rápido de Modelos de IA (Agente 2)
     // ─────────────────────────────────────────────────────────────────────────
-    let selectedAiModel = 'gemini-2.5-flash';
+    let selectedAiModel = 'gemini-flash-lite-latest';
 
     async function selectAiModel(modelId, announce = true) {
       selectedAiModel = modelId;
@@ -5270,7 +5435,7 @@
       if (activeBtn) activeBtn.classList.add('active');
 
       // Atualiza badges
-      ['gemini-2-5-flash', 'gemini-3-5-flash', 'gemini-flash-latest'].forEach(id => {
+      ['gemini-flash-lite-latest', 'gemini-3-5-flash', 'gemini-flash-latest'].forEach(id => {
         const badge = document.getElementById(`badge-model-${id}`);
         if (badge) badge.style.display = (id === modelId.replace(/\./g, '-')) ? 'inline-block' : 'none';
       });
@@ -5283,7 +5448,7 @@
       const heroDesc = document.getElementById('hero-action-desc');
       if (heroDesc && currentAgent === 'agent2') {
         const modelNames = {
-          'gemini-2.5-flash': 'Gemini 2.5 Flash (Rápido & Estável)',
+          'gemini-flash-lite-latest': 'Gemini Flash Lite (Rápido & Estável)',
           'gemini-3.5-flash': 'Gemini 3.5 Flash (Nova Versão Google)',
           'groq': 'Groq / Qwen 3.8 (Ultra Rápido sem Cota do Gemini)',
           'gemini-flash-latest': 'Gemini Flash Latest (Estável)'
@@ -5704,6 +5869,39 @@
         executeChipAction('runAgent3Publish10');
       } else if (currentAgent === 'agent4') {
         executeChipAction('runPipelineReport');
+      } else if (currentAgent === 'agent5') {
+        const raw = val.trim();
+        // A. Detecção de ID numérico direto (ex: 48220345992 ou "baixar 48220345992")
+        const idMatch = raw.match(/\b(\d{10,13})\b/) || raw.match(/^(?:baixar|importar|id)\s*[:=]?\s*(\d+)/i);
+        if (idMatch) {
+          const adId = idMatch[1];
+          appendBotMessage('agent5', `🎯 Identifiquei o ID do anúncio: **${adId}**!\nAbrindo modal 'Baixar anúncio específico' na Shopee - BRK FILIAL e importando...`);
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', single: adId } });
+          return;
+        }
+
+        // B. Detecção de busca por último produto do Agente 3
+        if (/(?:[uú]ltimo|agente\s*3|last|recente)/i.test(raw)) {
+          appendBotMessage('agent5', '⚡ Buscando o último SKU cadastrado pelo Agente 3 para consultar o ID na Shopee...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', lastAgent3: true } });
+          return;
+        }
+
+        // C. Detecção de busca por SKU (ex: C02237_FULL ou "sku C02237")
+        const skuMatch = raw.match(/^(?:buscar|pesquisar|sku|consultar)?\s*([A-Za-z0-9_-]{4,25})/i);
+        if (skuMatch && !/^(?:sim|nao|não|ok|todos|sync|tudo)$/i.test(raw)) {
+          const skuCode = skuMatch[1].toUpperCase();
+          appendBotMessage('agent5', `🔍 Consultando o SKU **${skuCode}** na Shopee para localizar o ID do anúncio...`);
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', sku: skuCode } });
+          return;
+        }
+
+        // D. Sincronização ou importação em lote
+        if (/(?:sync|sincronizar|baixar tudo|atualizar)/i.test(raw)) {
+          executeChipAction('runAgent5SyncFilial');
+        } else {
+          executeChipAction('runAgent5ImportFilial');
+        }
       }
     }
 
@@ -5932,6 +6130,10 @@
         wasRecentlyCompleted = false;
         updateLiveCardVisibility();
 
+        if (payload.agent === 'agent2' && isForceOverwriteEnabled) {
+          if (!payload.options) payload.options = {};
+          payload.options.force = true;
+        }
         const res = await fetch('/api/agents/start', {
           method: 'POST',
           headers: getPanelAuthHeaders(),
@@ -5985,6 +6187,67 @@
     // ─────────────────────────────────────────────────────────────────────────
     function executeChipAction(action) {
       switch (action) {
+        case 'runAgent5ImportSpecificId': {
+          const idPrompt = prompt('Digite o ID do anúncio da Shopee (ex: 48220345992):');
+          if (idPrompt && idPrompt.trim()) {
+            const cleanId = idPrompt.trim().replace(/[^0-9]/g, '');
+            if (cleanId) {
+              appendUserMessage(`Baixar anúncio específico da Shopee ID: ${cleanId}`);
+              appendBotMessage('agent5', `🎯 Iniciando download e importação do anúncio **ID ${cleanId}** na Shopee - BRK FILIAL...`);
+              sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', single: cleanId } });
+            } else {
+              showToast('ID de anúncio inválido', true);
+            }
+          }
+          break;
+        }
+
+        case 'runAgent5ImportLastAgent3':
+          appendUserMessage('Importar anúncio do último SKU publicado pelo Agente 3');
+          appendBotMessage('agent5', '⚡ Localizando o último produto do Agente 3, consultando o ID na Shopee e baixando na Magis5...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', lastAgent3: true } });
+          break;
+
+        case 'runAgent5PromptSku': {
+          const skuPrompt = prompt('Digite o SKU para buscar na Shopee (ex: C02237_FULL):');
+          if (skuPrompt && skuPrompt.trim()) {
+            const cleanSku = skuPrompt.trim().toUpperCase();
+            appendUserMessage(`Buscar anúncio na Shopee para o SKU: ${cleanSku}`);
+            appendBotMessage('agent5', `🔍 Consultando produto **${cleanSku}** na Shopee para obter o ID e importar na Magis5...`);
+            sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', sku: cleanSku } });
+          }
+          break;
+        }
+
+        case 'runAgent5ImportFilial':
+          appendUserMessage('Importar anúncios da Shopee - BRK FILIAL na Magis5');
+          appendBotMessage('agent5', 'Iniciando importação de anúncios da **Shopee - BRK FILIAL**...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', import: true } });
+          break;
+
+        case 'runAgent5SyncFilial':
+          appendUserMessage('Sincronizar novos anúncios da Shopee - BRK FILIAL');
+          appendBotMessage('agent5', 'Disparando sincronização com a Shopee para baixar novos anúncios...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', sync: true } });
+          break;
+
+        case 'runAgent5DryRunFilial':
+          appendUserMessage('Simular importação da Shopee - BRK FILIAL (Dry-Run)');
+          appendBotMessage('agent5', 'Executando simulação segura de importação sem efetivar...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'filial', import: true, dryRun: true } });
+          break;
+
+        case 'runAgent5ImportAgro':
+          appendUserMessage('Importar anúncios da Shopee - BRK AGRO na Magis5');
+          appendBotMessage('agent5', 'Iniciando importação de anúncios da **Shopee - BRK AGRO**...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'agro', import: true } });
+          break;
+
+        case 'runAgent5SyncAgro':
+          appendUserMessage('Sincronizar novos anúncios da Shopee - BRK AGRO');
+          appendBotMessage('agent5', 'Disparando sincronização da Shopee BRK AGRO...');
+          sendAgentStartRequest({ agent: 'agent5', options: { channel: 'agro', sync: true } });
+          break;
         case 'runRecentSkus':
           appendUserMessage('Gerar planilha com os 6 SKUs padrão do Sankhya');
           startAgent0(DEFAULT_SKUS);
@@ -6115,7 +6378,7 @@
 
         case 'runAgent2Fast':
         case 'useGemini25Flash':
-          selectAiModel('gemini-2.5-flash');
+          selectAiModel('gemini-flash-lite-latest');
           break;
 
         case 'runAgent2Pro':
@@ -6689,8 +6952,11 @@
           resultHtml
         );
 
-        if (autoPublish) {
-          publishEstrutura1Now(prod.sku);
+        if (autoPublish || isContinuousPipelineEnabled) {
+          appendBotMessage('agent2', '🔄 *Esteira Contínua Ativada:* Avançando automaticamente para o **Agente 3 (Magis5 RPA)** em 3 segundos...');
+          setTimeout(() => {
+            publishEstrutura1Now(prod.sku);
+          }, 3000);
         }
 
       } catch (err) {
@@ -6928,7 +7194,7 @@
             const isAg2 = owner === 'agent2' || (telemetry && telemetry.currentAgent === 'agent2');
             liveModelRow.style.display = isAg2 ? 'flex' : 'none';
             if (liveModelVal) {
-              liveModelVal.textContent = (telemetry && telemetry.currentModel) || selectedAiModel || 'gemini-2.5-flash';
+              liveModelVal.textContent = (telemetry && telemetry.currentModel) || selectedAiModel || 'gemini-flash-lite-latest';
             }
           }
 
@@ -7803,6 +8069,13 @@
           </div>
         `;
         appendBotMessage('agent2', 'Enriquecimento finalizado com sucesso:', cardHtml);
+      }
+
+      if (isContinuousPipelineEnabled && enriquecidos > 0) {
+        appendBotMessage('agent2', `🔄 *Esteira Contínua Ativada:* Avançando automaticamente para o **Agente 3 (Magis5 RPA)** com ${enriquecidos} produto(s) em 3 segundos...`);
+        setTimeout(() => {
+          goToNextAgent('agent3', 'runAgent3Auto');
+        }, 3000);
       }
     }
 

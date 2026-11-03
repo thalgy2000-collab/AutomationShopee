@@ -85,23 +85,40 @@ async function main() {
   if (limit) console.log(`  Limite:       ${limit} produtos`);
   console.log("═══════════════════════════════════════════════════════════\n");
 
-  // 1. Executar Checkpoint de Pré-Voo
-  console.log("🔍 Carregando produtos e executando checkpoint de pré-voo...");
-  const checkpoint = await loadAndValidateAll();
-
-  if (checkpoint.total === 0) {
-    console.error("❌ Nenhum produto encontrado em: " + PRODUTOS_DIR);
-    process.exit(1);
-  }
-
   // Carrega status da planilha de lote
   const activeCsvPath = inputFile ? resolve(inputFile) : CSV_PATH;
   let csvRecords = [];
   const csvMap = {};
+  const allowedSkus = new Set();
+  if (targetSku) {
+    allowedSkus.add(targetSku);
+    allowedSkus.add(targetSku.toUpperCase());
+  }
   if (existsSync(activeCsvPath)) {
     const csvContent = await readFile(activeCsvPath, "utf-8");
     csvRecords = parse(csvContent, { columns: true, skip_empty_lines: true, trim: true, bom: true });
-    csvRecords.forEach((r) => { csvMap[r.sku] = r; });
+    csvRecords.forEach((r) => {
+      csvMap[r.sku] = r;
+      if (r.sku) {
+        const raw = String(r.sku).trim();
+        allowedSkus.add(raw);
+        allowedSkus.add(raw.toUpperCase());
+        const parent = extractParentSku(raw, r.titulo_bruto || "");
+        if (parent) {
+          allowedSkus.add(parent);
+          allowedSkus.add(parent.toUpperCase());
+        }
+      }
+    });
+  }
+
+  // 1. Executar Checkpoint de Pré-Voo (apenas para os produtos do lote ou alvo)
+  console.log("🔍 Carregando produtos e executando checkpoint de pré-voo...");
+  const checkpoint = await loadAndValidateAll(allowedSkus.size > 0 ? allowedSkus : null);
+
+  if (checkpoint.total === 0) {
+    console.error("❌ Nenhum produto encontrado em: " + PRODUTOS_DIR);
+    process.exit(1);
   }
 
   // Filtrar apenas produtos válidos
@@ -146,16 +163,19 @@ async function main() {
 
   for (const item of candidates) {
     const csvRow = csvMap[item.sku] || {};
-    const isPublished = inputFile
-      ? (csvRow.status === "publicado" || csvRow.cor === COLOR_PUBLISHED || csvRow.cor === "#47D359")
-      : (
-          item.product.is_published === true ||
-          item.product.status === "publicado" ||
-          csvRow.status === "publicado" ||
-          csvRow.status === "concluido" ||
-          csvRow.cor === COLOR_PUBLISHED ||
-          csvRow.cor === "#47D359"
-        );
+    const hasPublishedVariation = csvRecords.some(r => {
+      const p = extractParentSku(r.sku, r.titulo_bruto || "");
+      return p === item.sku && (r.status === "publicado" || r.cor === COLOR_PUBLISHED || r.cor === "#47D359");
+    });
+    const isPublished = (
+      item.product.is_published === true ||
+      item.product.status === "publicado" ||
+      csvRow.status === "publicado" ||
+      csvRow.status === "concluido" ||
+      csvRow.cor === COLOR_PUBLISHED ||
+      csvRow.cor === "#47D359" ||
+      hasPublishedVariation
+    );
 
     if (isPublished && !force && !targetSku) {
       jaPublicadosCount++;
@@ -237,7 +257,9 @@ async function main() {
         }
         results.sucesso.push(res);
 
-        // Se foi publicação real, atualiza na planilha com a cor #83E28E e status 'publicado'
+        // Se foi salvamento real na Magis5, atualiza na planilha com a cor #83E28E e status 'publicado' (salvo no Magis5)
+        // REGRA ESTRITA: NUNCA acionar publicação para o marketplace Shopee!
+        // O produto DEVE permanecer sempre como RASCUNHO local no Magis5 ('Não publicado') para revisão manual.
         if (!effectiveDryRun) {
           let updatedCount = 0;
           for (const r of csvRecords) {
@@ -252,6 +274,9 @@ async function main() {
             await writeFile(activeCsvPath, stringify(csvRecords, { header: true }), "utf-8");
             console.log(`📝 Status atualizado no lote: ${updatedCount} linha(s) do SKU ${item.sku} marcadas como 'publicado' (Cor ${COLOR_PUBLISHED}).`);
           }
+          item.product.is_published = true;
+          item.product.status = "publicado";
+          await writeFile(join(PRODUTOS_DIR, `${item.sku}.json`), JSON.stringify(item.product, null, 2), "utf-8").catch(() => {});
 
           // Notifica servidor local de dashboard se estiver ativo
           try {

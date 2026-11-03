@@ -1,0 +1,78 @@
+{
+  "sku": "C02416_FULL",
+  "cod_sankhya": 80923,
+  "titulo_shopee": "Camisa Agro BRK Bandeira Brasil Lateral Uv50+",
+  "marca": "BRK",
+  "modelo": "Bandeira Brasil Lateral com Proteção Solar",
+  "descricao": ".uv, .antiodor, .xtechpro { border: 1px solid #eaeaea; border-radius: 10px; padding: 8px; background: #fafafa; } Camisa BRK XTech Pro® UV50+ As Camisas de Pesca BRK são a combinação perfeita de qualidade, estilo e alta performance para quem ama atividades ao ar livre. Produzidas com o exclusivo tecido XTech Pro® , oferecem conforto, proteção solar UV50+ e tecnologia pensada para o pescador esportivo. Leves, confortáveis e de secagem rápida, são ideais para pescarias, passeios de barco e aventuras outdoor , mantendo o corpo protegido e com sensação de frescor durante todo o dia. Proteção UV50+ auxilia no bloqueio de até 98% da radiação solar. Tecnologia Antiodor ajuda a reduzir odores, mantendo sensação de frescor por mais tempo. Tecido XTech Pro® leve, confortável e de alta performance para uso outdoor. Benefícios da Camisa de Pesca BRK Proteção Solar UV50+ para pescarias em dias ensolarados. Tecido XTech Pro® com toque macio, leve e confortável. Tecnologia Antiodor que ajuda a reduzir odores durante o uso prolongado. Modelagem pensada para mobilidade e conforto nas atividades ao ar livre. Estampas exclusivas BRK com visual moderno e estiloso. Garantia de 1 ano e troca fácil e descomplicada . Especificações Tecido exclusivo XTech Pro® de alta performance. Proteção Solar UV50+ para atividades sob o sol. Tecnologia Antiodor para maior conforto em longos períodos de uso. Tecido leve, de secagem rápida e fácil manutenção. Estampas exclusivas BRK com cores vivas e alta definição. Ideal para pescarias e aventuras outdoor . Cuidados e Lavagem Lavar em água fria utilizando detergente ou sabão neutro. Secar naturalmente, à sombra. Evitar usar máquina de secar ou lavagem a seco. Não passar com ferro elétrico diretamente sobre o tecido. Ideal para pescarias e aventuras ao ar livre , a Camisa de Pesca BRK é a escolha certa para quem valoriza conforto, tecnologia e estilo em um só produto. Nossas estampas são protegidas pela Lei de Direitos Autorais (Lei 9.610/98). A reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!",
+  "categoria_sugerida": "Roupas Masculinas > Blusas > Camisas",
+  "preco": {
+    "preco_sem_promocao": 169.9,
+    "preco_com_promocao": null,
+    "preco_atual": 169.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "atributos": {
+    "marca": "BRK",
+    "genero": "Masculino",
+    "manga": "Manga Longa",
+    "protecao_solar": "Sim, UV50+"
+  },
+  "imagens": [
+    "agent1-scraper\\downloads\\C02416_FULL\\foto_01.jpg",
+    "agent1-scraper\\downloads\\C02416_FULL\\foto_02.jpg",
+    "agent1-scraper\\downloads\\C02416_FULL\\foto_03.jpg",
+    "agent1-scraper\\downloads\\C02416_FULL\\foto_04.jpg"
+  ],
+  "variacoes": [
+    {
+      "sku": "C02416G_FULL",
+      "cod_sankhya": 80923,
+      "tamanho": "G",
+      "estoque": 2,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02416GG_FULL",
+      "cod_sankhya": 80924,
+      "tamanho": "GG",
+      "estoque": 8,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02416G1_FULL",
+      "cod_sankhya": 80925,
+      "tamanho": "G1",
+      "estoque": 4,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02416G2_FULL",
+      "cod_sankhya": 80926,
+      "tamanho": "G2",
+      "estoque": 4,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02416M_FULL",
+      "cod_sankhya": 80922,
+      "tamanho": "M",
+      "estoque": 7,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02416P_FULL",
+      "cod_sankhya": 80921,
+      "tamanho": "P",
+      "estoque": 4,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    }
+  ]
+}

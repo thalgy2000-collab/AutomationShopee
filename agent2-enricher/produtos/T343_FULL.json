@@ -1,0 +1,44 @@
+{
+  "sku": "T343_FULL",
+  "cod_sankhya": 57260,
+  "titulo_shopee": "Bandana Tubeneck Lisas BRK Uv50+ Varias Estampas - Cor:rosa",
+  "marca": "BRK",
+  "modelo": "Varias Estampas - Cor:rosa",
+  "descricao": "Bandana Tubeneck Brk\n\nUma inovação da BRK no quesito vestuário! O tubeneck BRK, foi desenvolvido para ser usado em esportes de aventura (Outdoor Sports) e também para pescadores esportivos, protegendo-os dos raios UV na região da cabeça e pescoço.\n\nConfeccionado em poliéster com elastano, tecido muito leve, frio e extremamente respirável, proporcionando a você mais conforto e proteção, não incomodando durante longas jornadas de exposição ao sol. \n\nEspecificações do produto:\n\n- Tecido liga light: 92% poliéster e 8% elastano;\n- Leve, frio e respirável;\n- Conforto em longas jornadas de exposição ao sol;\n- Extrema qualidade;\n- Estampas exclusivas; CUIDADOS COM SEU TUBENECK BRK:\n- Lavar em água fria;\n- Não alvejar;\n- Secagem em baixa temperatura;\n- Não passar ferro elétrico;\n- Não limpar a seco.",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "preco": {
+    "preco_sem_promocao": 34.9,
+    "preco_com_promocao": null,
+    "preco_atual": 34.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "atributos": {
+    "marca": "BRK",
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster com Proteção UV50+",
+    "estilo_de_chapeu": "Bandana",
+    "quantidade_da_embalagem": 1,
+    "quantidade_por_pacote": 1,
+    "condicao": "Novo"
+  },
+  "imagens": [
+    "agent1-scraper\\downloads\\T343_FULL\\foto_01.jpg",
+    "agent1-scraper\\downloads\\T343_FULL\\foto_02.jpg",
+    "agent1-scraper\\downloads\\T343_FULL\\foto_03.jpg",
+    "agent1-scraper\\downloads\\T343_FULL\\foto_04.jpg",
+    "agent1-scraper\\downloads\\T343_FULL\\foto_05.jpg",
+    "agent1-scraper\\downloads\\T343_FULL\\foto_06.jpg"
+  ],
+  "variacoes": [
+    {
+      "sku": "T343_FULL",
+      "cod_sankhya": 57260,
+      "tamanho": "ÚNICO",
+      "estoque": 84,
+      "preco": 34.9,
+      "preco_sem_promocao": 34.9
+    }
+  ]
+}

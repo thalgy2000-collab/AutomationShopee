@@ -9,10 +9,12 @@
  *   node report.mjs --open             # gera e abre no browser
  */
 
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { readFile, writeFile, readdir, stat, mkdir } from "node:fs/promises";
+import crypto from "node:crypto";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "csv-parse/sync";
+import sharp from "sharp";
 import { calculateSeoAudit } from "./schemas.mjs";
 import { extractParentSku, extractBaseTitle } from "./grouping.mjs";
 import { fetchAndCacheShopifyPrices, getProductPrices } from "./shopify_prices.mjs";
@@ -43,11 +45,50 @@ async function loadSankhyaMap() {
 /**
  * Converte uma imagem para base64 data URI para embedding no HTML.
  */
+const THUMB_CACHE_DIR = resolve(__dirname, ".thumb_cache");
+const inMemoryThumbCache = new Map();
+
+/**
+ * Converte uma imagem para base64 data URI para embedding no HTML (com cache em disco/memória).
+ */
 async function imageToDataUri(filePath) {
   try {
-    const buffer = await readFile(filePath);
-    return `data:image/jpeg;base64,${buffer.toString("base64")}`;
+    const fileStat = await stat(filePath).catch(() => null);
+    if (!fileStat) return null;
+
+    const cacheKey = crypto.createHash("md5").update(`${filePath}:${fileStat.mtimeMs}:${fileStat.size}`).digest("hex");
+    if (inMemoryThumbCache.has(cacheKey)) {
+      return inMemoryThumbCache.get(cacheKey);
+    }
+
+    const cacheFile = join(THUMB_CACHE_DIR, `${cacheKey}.jpg`);
+    if (existsSync(cacheFile)) {
+      const cachedBuf = await readFile(cacheFile);
+      const uri = `data:image/jpeg;base64,${cachedBuf.toString("base64")}`;
+      inMemoryThumbCache.set(cacheKey, uri);
+      return uri;
+    }
+
+    if (!existsSync(THUMB_CACHE_DIR)) {
+      await mkdir(THUMB_CACHE_DIR, { recursive: true }).catch(() => {});
+    }
+
+    const thumbBuffer = await sharp(filePath)
+      .resize(300, 300, { fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 75 })
+      .toBuffer();
+
+    await writeFile(cacheFile, thumbBuffer).catch(() => {});
+    const uri = `data:image/jpeg;base64,${thumbBuffer.toString("base64")}`;
+    inMemoryThumbCache.set(cacheKey, uri);
+    return uri;
   } catch {
+    try {
+      const buffer = await readFile(filePath);
+      if (buffer.length < 100000) {
+        return `data:image/jpeg;base64,${buffer.toString("base64")}`;
+      }
+    } catch {}
     return null;
   }
 }
@@ -263,7 +304,24 @@ export async function generateReport(
   }
 
   const html = buildHtml(productCards);
-  await writeFile(OUTPUT_HTML, html, "utf-8");
+  let reportWritten = false;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await writeFile(OUTPUT_HTML, html, "utf-8");
+      reportWritten = true;
+      break;
+    } catch (_) {
+      await new Promise(r => setTimeout(r, 200 * (attempt + 1)));
+    }
+  }
+  if (!reportWritten) {
+    try {
+      const tmpPath = `${OUTPUT_HTML}.${Date.now()}.tmp`;
+      await writeFile(tmpPath, html, "utf-8");
+      const { rename } = await import("node:fs/promises");
+      await rename(tmpPath, OUTPUT_HTML);
+    } catch (_) {}
+  }
   console.log(`Relatório salvo em: ${OUTPUT_HTML}`);
 
   // Sincroniza também com a raiz do projeto (para onde os painéis HTML apontam /relatorio.html)

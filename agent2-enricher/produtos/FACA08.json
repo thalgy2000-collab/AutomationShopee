@@ -1,0 +1,100 @@
+{
+  "sku": "FACA08",
+  "titulo_shopee": "Faca Artesanal Brk Nossa Senhora Cabo De Madeira Com Bainha",
+  "titulos_alternativos": [
+    "Faca De Churrasco Brk Nossa Senhora Com Bainha Em Couro",
+    "Faca Esportiva Brk Cabo De Madeira E Lâmina Gravada"
+  ],
+  "marca": "BRK",
+  "modelo": "Nossa Senhora",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca Artesanal Brk Nossa Senhora Cabo De Madeira Com Bainha\n\nA Faca Artesanal Brk Nossa Senhora é projetada para atender às mais altas expectativas em churrascos, pescarias e uso diário. Com acabamento impecável e lâmina de alta resistência, oferece excelente corte e durabilidade, sendo uma escolha incomparável para suas aventuras e momentos de lazer.\n\nPor que escolher essa faca:\n- Fabricada em aço de alta resistência: lâmina afiada para cortes precisos e duradouros\n- Cabo ergonômico em madeira: firmeza e conforto no manuseio\n- Gravura temática Nossa Senhora: design exclusivo e sofisticado\n- Acompanha bainha em couro: proteção e facilidade para transporte\n- Construção robusta: ideal para cortes exigentes em qualquer situação\n\nIndicado para:\nAtividades ao ar livre, camping, pesca, churrascos e uso geral.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Nossa Senhora\n- Material da Lâmina: Aço Inoxidável\n- Material do Cabo: Madeira\n- Acompanha Bainha: Sim (Couro)\n- Cor: Madeira / Aço\n\nDicas de uso:\nMantenha a lâmina limpa e seca após o uso para preservar o fio e o acabamento. Utilize pedras de amiação adequadas para a manutenção do corte.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "300g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável e Madeira",
+    "estampa": "Gravada",
+    "condicao": "Novo",
+    "comprimento": "25 cm",
+    "dimensoes_do_produto": "3 x 5 x 30 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 35 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca brk",
+    "faca nossa senhora",
+    "faca de churrasco",
+    "faca com bainha",
+    "faca artesanal"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "59/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA08",
+  "is_parent": false,
+  "cod_sankhya": "84819",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA08\\07.jpg"
+  ]
+}

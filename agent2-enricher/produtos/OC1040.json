@@ -1,0 +1,106 @@
+{
+  "sku": "OC1040",
+  "titulo_shopee": "Oculos De Sol Polarizado Brk Pesca Esportiva Antirreflexo",
+  "titulos_alternativos": [
+    "Oculos Polarizado Para Pesca Esportiva Protecao Solar Brk",
+    "Oculos De Sol Esportivo Polarizado Com Estojo E Flanela Brk"
+  ],
+  "marca": "BRK",
+  "modelo": "Polarizado BRK",
+  "categoria_sugerida": "Acessórios de Moda > Óculos > Óculos de sol",
+  "descricao": "Oculos De Sol Polarizado Brk Pesca Esportiva UV400 Antirreflexo\n\nO Óculos de Sol Polarizado BRK é indispensável para pescadores e entusiastas de atividades ao ar livre. Projetado com lentes polarizadas de alta tecnologia, elimina o reflexo da água, permitindo enxergar abaixo da superfície com total clareza e proteger seus olhos dos raios UV.\n\nPor que escolher este produto:\n- Lentes polarizadas com tecnologia antirreflexo: elimina o brilho da agua e melhora a visibilidade subaquatica\n- Protecao UV400 completa: bloqueia os raios solares nocivos durante longas jornadas ao sol\n- Armacao leve e resistente: conforto prolongado sem causar pressao no rosto\n- Design ergonomico e moderno: garante firmeza mesmo durante movimentacoes bruscas\n- Acompanha estojo rigido exclusivo e flanela de microfibra para limpeza e transporte seguro\n\nIndicado para pescar:\nAtividades de pesca esportiva emrios, lagos, represas e mar, alem de uso casual, dirigir e esportes ao ar livre.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Polarizado BRK\n- Material da Armacao: Policarbonato de alta resistencia\n- Material da Lente: Policarbonato polarizado com protecao UV400\n- Acao: Protecao solar e eliminacao de reflexos na agua\n- Acessorios inclusos: Estojo rigido e flanela\n- Cor: Armacao Preto fosco com hastes verdes\n\nDicas de uso:\nUtilize sempre o estojo rigido e a flanela de microfibra fornecidos para limpar e armazenar oculos, evitando riscos e garantindo maior durabilidade das lentes polarizadas.",
+  "atributos": {
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "30g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Policarbonato",
+    "estampa": "Liso",
+    "estilo_de_chapeu": "",
+    "tipo_de_couro": "",
+    "condicao": "Novo",
+    "numero_de_registro_da_fda": "",
+    "comprimento": "14 cm",
+    "dimensoes_do_produto": "5 x 14 x 15 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "8 x 10 x 18 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "oculos polarizado pesca",
+    "oculos brk",
+    "oculos de sol pesca esportiva",
+    "oculos polarizado uv400",
+    "oculos para pescador"
+  ],
+  "revisao_categoria": false,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "57/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "18 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "OC1040",
+  "is_parent": false,
+  "cod_sankhya": "",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1040\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1040\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1040\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1040\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1040\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1040\\06.jpg"
+  ],
+  "is_published": true,
+  "status": "concluido"
+}

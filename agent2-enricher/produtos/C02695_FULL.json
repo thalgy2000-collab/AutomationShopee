@@ -1,0 +1,80 @@
+{
+  "sku": "C02695_FULL",
+  "cod_sankhya": 72907,
+  "titulo_shopee": "Camisa Agro BRK Forca Do Agro Cafe Uv50+ Marrom",
+  "marca": "BRK",
+  "modelo": "Força do Café Marrom",
+  "descricao": "Camisa BRK Agro com Proteção UV50+ As Camisas UV50 da BRK Agro foram desenvolvidas para oferecer o máximo de resistência, conforto e proteção para quem vive a rotina do campo. Produzidas com o exclusivo tecido XTech Pro, elas entregam a performance necessária para enfrentar longas jornadas de trabalho e exposição solar. Leves e de secagem ultrarrápida, são ideais para a lida no campo, manejo agrícola, operação de máquinas e atividades ao ar livre, mantendo o corpo protegido e com sensação térmica agradável mesmo sob sol intenso. Principais características: - Proteção UV50+ que bloqueia até 98 por cento dos raios solares, essencial para o dia a dia no campo. - Tecnologia Dry que evapora o suor rapidamente, evitando o desconforto e o peso da roupa úmida. - Tecido XTech Pro desenvolvido para alta durabilidade e conforto térmico em ambientes externos. - Proteção solar permanente que não sai na lavagem. - Modelagem anatômica que garante total liberdade de movimentos na lida. - Estampas e cores exclusivas com a identidade do agronegócio brasileiro. Cuidados e lavagem: - Lavar em água fria utilizando sabão neutro. - Secagem rápida à sombra. - Não utilizar amaciantes ou alvejantes à base de cloro. - Dispensa o uso de ferro de passar. Seja na lavoura, na pecuária ou no dia a dia da fazenda, a Camisa BRK Agro é a peça indispensável para quem busca proteção, durabilidade e conforto no campo.",
+  "categoria_sugerida": "Roupas Masculinas > Blusas > Camisas",
+  "preco": {
+    "preco_sem_promocao": 169.9,
+    "preco_com_promocao": null,
+    "preco_atual": 169.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "atributos": {
+    "marca": "BRK",
+    "genero": "Masculino",
+    "manga": "Manga Longa",
+    "protecao_solar": "Sim, UV50+"
+  },
+  "imagens": [
+    "agent1-scraper\\downloads\\C02695_FULL\\foto_01.jpg",
+    "agent1-scraper\\downloads\\C02695_FULL\\foto_02.jpg",
+    "agent1-scraper\\downloads\\C02695_FULL\\foto_03.jpg",
+    "agent1-scraper\\downloads\\C02695_FULL\\foto_04.jpg",
+    "agent1-scraper\\downloads\\C02695_FULL\\foto_05.jpg",
+    "agent1-scraper\\downloads\\C02695_FULL\\foto_06.jpg"
+  ],
+  "variacoes": [
+    {
+      "sku": "C02695G_FULL",
+      "cod_sankhya": 72907,
+      "tamanho": "G",
+      "estoque": 13,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02695GG_FULL",
+      "cod_sankhya": 72908,
+      "tamanho": "GG",
+      "estoque": 9,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02695G1_FULL",
+      "cod_sankhya": 72909,
+      "tamanho": "G1",
+      "estoque": 3,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02695G2_FULL",
+      "cod_sankhya": 72910,
+      "tamanho": "G2",
+      "estoque": 4,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02695M_FULL",
+      "cod_sankhya": 72906,
+      "tamanho": "M",
+      "estoque": 5,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    },
+    {
+      "sku": "C02695P_FULL",
+      "cod_sankhya": 72905,
+      "tamanho": "P",
+      "estoque": 4,
+      "preco": 169.9,
+      "preco_sem_promocao": 169.9
+    }
+  ]
+}

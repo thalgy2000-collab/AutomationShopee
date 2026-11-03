@@ -1,0 +1,99 @@
+{
+  "sku": "OC1061",
+  "titulo_shopee": "Óculos de Sol Infantil Polarizado BRK Sky Artic Lente Escura Armação Azul Amarela",
+  "titulos_alternativos": [
+    "Óculos Infantil BRK Sky Artic Polarizado Proteção UV50+ Armação Colorida",
+    "Óculos de Sol BRK Infantil Sky Artic Lente Escura Armação Azul e Amarela"
+  ],
+  "marca": "BRK",
+  "modelo": "Sky Artic",
+  "categoria_sugerida": "Acessórios de Moda > Óculos > Óculos de sol",
+  "descricao": "Proteja a visão do seu filho com o Óculos de Sol Infantil BRK Sky Artic. Desenvolvido para oferecer máxima proteção contra os raios UVA e UVB, este modelo conta com lentes polarizadas que reduzem o brilho e o reflexo, garantindo uma visão mais nítida e confortável em dias ensolarados.\n\nA armação em azul claro com detalhes em amarelo é leve, resistente e flexível, ideal para o uso diário e para atividades ao ar livre. O design moderno e colorido é perfeito para crianças que buscam estilo e segurança.\n\nO kit acompanha um estojo rígido para proteção e transporte, além de um pano de limpeza para manter as lentes sempre impecáveis.\n\nDiferenciais:\n- Lentes Polarizadas: Reduzem reflexos e melhoram a visão.\n- Proteção UV50+: Bloqueio total de raios nocivos.\n- Armação Leve e Resistente: Conforto para o uso prolongado.\n- Acompanha Estojo e Pano de Limpeza.\n\nCuidados de Conservação:\n- Limpe as lentes com o pano de microfibra incluso.\n- Evite deixar o óculos em locais de alta temperatura, como o interior de veículos.\n- Guarde sempre no estojo para evitar riscos e deformações.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "condicao": "Novo",
+    "material": "Plástico",
+    "quantidade_por_pacote": 1,
+    "quantidade_da_embalagem": 1,
+    "produto_personalizado": "Não"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "óculos infantil",
+    "brk",
+    "polarizado",
+    "sky artic",
+    "proteção uv",
+    "lentes escuras"
+  ],
+  "revisao_categoria": false,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 80,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "81/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": false,
+      "score": 5,
+      "maxScore": 25,
+      "reason": "5/25 pts (Intro: ✅, Benefícios: ❌, Indicado: ❌, Especificações: ❌, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "6 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "6 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "7 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "ia_provedor": "Groq / LLaMA",
+  "ia_etiqueta": "🦙 Gerado com LLaMA / Groq",
+  "ia_modelo": "qwen/qwen3.8-27b (Groq)",
+  "ia_data": "2026-10-08T17:59:03.035Z",
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "OC1061",
+  "is_parent": false,
+  "cod_sankhya": "70172",
+  "imagens": [
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1061\\01.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1061\\02.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1061\\03.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1061\\04.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1061\\05.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1061\\06.jpg"
+  ],
+  "is_published": true,
+  "status": "concluido"
+}

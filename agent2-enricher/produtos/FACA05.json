@@ -1,0 +1,98 @@
+{
+  "sku": "FACA05",
+  "titulo_shopee": "Faca Cutelo Brk Agro Cabo Madeira Lâmina Larga Inox Churrasco",
+  "titulos_alternativos": [
+    "Cutelo Profissional Brk Cabo Em Madeira Lâmina Inox Para Churrasco",
+    "Faca Cutelo Brk Lâmina Larga Aço Inoxidável Cabo Ergonômico"
+  ],
+  "marca": "BRK",
+  "modelo": "Agro Cabo Madeira",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca Cutelo Brk Agro Cabo Madeira Lâmina Larga Inox Churrasco\n\nA Faca Cutelo Brk Agro Cabo Madeira Lâmina Larga Inox é projetada para atender às mais altas expectativas em cortes exigentes. Com design robusto e acabamento impecável, oferece excelente pegada e corte preciso, sendo uma escolha incomparável para suas atividades culinárias e churrascos.\n\nPor que escolher essa faca:\n- Fabricada em aço inoxidável de alta resistência: corpo robusto para cortes firmes e precisos\n- Cabo em madeira ergonômico: firmeza e conforto superior no manuseio\n- Lâmina larga com excelente afiação: cortes limpos e eficientes em carnes e ossos\n- Furação na ponta: facilita o armazenamento pendurado em ganchos\n- Design rústico e sofisticado: união perfeita entre estilo e funcionalidade\n\nIndicado para:\nCortes de carnes, churrasco, uso em cozinhas profissionais, fazendas e campings.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Agro Cabo Madeira\n- Material: Aço Inoxidável e Madeira\n- Peso: 400g\n- Tipo: Cutelo\n- Ação: Corte Pesado\n- Cor: Inox e Madeira Natural\n\nDicas de uso:\nUtilize tábuas de corte adequadas para preservar o fio da lâmina. Limpe e seque bem após o uso para garantir a durabilidade do aço e do cabo de madeira.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "400g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Madeira",
+    "condicao": "Novo",
+    "comprimento": "16 cm",
+    "dimensoes_do_produto": "5 x 5 x 30 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 35 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca cutelo",
+    "cutelo brk",
+    "faca de carne",
+    "faca churrasco",
+    "cutelo inox"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "61/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 159.9,
+    "preco_com_promocao": null,
+    "preco_atual": 159.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA05",
+  "is_parent": false,
+  "cod_sankhya": "84816",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA05\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA05\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA05\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA05\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA05\\05.jpg"
+  ]
+}

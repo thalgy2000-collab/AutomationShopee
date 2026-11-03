@@ -1,3 +1,57 @@
+
+async function ensureBluetoothAndRfSetToNo(page) {
+  try {
+    // 1. Procura por qualquer elemento ou label contendo bluetooth, wi-fi ou rf
+    await page.evaluate(() => {
+      const allLabels = Array.from(document.querySelectorAll('label, div, span'));
+      for (const el of allLabels) {
+        const txt = (el.innerText || '').toLowerCase();
+        if (txt.includes('bluetooth') || txt.includes('wi-fi') || txt.includes('rf') || txt.includes('frequência') || txt.includes('frequencia')) {
+          // Acha o container mais próximo
+          let container = el.closest('.form-group, .row, .col, .card, div');
+          if (container) {
+            // Se for um select nativo
+            const select = container.querySelector('select');
+            if (select) {
+              const options = Array.from(select.options);
+              const optNao = options.find(o => o.text.trim().toLowerCase() === 'não' || o.text.trim().toLowerCase() === 'nao' || o.value.toLowerCase() === 'não' || o.value.toLowerCase() === 'nao' || o.value === '0');
+              if (optNao) {
+                select.value = optNao.value;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                select.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            }
+
+            // Se for um select customizado (Select2, Tagify, Bootstrap-select, etc)
+            const customSelect = container.querySelector('.select2-selection, .dropdown-toggle, [role="combobox"]');
+            if (customSelect) {
+              customSelect.click();
+            }
+
+            // Se for um input de texto
+            const input = container.querySelector('input[type="text"], input:not([type="hidden"])');
+            if (input && !input.value) {
+              input.value = 'Não';
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          }
+        }
+      }
+    });
+
+    // Se abriu dropdown customizado (ex: select2), clica na opção 'Não'
+    const optDropdown = page.locator('.select2-results__option:has-text("Não"), .dropdown-item:has-text("Não"), li:has-text("Não")').first();
+    if (await optDropdown.isVisible().catch(() => false)) {
+      await optDropdown.click().catch(() => {});
+    }
+
+    console.log('  • [RF/Bluetooth] Varredura e marcação "Não" executada com sucesso.');
+  } catch (err) {
+    console.warn('  ⚠️ Aviso ao tentar preencher Bluetooth/RF:', err.message);
+  }
+}
+
 import path, { join, resolve, basename } from "node:path";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { readdir } from "node:fs/promises";
@@ -10,7 +64,7 @@ import {
   ACTION_TIMEOUT_MS,
 } from "./config.mjs";
 import { validateProduct } from "./checkpoint.mjs";
-import { resolveAllProductImages, resolveVariantImage, resolveLocalImage } from "./image_resolver.mjs";
+import { resolveAllProductImages, resolveVariantImage, resolveLocalImage, ensure1x1Image } from "./image_resolver.mjs";
 import { generateFriendlyModel } from "../../agent2-enricher/schemas.mjs";
 import { getCategoryRule, CATEGORIAS_OFICIAIS } from "../../agent2-enricher/category_rules.mjs";
 import { loadSankhyaCodeMap } from "../../agent2-enricher/multi_model_generator.mjs";
@@ -122,6 +176,7 @@ export function sanitizeDescription(desc, product = {}) {
  * @returns {Promise<string[]>}
  */
 export async function resolveProductImages(product) {
+  let images = [];
   if (Array.isArray(product.imagens) && product.imagens.length > 0) {
     const declaredResolved = [];
     for (const p of product.imagens) {
@@ -129,14 +184,25 @@ export async function resolveProductImages(product) {
       if (found) declaredResolved.push(found);
     }
     if (declaredResolved.length > 0) {
-      return Array.from(new Set(declaredResolved));
+      images = Array.from(new Set(declaredResolved));
     }
   }
-  return resolveAllProductImages(product);
+  if (images.length === 0) {
+    images = resolveAllProductImages(product);
+  }
+
+  // DIRETRIZ: Sempre assegura fotos na proporção 1:1 (quadradas 1200x1200) para o Magis5
+  const images1x1 = [];
+  for (const img of images) {
+    const square = await ensure1x1Image(img);
+    if (square) images1x1.push(square);
+  }
+  return images1x1;
 }
 
 /**
  * Resolve a primeira foto oficial para a variação (Regra: preencher todas as variações com a primeira foto).
+ * Sempre assegura a versão na proporção 1:1 (quadrada 1200x1200).
  *
  * @param {object} product
  * @param {object} variant
@@ -144,7 +210,11 @@ export async function resolveProductImages(product) {
  * @returns {Promise<string|null>}
  */
 export async function resolveVariationImage(product, variant, imageFiles = []) {
-  return resolveVariantImage(product, variant, imageFiles);
+  const vImg = resolveVariantImage(product, variant, imageFiles);
+  if (vImg) {
+    return await ensure1x1Image(vImg);
+  }
+  return null;
 }
 
 /**
@@ -265,8 +335,10 @@ function enforceMax60Title(t) {
   const titleEl = page.locator('#title');
   const safeShopeeTitle = enforceMax60Title(product.titulo_shopee);
   if (await titleEl.isVisible().catch(() => false)) {
-    await titleEl.click({ force: true });
-    await titleEl.fill(safeShopeeTitle);
+    await titleEl.fill(safeShopeeTitle, { timeout: 10000 }).catch(async () => {
+      await titleEl.click({ force: true, noWaitAfter: true }).catch(() => {});
+      await titleEl.fill(safeShopeeTitle);
+    });
     await titleEl.dispatchEvent('input').catch(() => {});
     await titleEl.dispatchEvent('change').catch(() => {});
     console.log(`  • Título Shopee (${safeShopeeTitle.length} carac): "${safeShopeeTitle}"`);
@@ -489,6 +561,33 @@ function enforceMax60Title(t) {
 
     // Clicar em "Gerar ficha técnica"
     console.log("⚙️ Gerando Ficha Técnica...");
+    await page.waitForTimeout(1000);
+    await ensureBluetoothAndRfSetToNo(page); // 1
+
+    // Garante resposta "Não" para campos de Rádio Frequência / Bluetooth / Wi-Fi obrigatórios
+    await page.waitForTimeout(1500);
+    try {
+      const rfLabels = page.locator('label:has-text("bluetoo"), label:has-text("Radio"), label:has-text("Frequência"), label:has-text("Frequencia"), label:has-text("RF")');
+      const rfCount = await rfLabels.count();
+      for (let r = 0; r < rfCount; r++) {
+        const lbl = rfLabels.nth(r);
+        if (await lbl.isVisible().catch(() => false)) {
+          const parentBox = lbl.locator('xpath=..');
+          const sel = parentBox.locator('select').first();
+          const inp = parentBox.locator('input').first();
+          if (await sel.isVisible().catch(() => false)) {
+            await sel.selectOption({ label: "Não" }).catch(() => sel.selectOption("Não").catch(() => {}));
+            console.log('  • Informações Obrigatórias (Bluetooth/RF): selecionado "Não"');
+          } else if (await inp.isVisible().catch(() => false)) {
+            await inp.fill("Não");
+            console.log('  • Informações Obrigatórias (Bluetooth/RF): preenchido "Não"');
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("  ⚠️ Falha ao preencher RF:", e.message);
+    }
+
     const btnFicha = page.locator('button:has-text("Gerar ficha técnica")').first();
     if (await btnFicha.isVisible().catch(() => false)) {
       // Aguarda até o botão estar habilitado
@@ -499,7 +598,7 @@ function enforceMax60Title(t) {
       }
       if (enabled) {
         await btnFicha.click();
-        await page.waitForTimeout(2500);
+        await page.waitForTimeout(3000);
         console.log("  • Ficha técnica gerada com sucesso.");
       } else {
         console.warn("  ⚠️ Botão 'Gerar ficha técnica' permaneceu desabilitado, prosseguindo...");
@@ -510,6 +609,37 @@ function enforceMax60Title(t) {
   // 7. Preenchimento da Ficha Técnica com Atributos Enriquecidos
   const atributos = product.atributos || {};
   if (Object.keys(atributos).length > 0) {
+    // Garantir que as seções de Informações Obrigatórias e Opcionais estejam abertas
+    try {
+      const sampleOptional = page.locator('input[id*="field_optional_"], select[id*="field_optional_"]').first();
+      const isOptVisible = await sampleOptional.isVisible().catch(() => false);
+      if (!isOptVisible) {
+        console.log("📂 Seção 'Informações opcionais' está recolhida. Expandindo...");
+        const optHeader = page.locator('.card-header:has-text("Informações opcionais"), #accordionOptionalAttributes .card-header').first();
+        if (await optHeader.isVisible().catch(() => false)) {
+          await optHeader.click();
+          await page.waitForTimeout(800);
+        }
+      } else {
+        console.log("📂 Seção 'Informações opcionais' já está expandida.");
+      }
+
+      const sampleMandatory = page.locator('input[id*="field_mandatory_"], input[id*="field_required_"]').first();
+      if ((await sampleMandatory.count().catch(() => 0)) > 0) {
+        const isMandVisible = await sampleMandatory.isVisible().catch(() => false);
+        if (!isMandVisible) {
+          console.log("📂 Seção 'Informações obrigatórias' está recolhida. Expandindo...");
+          const mandHeader = page.locator('.card-header:has-text("Informações obrigatórias")').first();
+          if (await mandHeader.isVisible().catch(() => false)) {
+            await mandHeader.click();
+            await page.waitForTimeout(800);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("  ⚠️ Falha ao verificar visibilidade das seções da Ficha Técnica:", e.message);
+    }
+
     console.log(`📋 Preenchendo campos da Ficha Técnica (${Object.keys(atributos).length} atributos)...`);
 
     const normalize = (str) =>
@@ -520,7 +650,7 @@ function enforceMax60Title(t) {
         .replace(/compimento/g, "comprimento")
         .replace(/[^a-z0-9]/g, "");
 
-    const fichaFields = page.locator('input[id^="field_optional_"], select[id^="field_optional_"]');
+    const fichaFields = page.locator('input[id*="field_"], select[id*="field_"]');
     const fCount = await fichaFields.count();
 
     for (let f = 0; f < fCount; f++) {
@@ -539,6 +669,20 @@ function enforceMax60Title(t) {
 
       if (!labelText) continue;
       const normLabel = normalize(labelText);
+
+      // Regra Obrigatória: Contém Bluetooth, Wi-Fi e/ou RF? -> Sempre Não
+      if (normLabel.includes("bluetooth") || normLabel.includes("wifi") || normLabel.includes("rf") || normLabel.includes("radiofrequencia")) {
+        const tagName = await field.evaluate((el) => el.tagName);
+        if (tagName === "SELECT") {
+          await field.selectOption({ label: "Não" }).catch(() => field.selectOption("Não").catch(() => field.selectOption("0").catch(() => {})));
+        } else {
+          await field.fill("Não");
+          await field.dispatchEvent('input').catch(() => {});
+          await field.dispatchEvent('change').catch(() => {});
+        }
+        console.log(`  • ${labelText}: Não (Regra RF/Bluetooth Obrigatória)`);
+        continue;
+      }
 
       // Prioridade: Regras específicas de campos em branco por categoria (ex: Almofadas)
       const isExplicitlyBlank =
@@ -775,8 +919,12 @@ function enforceMax60Title(t) {
             if (!matched) {
               console.warn(`  ⚠️ Campo '${labelText}': valor '${valStr}' não encontrado entre as opções disponíveis do formulário.`);
             }
-          } else {
+                    } else {
+            await field.click().catch(() => {});
             await field.fill(String(attrVal));
+            await field.dispatchEvent('input').catch(() => {});
+            await field.dispatchEvent('change').catch(() => {});
+            await field.evaluate((el) => el.blur()).catch(() => {});
           }
           console.log(`  • ${labelText}: ${attrVal}`);
           break;
@@ -801,6 +949,7 @@ function enforceMax60Title(t) {
     } catch (_) {}
   }
 
+  await ensureBluetoothAndRfSetToNo(page); // 2
   // 8. Upload de Fotos Gerais do Produto (Imagens Gerais Shopee - Capa e Galeria)
   console.log(`📸 Configurando Imagens Gerais do produto (Capa e Galeria)...`);
   const generalImagesContainer = page.locator('#parent_images');
@@ -830,7 +979,7 @@ function enforceMax60Title(t) {
           if (!gUploaded && await generalDropzone.count() > 0) {
             await generalDropzone.scrollIntoViewIfNeeded().catch(() => {});
             const [fileChooser] = await Promise.all([
-              page.waitForEvent('filechooser', { timeout: 8000 }),
+              page.waitForEvent('filechooser', { timeout: 1500 }).catch(() => null),
               generalDropzone.click({ force: true }),
             ]);
             await fileChooser.setFiles(photoPath);
@@ -1113,7 +1262,7 @@ function enforceMax60Title(t) {
     const item = itemsToUploadPhotos[i];
     const listEl = varImagesLists.nth(i);
     const dz = dropzones.nth(i);
-    const varPhoto = item.foto || await resolveVariationImage(product, item, imageFiles);
+    const varPhoto = item.foto ? await ensure1x1Image(item.foto) : await resolveVariationImage(product, item, imageFiles);
 
     if (await listEl.count() > 0) {
       let currentCount = await listEl.locator('.m-portlet--sortable').count();
@@ -1162,7 +1311,7 @@ function enforceMax60Title(t) {
               page.waitForEvent('filechooser', { timeout: 8000 }),
               targetClick.click({ force: true }),
             ]);
-            await fileChooser.setFiles(varPhoto);
+            if (fileChooser) await fileChooser.setFiles(varPhoto);
             await page.waitForTimeout(2000);
             uploaded = true;
           }
@@ -1284,7 +1433,11 @@ function enforceMax60Title(t) {
   try {
     await saveBtn.click({ force: true });
   } catch {
-    await saveBtn.evaluate(b => b.click());
+    await page.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('button'));
+      const btn = btns.find(b => b.innerText && b.innerText.includes('Salvar'));
+      if (btn) btn.click();
+    }).catch(() => {});
   }
 
   await page.waitForTimeout(1000);
@@ -1314,7 +1467,11 @@ function enforceMax60Title(t) {
   }
 
   const screenshotPath = join(SCREENSHOTS_DIR, `draft-${sku}-${timestamp}.png`);
-  await page.screenshot({ path: screenshotPath, fullPage: true });
+  try {
+    await page.screenshot({ path: screenshotPath, fullPage: true, timeout: 5000 });
+  } catch (err) {
+    console.warn(`[SCREENSHOT] Aviso ao salvar screenshot final: ${err.message}`);
+  }
 
   // Captura mensagens reais de erro, alerta ou toast na tela
   const toastTexts = await page.locator('.toast, .alert, .notification, [class*="alert"], [class*="toast"], .swal2-title, .invalid-feedback')
@@ -1355,3 +1512,5 @@ function enforceMax60Title(t) {
     sku,
   };
 }
+
+

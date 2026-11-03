@@ -1,0 +1,102 @@
+{
+  "sku": "OC1063",
+  "titulo_shopee": "Óculos de Sol BRK Square All Black Lente Escura Unissex com Estojo e Flanela",
+  "titulos_alternativos": [
+    "Óculos de Sol BRK Preto Lente Cinza Escuro Formato Quadrado Unissex",
+    "Óculos de Sol BRK Square All Black com Lente UV e Estojo de Couro"
+  ],
+  "marca": "BRK",
+  "modelo": "Square All Black",
+  "categoria_sugerida": "Acessórios de Moda > Óculos > Óculos de sol",
+  "descricao": "O Óculos de Sol BRK Square All Black é a escolha ideal para quem busca estilo e proteção em um único acessório. Com armação em preto fosco e design quadrado moderno, ele se adapta a diversos formatos de rosto, conferindo um visual sofisticado e versátil.\n\nAs lentes de alta qualidade oferecem proteção UV400, bloqueando os raios ultravioleta nocivos e garantindo conforto visual em dias de sol intenso. O acabamento all black confere um toque de elegância discreta, perfeito para o dia a dia, viagens ou momentos de lazer.\n\nO conjunto acompanha um estojo rígido de alta durabilidade e uma flanela de limpeza, garantindo a conservação e a longevidade do seu óculos.\n\nDiferenciais:\n- Armação resistente e leve\n- Lentes com proteção UV400\n- Design unissex e atemporal\n- Acompanha estojo e flanela de limpeza\n\nCuidados de Conservação:\n- Limpe as lentes com a flanela fornecida ou água morna e sabão neutro\n- Evite deixar o óculos em locais quentes, como o painel do carro\n- Guarde sempre no estojo para evitar riscos e deformações na armação",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "condicao": "Novo",
+    "material": "Plástico",
+    "quantidade_por_pacote": 1,
+    "quantidade_da_embalagem": 1,
+    "produto_personalizado": "Não"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "óculos de sol",
+    "brk",
+    "square",
+    "all black",
+    "unissex",
+    "lente escura",
+    "proteção uv",
+    "acessório masculino",
+    "estilo"
+  ],
+  "revisao_categoria": false,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 80,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "76/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": false,
+      "score": 5,
+      "maxScore": 25,
+      "reason": "5/25 pts (Intro: ✅, Benefícios: ❌, Indicado: ❌, Especificações: ❌, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "6 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "9 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "7 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "ia_provedor": "Groq / LLaMA",
+  "ia_etiqueta": "🦙 Gerado com LLaMA / Groq",
+  "ia_modelo": "qwen/qwen3.8-27b (Groq)",
+  "ia_data": "2026-10-08T17:58:22.001Z",
+  "preco": {
+    "preco_sem_promocao": 189.9,
+    "preco_com_promocao": null,
+    "preco_atual": 189.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "OC1063",
+  "is_parent": false,
+  "cod_sankhya": "70174",
+  "imagens": [
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1063\\01.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1063\\02.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1063\\03.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1063\\04.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1063\\05.jpg",
+    "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\OC1063\\06.jpg"
+  ],
+  "is_published": false,
+  "status": "enriched"
+}

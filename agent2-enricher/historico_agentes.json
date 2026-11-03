@@ -1,5 +1,4951 @@
 [
   {
+    "id": "exec_1793388982491_a22a",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T19:36:22.491Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:36:22",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388976495_8orx",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T19:36:16.495Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:36:16",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "✅ Relatório JSON salvo em: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent4-diagnostician\\relatorio_consolidado.json"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388975265_h13d",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T19:36:15.265Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:36:15",
+    "status": "success",
+    "durationSeconds": 75,
+    "durationFormatted": "1m 15s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388897545_ke2n",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:34:57.545Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:34:57",
+    "status": "success",
+    "durationSeconds": 14,
+    "durationFormatted": "14s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388568987_vmr6",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:29:28.987Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:29:28",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388454882_brfz",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:27:34.882Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:27:34",
+    "status": "success",
+    "durationSeconds": 9,
+    "durationFormatted": "9s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388444875_thii",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T19:27:24.875Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:27:24",
+    "status": "error",
+    "durationSeconds": 8,
+    "durationFormatted": "8s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388437021_dvt6",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T19:27:17.021Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:27:17",
+    "status": "success",
+    "durationSeconds": 2,
+    "durationFormatted": "2s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "✅ Relatório JSON salvo em: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent4-diagnostician\\relatorio_consolidado.json"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388435199_slfx",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T19:27:15.199Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:27:15",
+    "status": "success",
+    "durationSeconds": 74,
+    "durationFormatted": "1m 14s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388357862_ywwf",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:25:57.862Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:25:57",
+    "status": "success",
+    "durationSeconds": 13,
+    "durationFormatted": "13s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388103300_g3yy",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T19:21:43.300Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:21:43",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388097479_zlt6",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T19:21:37.479Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:21:37",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "✅ Relatório JSON salvo em: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent4-diagnostician\\relatorio_consolidado.json"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388096946_kcxo",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T19:21:36.946Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:21:36",
+    "status": "success",
+    "durationSeconds": 73,
+    "durationFormatted": "1m 13s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793388021454_y6lt",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:20:21.454Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:20:21",
+    "status": "success",
+    "durationSeconds": 9,
+    "durationFormatted": "9s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387848206_lvcj",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:17:28.206Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:17:28",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387688001_6lj9",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T19:14:48.001Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:14:48",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387682282_jp1f",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T19:14:42.282Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:14:42",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "✅ Relatório JSON salvo em: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent4-diagnostician\\relatorio_consolidado.json"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387681755_c2u3",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T19:14:41.755Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:14:41",
+    "status": "success",
+    "durationSeconds": 74,
+    "durationFormatted": "1m 14s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387606006_ntqe",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:13:26.006Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:13:26",
+    "status": "success",
+    "durationSeconds": 9,
+    "durationFormatted": "9s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387509692_9i81",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T19:11:49.692Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:11:49",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387503620_vx0m",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T19:11:43.620Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:11:43",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "✅ Relatório JSON salvo em: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent4-diagnostician\\relatorio_consolidado.json"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387502790_lm7m",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T19:11:42.789Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:11:42",
+    "status": "success",
+    "durationSeconds": 73,
+    "durationFormatted": "1m 13s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387427202_h25z",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:10:27.202Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:10:27",
+    "status": "success",
+    "durationSeconds": 11,
+    "durationFormatted": "11s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793387274218_8box",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T19:07:54.218Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "16:07:54",
+    "status": "success",
+    "durationSeconds": 13,
+    "durationFormatted": "13s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384571322_xnib",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:22:51.322Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:22:51",
+    "status": "error",
+    "durationSeconds": 18,
+    "durationFormatted": "18s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "FINAL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384553388_um2b",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:22:33.388Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:22:33",
+    "status": "error",
+    "durationSeconds": 9,
+    "durationFormatted": "9s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ROLAGEM"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384523308_aod3",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:22:03.308Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:22:03",
+    "status": "error",
+    "durationSeconds": 14,
+    "durationFormatted": "14s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "FINAL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384509483_zim3",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:21:49.483Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:21:49",
+    "status": "error",
+    "durationSeconds": 9,
+    "durationFormatted": "9s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ROLAGEM"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384472214_055a",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:21:12.214Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:21:12",
+    "status": "error",
+    "durationSeconds": 11,
+    "durationFormatted": "11s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ROLAGEM"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384461174_5ecn",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:21:01.174Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:21:01",
+    "status": "error",
+    "durationSeconds": 15,
+    "durationFormatted": "15s",
+    "summary": "0 novos produtos baixados (todos processados ou nenhum SKU obteve fotos)",
+    "details": [
+      "Lote finalizado: 0 já baixados, 1 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "FINAL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384446412_jxqf",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T18:20:46.412Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:20:46",
+    "status": "error",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384439509_2ema",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T18:20:39.509Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:20:39",
+    "status": "success",
+    "durationSeconds": 3,
+    "durationFormatted": "3s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "Carregando dependências e ambiente de execução..."
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793384436934_7s3z",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T18:20:36.934Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:20:36",
+    "status": "success",
+    "durationSeconds": 79,
+    "durationFormatted": "1m 19s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793383235502_550j",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T18:00:35.502Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "15:00:35",
+    "status": "success",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382954946_gmb7",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T17:55:54.946Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:55:54",
+    "status": "error",
+    "durationSeconds": 6,
+    "durationFormatted": "6s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/src/runner.mjs:101\nthrow new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);\nError: Não foi possível encontrar o ID do anúncio na Shopee para o SKU \"C02406\". Insira o ID manualmente no chat ou verifique se o produto já está ativo na loja.\nat main \u001b[90m(file:///C:/Users/thalgy%20lino/.gemini/antigravity-ide/scratch/shopee-automation/agent5-import-shopee-magis5/\u001b[39msrc/runner.mjs:101:13\u001b[90m)\u001b[39m\nNode.js v24.19.0"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382948860_tn5f",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-10-30T17:55:48.860Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:55:48",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "✅ Relatório JSON salvo em: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent4-diagnostician\\relatorio_consolidado.json"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382948351_u0zs",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T17:55:48.350Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:55:48",
+    "status": "success",
+    "durationSeconds": 71,
+    "durationFormatted": "1m 11s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382876595_o2a1",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T17:54:36.595Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:54:36",
+    "status": "success",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382814738_zmtv",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T17:53:34.738Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:53:34",
+    "status": "success",
+    "durationSeconds": 70,
+    "durationFormatted": "1m 10s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382743594_lw2t",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-30T17:52:23.593Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:52:23",
+    "status": "success",
+    "durationSeconds": 12,
+    "durationFormatted": "12s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para C02406: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793382254573_t2pn",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-30T17:44:14.573Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:44:14",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "Processando imagens: 400/406...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793381795508_9ga0",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T17:36:35.508Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "14:36:35",
+    "status": "success",
+    "durationSeconds": 79,
+    "durationFormatted": "1m 19s",
+    "summary": "Execução concluída com sucesso (SKU C02237_FULL)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02237_FULL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793379072242_74ak",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-30T16:51:12.242Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "13:51:12",
+    "status": "error",
+    "durationSeconds": 175,
+    "durationFormatted": "2m 55s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================\n❌ [CONFLITO DE SKU] SKU já cadastrado em outro produto na Magis5. Exclua o produto/rascunho existente que contém os códigos Sankhya do ADV256_257_341BL antes de recadastrar.\n❌ [1/1] Erro ao processar SKU ADV256_257_341BL: SKU já cadastrado em outro produto na Magis5. Exclua o produto/rascunho existente que contém os códigos Sankhya do ADV256_257_341BL antes de recadastrar.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ADV256_257_341BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793378894523_134o",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-30T16:48:14.523Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "13:48:14",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ADV256_257_341BL\" com 21 variações (C0740_FULL, C02260_FULL, C02348_FULL)",
+    "details": [
+      {
+        "parentSku": "ADV256_257_341BL",
+        "modelos": [
+          "C0740_FULL",
+          "C02260_FULL",
+          "C02348_FULL"
+        ],
+        "variacoes": 21
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1793378769465_rabd",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-30T16:46:09.465Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "13:46:09",
+    "status": "success",
+    "durationSeconds": 36,
+    "durationFormatted": "36s",
+    "summary": "Execução concluída com sucesso (SKU C02406)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02406"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793378768427.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793378768427.xlsx",
+        "size": 16410,
+        "downloadUrl": "/uploads/planilha_sankhya_1793378768427.xlsx",
+        "sizeFormatted": "16.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1793378768427_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-30T16:46:08.427Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "13:46:08",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1793378768427.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1793378768427.xlsx",
+      "Tamanho do arquivo: 16.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793378768427.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793378768427.xlsx",
+        "size": 16410,
+        "sizeFormatted": "16.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1793378768427.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1793378768427.xlsx"
+    }
+  },
+  {
+    "id": "exec_1793376241965_a3on",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T16:04:01.965Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "13:04:01",
+    "status": "success",
+    "durationSeconds": 124,
+    "durationFormatted": "2m 4s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "Carregando dependências e ambiente de execução...",
+      "Progresso: 3/3"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793368878379_vcv6",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-30T14:01:18.379Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "11:01:18",
+    "status": "success",
+    "durationSeconds": 132,
+    "durationFormatted": "2m 12s",
+    "summary": "Execução concluída com sucesso (SKU SCOUT)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 8/8"
+    ],
+    "skus": [
+      "SCOUT"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793368877312.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793368877312.xlsx",
+        "size": 17530,
+        "downloadUrl": "/uploads/planilha_sankhya_1793368877312.xlsx",
+        "sizeFormatted": "17.1 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1793368877312_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-30T14:01:17.312Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "11:01:17",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1793368877312.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1793368877312.xlsx",
+      "Tamanho do arquivo: 17.1 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793368877312.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793368877312.xlsx",
+        "size": 17530,
+        "sizeFormatted": "17.1 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1793368877312.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1793368877312.xlsx"
+    }
+  },
+  {
+    "id": "exec_1793367026882_lvl5",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-30T13:30:26.882Z",
+    "formattedDate": "30/10/2026",
+    "formattedTime": "10:30:26",
+    "status": "success",
+    "durationSeconds": 105,
+    "durationFormatted": "1m 45s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "Carregando dependências e ambiente de execução...",
+      "Progresso: 4/4"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793307245571_eyq3",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-29T20:54:05.571Z",
+    "formattedDate": "29/10/2026",
+    "formattedTime": "17:54:05",
+    "status": "success",
+    "durationSeconds": 82,
+    "durationFormatted": "1m 22s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "🎯 Baixando anúncio específico da Shopee ID: 48220345992 para Shopee - BRK FILIAL..."
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793305663145_2uzr",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-29T20:27:43.145Z",
+    "formattedDate": "29/10/2026",
+    "formattedTime": "17:27:43",
+    "status": "error",
+    "durationSeconds": 87,
+    "durationFormatted": "1m 27s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "\u001b[2m    43 × locator resolved to hidden <a href=\"#\" id=\"import\" class=\"navi-link\" data-toggle=\"modal\" data-target=\"#alertModal\">…</a>\u001b[22m\nat executeImport \u001b[90m(C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent5-import-shopee-magis5\\\u001b[39msrc\\importer.mjs:195:19\u001b[90m)\u001b[39m\nat async main \u001b[90m(C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent5-import-shopee-magis5\\\u001b[39msrc\\runner.mjs:100:7\u001b[90m)\u001b[39m {\nlog: [\n\u001b[32m'    43 × locator resolved to hidden <a href=\"#\" id=\"import\" class=\"navi-link\" data-toggle=\"modal\" data-target=\"#alertModal\">…</a>'\u001b[39m"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_Anuncios_Shopee_207_Produtos_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-28T19:15:36.273Z",
+    "formattedDate": "28/10/2026",
+    "formattedTime": "16:15:36",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: Anuncios_Shopee_207_Produtos.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: Anuncios_Shopee_207_Produtos.xlsx",
+      "Tamanho do arquivo: 121.3 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "Anuncios_Shopee_207_Produtos.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\Anuncios_Shopee_207_Produtos.xlsx",
+        "size": 124190,
+        "sizeFormatted": "121.3 KB",
+        "downloadUrl": "/uploads/Anuncios_Shopee_207_Produtos.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "Anuncios_Shopee_207_Produtos.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_SKUs_Full_Faltantes_Na_Shopee_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-28T19:05:26.792Z",
+    "formattedDate": "28/10/2026",
+    "formattedTime": "16:05:26",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: SKUs_Full_Faltantes_Na_Shopee.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: SKUs_Full_Faltantes_Na_Shopee.xlsx",
+      "Tamanho do arquivo: 68.4 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "SKUs_Full_Faltantes_Na_Shopee.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\SKUs_Full_Faltantes_Na_Shopee.xlsx",
+        "size": 70023,
+        "sizeFormatted": "68.4 KB",
+        "downloadUrl": "/uploads/SKUs_Full_Faltantes_Na_Shopee.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "SKUs_Full_Faltantes_Na_Shopee.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_SKUs_Full_Shopee_Completo_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-28T19:05:26.754Z",
+    "formattedDate": "28/10/2026",
+    "formattedTime": "16:05:26",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: SKUs_Full_Shopee_Completo.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: SKUs_Full_Shopee_Completo.xlsx",
+      "Tamanho do arquivo: 186.9 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "SKUs_Full_Shopee_Completo.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\SKUs_Full_Shopee_Completo.xlsx",
+        "size": 191429,
+        "sizeFormatted": "186.9 KB",
+        "downloadUrl": "/uploads/SKUs_Full_Shopee_Completo.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "SKUs_Full_Shopee_Completo.xlsx"
+    }
+  },
+  {
+    "id": "exec_1793110317152_tpbx",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-27T14:11:57.152Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "11:11:57",
+    "status": "success",
+    "durationSeconds": 1205,
+    "durationFormatted": "20m 5s",
+    "summary": "Execução concluída com sucesso (SKU FUSION142)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-FUSION142-1793110306278.png",
+      "Progresso: 10/10"
+    ],
+    "skus": [
+      "FUSION142"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793106968320_33yt",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T13:16:08.320Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "10:16:08",
+    "status": "error",
+    "durationSeconds": 60,
+    "durationFormatted": "1m 0s",
+    "summary": "Coleta parcial: 129 com fotos, 7 sem foto/erro.",
+    "details": [
+      "129 SKUs com fotos salvas; 7 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 136/136"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793106903847_9f35",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T13:15:03.847Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "10:15:03",
+    "status": "success",
+    "durationSeconds": 114,
+    "durationFormatted": "1m 54s",
+    "summary": "Execução concluída com sucesso (SKU FUSION142)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 6/6"
+    ],
+    "skus": [
+      "FUSION142"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793106902940.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793106902940.xlsx",
+        "size": 48776,
+        "downloadUrl": "/uploads/planilha_sankhya_1793106902940.xlsx",
+        "sizeFormatted": "47.6 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1793106902940_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T13:15:02.940Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "10:15:02",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1793106902940.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1793106902940.xlsx",
+      "Tamanho do arquivo: 47.6 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793106902940.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793106902940.xlsx",
+        "size": 48776,
+        "sizeFormatted": "47.6 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1793106902940.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1793106902940.xlsx"
+    }
+  },
+  {
+    "id": "exec_1793105139300_k3rm",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T12:45:39.300Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "09:45:39",
+    "status": "error",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Coleta parcial: 77 com fotos, 14 sem foto/erro.",
+    "details": [
+      "77 SKUs com fotos salvas; 14 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 91/91"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793103800652_q4tu",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T12:23:20.652Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "09:23:20",
+    "status": "error",
+    "durationSeconds": 61,
+    "durationFormatted": "1m 1s",
+    "summary": "Coleta parcial: 77 com fotos, 14 sem foto/erro.",
+    "details": [
+      "77 SKUs com fotos salvas; 14 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 91/91"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793103735273_www1",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T12:22:15.272Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "09:22:15",
+    "status": "success",
+    "durationSeconds": 83,
+    "durationFormatted": "1m 23s",
+    "summary": "Execução concluída com sucesso (SKU C01845BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 5/5"
+    ],
+    "skus": [
+      "C01845BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793103734748.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793103734748.xlsx",
+        "size": 37822,
+        "downloadUrl": "/uploads/planilha_sankhya_1793103734748.xlsx",
+        "sizeFormatted": "36.9 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1793103734748_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T12:22:14.748Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "09:22:14",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1793103734748.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1793103734748.xlsx",
+      "Tamanho do arquivo: 36.9 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793103734748.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793103734748.xlsx",
+        "size": 37822,
+        "sizeFormatted": "36.9 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1793103734748.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1793103734748.xlsx"
+    }
+  },
+  {
+    "id": "exec_1793103165145_rt82",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T12:12:45.145Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "09:12:45",
+    "status": "error",
+    "durationSeconds": 28,
+    "durationFormatted": "28s",
+    "summary": "Coleta parcial: 4 com fotos, 1 sem foto/erro.",
+    "details": [
+      "4 SKUs com fotos salvas; 1 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 5/5"
+    ],
+    "skus": [
+      "C02650BL,C01368,C02794,C02696,C01845BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793102370216_17k7",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T11:59:30.216Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:59:30",
+    "status": "error",
+    "durationSeconds": 80,
+    "durationFormatted": "1m 20s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "Abrindo navegador e conectando ao Sankhya Web..."
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793100669096.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793100669096.xlsx",
+        "size": 22498,
+        "downloadUrl": "/uploads/planilha_sankhya_1793100669096.xlsx",
+        "sizeFormatted": "22.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793102223012_knv4",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T11:57:03.012Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:57:03",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 28/28"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793101774663_r8ou",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-27T11:49:34.663Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:49:34",
+    "status": "success",
+    "durationSeconds": 172,
+    "durationFormatted": "2m 52s",
+    "summary": "Execução concluída com sucesso (SKU C02574)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C02574-1793101765755.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02574"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793101598187_05ae",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-27T11:46:38.187Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:46:38",
+    "status": "error",
+    "durationSeconds": 11,
+    "durationFormatted": "11s",
+    "summary": "Enriquecimento parcial: 1 enriquecidos, 0 erro(s).",
+    "details": [
+      "1 produtos enriquecidos; 0 com erro.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02574"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793101439709_rmit",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T11:43:59.709Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:43:59",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 28/28"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793101439073_huki",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T11:43:59.072Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:43:59",
+    "status": "success",
+    "durationSeconds": 4,
+    "durationFormatted": "4s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 28/28"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793100713953_8of2",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-27T11:31:53.953Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:31:53",
+    "status": "error",
+    "durationSeconds": 38,
+    "durationFormatted": "38s",
+    "summary": "Coleta parcial: 10 com fotos, 0 sem foto/erro.",
+    "details": [
+      "10 SKUs com fotos salvas; 0 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 28/28"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793100672194_dnzl",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T11:31:12.194Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:31:12",
+    "status": "success",
+    "durationSeconds": 36,
+    "durationFormatted": "36s",
+    "summary": "Execução concluída com sucesso (SKU C02574)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C02574"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793100669096.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793100669096.xlsx",
+        "size": 22498,
+        "downloadUrl": "/uploads/planilha_sankhya_1793100669096.xlsx",
+        "sizeFormatted": "22.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1793100669096_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-27T11:31:09.096Z",
+    "formattedDate": "27/10/2026",
+    "formattedTime": "08:31:09",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1793100669096.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1793100669096.xlsx",
+      "Tamanho do arquivo: 22.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793100669096.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793100669096.xlsx",
+        "size": 22498,
+        "sizeFormatted": "22.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1793100669096.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1793100669096.xlsx"
+    }
+  },
+  {
+    "id": "exec_1793041672416_8wnt",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-26T19:07:52.416Z",
+    "formattedDate": "26/10/2026",
+    "formattedTime": "16:07:52",
+    "status": "success",
+    "durationSeconds": 182,
+    "durationFormatted": "3m 2s",
+    "summary": "Execução concluída com sucesso (SKU OC1040)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-OC1040-1793041666337.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "OC1040"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793041486252_ak8o",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-26T19:04:46.252Z",
+    "formattedDate": "26/10/2026",
+    "formattedTime": "16:04:46",
+    "status": "success",
+    "durationSeconds": 18,
+    "durationFormatted": "18s",
+    "summary": "Execução concluída com sucesso (SKU OC1040)",
+    "details": [
+      "349 produtos encontrados. Gerando relatório...",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "OC1040"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793041426572_cyqk",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-26T19:03:46.572Z",
+    "formattedDate": "26/10/2026",
+    "formattedTime": "16:03:46",
+    "status": "success",
+    "durationSeconds": 10,
+    "durationFormatted": "10s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "[1/1] 📥 Baixando fotos para OC1040: enquadrando em 1:1 (1200x1200) e 3:4 (900x1200)...",
+      "Progresso: 1/1"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1793041413176_z4ne",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-26T19:03:33.176Z",
+    "formattedDate": "26/10/2026",
+    "formattedTime": "16:03:33",
+    "status": "success",
+    "durationSeconds": 41,
+    "durationFormatted": "41s",
+    "summary": "Execução concluída com sucesso (SKU OC1040)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "OC1040"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793041412408.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793041412408.xlsx",
+        "size": 16410,
+        "downloadUrl": "/uploads/planilha_sankhya_1793041412408.xlsx",
+        "sizeFormatted": "16.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1793041412408_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-26T19:03:32.408Z",
+    "formattedDate": "26/10/2026",
+    "formattedTime": "16:03:32",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1793041412408.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1793041412408.xlsx",
+      "Tamanho do arquivo: 16.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1793041412408.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1793041412408.xlsx",
+        "size": 16410,
+        "sizeFormatted": "16.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1793041412408.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1793041412408.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792781403911_yc34",
+    "agentId": "agent5",
+    "agentName": "agent5",
+    "timestamp": "2026-10-23T18:50:03.911Z",
+    "formattedDate": "23/10/2026",
+    "formattedTime": "15:50:03",
+    "status": "success",
+    "durationSeconds": 57,
+    "durationFormatted": "57s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "Carregando dependências e ambiente de execução..."
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1792773393706_e144",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-23T16:36:33.705Z",
+    "formattedDate": "23/10/2026",
+    "formattedTime": "13:36:33",
+    "status": "success",
+    "durationSeconds": 1165,
+    "durationFormatted": "19m 25s",
+    "summary": "Execução concluída com sucesso (SKU C02890BL)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C02890BL-1792773375998.png",
+      "Progresso: 9/9"
+    ],
+    "skus": [
+      "C02890BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1792761452132_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-23T13:17:32.132Z",
+    "formattedDate": "23/10/2026",
+    "formattedTime": "10:17:32",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1792761452132.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1792761452132.xlsx",
+      "Tamanho do arquivo: 17.4 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792761452132.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792761452132.xlsx",
+        "size": 17805,
+        "sizeFormatted": "17.4 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1792761452132.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1792761452132.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792756785190_xj73",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-23T11:59:45.190Z",
+    "formattedDate": "23/10/2026",
+    "formattedTime": "08:59:45",
+    "status": "error",
+    "durationSeconds": 12,
+    "durationFormatted": "12s",
+    "summary": "Coleta parcial: 7 com fotos, 8 sem foto/erro.",
+    "details": [
+      "7 SKUs com fotos salvas; 8 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 15/15"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792756716735_v2u9",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-23T11:58:36.735Z",
+    "formattedDate": "23/10/2026",
+    "formattedTime": "08:58:36",
+    "status": "success",
+    "durationSeconds": 176,
+    "durationFormatted": "2m 56s",
+    "summary": "Execução concluída com sucesso (SKU C02890BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 9/9"
+    ],
+    "skus": [
+      "C02890BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792756715722.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792756715722.xlsx",
+        "size": 19262,
+        "downloadUrl": "/uploads/planilha_sankhya_1792756715722.xlsx",
+        "sizeFormatted": "18.8 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1792756715722_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-23T11:58:35.722Z",
+    "formattedDate": "23/10/2026",
+    "formattedTime": "08:58:35",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1792756715722.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1792756715722.xlsx",
+      "Tamanho do arquivo: 18.8 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792756715722.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792756715722.xlsx",
+        "size": 19262,
+        "sizeFormatted": "18.8 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1792756715722.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1792756715722.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792686787814_g1ui",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-22T16:33:07.814Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "13:33:07",
+    "status": "error",
+    "durationSeconds": 138,
+    "durationFormatted": "2m 18s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================\n❌ [CONFLITO DE SKU] SKU já cadastrado em outro produto na Magis5. Exclua o produto/rascunho existente que contém os códigos Sankhya do KITFACA-BAINHA01 antes de recadastrar.\n❌ [1/1] Erro ao processar SKU KITFACA-BAINHA01: SKU já cadastrado em outro produto na Magis5. Exclua o produto/rascunho existente que contém os códigos Sankhya do KITFACA-BAINHA01 antes de recadastrar.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "KITFACA-BAINHA01"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792686594135_3a9b",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-22T16:29:54.135Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "13:29:54",
+    "status": "error",
+    "durationSeconds": 8,
+    "durationFormatted": "8s",
+    "summary": "Coleta parcial: 3 com fotos, 2 sem foto/erro.",
+    "details": [
+      "3 SKUs com fotos salvas; 2 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 5/5"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792685052192_c9hh",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-22T16:04:12.192Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "13:04:12",
+    "status": "error",
+    "durationSeconds": 24,
+    "durationFormatted": "24s",
+    "summary": "Coleta parcial: 3 com fotos, 2 sem foto/erro.",
+    "details": [
+      "3 SKUs com fotos salvas; 2 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 5/5"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792685024355_o1f8",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-22T16:03:44.355Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "13:03:44",
+    "status": "success",
+    "durationSeconds": 89,
+    "durationFormatted": "1m 29s",
+    "summary": "Execução concluída com sucesso (SKU KITFACA-BAINHA01)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 5/5"
+    ],
+    "skus": [
+      "KITFACA-BAINHA01"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792685023713.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792685023713.xlsx",
+        "size": 17150,
+        "downloadUrl": "/uploads/planilha_sankhya_1792685023713.xlsx",
+        "sizeFormatted": "16.7 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1792685023713_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-22T16:03:43.713Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "13:03:43",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1792685023713.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1792685023713.xlsx",
+      "Tamanho do arquivo: 16.7 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792685023713.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792685023713.xlsx",
+        "size": 17150,
+        "sizeFormatted": "16.7 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1792685023713.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1792685023713.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792684912353_hfc2",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-22T16:01:52.353Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "13:01:52",
+    "status": "error",
+    "durationSeconds": 9,
+    "durationFormatted": "9s",
+    "summary": "Coleta parcial: 4 com fotos, 3 sem foto/erro.",
+    "details": [
+      "4 SKUs com fotos salvas; 3 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 7/7"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792671319608_e1w3",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-22T12:15:19.608Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "09:15:19",
+    "status": "success",
+    "durationSeconds": 438,
+    "durationFormatted": "7m 18s",
+    "summary": "Execução concluída com sucesso (SKU FACA17)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-FACA17-1792671312543.png",
+      "Progresso: 4/4"
+    ],
+    "skus": [
+      "FACA17"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792670877796_9pco",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-22T12:07:57.796Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "09:07:57",
+    "status": "success",
+    "durationSeconds": 3,
+    "durationFormatted": "3s",
+    "summary": "Execução concluída com sucesso (SKU FACA11, FACA13, FACA17, FACA29, FACA30, FACA31, CARBONO25)",
+    "details": [
+      "[09:07:56]   Downloads: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads"
+    ],
+    "skus": [
+      "FACA11, FACA13, FACA17, FACA29, FACA30, FACA31, CARBONO25"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792669380707_z9di",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-22T11:43:00.706Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "08:43:00",
+    "status": "error",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Coleta parcial: 4 com fotos, 3 sem foto/erro.",
+    "details": [
+      "4 SKUs com fotos salvas; 3 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 7/7"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792669369925_k817",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-22T11:42:49.925Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "08:42:49",
+    "status": "success",
+    "durationSeconds": 142,
+    "durationFormatted": "2m 22s",
+    "summary": "Execução concluída com sucesso (SKU CARBONO25)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 7/7"
+    ],
+    "skus": [
+      "CARBONO25"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792669368707.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792669368707.xlsx",
+        "size": 17718,
+        "downloadUrl": "/uploads/planilha_sankhya_1792669368707.xlsx",
+        "sizeFormatted": "17.3 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1792669368707_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-22T11:42:48.707Z",
+    "formattedDate": "22/10/2026",
+    "formattedTime": "08:42:48",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1792669368707.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1792669368707.xlsx",
+      "Tamanho do arquivo: 17.3 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1792669368707.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1792669368707.xlsx",
+        "size": 17718,
+        "sizeFormatted": "17.3 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1792669368707.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1792669368707.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792603759369_4pkn",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T17:29:19.369Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "14:29:19",
+    "status": "error",
+    "durationSeconds": 1101,
+    "durationFormatted": "18m 21s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA06: Magis5 não redirecionou (erro de validação na tela)\n❌ [10/10] Erro ao processar SKU FACA06: Magis5 não redirecionou (erro de validação na tela)",
+      "Progresso: 10/10"
+    ],
+    "skus": [
+      "FACA06"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792603478483_eemx",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T17:24:38.483Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "14:24:38",
+    "status": "error",
+    "durationSeconds": 820,
+    "durationFormatted": "13m 40s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "============================================================\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA03: Magis5 não redirecionou (erro de validação na tela)\n❌ [7/10] Erro ao processar SKU FACA03: Magis5 não redirecionou (erro de validação na tela)\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA06: Magis5 não redirecionou (erro de validação na tela)\n❌ [10/10] Erro ao processar SKU FACA06: Magis5 não redirecionou (erro de validação na tela)",
+      "Progresso: 8/10"
+    ],
+    "skus": [
+      "FACA04"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792602654142_ygu9",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T17:10:54.142Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "14:10:54",
+    "status": "error",
+    "durationSeconds": 201,
+    "durationFormatted": "3m 21s",
+    "summary": "Enriquecimento parcial: 26 enriquecidos, 1 erro(s).",
+    "details": [
+      "26 produtos enriquecidos; 1 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [
+      "7908788613401"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792602453066_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T17:07:33.066Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "14:07:33",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792602453066.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792602453066.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792602453066.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792602453066.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792602453066.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792602453066.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792602392053_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T17:06:32.053Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "14:06:32",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792602392053.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792602392053.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792602392053.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792602392053.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792602392053.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792602392053.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792602353137_vfit",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T17:05:53.137Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "14:05:53",
+    "status": "error",
+    "durationSeconds": 670,
+    "durationFormatted": "11m 10s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA06: Magis5 não redirecionou (erro de validação na tela)\n❌ [10/10] Erro ao processar SKU FACA06: Magis5 não redirecionou (erro de validação na tela)",
+      "Progresso: 10/10"
+    ],
+    "skus": [
+      "FACA06"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792601978686_q18x",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T16:59:38.686Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:59:38",
+    "status": "error",
+    "durationSeconds": 296,
+    "durationFormatted": "4m 56s",
+    "summary": "Enriquecimento parcial: 26 enriquecidos, 1 erro(s).",
+    "details": [
+      "26 produtos enriquecidos; 1 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [
+      "FACA03"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792601799001_7w2p",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T16:56:39.001Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:56:39",
+    "status": "error",
+    "durationSeconds": 116,
+    "durationFormatted": "1m 56s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "============================================================\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA01: Magis5 não redirecionou (erro de validação na tela)\n❌ [5/10] Erro ao processar SKU FACA01: Magis5 não redirecionou (erro de validação na tela)\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA06: Magis5 não redirecionou (erro de validação na tela)\n❌ [10/10] Erro ao processar SKU FACA06: Magis5 não redirecionou (erro de validação na tela)",
+      "Progresso: 6/10"
+    ],
+    "skus": [
+      "FACA02"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792601681974_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T16:54:41.974Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:54:41",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792601681974.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792601681974.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792601681974.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792601681974.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792601681974.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792601681974.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792601267590_crss",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T16:47:47.590Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:47:47",
+    "status": "error",
+    "durationSeconds": 3,
+    "durationFormatted": "3s",
+    "summary": "Enriquecimento parcial: 27 enriquecidos, 0 erro(s).",
+    "details": [
+      "27 produtos enriquecidos; 0 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792601263858_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T16:47:43.858Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:47:43",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792601263858.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792601263858.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792601263858.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792601263858.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792601263858.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792601263858.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792600953541_cklt",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T16:42:33.541Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:42:33",
+    "status": "error",
+    "durationSeconds": 182,
+    "durationFormatted": "3m 2s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA06: Magis5 não redirecionou (erro de validação na tela)\n❌ [10/10] Erro ao processar SKU FACA06: Magis5 não redirecionou (erro de validação na tela)",
+      "Progresso: 2/10"
+    ],
+    "skus": [
+      "7908137907694"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792600874804_tzj1",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T16:41:14.804Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:41:14",
+    "status": "error",
+    "durationSeconds": 103,
+    "durationFormatted": "1m 43s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "============================================================\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA05: Magis5 não redirecionou (erro de validação na tela)\n❌ [9/10] Erro ao processar SKU FACA05: Magis5 não redirecionou (erro de validação na tela)\n❌ [FALHA NO SALVAMENTO] O Magis5 recusou salvar o rascunho do SKU FACA06: Magis5 não redirecionou (erro de validação na tela)\n❌ [10/10] Erro ao processar SKU FACA06: Magis5 não redirecionou (erro de validação na tela)",
+      "Progresso: 10/10"
+    ],
+    "skus": [
+      "FACA06"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792600768370_derv",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T16:39:28.370Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:39:28",
+    "status": "error",
+    "durationSeconds": 5,
+    "durationFormatted": "5s",
+    "summary": "Enriquecimento parcial: 27 enriquecidos, 0 erro(s).",
+    "details": [
+      "27 produtos enriquecidos; 0 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792600762898_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T16:39:22.898Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:39:22",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792600762898.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792600762898.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792600762898.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792600762898.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792600762898.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792600762898.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792599973037_52hi",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T16:26:13.037Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:26:13",
+    "status": "error",
+    "durationSeconds": 3,
+    "durationFormatted": "3s",
+    "summary": "Enriquecimento parcial: 27 enriquecidos, 0 erro(s).",
+    "details": [
+      "27 produtos enriquecidos; 0 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792599969732_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T16:26:09.732Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:26:09",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792599969732.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792599969732.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792599969732.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792599969732.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792599969732.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792599969732.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792599887166_dpj1",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T16:24:47.166Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:24:47",
+    "status": "error",
+    "durationSeconds": 4,
+    "durationFormatted": "4s",
+    "summary": "Enriquecimento parcial: 27 enriquecidos, 0 erro(s).",
+    "details": [
+      "27 produtos enriquecidos; 0 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792599882071_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T16:24:42.071Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "13:24:42",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792599882071.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792599882071.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792599882071.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792599882071.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792599882071.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792599882071.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792594110982_8z45",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T14:48:30.982Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "11:48:30",
+    "status": "success",
+    "durationSeconds": 985,
+    "durationFormatted": "16m 25s",
+    "summary": "Execução concluída com sucesso (SKU FACA06)",
+    "details": [
+      "Vinculando 1 foto oficial por modelo/variação",
+      "Progresso: 10/10"
+    ],
+    "skus": [
+      "FACA06"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792590666707_b7ly",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-21T13:51:06.707Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "10:51:06",
+    "status": "success",
+    "durationSeconds": 843,
+    "durationFormatted": "14m 3s",
+    "summary": "Execução concluída com sucesso (SKU FACA06)",
+    "details": [
+      "🛡️ [DRY-RUN] Simulação concluída com sucesso!",
+      "Progresso: 10/10"
+    ],
+    "skus": [
+      "FACA06"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792589819461_t53d",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-21T13:36:59.461Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "10:36:59",
+    "status": "error",
+    "durationSeconds": 1728,
+    "durationFormatted": "28m 48s",
+    "summary": "Enriquecimento parcial: 27 enriquecidos, 0 erro(s).",
+    "details": [
+      "27 produtos enriquecidos; 0 com erro.",
+      "Progresso: 27/27"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1792588018695_m348",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-21T13:06:58.695Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "10:06:58",
+    "status": "error",
+    "durationSeconds": 248,
+    "durationFormatted": "4m 8s",
+    "summary": "Coleta parcial: 27 com fotos, 21 sem foto/erro.",
+    "details": [
+      "27 SKUs com fotos salvas; 21 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 48/48"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_facas_canivetes_saldo_revenda_20261016_1792587769233_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T13:02:49.233Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "10:02:49",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: facas_canivetes_saldo_revenda_20261016_1792587769233.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: facas_canivetes_saldo_revenda_20261016_1792587769233.xlsx",
+      "Tamanho do arquivo: 13.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "facas_canivetes_saldo_revenda_20261016_1792587769233.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\facas_canivetes_saldo_revenda_20261016_1792587769233.xlsx",
+        "size": 13871,
+        "sizeFormatted": "13.5 KB",
+        "downloadUrl": "/uploads/facas_canivetes_saldo_revenda_20261016_1792587769233.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "facas_canivetes_saldo_revenda_20261016_1792587769233.xlsx"
+    }
+  },
+  {
+    "id": "exec_1792587592445_vnzk",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-21T12:59:52.445Z",
+    "formattedDate": "21/10/2026",
+    "formattedTime": "09:59:52",
+    "status": "error",
+    "durationSeconds": 3,
+    "durationFormatted": "3s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791567750683.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791567750683.xlsx",
+        "size": 36305,
+        "downloadUrl": "/uploads/planilha_sankhya_1791567750683.xlsx",
+        "sizeFormatted": "35.5 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791572388224_yrol",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T18:59:48.224Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "15:59:48",
+    "status": "error",
+    "durationSeconds": 146,
+    "durationFormatted": "2m 26s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "❌ [CONFLITO DE SKU] SKU já cadastrado em outro produto na Magis5. Exclua o produto/rascunho existente que contém os códigos Sankhya do ADV256_257_341BL antes de recadastrar.\n❌ [1/1] Erro ao processar SKU ADV256_257_341BL: SKU já cadastrado em outro produto na Magis5. Exclua o produto/rascunho existente que contém os códigos Sankhya do ADV256_257_341BL antes de recadastrar.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ADV256_257_341BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791568835223_vl6n",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T18:00:35.223Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "15:00:35",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ADV256_257_341BL\" com 35 variações (C02885, C02886, C02878, C02870, C02877)",
+    "details": [
+      {
+        "parentSku": "ADV256_257_341BL",
+        "modelos": [
+          "C02885",
+          "C02886",
+          "C02878",
+          "C02870",
+          "C02877"
+        ],
+        "variacoes": 35
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791568745633_p5xf",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T17:59:05.633Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:59:05",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ADV256_257_341BL\" com 35 variações (C02885, C02886, C02878, C02870, C02877)",
+    "details": [
+      {
+        "parentSku": "ADV256_257_341BL",
+        "modelos": [
+          "C02885",
+          "C02886",
+          "C02878",
+          "C02870",
+          "C02877"
+        ],
+        "variacoes": 35
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791567932803_x2qe",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T17:45:32.803Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:45:32",
+    "status": "success",
+    "durationSeconds": 122,
+    "durationFormatted": "2m 2s",
+    "summary": "Execução concluída com sucesso (SKU ADV256_257_341BL)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ADV256_257_341BL-1791567918137.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ADV256_257_341BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791567808193_n3af",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T17:43:28.193Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:43:28",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ADV256_257_341BL\" com 35 variações (C02885, C02886, C02878, C02870, C02877)",
+    "details": [
+      {
+        "parentSku": "ADV256_257_341BL",
+        "modelos": [
+          "C02885",
+          "C02886",
+          "C02878",
+          "C02870",
+          "C02877"
+        ],
+        "variacoes": 35
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791567757669_hcor",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T17:42:37.669Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:42:37",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 85/85"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791567756976_83fc",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T17:42:36.976Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:42:36",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 85/85"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791567756292_aj4l",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T17:42:36.292Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:42:36",
+    "status": "success",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 85/85"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791567751447_82ul",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T17:42:31.447Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:42:31",
+    "status": "success",
+    "durationSeconds": 108,
+    "durationFormatted": "1m 48s",
+    "summary": "Execução concluída com sucesso (SKU C02885)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 5/5"
+    ],
+    "skus": [
+      "C02885"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791567750683.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791567750683.xlsx",
+        "size": 36305,
+        "downloadUrl": "/uploads/planilha_sankhya_1791567750683.xlsx",
+        "sizeFormatted": "35.5 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791567750683_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T17:42:30.683Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:42:30",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791567750683.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791567750683.xlsx",
+      "Tamanho do arquivo: 35.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791567750683.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791567750683.xlsx",
+        "size": 36305,
+        "sizeFormatted": "35.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791567750683.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791567750683.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791567351589_8k9l",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T17:35:51.589Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:35:51",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"TEST_VERIFY\" com 7 variações (C02870)",
+    "details": [
+      {
+        "parentSku": "TEST_VERIFY",
+        "modelos": [
+          "C02870"
+        ],
+        "variacoes": 7
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791566975888_o1ek",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T17:29:35.888Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:29:35",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"TEST_CHECK\" com 7 variações (C02870)",
+    "details": [
+      {
+        "parentSku": "TEST_CHECK",
+        "modelos": [
+          "C02870"
+        ],
+        "variacoes": 7
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791566238150_ne9c",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T17:17:18.150Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:17:18",
+    "status": "success",
+    "durationSeconds": 134,
+    "durationFormatted": "2m 14s",
+    "summary": "Execução concluída com sucesso (SKU ADV256_257_341BL)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ADV256_257_341BL-1791566221549.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ADV256_257_341BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791566100828_vq6k",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T17:15:00.828Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:15:00",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ADV256_257_341BL\" com 35 variações (C02877, C02870, C02878, C02886, C02885)",
+    "details": [
+      {
+        "parentSku": "ADV256_257_341BL",
+        "modelos": [
+          "C02877",
+          "C02870",
+          "C02878",
+          "C02886",
+          "C02885"
+        ],
+        "variacoes": 35
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791565226565_l5ng",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T17:00:26.565Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "14:00:26",
+    "status": "error",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "❌ [LOTE ATIVO] Nenhum produto do lote 'lote_d1fae5.csv' foi encontrado na pasta produtos/ com enriquecimento concluído.",
+      "Progresso: 0/10"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791564271985_blbd",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T16:44:31.985Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "13:44:31",
+    "status": "success",
+    "durationSeconds": 49,
+    "durationFormatted": "49s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "[79/85] 📥 Baixando e validando 3 fotos para C02885IPP...",
+      "Progresso: 85/85"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791558740399_bvuf",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T15:12:20.399Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "12:12:20",
+    "status": "success",
+    "durationSeconds": 117,
+    "durationFormatted": "1m 57s",
+    "summary": "Execução concluída com sucesso (SKU C02885)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 5/5"
+    ],
+    "skus": [
+      "C02885"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791558738489.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791558738489.xlsx",
+        "size": 36305,
+        "downloadUrl": "/uploads/planilha_sankhya_1791558738489.xlsx",
+        "sizeFormatted": "35.5 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791558738489_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T15:12:18.489Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "12:12:18",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791558738489.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791558738489.xlsx",
+      "Tamanho do arquivo: 35.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791558738489.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791558738489.xlsx",
+        "size": 36305,
+        "sizeFormatted": "35.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791558738489.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791558738489.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791556032987_n8np",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T14:27:12.987Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "11:27:12",
+    "status": "error",
+    "durationSeconds": 170,
+    "durationFormatted": "2m 50s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "\u001b[2m    - navigated to \"https://app.magis5.com.br/v2/admin/product/variations/consult.php\"\u001b[22m",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_AMAZON_MASC"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791555846414_dgts",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T14:24:06.414Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "11:24:06",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ALL_AMAZON_MASC\" com 42 variações (C02872, C02874, C02882, C02884, C02873, C02883)",
+    "details": [
+      {
+        "parentSku": "ALL_AMAZON_MASC",
+        "modelos": [
+          "C02872",
+          "C02874",
+          "C02882",
+          "C02884",
+          "C02873",
+          "C02883"
+        ],
+        "variacoes": 42
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791555363585_mnzl",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T14:16:03.585Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "11:16:03",
+    "status": "error",
+    "durationSeconds": 52,
+    "durationFormatted": "52s",
+    "summary": "Coleta parcial: 105 com fotos, 7 sem foto/erro.",
+    "details": [
+      "105 SKUs com fotos salvas; 7 falharam. Você pode reprocessar erros ou prosseguir com os prontos.",
+      "Progresso: 112/112"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 3,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791555303947_4vuq",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T14:15:03.947Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "11:15:03",
+    "status": "success",
+    "durationSeconds": 111,
+    "durationFormatted": "1m 51s",
+    "summary": "Execução concluída com sucesso (SKU C02874)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 6/6"
+    ],
+    "skus": [
+      "C02874"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791555302926.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791555302926.xlsx",
+        "size": 43038,
+        "downloadUrl": "/uploads/planilha_sankhya_1791555302926.xlsx",
+        "sizeFormatted": "42.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791555302926_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T14:15:02.926Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "11:15:02",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791555302926.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791555302926.xlsx",
+      "Tamanho do arquivo: 42.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791555302926.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791555302926.xlsx",
+        "size": 43038,
+        "sizeFormatted": "42.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791555302926.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791555302926.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791553042461_tq5x",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T13:37:22.461Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "10:37:22",
+    "status": "success",
+    "durationSeconds": 141,
+    "durationFormatted": "2m 21s",
+    "summary": "Execução concluída com sucesso (SKU ALL_AMAZON_ANIMAIS)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ALL_AMAZON_ANIMAIS-1791553027146.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_AMAZON_ANIMAIS"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791552870753_w4jr",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T13:34:30.753Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "10:34:30",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ALL_AMAZON_ANIMAIS\" com 42 variações (C02888BL, C02876BL, C02883BL, C02881BL, C02890BL, C02871BL)",
+    "details": [
+      {
+        "parentSku": "ALL_AMAZON_ANIMAIS",
+        "modelos": [
+          "C02888BL",
+          "C02876BL",
+          "C02883BL",
+          "C02881BL",
+          "C02890BL",
+          "C02871BL"
+        ],
+        "variacoes": 42
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791552736123_4zip",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T13:32:16.123Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "10:32:16",
+    "status": "success",
+    "durationSeconds": 26,
+    "durationFormatted": "26s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "[36/42] 📥 Baixando e validando 5 fotos para C02871BLPP...",
+      "Progresso: 42/42"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791552657425_izo3",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T13:30:57.425Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "10:30:57",
+    "status": "success",
+    "durationSeconds": 106,
+    "durationFormatted": "1m 46s",
+    "summary": "Execução concluída com sucesso (SKU C02871BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 6/6"
+    ],
+    "skus": [
+      "C02871BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791552656660.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791552656660.xlsx",
+        "size": 26389,
+        "downloadUrl": "/uploads/planilha_sankhya_1791552656660.xlsx",
+        "sizeFormatted": "25.8 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791552656660_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T13:30:56.660Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "10:30:56",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791552656660.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791552656660.xlsx",
+      "Tamanho do arquivo: 25.8 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791552656660.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791552656660.xlsx",
+        "size": 26389,
+        "sizeFormatted": "25.8 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791552656660.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791552656660.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791550513160_cwci",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T12:55:13.160Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:55:13",
+    "status": "success",
+    "durationSeconds": 111,
+    "durationFormatted": "1m 51s",
+    "summary": "Execução concluída com sucesso (SKU ALL_AMAZON_RIOS)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ALL_AMAZON_RIOS-1791550499888.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_AMAZON_RIOS"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791550395430_3cay",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T12:53:15.430Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:53:15",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ALL_AMAZON_RIOS\" com 28 variações (C02870BL, C02886BL, C02878BL, C02877BL)",
+    "details": [
+      {
+        "parentSku": "ALL_AMAZON_RIOS",
+        "modelos": [
+          "C02870BL",
+          "C02886BL",
+          "C02878BL",
+          "C02877BL"
+        ],
+        "variacoes": 28
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791550289951_uium",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T12:51:29.951Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:51:29",
+    "status": "success",
+    "durationSeconds": 18,
+    "durationFormatted": "18s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "[22/28] 📥 Baixando e validando 5 fotos para C02877BLPP...",
+      "Progresso: 28/28"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791550231268_qy9s",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T12:50:31.267Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:50:31",
+    "status": "success",
+    "durationSeconds": 91,
+    "durationFormatted": "1m 31s",
+    "summary": "Execução concluída com sucesso (SKU C02877BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 4/4"
+    ],
+    "skus": [
+      "C02877BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791550230566.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791550230566.xlsx",
+        "size": 22937,
+        "downloadUrl": "/uploads/planilha_sankhya_1791550230566.xlsx",
+        "sizeFormatted": "22.4 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791550230566_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T12:50:30.566Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:50:30",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791550230566.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791550230566.xlsx",
+      "Tamanho do arquivo: 22.4 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791550230566.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791550230566.xlsx",
+        "size": 22937,
+        "sizeFormatted": "22.4 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791550230566.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791550230566.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791549238085_lfdy",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-09T12:33:58.085Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:33:58",
+    "status": "success",
+    "durationSeconds": 183,
+    "durationFormatted": "3m 3s",
+    "summary": "Execução concluída com sucesso (SKU ALL_AMAZON_N1)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ALL_AMAZON_N1-1791549229336.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_AMAZON_N1"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791549048654_jo1m",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-10-09T12:30:48.654Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:30:48",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Estrutura 1 gerada com sucesso: SKU Pai \"ALL_AMAZON_N1\" com 21 variações (C02874BL, OC1028, ISCA)",
+    "details": [
+      {
+        "parentSku": "ALL_AMAZON_N1",
+        "modelos": [
+          "C02874BL",
+          "OC1028",
+          "ISCA"
+        ],
+        "variacoes": 21
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1791548891973_xt54",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T12:28:11.973Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:28:11",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...",
+      "Progresso: 14/14"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791548867827_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T12:27:47.827Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:27:47",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791548867827.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791548867827.xlsx",
+      "Tamanho do arquivo: 19.2 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791548867827.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791548867827.xlsx",
+        "size": 19686,
+        "sizeFormatted": "19.2 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791548867827.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791548867827.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791548778979_dyum",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T12:26:18.979Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:26:18",
+    "status": "error",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Execução finalizou com erro (código null)",
+    "details": [
+      "\u001b[2m  - [pid=26448] taskkill stderr: ERRO: o processo \"26448\" n�o foi encontrado.\u001b[22m\n\u001b[2m  - [pid=26448] <process did exit: exitCode=0, signal=null>\u001b[22m\n\u001b[2m  - [pid=26448] starting temporary directories cleanup\u001b[22m\n\u001b[2m  - [pid=26448] finished temporary directories cleanup\u001b[22m\n\u001b[2m  - [pid=26448] <gracefully close end>\u001b[22m",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02874BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791548778086.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791548778086.xlsx",
+        "size": 19686,
+        "downloadUrl": "/uploads/planilha_sankhya_1791548778086.xlsx",
+        "sizeFormatted": "19.2 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": null,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791548778086_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T12:26:18.086Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "09:26:18",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791548778086.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791548778086.xlsx",
+      "Tamanho do arquivo: 19.2 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791548778086.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791548778086.xlsx",
+        "size": 19686,
+        "sizeFormatted": "19.2 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791548778086.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791548778086.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791546321480_1jjc",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-09T11:45:21.480Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "08:45:21",
+    "status": "success",
+    "durationSeconds": 10,
+    "durationFormatted": "10s",
+    "summary": "Execução concluída com sucesso (Concluído)",
+    "details": [
+      "[15/21] 📥 Baixando e validando 5 fotos para C02884BLPP...",
+      "Progresso: 21/21"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791546305990_efk5",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T11:45:05.990Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "08:45:05",
+    "status": "success",
+    "durationSeconds": 90,
+    "durationFormatted": "1m 30s",
+    "summary": "Execução concluída com sucesso (SKU C02884BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02884BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791546305274.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791546305274.xlsx",
+        "size": 21458,
+        "downloadUrl": "/uploads/planilha_sankhya_1791546305274.xlsx",
+        "sizeFormatted": "21.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791546305274_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T11:45:05.274Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "08:45:05",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791546305274.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791546305274.xlsx",
+      "Tamanho do arquivo: 21.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791546305274.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791546305274.xlsx",
+        "size": 21458,
+        "sizeFormatted": "21.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791546305274.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791546305274.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791546134158_0c8s",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T11:42:14.158Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "08:42:14",
+    "status": "success",
+    "durationSeconds": 94,
+    "durationFormatted": "1m 34s",
+    "summary": "Execução concluída com sucesso (SKU C02884BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02884BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791546132683.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791546132683.xlsx",
+        "size": 19890,
+        "downloadUrl": "/uploads/planilha_sankhya_1791546132683.xlsx",
+        "sizeFormatted": "19.4 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791546132683_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-09T11:42:12.683Z",
+    "formattedDate": "09/10/2026",
+    "formattedTime": "08:42:12",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791546132683.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791546132683.xlsx",
+      "Tamanho do arquivo: 19.4 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791546132683.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791546132683.xlsx",
+        "size": 19890,
+        "sizeFormatted": "19.4 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791546132683.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791546132683.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791492482861_r850",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T20:48:02.861Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:48:02",
+    "status": "success",
+    "durationSeconds": 80,
+    "durationFormatted": "1m 20s",
+    "summary": "Execução concluída com sucesso (SKU OC1054)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-OC1054-1791492474799.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "OC1054"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791492188882_efp9",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-08T20:43:08.882Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:43:08",
+    "status": "error",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "errno: \u001b[33m-4058\u001b[39m,\ncode: \u001b[32m'ENOENT'\u001b[39m,\nsyscall: \u001b[32m'open'\u001b[39m,\npath: \u001b[32m'C:\\\\Users\\\\marke\\\\.gemini\\\\antigravity-ide\\\\scratch\\\\shopee-automation\\\\agent1-scraper\\\\planilha_sankhya_1791492169402.xlsx'\u001b[39m\n❌ Erro no pipeline do Agente 1: create_lote.mjs encerrou com código de erro 1"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791492170010_s6sf",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:42:50.010Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:42:50",
+    "status": "success",
+    "durationSeconds": 74,
+    "durationFormatted": "1m 14s",
+    "summary": "Execução concluída com sucesso (SKU C02884BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02884BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791492169402.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791492169402.xlsx",
+        "size": 21458,
+        "downloadUrl": "/uploads/planilha_sankhya_1791492169402.xlsx",
+        "sizeFormatted": "21.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791492169402_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:42:49.402Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:42:49",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791492169402.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791492169402.xlsx",
+      "Tamanho do arquivo: 21.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791492169402.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791492169402.xlsx",
+        "size": 21458,
+        "sizeFormatted": "21.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791492169402.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791492169402.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791492058091_j0vk",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:40:58.091Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:40:58",
+    "status": "success",
+    "durationSeconds": 79,
+    "durationFormatted": "1m 19s",
+    "summary": "Execução concluída com sucesso (SKU C02884BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02884BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791492057286.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791492057286.xlsx",
+        "size": 21458,
+        "downloadUrl": "/uploads/planilha_sankhya_1791492057286.xlsx",
+        "sizeFormatted": "21.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791492057286_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:40:57.286Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:40:57",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791492057286.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791492057286.xlsx",
+      "Tamanho do arquivo: 21.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791492057286.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791492057286.xlsx",
+        "size": 21458,
+        "sizeFormatted": "21.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791492057286.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791492057286.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791490754793_qh6p",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-08T20:19:14.793Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:19:14",
+    "status": "error",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "errno: \u001b[33m-4058\u001b[39m,\ncode: \u001b[32m'ENOENT'\u001b[39m,\nsyscall: \u001b[32m'open'\u001b[39m,\npath: \u001b[32m'C:\\\\Users\\\\marke\\\\.gemini\\\\antigravity-ide\\\\scratch\\\\shopee-automation\\\\agent1-scraper\\\\planilha_sankhya_1791490733959.xlsx'\u001b[39m\n❌ Erro no pipeline do Agente 1: create_lote.mjs encerrou com código de erro 1"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791490734552_jbqs",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:18:54.552Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:18:54",
+    "status": "success",
+    "durationSeconds": 73,
+    "durationFormatted": "1m 13s",
+    "summary": "Execução concluída com sucesso (SKU C02884BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02884BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791490733959.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791490733959.xlsx",
+        "size": 21458,
+        "downloadUrl": "/uploads/planilha_sankhya_1791490733959.xlsx",
+        "sizeFormatted": "21.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791490733959_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:18:53.959Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:18:53",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791490733959.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791490733959.xlsx",
+      "Tamanho do arquivo: 21.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791490733959.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791490733959.xlsx",
+        "size": 21458,
+        "sizeFormatted": "21.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791490733959.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791490733959.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791490500212_8qti",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:15:00.212Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:15:00",
+    "status": "success",
+    "durationSeconds": 77,
+    "durationFormatted": "1m 17s",
+    "summary": "Execução concluída com sucesso (SKU C02884BL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C02884BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791490499603.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791490499603.xlsx",
+        "size": 21458,
+        "downloadUrl": "/uploads/planilha_sankhya_1791490499603.xlsx",
+        "sizeFormatted": "21.0 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791490499603_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:14:59.603Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:14:59",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791490499603.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791490499603.xlsx",
+      "Tamanho do arquivo: 21.0 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791490499603.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791490499603.xlsx",
+        "size": 21458,
+        "sizeFormatted": "21.0 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791490499603.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791490499603.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791490392919_dirh",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T20:13:12.919Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "17:13:12",
+    "status": "error",
+    "durationSeconds": 7,
+    "durationFormatted": "7s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "Abrindo navegador e conectando ao Sankhya Web..."
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+        "size": 17937,
+        "downloadUrl": "/uploads/planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+        "sizeFormatted": "17.5 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791488998779_pnk7",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T19:49:58.779Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "16:49:58",
+    "status": "success",
+    "durationSeconds": 162,
+    "durationFormatted": "2m 42s",
+    "summary": "Execução concluída com sucesso (SKU ALL_AMAZONPEIXES)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ALL_AMAZONPEIXES-1791488986236.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_AMAZONPEIXES"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791488211551_kzhy",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T19:36:51.551Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "16:36:51",
+    "status": "error",
+    "durationSeconds": 2,
+    "durationFormatted": "2s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "❌ O SKU 'ALL_AMAZONPEIXES' não foi encontrado na pasta de produtos enriquecidos (C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent2-enricher\\produtos) ou possui dados inválidos."
+    ],
+    "skus": [
+      "ALL_AMAZONPEIXES"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791485952001_hdva",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T18:59:12.001Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "15:59:12",
+    "status": "success",
+    "durationSeconds": 636,
+    "durationFormatted": "10m 36s",
+    "summary": "Execução concluída com sucesso (SKU OC1069)",
+    "details": [
+      "Vinculando 1 foto oficial por modelo/variação",
+      "Progresso: 9/9"
+    ],
+    "skus": [
+      "OC1069"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791484221500_zlbj",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T18:30:21.500Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "15:30:21",
+    "status": "success",
+    "durationSeconds": 584,
+    "durationFormatted": "9m 44s",
+    "summary": "Execução concluída com sucesso (SKU OC1069)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-OC1069-1791484213249.png",
+      "Progresso: 9/9"
+    ],
+    "skus": [
+      "OC1069"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791482923902_zph5",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T18:08:43.902Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "15:08:43",
+    "status": "error",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "\u001b[90m    at afterResolve (node:internal/modules/esm/loader:607:52)\u001b[39m\n\u001b[90m    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)\u001b[39m\n\u001b[90m    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)\u001b[39m\n\u001b[90m    at ModuleJob.link (node:internal/modules/esm/module_job:253:17)\u001b[39m\nNode.js v24.19.0",
+      "Progresso: 0/10"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791482885974_92q2",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T18:08:05.974Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "15:08:05",
+    "status": "error",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "\u001b[90m    at afterResolve (node:internal/modules/esm/loader:607:52)\u001b[39m\n\u001b[90m    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)\u001b[39m\n\u001b[90m    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)\u001b[39m\n\u001b[90m    at ModuleJob.link (node:internal/modules/esm/module_job:253:17)\u001b[39m\nNode.js v24.19.0",
+      "Progresso: 0/10"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791482863356_98so",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-10-08T18:07:43.356Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "15:07:43",
+    "status": "error",
+    "durationSeconds": 1,
+    "durationFormatted": "1s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "\u001b[90m    at afterResolve (node:internal/modules/esm/loader:607:52)\u001b[39m\n\u001b[90m    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)\u001b[39m\n\u001b[90m    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)\u001b[39m\n\u001b[90m    at ModuleJob.link (node:internal/modules/esm/module_job:253:17)\u001b[39m\nNode.js v24.19.0",
+      "Progresso: 0/10"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791481313176_7ned",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-08T17:41:53.176Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "14:41:53",
+    "status": "error",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "errno: \u001b[33m-4058\u001b[39m,\ncode: \u001b[32m'ENOENT'\u001b[39m,\nsyscall: \u001b[32m'open'\u001b[39m,\npath: \u001b[32m'C:\\\\Users\\\\marke\\\\.gemini\\\\antigravity-ide\\\\scratch\\\\shopee-automation\\\\agent1-scraper\\\\planilha_sankhya_1791481287918.xlsx'\u001b[39m\n❌ Erro no pipeline do Agente 1: create_lote.mjs encerrou com código de erro 1"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791481288481_v1yw",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T17:41:28.481Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "14:41:28",
+    "status": "success",
+    "durationSeconds": 161,
+    "durationFormatted": "2m 41s",
+    "summary": "Execução concluída com sucesso (SKU OC1047)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 9/9"
+    ],
+    "skus": [
+      "OC1047"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791481287918.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791481287918.xlsx",
+        "size": 17937,
+        "downloadUrl": "/uploads/planilha_sankhya_1791481287918.xlsx",
+        "sizeFormatted": "17.5 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791481287918_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T17:41:27.918Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "14:41:27",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791481287918.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791481287918.xlsx",
+      "Tamanho do arquivo: 17.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791481287918.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791481287918.xlsx",
+        "size": 17937,
+        "sizeFormatted": "17.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791481287918.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791481287918.xlsx"
+    }
+  },
+  {
+    "id": "exec_1791481041830_1f3f",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-10-08T17:37:21.830Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "14:37:21",
+    "status": "error",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Execução finalizou com erro (código 1)",
+    "details": [
+      "errno: \u001b[33m-4058\u001b[39m,\ncode: \u001b[32m'ENOENT'\u001b[39m,\nsyscall: \u001b[32m'open'\u001b[39m,\npath: \u001b[32m'C:\\\\Users\\\\marke\\\\.gemini\\\\antigravity-ide\\\\scratch\\\\shopee-automation\\\\agent1-scraper\\\\planilha_sankhya_1791480999157.xlsx'\u001b[39m\n❌ Erro no pipeline do Agente 1: create_lote.mjs encerrou com código de erro 1"
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {
+      "exitCode": 1,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_1791480999787_gk4e",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T17:36:39.787Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "14:36:39",
+    "status": "success",
+    "durationSeconds": 147,
+    "durationFormatted": "2m 27s",
+    "summary": "Execução concluída com sucesso (SKU CPA042_FULL)",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 7/7"
+    ],
+    "skus": [
+      "CPA042_FULL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791480999157.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791480999157.xlsx",
+        "size": 19511,
+        "downloadUrl": "/uploads/planilha_sankhya_1791480999157.xlsx",
+        "sizeFormatted": "19.1 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "model": "gemini-2.5-flash"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791480999157_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T17:36:39.157Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "14:36:39",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791480999157.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791480999157.xlsx",
+      "Tamanho do arquivo: 19.1 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791480999157.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791480999157.xlsx",
+        "size": 19511,
+        "sizeFormatted": "19.1 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791480999157.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791480999157.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791465854866_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T13:24:14.866Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "10:24:14",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791465854866.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791465854866.xlsx",
+      "Tamanho do arquivo: 17.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791465854866.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791465854866.xlsx",
+        "size": 17937,
+        "sizeFormatted": "17.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791465854866.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791465854866.xlsx"
+    }
+  },
+  {
     "id": "exec_1791463171379_u1cv",
     "agentId": "agent1",
     "agentName": "Agente 1 — Coletor de Imagens",
@@ -81,6 +5027,99 @@
     "metadata": {
       "autoDiscovered": true,
       "fileName": "planilha_sankhya_1791463138975.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791463138975_1791465922111_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T12:38:58.975Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "09:38:58",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791463138975_1791465922111.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791463138975_1791465922111.xlsx",
+      "Tamanho do arquivo: 17.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791463138975_1791465922111.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791463138975_1791465922111.xlsx",
+        "size": 17937,
+        "sizeFormatted": "17.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791463138975_1791465922111.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791463138975_1791465922111.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791463138975_1791465922111_1791482862227_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T12:38:58.975Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "09:38:58",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791463138975_1791465922111_1791482862227.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791463138975_1791465922111_1791482862227.xlsx",
+      "Tamanho do arquivo: 17.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791463138975_1791465922111_1791482862227.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791463138975_1791465922111_1791482862227.xlsx",
+        "size": 17937,
+        "sizeFormatted": "17.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791463138975_1791465922111_1791482862227.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791463138975_1791465922111_1791482862227.xlsx"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1791463138975_1791465922111_1791482885056_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-10-08T12:38:58.975Z",
+    "formattedDate": "08/10/2026",
+    "formattedTime": "09:38:58",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+      "Tamanho do arquivo: 17.5 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx",
+        "size": 17937,
+        "sizeFormatted": "17.5 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1791463138975_1791465922111_1791482885056.xlsx"
     }
   },
   {
@@ -6461,37 +11500,6 @@
     "metadata": {
       "autoDiscovered": true,
       "fileName": "SAO_BENTO__SANKHYA_1789053437436.xls"
-    }
-  },
-  {
-    "id": "exec_sankhya_SAO_BENTO__SANKHYA_1789046767222_xls",
-    "agentId": "agent0",
-    "agentName": "Agente 0 — Sankhya Scout",
-    "timestamp": "2026-09-10T13:26:07.222Z",
-    "formattedDate": "10/09/2026",
-    "formattedTime": "10:26:07",
-    "status": "success",
-    "durationSeconds": 45,
-    "durationFormatted": "45s",
-    "summary": "Planilha exportada do Sankhya: SAO_BENTO__SANKHYA_1789046767222.xls",
-    "details": [
-      "Arquivo de dados cadastrais Sankhya: SAO_BENTO__SANKHYA_1789046767222.xls",
-      "Tamanho do arquivo: 452.5 KB",
-      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
-    ],
-    "skus": [],
-    "files": [
-      {
-        "name": "SAO_BENTO__SANKHYA_1789046767222.xls",
-        "path": "C:\\Users\\marke\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\SAO_BENTO__SANKHYA_1789046767222.xls",
-        "size": 463360,
-        "sizeFormatted": "452.5 KB",
-        "downloadUrl": "/uploads/SAO_BENTO__SANKHYA_1789046767222.xls"
-      }
-    ],
-    "metadata": {
-      "autoDiscovered": true,
-      "fileName": "SAO_BENTO__SANKHYA_1789046767222.xls"
     }
   }
 ]

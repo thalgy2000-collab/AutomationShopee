@@ -1,0 +1,100 @@
+{
+  "sku": "FACA17",
+  "titulo_shopee": "Faca De Caça E Pesca Espingarda Brk Cabo Resina E Bainha 26cm",
+  "titulos_alternativos": [
+    "Faca Tática Espingarda Brk Aço Inox Com Bainha De Couro Churrasco",
+    "Faca Esportiva Brk Espingarda Cabo Madeira E Resina 26cm"
+  ],
+  "marca": "BRK",
+  "modelo": "Espingarda",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca De Caça E Pesca Espingarda Brk Cabo Resina E Bainha 26cm\n\nA Faca Brk Espingarda é projetada para atender às mais altas expectativas dos pescadores, caçadores e entusiastas do churrasco. Com design robusto e acabamento impecável, oferece corte preciso e excelente empunhadura, sendo uma escolha incomparável para suas aventuras ao ar livre e momentos de lazer.\n\nPor que escolher essa faca:\n- Fabricada em aço de alta resistência: lâmina durável com corte afiado e preciso para diversas finalidades\n- Cabo anatômico em madeira e resina colorida: firmeza, segurança e conforto superior durante o manuseio\n- Bainha em couro inclusa: proteção segura para transporte e armazenamento adequado da lâmina\n- Design exclusivo com detalhes vazados inspirados em espingarda: estilo único e marcante para colecionadores e aventureiros\n- Abridor integrado na base da lâmina: versatilidade extra para o seu dia a dia e momentos de camping\n\nIndicado para pescar:\nAtividades de pesca, camping, trilhas, caça e preparo de churrasco.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Espingarda\n- Material: Aço, Madeira e Resina\n- Comprimento: 26 cm\n- Tipo: Faca Esportiva e Tática\n- Acessório: Bainha de Couro\n\nDicas de uso:\nApós o uso, limpe a lâmina com água e sabão neutro, secando-a completamente antes de guardar na bainha. Mantenha o fio afiado periodicamente para garantir melhor desempenho em cortes.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "300g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável / Madeira / Resina",
+    "estampa": "Espingarda",
+    "condicao": "Novo",
+    "comprimento": "26 cm",
+    "dimensoes_do_produto": "3 x 5 x 26 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 30 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca brk",
+    "faca de pesca",
+    "faca tatica",
+    "faca para churrasco",
+    "faca com bainha"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "61/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 229.9,
+    "preco_com_promocao": null,
+    "preco_atual": 229.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA17",
+  "is_parent": false,
+  "cod_sankhya": "84828",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\07.jpg"
+  ]
+}

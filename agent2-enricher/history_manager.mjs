@@ -177,9 +177,15 @@ export function loadHistory() {
  */
 export function saveHistory(historyList) {
   try {
-    fs.writeFileSync(HISTORY_FILE, JSON.stringify(historyList, null, 2), 'utf-8');
+    const tmp = `${HISTORY_FILE}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(historyList, null, 2), 'utf-8');
+    fs.renameSync(tmp, HISTORY_FILE);
   } catch (e) {
-    console.error('Erro ao salvar histórico:', e.message);
+    try {
+      fs.writeFileSync(HISTORY_FILE, JSON.stringify(historyList, null, 2), 'utf-8');
+    } catch (err2) {
+      console.error('Erro ao salvar histórico:', err2.message);
+    }
   }
 }
 

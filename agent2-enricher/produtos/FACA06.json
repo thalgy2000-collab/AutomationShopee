@@ -1,0 +1,101 @@
+{
+  "sku": "FACA06",
+  "titulo_shopee": "Faca Brk Curva Nelore Cabo Madeira Bainha De Couro Caramelo",
+  "titulos_alternativos": [
+    "Faca De Cinto Brk Nelore Cabo Madeira Com Bainha De Couro",
+    "Faca Artesanal Brk Curva Nelore Para Churrasco E Campo"
+  ],
+  "marca": "BRK",
+  "modelo": "Curva Nelore",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca Brk Curva Nelore Cabo Madeira Com Bainha De Couro Caramelo Para Cinto\n\nA Faca Brk Curva Nelore é projetada para atender às mais altas expectativas dos amantes da vida no campo, da pesca e do churrasco. Com design ergonômico, cabo em madeira de alta qualidade e lâmina robusta, oferece precisão incomparável no corte e durabilidade superior.\n\nPor que escolher esta faca:\n- Cabo em madeira nobre: pegada firme, confortável e acabamento refinado\n- Lâmina curva em aço de alta resistência: excelente retenção de fio e cortes precisos\n- Acompanha bainha de couro caramelo legítimo: costura reforçada e passador para cinto\n- Design exclusivo BRK com vaza-lombo e detalhes vazados inspirados na raça Nelore\n- Versatilidade de uso: ideal para atividades no campo, pesca, trilhas e churrasco\n\nIndicado para:\nAtividades ao ar livre, pesca, camping, trilhas, churrasco e uso diário no campo.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Curva Nelore\n- Material da Lâmina: Aço Inoxidável\n- Material do Cabo: Madeira\n- Acessório: Bainha de Couro Caramelo\n- Cor: Madeira / Caramelo\n\nDicas de uso:\nApós o uso, limpe a lâmina com água e sabão neutro, seque bem antes de guardar na bainha para preservar o corte e o acabamento. Mantenha o fio sempre afiado com uma pedra ou chaira adequada.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "250g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço e Madeira",
+    "estampa": "Madeira / Couro",
+    "condicao": "Novo",
+    "comprimento": "20 cm",
+    "dimensoes_do_produto": "3 x 5 x 20 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 15 x 25 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca brk",
+    "faca nelore",
+    "faca com bainha de couro",
+    "faca para cinto",
+    "faca de pesca e campo"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "59/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 89.9,
+    "preco_com_promocao": null,
+    "preco_atual": 89.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA06",
+  "is_parent": false,
+  "cod_sankhya": "84817",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\07.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA06\\08.jpg"
+  ]
+}

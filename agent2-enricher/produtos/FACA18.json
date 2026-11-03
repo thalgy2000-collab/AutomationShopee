@@ -1,0 +1,101 @@
+{
+  "sku": "FACA18",
+  "titulo_shopee": "Faca De Caça E Pesca Brk São Bento Com Bainha E Abridor",
+  "titulos_alternativos": [
+    "Faca Tática Esportiva Brk Cabo Em Madeira E Resina Bainha",
+    "Faca Artesanal Brk São Bento Abridor Churrasco E Pesca"
+  ],
+  "marca": "BRK",
+  "modelo": "São Bento",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca De Caça E Pesca Brk São Bento Com Bainha E Abridor\n\nA Faca Brk São Bento é projetada para atender às mais altas expectativas dos pescadores, caçadores e entusiastas de atividades ao ar livre. Com acabamento impecável e design exclusivo, oferece excelente desempenho, resistência e um corte preciso, sendo uma escolha incomparável para suas aventuras, camping e churrascos.\n\nPor que escolher esta faca:\n- Fabricada em aço de alta resistência: lâmina robusta que garante durabilidade e corte afiado por muito mais tempo\n- Cabo anatômico em madeira e resina: pegada firme, confortável e segura durante o uso prolongado\n- Detalhe exclusivo de medalha São Bento: acabamento sofisticado e identidade única no design\n- Abridor e corte estratégico na lâmina: versatilidade adicional para o seu dia a dia e momentos de lazer\n- Acompanha bainha resistente: proteção e facilidade para o transporte seguro em campo\n\nIndicado para pescar:\nAtividades de pesca, camping, caça, trilhas, churrascos e uso geral em atividades ao ar livre.\n\nEspecificações:\n- Marca: BRK\n- Modelo: São Bento\n- Material: Aço Inoxidável, Madeira e Resina\n- Peso: 350g\n- Tipo / Ação: Faca Esportiva e Utilitária\n- Garateias / Anzóis: Não aplicável\n- Cor / Variação: Madeira e Resina Laranja\n\nDicas de uso:\nMantenha a lâmina sempre limpa e seca após o uso para preservar o fio e o acabamento. Utilize a bainha inclusa para o armazenamento seguro e transporte em suas pescarias e acampamentos.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "350g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável e Resina",
+    "estampa": "São Bento",
+    "condicao": "Novo",
+    "comprimento": "26 cm",
+    "dimensoes_do_produto": "3 x 5 x 26 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 35 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca brk",
+    "faca são bento",
+    "faca de pesca",
+    "faca tática",
+    "faca com bainha"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "55/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 229.9,
+    "preco_com_promocao": null,
+    "preco_atual": 229.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "FACA18",
+  "is_parent": false,
+  "cod_sankhya": "84829",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\06.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\07.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\08.jpg"
+  ]
+}

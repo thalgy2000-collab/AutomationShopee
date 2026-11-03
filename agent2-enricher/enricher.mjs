@@ -61,11 +61,10 @@ const MAX_RETRIES = 2; // Retries por SKU antes de desistir
 
 // Cadeia de fallback de modelos Gemini (prioriza modelos estáveis e testados)
 const MODEL_CHAIN = [
-  "gemini-2.5-flash",
-  "gemini-flash-latest",
-  "gemini-3.5-flash",
   "gemini-flash-lite-latest",
   "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-flash-latest",
 ];
 
 // Cache em memória de modelos Gemini com cota diária esgotada
@@ -263,7 +262,15 @@ async function writeCsv(filePath, records) {
     header: true,
     columns: Object.keys(records[0]),
   });
-  await writeFile(filePath, output, "utf-8");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await writeFile(filePath, output, "utf-8");
+      return;
+    } catch (e) {
+      if (attempt === 2) throw e;
+      await sleep(250);
+    }
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -346,6 +353,26 @@ async function getVariationImages(sku, parentSku = null, variationName = null) {
 
     if (targetDir) {
       try {
+        // Prioriza a subpasta 1x1 se existir
+        const dir1x1 = join(targetDir, "1x1");
+        if (existsSync(dir1x1)) {
+          const files1x1 = (await readdir(dir1x1))
+            .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
+            .sort()
+            .map((f) => join(dir1x1, f));
+          if (files1x1.length > 0) return files1x1;
+        }
+
+        // Fallback: subpasta 3x4 se existir
+        const dir3x4 = join(targetDir, "3x4");
+        if (existsSync(dir3x4)) {
+          const files3x4 = (await readdir(dir3x4))
+            .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
+            .sort()
+            .map((f) => join(dir3x4, f));
+          if (files3x4.length > 0) return files3x4;
+        }
+
         const files = (await readdir(targetDir))
           .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
           .sort()
@@ -524,9 +551,14 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
           systemInstruction: systemPrompt,
         });
 
-        const result = await model.generateContent({
-          contents: [{ role: "user", parts }],
-        });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(`Timeout de 35s excedido na chamada Gemini (${modelName})`)), 35000)
+        );
+
+        const result = await Promise.race([
+          model.generateContent({ contents: [{ role: "user", parts }] }),
+          timeoutPromise,
+        ]);
 
         const response = result.response;
         const text = response.text();
@@ -1088,6 +1120,11 @@ async function main() {
       for (const it of items) {
         it.record.status = "enriched";
       }
+      for (const rec of records) {
+        if (extractParentSku(rec.sku, rec.titulo_bruto) === parentSku) {
+          rec.status = "enriched";
+        }
+      }
       await writeCsv(activeCsvFile, records);
       report.sucesso.push({ sku: parentSku, model: "cache" });
       continue;
@@ -1246,6 +1283,11 @@ async function main() {
     for (const it of items) {
       it.record.status = "enriched";
     }
+    for (const rec of records) {
+      if (extractParentSku(rec.sku, rec.titulo_bruto) === parentSku) {
+        rec.status = "enriched";
+      }
+    }
     report.sucesso.push({
       sku: parentSku,
       model: result.model,
@@ -1334,7 +1376,7 @@ async function main() {
 
   if (report.sucesso.length === 0) {
     process.exit(2);
-  } else if (falhasEnriquecimento > 0 || pendentesRestantes > 0) {
+  } else if (falhasEnriquecimento > 0) {
     process.exit(3);
   } else {
     process.exit(0);

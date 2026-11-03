@@ -112,7 +112,34 @@ async function main() {
   }));
 
   const csvContent = stringify(records, { header: true });
-  await writeFile(outPath, csvContent, "utf-8");
+  
+  // No Windows, outro processo ou leitor anterior pode manter o arquivo brevemente aberto.
+  // Faz retry com backoff e fallback para atomic swap / truncamento.
+  let written = false;
+  let lastErr = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await writeFile(outPath, csvContent, "utf-8");
+      written = true;
+      break;
+    } catch (err) {
+      lastErr = err;
+      await new Promise(r => setTimeout(r, 300 * (attempt + 1)));
+    }
+  }
+
+  if (!written) {
+    try {
+      // Fallback: escreve via arquivo temporário e renomeia
+      const tmpPath = `${outPath}.${Date.now()}.tmp`;
+      await writeFile(tmpPath, csvContent, "utf-8");
+      const { rename } = await import("node:fs/promises");
+      await rename(tmpPath, outPath);
+      written = true;
+    } catch {
+      throw lastErr;
+    }
+  }
 
   console.log(`\n✅ Arquivo gerado com sucesso: ${outPath}`);
   console.log(`Total de SKUs prontos para o scraper: ${records.length}\n`);

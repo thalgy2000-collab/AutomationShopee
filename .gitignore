@@ -57,3 +57,13 @@ desktop.ini
 .env*
 .active_batch.json
 **/.active_batch.json
+
+# Banco de dados local SQLite e caches
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+**/data/*.db
+agent2-enricher/.thumb_cache/
+agent2-enricher/.quota_limits.json
+query_runs.mjs

@@ -83,8 +83,15 @@ export class SankhyaClient {
   async authenticate() {
     const creds = loadCredentials();
     console.log(`🔗 Acessando Sankhya: ${creds.url}`);
-    await this.page.goto(creds.url, { waitUntil: "domcontentloaded" });
-    await this.page.waitForTimeout(3000);
+    const navResponse = await this.page.goto(creds.url, { waitUntil: "domcontentloaded" });
+    await this.page.waitForTimeout(2000);
+
+    // Verificação de indisponibilidade da nuvem Sankhya (503 / 502 / 504 / Manutenção)
+    const httpStatus = navResponse ? navResponse.status() : 200;
+    const pageContent = await this.page.evaluate(() => document.body ? document.body.innerText : "");
+    if (httpStatus >= 500 || pageContent.includes("503 Service") || pageContent.includes("Service Temporarily Unavailable")) {
+      throw new Error(`O servidor do Sankhya Cloud (brk.sankhyacloud.com.br) está temporariamente FORA DO AR (HTTP ${httpStatus} Service Temporarily Unavailable - Nginx). Não é uma falha local da automação: o sistema ERP da Sankhya está inacessível ou em manutenção na nuvem.`);
+    }
 
     // Verifica se já está autenticado
     const currentUrl = this.page.url();
