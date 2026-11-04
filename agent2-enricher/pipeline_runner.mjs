@@ -17,6 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as chatRepo from './chat_repository.mjs';
+import * as eventBus from './event_bus.mjs';
 import { getAgentStartingMessage, getAgentSuccessMessage, getAgentFailureMessage } from './agent_voices.mjs';
 import { AGENTS_REGISTRY } from './room_orchestrator.mjs';
 
@@ -33,7 +34,87 @@ export const PIPELINE_CONFIG = {
   requireApprovalBeforePublish: true, // Padrão: exige aprovação antes de publicar na Magis5/Shopee
   SKU_REGEX: /^[A-Z0-9_-]{3,30}$/i,
   maxRpaConcurrency: 1,
-  ROOM_ID: 'group_room'
+  ROOM_ID: 'group_room',
+  staleThresholdSec: 90 // Limite configurável (segundos) para alertar etapa sem atualização
+};
+
+/**
+ * Vocabulário Único de Status da Esteira (7 estados oficiais, sempre ícone + rótulo curto + cor)
+ */
+export const PIPELINE_STATUS_VOCABULARY = {
+  waiting: {
+    id: 'waiting',
+    label: 'Aguardando',
+    icon: '🕒',
+    color: '#94A3B8',
+    bg: 'rgba(148, 163, 184, 0.14)',
+    border: 'rgba(148, 163, 184, 0.32)',
+    description: 'Ainda não chegou a vez desta etapa.'
+  },
+  running: {
+    id: 'running',
+    label: 'Executando',
+    icon: '🔄',
+    color: '#38BDF8',
+    bg: 'rgba(56, 189, 248, 0.16)',
+    border: 'rgba(56, 189, 248, 0.45)',
+    description: 'Agente trabalhando agora nesta etapa.'
+  },
+  waiting_user: {
+    id: 'waiting_user',
+    label: 'Aguardando você',
+    icon: '✋',
+    color: '#F59E0B',
+    bg: 'rgba(245, 158, 11, 0.2)',
+    border: 'rgba(245, 158, 11, 0.55)',
+    description: 'Parado esperando sua aprovação ou decisão.'
+  },
+  completed: {
+    id: 'completed',
+    label: 'Concluído',
+    icon: '✓',
+    color: '#10B981',
+    bg: 'rgba(16, 185, 129, 0.16)',
+    border: 'rgba(16, 185, 129, 0.45)',
+    description: 'Etapa finalizada com sucesso.'
+  },
+  failed: {
+    id: 'failed',
+    label: 'Falhou',
+    icon: '✕',
+    color: '#EF4444',
+    bg: 'rgba(239, 68, 68, 0.18)',
+    border: 'rgba(239, 68, 68, 0.48)',
+    description: 'Parou por erro; veja o motivo na mensagem ou célula.'
+  },
+  skipped: {
+    id: 'skipped',
+    label: 'Pulado',
+    icon: '⏭️',
+    color: '#94A3B8',
+    bg: 'rgba(100, 116, 139, 0.14)',
+    border: 'rgba(148, 163, 184, 0.35)',
+    dashed: true,
+    description: 'Etapa já pronta anteriormente ou SKU pulado.'
+  },
+  paused: {
+    id: 'paused',
+    label: 'Pausado',
+    icon: '⏸️',
+    color: '#EAB308',
+    bg: 'rgba(234, 179, 8, 0.18)',
+    border: 'rgba(234, 179, 8, 0.48)',
+    description: 'Esteira pausada manualmente por você.'
+  }
+};
+
+export const DEFAULT_AGENT_ACTIVITIES = {
+  agent0: 'consultando código e grade no Sankhya',
+  agent1: 'baixando e enquadrando fotos oficiais',
+  agent2: 'gerando título SEO, descrição e atributos',
+  agent3: 'preenchendo ficha técnica na Magis5',
+  agent4: 'auditando título, fotos e regras Shopee',
+  agent5: 'sincronizando anúncio na Shopee'
 };
 
 // Estado em memória da execução da esteira
@@ -190,40 +271,167 @@ export function validateBatchSkus(rawCandidates) {
 }
 
 /**
- * Retorna os agentes ordenados pelo campo `order` (0 a 5)
+ * Retorna os agentes da esteira ordenados pelo campo `order` (0 a 4).
+ * O Agente 5 (Sonic • Importador Shopee) é um fluxo separado e não faz parte da esteira automática.
  */
 export function getOrderedAgents() {
   return Object.values(AGENTS_REGISTRY)
-    .filter(a => typeof a.order === 'number')
+    .filter(a => typeof a.order === 'number' && a.inPipeline !== false && a.id !== 'agent5')
     .sort((a, b) => a.order - b.order);
 }
 
 /**
- * Verifica se os artefatos de um contrato já foram cumpridos para um SKU (Idempotência)
+ * Extrai o radical base de um SKU removendo sufixos de modalidade (_FULL) e sufixos de tamanho de vestuário (PP..G4)
+ */
+export function extractSkuBaseRadical(sku) {
+  let base = String(sku || '').trim().toUpperCase().replace(/_FULL$/i, '');
+  const sizeMatch = base.match(/^(C\d{3,5}(?:BL|I)?|FUSION\d+(?:BL|I)?|HYB\d+(?:BL|I)?|DRY\d+(?:BL|I)?)(PP|P|M|G|GG|EG|EGG|XG|XGG|G1|G2|G3|G4)$/i);
+  if (sizeMatch) {
+    base = sizeMatch[1].toUpperCase();
+  }
+  return base;
+}
+
+/**
+ * Lê e filtra as linhas correspondentes a um SKU (ou seu radical pai) no lote ativo (lote_d1fae5.csv)
+ */
+function getActiveBatchRowsForSku(sku) {
+  const lotePath = path.resolve(SCRAPER_DIR, 'lote_d1fae5.csv');
+  if (!fs.existsSync(lotePath)) return [];
+  const raw = fs.readFileSync(lotePath, 'utf8');
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length <= 1) return [];
+
+  const targetUpper = String(sku || '').trim().toUpperCase();
+  const baseRadical = extractSkuBaseRadical(targetUpper);
+  const rows = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i].split(',');
+    const rowSku = String(parts[0] || '').trim().toUpperCase();
+    const codSankhya = String(parts[1] || '').trim();
+    const tituloBruto = String(parts[2] || '').trim();
+    const status = String(parts[3] || '').trim();
+    if (!rowSku) continue;
+
+    const rowRadical = extractSkuBaseRadical(rowSku);
+    if (
+      rowSku === targetUpper ||
+      rowRadical === baseRadical ||
+      rowSku.startsWith(baseRadical)
+    ) {
+      rows.push({ sku: rowSku, codSankhya, tituloBruto, status });
+    }
+  }
+  return rows;
+}
+
+/**
+ * Conta fotos reais coletadas no disco para um SKU (verificando raiz, coleções, subpastas 1x1 e 3x4 e variações)
+ */
+export function countPhotos(sku) {
+  if (!sku) return 0;
+  const candidates = [
+    path.resolve(DOWNLOADS_DIR, sku),
+    path.resolve(DOWNLOADS_DIR, sku.slice(0, 2), sku),
+  ];
+
+  const inspectDir = (dirPath) => {
+    let count = 0;
+    try {
+      count += fs.readdirSync(dirPath).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).length;
+    } catch {}
+    try {
+      const d1x1 = path.join(dirPath, '1x1');
+      if (fs.existsSync(d1x1)) {
+        count = Math.max(count, fs.readdirSync(d1x1).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).length);
+      }
+    } catch {}
+    try {
+      const d3x4 = path.join(dirPath, '3x4');
+      if (fs.existsSync(d3x4)) {
+        count = Math.max(count, fs.readdirSync(d3x4).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).length);
+      }
+    } catch {}
+    return count;
+  };
+
+  for (const c of candidates) {
+    if (fs.existsSync(c)) {
+      const cnt = inspectDir(c);
+      if (cnt > 0) return cnt;
+    }
+  }
+
+  // Fallback para variações filhas (ex: busca por C01047BL encontra pasta C01047BLPP)
+  try {
+    if (fs.existsSync(DOWNLOADS_DIR)) {
+      const allDirs = fs.readdirSync(DOWNLOADS_DIR, { withFileTypes: true });
+      for (const d of allDirs) {
+        if (d.isDirectory() && d.name.startsWith(sku) && d.name !== sku) {
+          const subCnt = inspectDir(path.join(DOWNLOADS_DIR, d.name));
+          if (subCnt > 0) return subCnt;
+        }
+      }
+    }
+  } catch {}
+
+  return 0;
+}
+
+/**
+ * Verifica se os artefatos de um contrato já foram cumpridos para um SKU (Idempotência e Gate Estrito)
  */
 export async function checkStageContract(agentId, sku) {
   switch (agentId) {
     case 'agent0': {
-      // Agente 0 (Indiana Jones): Verifica se o SKU tem estrutura e planilha mapeada
-      const uploadsDir = path.resolve(REPO_ROOT, 'uploads');
-      let hasSpreadsheet = false;
-      if (fs.existsSync(uploadsDir)) {
-        const files = fs.readdirSync(uploadsDir);
-        hasSpreadsheet = files.some(f => f.endsWith('.xlsx') && !f.startsWith('~$'));
+      // Agente 0 (Indiana Jones): Verifica se o SKU existe no lote ativo COM códigos Sankhya numéricos válidos (4-7 dígitos)
+      // e descrição real do ERP (nunca placeholder "Produto {SKU}" ou código vazio).
+      const matchingRows = getActiveBatchRowsForSku(sku);
+      if (matchingRows.length === 0) {
+        return {
+          satisfied: false,
+          detail: `SKU ${sku} ainda não mapeado na planilha/lote ativo do Sankhya`
+        };
       }
-      return { satisfied: hasSpreadsheet, detail: hasSpreadsheet ? 'Planilha Sankhya ativa vinculada' : 'Planilha ausente' };
+
+      const validRows = matchingRows.filter(
+        r => /^\d{4,7}$/.test(r.codSankhya) && r.tituloBruto.length > 3 && !/^Produto\s+/i.test(r.tituloBruto)
+      );
+
+      if (validRows.length === 0) {
+        return {
+          satisfied: false,
+          detail: `SKU ${sku} está sem Código Sankhya válido ou com descrição placeholder no lote ativo`
+        };
+      }
+
+      if (validRows.length < matchingRows.length) {
+        return {
+          satisfied: false,
+          detail: `SKU ${sku} possui ${matchingRows.length - validRows.length} variação(ões) sem Código Sankhya válido`
+        };
+      }
+
+      const isApparelParent = /^(C\d{3,5}|FUSION\d+|HYB\d+)/i.test(extractSkuBaseRadical(sku));
+      if (isApparelParent && validRows.length < 2) {
+        return {
+          satisfied: false,
+          detail: `Grade incompleta para ${sku} (apenas ${validRows.length} variação encontrada; esperado grade de tamanhos do Sankhya)`
+        };
+      }
+
+      return {
+        satisfied: true,
+        detail: `${validRows.length} variação(ões) com Código Sankhya validadas no ERP (${validRows[0].tituloBruto.slice(0, 40)})`
+      };
     }
 
     case 'agent1': {
-      // Agente 1 (Peter Parker): Verifica se a pasta ./agent1-scraper/downloads/{sku} ou /{prefix}/{sku} tem fotos
-      const skuDir = path.resolve(DOWNLOADS_DIR, sku);
-      const skuPrefixDir = path.resolve(DOWNLOADS_DIR, sku.slice(0, 2), sku);
-      const targetDir = fs.existsSync(skuDir) ? skuDir : (fs.existsSync(skuPrefixDir) ? skuPrefixDir : null);
-      if (targetDir) {
-        const files = fs.readdirSync(targetDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
-        if (files.length > 0) {
-          return { satisfied: true, detail: `${files.length} foto(s) em alta resolução já coletadas em downloads/${sku}` };
-        }
+      // Agente 1 (Peter Parker): Verifica se a pasta ./agent1-scraper/downloads/{sku} ou /{prefix}/{sku} tem fotos (incluindo 1x1 e 3x4)
+      const pCount = countPhotos(sku);
+      if (pCount > 0) {
+        return { satisfied: true, detail: `${pCount} foto(s) em alta resolução já coletadas em downloads/${sku}` };
       }
       return { satisfied: false, detail: 'Nenhuma foto encontrada em downloads' };
     }
@@ -267,23 +475,6 @@ export async function checkStageContract(agentId, sku) {
 }
 
 /**
- * Cria e inicia uma nova execução da esteira (Pipeline Run)
- */
-
-/**
- * Conta fotos reais coletadas no disco para um SKU
- */
-function countPhotos(sku) {
-  const skuDir = path.resolve(DOWNLOADS_DIR, sku);
-  const skuPrefixDir = path.resolve(DOWNLOADS_DIR, sku.slice(0, 2), sku);
-  const targetDir = fs.existsSync(skuDir) ? skuDir : (fs.existsSync(skuPrefixDir) ? skuPrefixDir : null);
-  if (targetDir) {
-    return fs.readdirSync(targetDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).length;
-  }
-  return 0;
-}
-
-/**
  * Extrai dados factuais dos artefatos em disco para compor a mensagem do agente
  */
 async function extractRealArtifactData(agentId, sku, stageRes = {}) {
@@ -293,14 +484,20 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
       const uploadsDir = path.resolve(REPO_ROOT, 'uploads');
       if (fs.existsSync(uploadsDir)) {
         const files = fs.readdirSync(uploadsDir).filter(f => f.endsWith('.xlsx') && !f.startsWith('~$'));
-        if (files.length > 0) data.planilha = files[0];
+        if (files.length > 0) data.planilha = files[files.length - 1];
+      }
+      const batchRows = getActiveBatchRowsForSku(sku).filter(r => /^\d{4,7}$/.test(r.codSankhya));
+      if (batchRows.length > 0) {
+        data.tituloBruto = batchRows[0].tituloBruto;
+        data.variacoesCount = batchRows.length;
+        data.codigosSankhya = batchRows.map(r => `${r.sku}:${r.codSankhya}`).join(', ');
       }
       const mapPath = path.resolve(__dirname, 'sankhya_nossa_senhora_map.json');
       if (fs.existsSync(mapPath)) {
         try {
           const mapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
           if (mapData[sku]) {
-            data.tituloBruto = mapData[sku].descricao || mapData[sku].titulo;
+            if (!data.tituloBruto) data.tituloBruto = mapData[sku].descricao || mapData[sku].titulo;
             data.ncm = mapData[sku].ncm;
           }
         } catch (e) {}
@@ -309,18 +506,10 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
       break;
     }
     case 'agent1': {
-      const skuDir = path.resolve(DOWNLOADS_DIR, sku);
-      const skuPrefixDir = path.resolve(DOWNLOADS_DIR, sku.slice(0, 2), sku);
-      const targetDir = fs.existsSync(skuDir) ? skuDir : (fs.existsSync(skuPrefixDir) ? skuPrefixDir : null);
-      if (targetDir) {
-        const files = fs.readdirSync(targetDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
-        data.photoCount = files.length;
-        data.folder = `downloads/${sku}`;
-        data.resolutions = '1200x1200px (3x4 ajustado)';
-      } else {
-        data.photoCount = 0;
-        data.folder = `downloads/${sku}`;
-      }
+      const pCount = countPhotos(sku);
+      data.photoCount = pCount;
+      data.folder = `downloads/${sku}`;
+      data.resolutions = '1200x1200px (1:1 e 3:4)';
       break;
     }
     case 'agent2': {
@@ -377,6 +566,8 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
 
   const runId = 'run_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
   const orderedAgents = getOrderedAgents();
+  const nowIso = new Date().toISOString();
+  const progressMsgId = 'pipeline_progress_' + runId;
 
   const runRecord = {
     run_id: runId,
@@ -385,6 +576,10 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
     current_sku_index: 0,
     current_stage: 0,
     stage_results: {
+      startedAt: nowIso,
+      finishedAt: null,
+      progressMsgId,
+      waitingUser: null,
       invalidSkus: invalid,
       skuProgress: {},
       summary: { total: valid.length, completed: 0, failed: 0, ignored: invalid.length }
@@ -393,17 +588,36 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
       requireApprovalBeforePublish: options.requireApprovalBeforePublish !== undefined 
         ? Boolean(options.requireApprovalBeforePublish) 
         : PIPELINE_CONFIG.requireApprovalBeforePublish,
+      staleThresholdSec: Number(options.staleThresholdSec) || PIPELINE_CONFIG.staleThresholdSec,
       ...options
     },
     error_message: ''
   };
 
-  // Inicializa mapa de progresso por SKU
+  // Inicializa mapa de progresso por SKU e por etapa (retrocompatível)
   for (const s of valid) {
+    const stagesMap = {};
+    orderedAgents.forEach((ag, idx) => {
+      stagesMap[ag.id] = {
+        agentId: ag.id,
+        stageIndex: idx,
+        state: 'waiting',
+        startedAt: null,
+        finishedAt: null,
+        durationMs: null,
+        lastActivityAt: null,
+        activityText: 'Aguardando vez na fila',
+        messageId: null,
+        errorReason: null
+      };
+    });
     runRecord.stage_results.skuProgress[s] = {
-      status: 'pending',
+      status: 'waiting',
       currentStage: 0,
       currentAgent: orderedAgents[0]?.id || 'agent0',
+      startedAt: null,
+      finishedAt: null,
+      stages: stagesMap,
       stagesCompleted: [],
       error: null
     };
@@ -426,8 +640,21 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
   postRoomMessage(startCard, 'esteira', 'status', { runId, isSystemMessage: true, senderId: 'esteira' });
 
   // 2. Criação do Card de Progresso In-Place
-  const progressMsgId = 'pipeline_progress_' + runId;
-  const initialProgressHtml = renderProgressBar(0, valid.length, 0, orderedAgents.length, valid[0], orderedAgents[0]);
+  const nextFirstAgent = orderedAgents.length > 1 ? orderedAgents[1] : null;
+  const initialProgressHtml = renderProgressBar({
+    curSku: 1,
+    totalSkus: valid.length,
+    curStage: 1,
+    totalStages: orderedAgents.length,
+    skuName: valid[0],
+    agent: orderedAgents[0],
+    nextAgent: nextFirstAgent,
+    stateId: 'running',
+    completedUnits: 0,
+    totalUnits: valid.length * orderedAgents.length,
+    activityText: DEFAULT_AGENT_ACTIVITIES[orderedAgents[0]?.id] || 'Iniciando etapa...',
+    startedAt: nowIso
+  });
   chatRepo.saveMessage({
     id: progressMsgId,
     agentId: PIPELINE_CONFIG.ROOM_ID,
@@ -449,14 +676,55 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
 }
 
 /**
+ * Conta o total de etapas efetivamente concluídas ou puladas no run atual
+ */
+function countCompletedStageUnits(run, orderedAgents) {
+  if (!run || !run.stage_results?.skuProgress) return 0;
+  let completed = 0;
+  for (const sku of (run.skus || [])) {
+    const sp = run.stage_results.skuProgress[sku];
+    if (!sp) continue;
+    if (sp.stages) {
+      for (const ag of orderedAgents) {
+        const st = sp.stages[ag.id]?.state;
+        if (st === 'completed' || st === 'skipped') completed++;
+      }
+    } else if (Array.isArray(sp.stagesCompleted)) {
+      completed += sp.stagesCompleted.length;
+    }
+  }
+  return completed;
+}
+
+/**
+ * Registra atividade em tempo real na etapa ativa (evita falso alerta de etapa parada enquanto o agente emite logs)
+ */
+export function touchPipelineActivity(agentId, activityText = null) {
+  if (!activePipelineRun || activePipelineRun.status !== 'running') return;
+  const curSku = activePipelineRun.skus?.[activePipelineRun.current_sku_index];
+  if (!curSku) return;
+  const skuState = activePipelineRun.stage_results?.skuProgress?.[curSku];
+  if (!skuState || !skuState.stages) return;
+  const st = skuState.stages[agentId];
+  if (!st) return;
+  st.lastActivityAt = new Date().toISOString();
+  if (activityText && typeof activityText === 'string' && activityText.trim()) {
+    st.activityText = activityText.trim();
+  }
+}
+
+/**
  * Loop principal de execução da esteira (SKU a SKU, Etapa a Etapa)
  */
 async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
   const orderedAgents = getOrderedAgents();
+  const totalUnits = activePipelineRun.skus.length * orderedAgents.length;
 
   for (let skuIdx = 0; skuIdx < activePipelineRun.skus.length; skuIdx++) {
     if (isPipelineCancelled) {
-      chatRepo.updatePipelineRun(runId, { status: 'cancelled' });
+      activePipelineRun.status = 'cancelled';
+      activePipelineRun.stage_results.finishedAt = new Date().toISOString();
+      chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: activePipelineRun.stage_results });
       postRoomMessage('⏹️ **A esteira foi cancelada pelo operador.**', 'esteira', 'status', { senderId: 'esteira' });
       break;
     }
@@ -469,6 +737,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
     const currentSku = activePipelineRun.skus[skuIdx];
     const skuState = activePipelineRun.stage_results.skuProgress[currentSku];
     skuState.status = 'running';
+    skuState.startedAt = new Date().toISOString();
 
     // Separador visual do SKU na sala
     const skuDivId = `pipeline_sku_div_${runId}_${currentSku}`;
@@ -494,11 +763,42 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
 
       const agent = orderedAgents[stageIdx];
       const nextAgent = stageIdx + 1 < orderedAgents.length ? orderedAgents[stageIdx + 1] : null;
+      const stageStartIso = new Date().toISOString();
+      const stageStartMs = Date.now();
+      const stageMsgId = `pipeline_stage_${runId}_${currentSku}_${agent.id}`;
+
       skuState.currentStage = stageIdx;
       skuState.currentAgent = agent.id;
 
+      if (!skuState.stages) skuState.stages = {};
+      skuState.stages[agent.id] = {
+        agentId: agent.id,
+        stageIndex: stageIdx,
+        state: 'running',
+        startedAt: stageStartIso,
+        finishedAt: null,
+        durationMs: null,
+        lastActivityAt: stageStartIso,
+        activityText: DEFAULT_AGENT_ACTIVITIES[agent.id] || 'Executando etapa...',
+        messageId: stageMsgId,
+        errorReason: null
+      };
+
       // Atualiza mensagem de progresso in-place
-      updateProgressCard(progressMsgId, skuIdx + 1, activePipelineRun.skus.length, stageIdx + 1, orderedAgents.length, currentSku, agent);
+      updateProgressCard(progressMsgId, {
+        curSku: skuIdx + 1,
+        totalSkus: activePipelineRun.skus.length,
+        curStage: stageIdx + 1,
+        totalStages: orderedAgents.length,
+        skuName: currentSku,
+        agent,
+        nextAgent,
+        stateId: 'running',
+        completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
+        totalUnits,
+        activityText: skuState.stages[agent.id].activityText,
+        startedAt: stageStartIso
+      });
 
       // Atualiza estado no SQLite
       chatRepo.updatePipelineRun(runId, {
@@ -508,7 +808,6 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
       });
 
       // 1. Mensagem inicial do próprio agente (uma mensagem por agente por SKU, atualizada no lugar)
-      const stageMsgId = `pipeline_stage_${runId}_${currentSku}_${agent.id}`;
       const startingContent = getAgentStartingMessage(agent.id, currentSku, { stageIdx, totalStages: orderedAgents.length });
 
       chatRepo.saveMessage({
@@ -524,18 +823,32 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           sku: currentSku,
           stage: stageIdx,
           senderId: agent.id,
-          isStageMessage: true
+          isStageMessage: true,
+          stageState: 'running',
+          startedAt: stageStartIso
         }
       });
 
       // 2. Verificação de Idempotência
       const contract = await checkStageContract(agent.id, currentSku);
       if (contract.satisfied) {
+        const finishedIso = new Date().toISOString();
+        const durationMs = Math.max(0, Date.now() - stageStartMs);
+
+        skuState.stages[agent.id].state = 'completed';
+        skuState.stages[agent.id].finishedAt = finishedIso;
+        skuState.stages[agent.id].durationMs = durationMs;
+        skuState.stages[agent.id].lastActivityAt = finishedIso;
+        skuState.stages[agent.id].activityText = contract.detail;
+
         skuState.stagesCompleted.push({
           stage: stageIdx,
           agentId: agent.id,
-          status: 'skipped',
-          detail: `Idempotente: ${contract.detail}`
+          status: 'completed',
+          startedAt: stageStartIso,
+          finishedAt: finishedIso,
+          durationMs,
+          detail: contract.detail
         });
 
         const realData = await extractRealArtifactData(agent.id, currentSku, contract);
@@ -550,47 +863,144 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             stage: stageIdx,
             senderId: agent.id,
             isStageMessage: true,
-            isSkipped: true
+            isSkipped: false,
+            stageState: 'completed',
+            startedAt: stageStartIso,
+            finishedAt: finishedIso,
+            durationMs
           }
         });
 
+        chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
         continue;
       }
 
       // 3. CHECKPOINT DE APROVAÇÃO (Etapa 3 - Wall-E / Publicação Externa)
       if (agent.id === 'agent3' && activePipelineRun.options.requireApprovalBeforePublish) {
-        const approved = await requestPublishApproval(runId, currentSku);
+        const waitIso = new Date().toISOString();
+        skuState.stages[agent.id].state = 'waiting_user';
+        skuState.stages[agent.id].lastActivityAt = waitIso;
+        skuState.stages[agent.id].activityText = 'esperando você aprovar a publicação';
+
+        updateProgressCard(progressMsgId, {
+          curSku: skuIdx + 1,
+          totalSkus: activePipelineRun.skus.length,
+          curStage: stageIdx + 1,
+          totalStages: orderedAgents.length,
+          skuName: currentSku,
+          agent,
+          nextAgent,
+          stateId: 'waiting_user',
+          completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
+          totalUnits,
+          activityText: 'Esperando você aprovar a publicação',
+          startedAt: stageStartIso
+        });
+
+        const approved = await requestPublishApproval(runId, currentSku, agent, stageMsgId);
+
+        // Limpa estado waitingUser ao receber resposta
+        activePipelineRun.stage_results.waitingUser = null;
+
         if (!approved) {
+          const rejIso = new Date().toISOString();
+          const durationMs = Math.max(0, Date.now() - stageStartMs);
           skuFailed = true;
           skuState.status = 'failed';
+          skuState.finishedAt = rejIso;
+          skuState.stages[agent.id].state = 'skipped';
+          skuState.stages[agent.id].finishedAt = rejIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].activityText = 'Publicação pulada pelo operador';
+          skuState.stages[agent.id].errorReason = 'Publicação pulada por você no checkpoint';
+
+          // Marca etapas seguintes do mesmo SKU como puladas
+          for (let rem = stageIdx + 1; rem < orderedAgents.length; rem++) {
+            const remAg = orderedAgents[rem];
+            skuState.stages[remAg.id].state = 'skipped';
+            skuState.stages[remAg.id].activityText = 'Pulado (SKU não publicado)';
+          }
+
           skuState.error = {
             stage: stageIdx,
             agentId: agent.id,
             agentName: agent.name,
-            reason: 'Publicação rejeitada pelo operador no checkpoint',
+            reason: 'Publicação pulada pelo operador no checkpoint',
             suggestedAction: 'Revise o conteúdo no chat do Mago ou publique manualmente no chat do Wall-E',
             stageMsgId
           };
 
           chatRepo.updateMessage(stageMsgId, {
-            content: getAgentFailureMessage(agent.id, currentSku, 'Publicação recusada pelo operador no checkpoint de segurança.'),
+            content: getAgentFailureMessage(agent.id, currentSku, 'Publicação pulada pelo operador no checkpoint de segurança.'),
             status: 'erro',
-            metadata: { runId, sku: currentSku, stage: stageIdx, senderId: agent.id, isStageMessage: true, stageMsgId }
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'skipped',
+              startedAt: stageStartIso,
+              finishedAt: rejIso,
+              durationMs
+            }
           });
+          chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
           break; // Avança para o próximo SKU
         }
+
+        // Se aprovado, volta para running enquanto Wall-E salva na Magis5
+        const resumeIso = new Date().toISOString();
+        skuState.stages[agent.id].state = 'running';
+        skuState.stages[agent.id].lastActivityAt = resumeIso;
+        skuState.stages[agent.id].activityText = 'salvando anúncio aprovado na Magis5';
+
+        updateProgressCard(progressMsgId, {
+          curSku: skuIdx + 1,
+          totalSkus: activePipelineRun.skus.length,
+          curStage: stageIdx + 1,
+          totalStages: orderedAgents.length,
+          skuName: currentSku,
+          agent,
+          nextAgent,
+          stateId: 'running',
+          completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
+          totalUnits,
+          activityText: 'Salvando anúncio aprovado na Magis5',
+          startedAt: stageStartIso
+        });
+        chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
       }
 
       // 4. Execução da etapa via subprocesso / motor de agentes
-      const needsBrowser = (agent.id === 'agent3' || agent.id === 'agent5');
+      const needsBrowser = (agent.id === 'agent0' || agent.id === 'agent3');
       try {
         if (needsBrowser) await acquireBrowserMutex(agent.id, 20000);
         const stageRes = await runAgentStage(agent.id, currentSku, serverStartAgentFn);
         if (needsBrowser) releaseBrowserMutex(agent.id);
 
+        // Gate estrito pós-execução: verifica se o artefato real foi cumprido antes de liberar o próximo agente
+        if (stageRes.success && (agent.id === 'agent0' || agent.id === 'agent1' || agent.id === 'agent2')) {
+          const postContract = await checkStageContract(agent.id, currentSku);
+          if (!postContract.satisfied) {
+            stageRes.success = false;
+            stageRes.error = `Etapa incompleta: ${postContract.detail}`;
+          }
+        }
+
+        const finishedIso = new Date().toISOString();
+        const durationMs = Math.max(0, Date.now() - stageStartMs);
+
         if (stageRes.success) {
           const realData = await extractRealArtifactData(agent.id, currentSku, stageRes);
           const successMsg = getAgentSuccessMessage(agent.id, currentSku, realData, nextAgent);
+
+          skuState.stages[agent.id].state = 'completed';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = 'Concluído com sucesso';
 
           chatRepo.updateMessage(stageMsgId, {
             content: successMsg,
@@ -600,21 +1010,52 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
               sku: currentSku,
               stage: stageIdx,
               senderId: agent.id,
-              isStageMessage: true
+              isStageMessage: true,
+              stageState: 'completed',
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
             }
           });
 
           skuState.stagesCompleted.push({
             stage: stageIdx,
             agentId: agent.id,
-            status: 'success',
+            status: 'completed',
+            startedAt: stageStartIso,
+            finishedAt: finishedIso,
+            durationMs,
             detail: stageRes.detail || 'Etapa concluída com sucesso'
           });
+          eventBus.emitEvent({
+            agentId: agent.id,
+            type: 'stage_completed',
+            priority: 'NORMAL',
+            sku: currentSku,
+            messageId: stageMsgId,
+            title: agent.name,
+            text: `${agent.name.split('•')[0].trim()}: Etapa concluída para SKU ${currentSku}`
+          });
+          chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
         } else {
           skuFailed = true;
           skuState.status = 'failed';
+          skuState.finishedAt = finishedIso;
           const errorReason = stageRes.error || 'Erro na execução da etapa';
           const evidence = stageRes.evidence || null;
+
+          skuState.stages[agent.id].state = 'failed';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = errorReason;
+          skuState.stages[agent.id].errorReason = errorReason;
+
+          for (let rem = stageIdx + 1; rem < orderedAgents.length; rem++) {
+            const remAg = orderedAgents[rem];
+            skuState.stages[remAg.id].state = 'skipped';
+            skuState.stages[remAg.id].activityText = `Pulado por falha em ${agent.name.split('•')[0].trim()}`;
+          }
 
           chatRepo.updateMessage(stageMsgId, {
             content: getAgentFailureMessage(agent.id, currentSku, errorReason, evidence),
@@ -625,8 +1066,23 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
               stage: stageIdx,
               senderId: agent.id,
               isStageMessage: true,
-              stageMsgId
+              stageMsgId,
+              stageState: 'failed',
+              errorReason,
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
             }
+          });
+
+          eventBus.emitEvent({
+            agentId: agent.id,
+            type: 'batch_failed',
+            priority: 'URGENT',
+            sku: currentSku,
+            messageId: stageMsgId,
+            title: agent.name,
+            text: `Falhou na etapa do SKU ${currentSku}: ${errorReason}`
           });
 
           skuState.error = {
@@ -638,16 +1094,46 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             stageMsgId,
             suggestedAction: getSuggestedAction(agent.id, errorReason)
           };
+          chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
           break; // Falha no SKU: avança para o próximo
         }
       } catch (err) {
         releaseBrowserMutex(agent.id);
+        const finishedIso = new Date().toISOString();
+        const durationMs = Math.max(0, Date.now() - stageStartMs);
         skuFailed = true;
         skuState.status = 'failed';
+        skuState.finishedAt = finishedIso;
+
+        skuState.stages[agent.id].state = 'failed';
+        skuState.stages[agent.id].finishedAt = finishedIso;
+        skuState.stages[agent.id].durationMs = durationMs;
+        skuState.stages[agent.id].lastActivityAt = finishedIso;
+        skuState.stages[agent.id].activityText = err.message;
+        skuState.stages[agent.id].errorReason = err.message;
+
+        for (let rem = stageIdx + 1; rem < orderedAgents.length; rem++) {
+          const remAg = orderedAgents[rem];
+          skuState.stages[remAg.id].state = 'skipped';
+          skuState.stages[remAg.id].activityText = `Pulado por falha em ${agent.name.split('•')[0].trim()}`;
+        }
+
         chatRepo.updateMessage(stageMsgId, {
           content: getAgentFailureMessage(agent.id, currentSku, err.message, null),
           status: 'erro',
-          metadata: { runId, sku: currentSku, stage: stageIdx, senderId: agent.id, isStageMessage: true, stageMsgId }
+          metadata: {
+            runId,
+            sku: currentSku,
+            stage: stageIdx,
+            senderId: agent.id,
+            isStageMessage: true,
+            stageMsgId,
+            stageState: 'failed',
+            errorReason: err.message,
+            startedAt: stageStartIso,
+            finishedAt: finishedIso,
+            durationMs
+          }
         });
         skuState.error = {
           stage: stageIdx,
@@ -658,27 +1144,57 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           stageMsgId,
           suggestedAction: `Abra o chat do ${agent.name} para inspecionar os logs de conexão.`
         };
+        eventBus.emitEvent({
+          agentId: agent.id,
+          type: 'batch_failed',
+          priority: 'URGENT',
+          sku: currentSku,
+          messageId: stageMsgId,
+          title: agent.name,
+          text: `Falhou na etapa do SKU ${currentSku}: ${err.message}`
+        });
+        chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
         break; // Falha no SKU: avança para o próximo
       }
     }
 
     if (!skuFailed) {
       skuState.status = 'completed';
+      skuState.finishedAt = new Date().toISOString();
       activePipelineRun.stage_results.summary.completed++;
+      eventBus.emitEvent({
+        agentId: 'group_room',
+        type: 'sku_completed',
+        priority: 'NORMAL',
+        sku: currentSku,
+        text: `SKU ${currentSku} concluído com sucesso na esteira`
+      });
     } else {
       activePipelineRun.stage_results.summary.failed++;
     }
+    chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
   }
 
   // Finalização da esteira
-  activePipelineRun.status = 'completed';
+  if (!isPipelineCancelled) {
+    activePipelineRun.status = 'completed';
+  }
+  activePipelineRun.stage_results.finishedAt = new Date().toISOString();
+  activePipelineRun.stage_results.waitingUser = null;
   chatRepo.updatePipelineRun(runId, {
-    status: 'completed',
+    status: activePipelineRun.status,
     stage_results: activePipelineRun.stage_results
   });
 
   // Atualiza card de progresso final
   updateProgressCardFinal(progressMsgId, activePipelineRun.stage_results.summary);
+
+  eventBus.emitEvent({
+    agentId: 'group_room',
+    type: 'batch_completed',
+    priority: 'NORMAL',
+    text: `Lote de ${skus.length} SKU(s) concluído (${activePipelineRun.stage_results.summary.completed} sucesso, ${activePipelineRun.stage_results.summary.failed} falha)`
+  });
 
   // Emite relatório final detalhado na Sala dos Agentes
   emitPipelineFinalReport(runId, activePipelineRun);
@@ -727,10 +1243,38 @@ async function runAgentStage(agentId, sku, serverStartAgentFn) {
 /**
  * Solicita aprovação para publicação (Checkpoint)
  */
-function requestPublishApproval(runId, sku) {
+function requestPublishApproval(runId, sku, agent = null, stageMsgId = null) {
   return new Promise((resolve) => {
     const approvalId = 'approval_publish_' + sku + '_' + Date.now();
-    pendingPublishApprovals.set(sku, { resolve, approvalId });
+    const waitSinceIso = new Date().toISOString();
+    pendingPublishApprovals.set(sku, { resolve, approvalId, runId, since: waitSinceIso });
+
+    if (activePipelineRun && activePipelineRun.run_id === runId) {
+      activePipelineRun.stage_results.waitingUser = {
+        sku,
+        agentId: 'agent3',
+        agentName: agent?.name || 'Wall-E • RPA Magis5',
+        approvalId,
+        messageId: approvalId,
+        stageMsgId,
+        since: waitSinceIso,
+        reason: 'Esperando você aprovar a publicação'
+      };
+      if (activePipelineRun.stage_results.skuProgress?.[sku]?.stages?.agent3) {
+        activePipelineRun.stage_results.skuProgress[sku].stages.agent3.approvalMessageId = approvalId;
+      }
+      chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+    }
+
+    eventBus.emitEvent({
+      agentId: 'agent3',
+      type: 'approval_pending',
+      priority: 'URGENT',
+      sku,
+      messageId: approvalId,
+      title: 'Wall-E • RPA Magis5',
+      text: `Wall-E: pronto para publicar SKU ${sku}, aprove o anúncio`
+    });
 
     // Puxa dados do produto gerado pelo Mago
     const jsonPath = path.resolve(PRODUTOS_DIR, `${sku}.json`);
@@ -770,10 +1314,10 @@ function requestPublishApproval(runId, sku) {
     ` : '';
 
     const cardHtml = `
-      <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="${isFallback}" style="border-left: 4px solid ${isFallback ? '#F59E0B' : '#10B981'}; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-          <div style="font-size: 0.76rem; font-weight: 800; color: #10B981; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
-            <span>🤖</span> CHECKPOINT DE PUBLICAÇÃO &bull; WALL-E (RPA MAGIS5)
+      <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="${isFallback}" style="border-left: 4px solid #F59E0B; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+          <div style="font-size: 0.76rem; font-weight: 800; color: #FBBF24; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+            <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5)
           </div>
           ${isFallback ? '<span style="font-size: 0.68rem; font-weight: 800; background: #F59E0B; color: #000; padding: 2px 8px; border-radius: 999px;">DADOS INCOMPLETOS</span>' : '<span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">DADOS VALIDADOS</span>'}
         </div>
@@ -795,7 +1339,7 @@ function requestPublishApproval(runId, sku) {
 
         <div style="display: flex; gap: 8px;">
           <button class="btn-action-primary" style="background: ${isFallback ? '#F59E0B' : '#10B981'}; border-color: ${isFallback ? '#D97706' : '#059669'}; color: ${isFallback ? '#000' : '#fff'}; font-weight: 700; padding: 7px 16px; font-size: 0.82rem; flex: 1;" onclick="approvePipelinePublish('${escapeHtml(sku)}', true, ${isFallback})">
-            ✓ ${isFallback ? 'Confirmar & Publicar com Alerta' : 'Aprovar e Publicar na Shopee'}
+            ✓ ${isFallback ? 'Confirmar & Publicar com Alerta' : 'Aprovar e Publicar na Magis5'}
           </button>
           <button class="btn-action-secondary" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 7px 16px; font-size: 0.82rem;" onclick="approvePipelinePublish('${escapeHtml(sku)}', false, false)">
             ✕ Pular este SKU
@@ -817,6 +1361,8 @@ function requestPublishApproval(runId, sku) {
         runId,
         isPipelineCheckpoint: true,
         senderId: 'agent3',
+        stageState: 'waiting_user',
+        startedAt: waitSinceIso,
         isFallback
       },
       status: 'enviada'
@@ -831,6 +1377,7 @@ export function resolvePublishApproval(sku, isApproved) {
   const pending = pendingPublishApprovals.get(sku);
   if (pending) {
     pendingPublishApprovals.delete(sku);
+    eventBus.resolveEvent(pending.approvalId);
     chatRepo.updateApproval(pending.approvalId, {
       decision: isApproved ? 'aprovado' : 'rejeitado',
       metadata: { decidedSku: sku, approved: isApproved }
@@ -844,44 +1391,118 @@ export function resolvePublishApproval(sku, isApproved) {
 /**
  * Atualiza o card de progresso in-place (sem spam)
  */
-function updateProgressCard(msgId, curSku, totalSkus, curStage, totalStages, skuName, agent) {
-  const html = renderProgressBar(curSku, totalSkus, curStage, totalStages, skuName, agent);
+function updateProgressCard(msgId, opts) {
+  const html = renderProgressBar(opts);
   chatRepo.updateMessage(msgId, { content: html, status: 'respondida' });
 }
 
 function updateProgressCardFinal(msgId, summary) {
+  const failedCount = summary.failed || 0;
+  const isAllOk = failedCount === 0;
+  const voc = isAllOk ? PIPELINE_STATUS_VOCABULARY.completed : PIPELINE_STATUS_VOCABULARY.failed;
   const html = `
-    <div class="pipeline-progress-card" style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-        <span style="font-weight: 700; color: #10B981; font-size: 0.88rem;">🏁 Esteira Concluída</span>
-        <span style="font-size: 0.78rem; color: #94A3B8;">${summary.completed}/${summary.total} processados</span>
+    <div class="pipeline-progress-card" style="background: rgba(15, 23, 42, 0.88); border: 1px solid ${voc.border}; border-left: 4px solid ${voc.color}; border-radius: 10px; padding: 12px 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="pipeline-vocab-badge" style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: ${voc.bg}; color: ${voc.color}; border: 1px solid ${voc.border};">
+            <span>${voc.icon}</span>
+            <span>${isAllOk ? 'Concluído' : 'Finalizado com alertas'}</span>
+          </span>
+          <span style="font-weight: 700; color: #F8FAFC; font-size: 0.88rem;">Esteira Finalizada</span>
+        </div>
+        <span style="font-size: 0.78rem; color: #CBD5E1; font-weight: 600;">
+          ${summary.completed} concluído(s)${failedCount > 0 ? ` • <span style="color:#FCA5A5;">${failedCount} falho(s)</span>` : ''} de ${summary.total} SKU(s)
+        </span>
       </div>
-      <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
-        <div style="width: 100%; height: 100%; background: #10B981; border-radius: 3px;"></div>
+      <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
+        <div style="width: 100%; height: 100%; background: ${voc.color}; border-radius: 3px;"></div>
       </div>
     </div>
   `;
   chatRepo.updateMessage(msgId, { content: html, status: 'respondida' });
 }
 
-function renderProgressBar(curSku, totalSkus, curStage, totalStages, skuName, agent) {
-  const pct = Math.min(100, Math.round(((curSku - 1) * totalStages + curStage) / (totalSkus * totalStages) * 100)) || 5;
+/**
+ * Renderiza o Card de Progresso reformado:
+ * - Nome do agente atual + Estado explícito do vocabulário (Executando / Aguardando você / Pausado)
+ * - "Próximo: [nome do agente]" e Etapa X/N
+ * - Porcentagem avança APENAS com etapas concluídas
+ * - Quando parar em "Aguardando você", mostra estado âmbar sem barra de execução em andamento
+ * - Linguagem 100% simples e direta (sem "contrato", "payload" ou "run")
+ */
+function renderProgressBar(opts) {
+  const {
+    curSku = 1,
+    totalSkus = 1,
+    curStage = 1,
+    totalStages = 5,
+    skuName = '',
+    agent = null,
+    nextAgent = null,
+    stateId = 'running',
+    completedUnits = 0,
+    totalUnits = 5,
+    activityText = '',
+    startedAt = null
+  } = (typeof opts === 'object' && opts !== null) ? opts : {
+    curSku: arguments[0],
+    totalSkus: arguments[1],
+    curStage: arguments[2],
+    totalStages: arguments[3],
+    skuName: arguments[4],
+    agent: arguments[5]
+  };
+
+  const voc = PIPELINE_STATUS_VOCABULARY[stateId] || PIPELINE_STATUS_VOCABULARY.running;
+  const pct = totalUnits > 0 ? Math.min(100, Math.round((completedUnits / totalUnits) * 100)) : 0;
+  const isWaitingUser = stateId === 'waiting_user';
+  const isPaused = stateId === 'paused';
+
+  const agentLabel = agent ? `${agent.avatarIcon || '🤖'} ${agent.name}` : 'Agente';
+  const nextLabel = nextAgent ? `${nextAgent.avatarIcon || ''} ${nextAgent.name.split('•')[0].trim()}` : 'Conclusão do SKU';
+  const humanActivity = isWaitingUser
+    ? 'Esperando você aprovar a publicação no card abaixo'
+    : (isPaused ? 'Esteira pausada por você — envie "retomar" para continuar' : (activityText || DEFAULT_AGENT_ACTIVITIES[agent?.id] || 'Processando etapa atual'));
+
+  const startClock = startedAt ? new Date(startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+
   return `
-    <div class="pipeline-progress-card" style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-        <span style="font-weight: 700; color: #38BDF8; font-size: 0.88rem;">
-          ⚙️ Executando Esteira: SKU ${curSku}/${totalSkus} (\`${skuName}\`)
-        </span>
-        <span style="font-size: 0.78rem; color: #FBBF24; font-weight: 600;">
-          Etapa ${curStage}/${totalStages}: ${agent?.name || 'Agente'}
-        </span>
+    <div class="pipeline-progress-card" data-state="${escapeHtml(stateId)}" style="background: rgba(15, 23, 42, 0.9); border: 1px solid ${voc.border}; border-left: 4px solid ${voc.color}; border-radius: 10px; padding: 12px 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span class="pipeline-vocab-badge" style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: ${voc.bg}; color: ${voc.color}; border: 1px solid ${voc.border};">
+            <span>${voc.icon}</span>
+            <span>${escapeHtml(voc.label)}</span>
+          </span>
+          <span style="font-weight: 700; color: #F8FAFC; font-size: 0.88rem;">
+            ${escapeHtml(agentLabel)}
+          </span>
+        </div>
+        <div style="font-size: 0.76rem; color: #CBD5E1; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <span>SKU <code style="color: #38BDF8; font-weight: 700;">${escapeHtml(skuName)}</code> (${curSku} de ${totalSkus})</span>
+          <span style="color: #64748B;">&bull;</span>
+          <span>Etapa ${curStage}/${totalStages}</span>
+        </div>
       </div>
-      <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 6px;">
-        <div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, #38BDF8, #818CF8); border-radius: 3px; transition: width 0.3s ease;"></div>
-      </div>
-      <div style="font-size: 0.75rem; color: #94A3B8; display: flex; justify-content: space-between;">
-        <span>Progresso Geral: ${pct}%</span>
-        <span>Aguardando entrega do contrato para avançar</span>
+
+      ${isWaitingUser ? `
+        <div style="background: rgba(245, 158, 11, 0.14); border: 1px dashed rgba(245, 158, 11, 0.55); border-radius: 7px; padding: 7px 10px; margin-bottom: 8px; font-size: 0.8rem; color: #FDE68A; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span>✋ <strong>Ação necessária:</strong> Esperando você aprovar a publicação deste SKU.</span>
+          <span style="font-size: 0.72rem; color: #FBBF24; font-weight: 700;">${pct}% concluído</span>
+        </div>
+      ` : `
+        <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-bottom: 8px;" title="${pct}% das etapas concluídas">
+          <div style="width: ${pct}%; height: 100%; background: ${isPaused ? '#EAB308' : 'linear-gradient(90deg, #38BDF8, #10B981)'}; border-radius: 3px; transition: width 0.3s ease;"></div>
+        </div>
+      `}
+
+      <div style="font-size: 0.76rem; color: #94A3B8; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+        <span style="color: ${isWaitingUser ? '#FCD34D' : '#CBD5E1'};">
+          ${escapeHtml(humanActivity)}${startClock ? ` <span style="color:#64748B;">(início ${startClock})</span>` : ''}
+        </span>
+        <span>
+          Próximo: <strong style="color: #E2E8F0;">${escapeHtml(nextLabel)}</strong> &bull; Concluído: <strong>${pct}%</strong>
+        </span>
       </div>
     </div>
   `;
@@ -906,7 +1527,7 @@ function emitPipelineFinalReport(runId, run) {
       const err = st.error || {};
       report += `--- \n` +
         `📦 **SKU \`${sku}\`** • Parou no **${err.agentName || 'Agente'}** (Etapa ${err.stage + 1})\n` +
-        `• **Tentativa:** Concluir contrato da etapa ${err.stage + 1}\n` +
+        `• **Onde parou:** Etapa ${err.stage + 1} (${err.agentName || 'Agente'})\n` +
         `• **Motivo da Falha:** \`${err.reason || 'Erro não detalhado'}\`\n` +
         (err.evidence ? `• **Evidência:** \`${err.evidence}\`\n` : '') +
         `• **Próximo Passo Sugerido:** ${err.suggestedAction || 'Verificar dados no ERP'}\n\n`;
@@ -961,7 +1582,7 @@ function getSuggestedAction(agentId, errorMsg = '') {
  * Retoma apenas os SKUs que falharam na última esteira
  */
 export async function retryFailedSkus(serverStartAgentFn) {
-  const lastRun = chatRepo.getActivePipelineRun() || chatRepo.getPipelineRun(activePipelineRun?.run_id);
+  const lastRun = chatRepo.getActivePipelineRun() || chatRepo.getLatestPipelineRun();
   if (!lastRun || !lastRun.stageResults?.skuProgress) {
     return { success: false, error: 'Nenhuma esteira anterior com falhas encontrada' };
   }
@@ -985,18 +1606,52 @@ export async function retryFailedSkus(serverStartAgentFn) {
 export function pausePipeline() {
   isPipelinePaused = true;
   if (activePipelineRun) {
-    chatRepo.updatePipelineRun(activePipelineRun.run_id, { status: 'paused' });
+    activePipelineRun.status = 'paused';
+    const curSku = activePipelineRun.skus?.[activePipelineRun.current_sku_index];
+    const orderedAgents = getOrderedAgents();
+    const curAgent = orderedAgents[activePipelineRun.current_stage];
+    if (curSku && curAgent && activePipelineRun.stage_results?.skuProgress?.[curSku]?.stages?.[curAgent.id]) {
+      activePipelineRun.stage_results.skuProgress[curSku].stages[curAgent.id].state = 'paused';
+    }
+    chatRepo.updatePipelineRun(activePipelineRun.run_id, {
+      status: 'paused',
+      stage_results: activePipelineRun.stage_results
+    });
   }
-  postRoomMessage('⏸️ **Esteira pausada pelo operador.** Envie `retomar` para prosseguir.', 'system', 'status');
+  postRoomMessage('⏸️ **Esteira pausada pelo operador.** Envie `retomar` para prosseguir.', 'esteira', 'status', { senderId: 'esteira' });
+  eventBus.emitEvent({
+    agentId: 'group_room',
+    type: 'pipeline_paused_error',
+    priority: 'URGENT',
+    text: 'Esteira pausada pelo operador'
+  });
   return true;
 }
 
 export function resumePipeline() {
   isPipelinePaused = false;
   if (activePipelineRun) {
-    chatRepo.updatePipelineRun(activePipelineRun.run_id, { status: 'running' });
+    activePipelineRun.status = 'running';
+    const curSku = activePipelineRun.skus?.[activePipelineRun.current_sku_index];
+    const orderedAgents = getOrderedAgents();
+    const curAgent = orderedAgents[activePipelineRun.current_stage];
+    if (curSku && curAgent && activePipelineRun.stage_results?.skuProgress?.[curSku]?.stages?.[curAgent.id]) {
+      const st = activePipelineRun.stage_results.skuProgress[curSku].stages[curAgent.id];
+      st.state = activePipelineRun.stage_results.waitingUser ? 'waiting_user' : 'running';
+      st.lastActivityAt = new Date().toISOString();
+    }
+    chatRepo.updatePipelineRun(activePipelineRun.run_id, {
+      status: 'running',
+      stage_results: activePipelineRun.stage_results
+    });
   }
-  postRoomMessage('▶️ **Esteira retomada pelo operador.**', 'system', 'status');
+  postRoomMessage('▶️ **Esteira retomada pelo operador.**', 'esteira', 'status', { senderId: 'esteira' });
+  eventBus.emitEvent({
+    agentId: 'group_room',
+    type: 'progress_tick',
+    priority: 'SILENT',
+    text: 'Esteira retomada pelo operador'
+  });
   return true;
 }
 
@@ -1004,18 +1659,312 @@ export function cancelPipeline() {
   isPipelineCancelled = true;
   isPipelinePaused = false;
   if (activePipelineRun) {
-    chatRepo.updatePipelineRun(activePipelineRun.run_id, { status: 'cancelled' });
+    activePipelineRun.status = 'cancelled';
+    activePipelineRun.stage_results.finishedAt = new Date().toISOString();
+    activePipelineRun.stage_results.waitingUser = null;
+    chatRepo.updatePipelineRun(activePipelineRun.run_id, {
+      status: 'cancelled',
+      stage_results: activePipelineRun.stage_results
+    });
   }
-  postRoomMessage('⏹️ **Esteira cancelada pelo operador.**', 'system', 'status');
+  postRoomMessage('⏹️ **Esteira cancelada pelo operador.**', 'esteira', 'status', { senderId: 'esteira' });
   return true;
 }
 
 export function isPipelineRunning() {
-  return Boolean(activePipelineRun && activePipelineRun.status === 'running');
+  return Boolean(activePipelineRun && (activePipelineRun.status === 'running' || activePipelineRun.status === 'paused'));
 }
 
 export function getActiveRun() {
   return activePipelineRun || chatRepo.getActivePipelineRun();
+}
+
+/**
+ * Normaliza qualquer run (inclusive runs antigos do SQLite) para garantir que skuProgress[sku].stages exista
+ */
+function normalizeRunRecord(rawRun, orderedAgents, telemetry = null) {
+  if (!rawRun) return null;
+  const runId = rawRun.run_id || rawRun.runId;
+  const skus = Array.isArray(rawRun.skus) ? rawRun.skus : [];
+  const status = rawRun.status || 'completed';
+  const currentSkuIndex = Number(rawRun.current_sku_index ?? rawRun.currentSkuIndex ?? 0);
+  const currentStage = Number(rawRun.current_stage ?? rawRun.currentStage ?? 0);
+  const stageResults = JSON.parse(JSON.stringify(rawRun.stage_results || rawRun.stageResults || {}));
+  const options = rawRun.options || {};
+  const createdAt = rawRun.created_at || rawRun.createdAt || stageResults.startedAt || new Date().toISOString();
+  const updatedAt = rawRun.updated_at || rawRun.updatedAt || stageResults.finishedAt || createdAt;
+  const startedAt = stageResults.startedAt || createdAt;
+  const finishedAt = stageResults.finishedAt || (status === 'completed' || status === 'cancelled' ? updatedAt : null);
+
+  if (!stageResults.skuProgress) stageResults.skuProgress = {};
+  const staleThresholdSec = Number(options.staleThresholdSec) || PIPELINE_CONFIG.staleThresholdSec || 90;
+
+  let completedUnits = 0;
+  const totalUnits = skus.length * orderedAgents.length;
+
+  skus.forEach((sku, sIdx) => {
+    let sp = stageResults.skuProgress[sku];
+    if (!sp) {
+      sp = { status: 'waiting', currentStage: 0, currentAgent: orderedAgents[0]?.id || 'agent0', stagesCompleted: [], error: null };
+      stageResults.skuProgress[sku] = sp;
+    }
+    if (!sp.stages) {
+      sp.stages = {};
+      const doneMap = new Map();
+      if (Array.isArray(sp.stagesCompleted)) {
+        for (const sc of sp.stagesCompleted) {
+          doneMap.set(sc.agentId, sc);
+        }
+      }
+      orderedAgents.forEach((ag, agIdx) => {
+        let st = 'waiting';
+        let errReason = null;
+        let msgId = `pipeline_stage_${runId}_${sku}_${ag.id}`;
+        let actText = 'Aguardando vez na fila';
+        let stStart = null;
+        let stFin = null;
+        let stDur = null;
+
+        if (doneMap.has(ag.id)) {
+          const d = doneMap.get(ag.id);
+          st = d.status === 'skipped' ? 'skipped' : 'completed';
+          actText = d.detail || 'Concluído com sucesso';
+          stStart = d.startedAt || null;
+          stFin = d.finishedAt || null;
+          stDur = d.durationMs ?? null;
+        } else if (sp.error && sp.error.agentId === ag.id) {
+          st = 'failed';
+          errReason = sp.error.reason || 'Falha na etapa';
+          actText = errReason;
+          msgId = sp.error.stageMsgId || msgId;
+        } else if (sp.error && agIdx > (sp.error.stage ?? 99)) {
+          st = 'skipped';
+          actText = 'Pulado por falha anterior';
+        } else if (status === 'running' && sIdx === currentSkuIndex && agIdx === currentStage) {
+          st = stageResults.waitingUser?.agentId === ag.id && stageResults.waitingUser?.sku === sku ? 'waiting_user' : 'running';
+          actText = DEFAULT_AGENT_ACTIVITIES[ag.id] || 'Executando...';
+        } else if (status === 'paused' && sIdx === currentSkuIndex && agIdx === currentStage) {
+          st = 'paused';
+          actText = 'Pausado pelo operador';
+        }
+
+        sp.stages[ag.id] = {
+          agentId: ag.id,
+          stageIndex: agIdx,
+          state: st,
+          startedAt: stStart,
+          finishedAt: stFin,
+          durationMs: stDur,
+          lastActivityAt: stFin || stStart || updatedAt,
+          activityText: actText,
+          messageId: msgId,
+          errorReason: errReason
+        };
+      });
+    }
+
+    // Garante estado determinístico para agentes fora da esteira automática (ex: agent5 • Processo separado)
+    for (const ag of Object.values(AGENTS_REGISTRY)) {
+      if (ag.inPipeline === false && !sp.stages[ag.id]) {
+        sp.stages[ag.id] = {
+          agentId: ag.id,
+          stageIndex: typeof ag.order === 'number' ? ag.order : 5,
+          state: 'skipped',
+          startedAt: null,
+          finishedAt: null,
+          durationMs: 0,
+          lastActivityAt: updatedAt,
+          activityText: 'Processo separado (Chat 1:1)',
+          messageId: null,
+          errorReason: null,
+          silentSeconds: 0,
+          isStale: false
+        };
+      }
+    }
+
+    // Se a etapa atual está rodando e o server tem telemetria ao vivo deste agente, enriquece a frase e checa estagnação
+    orderedAgents.forEach((ag, agIdx) => {
+      const cell = sp.stages[ag.id];
+      if (!cell) return;
+      if (cell.state === 'completed' || cell.state === 'skipped') {
+        completedUnits++;
+      }
+      if (status === 'running' && sIdx === currentSkuIndex && agIdx === currentStage && cell.state === 'running') {
+        if (telemetry && telemetry.currentAgent === ag.id && telemetry.status === 'running') {
+          const liveDetail = [telemetry.currentStep, telemetry.stepDetail].filter(Boolean).join(' • ');
+          if (liveDetail) {
+            cell.activityText = liveDetail;
+          }
+        }
+        const lastActMs = cell.lastActivityAt ? Date.parse(cell.lastActivityAt) : (cell.startedAt ? Date.parse(cell.startedAt) : Date.now());
+        const silentSec = Math.max(0, Math.round((Date.now() - lastActMs) / 1000));
+        cell.silentSeconds = silentSec;
+        cell.isStale = silentSec >= staleThresholdSec;
+      } else {
+        cell.silentSeconds = 0;
+        cell.isStale = false;
+      }
+    });
+  });
+
+  const progressPct = totalUnits > 0 ? Math.min(100, Math.round((completedUnits / totalUnits) * 100)) : 0;
+
+  return {
+    runId,
+    skus,
+    status,
+    currentSkuIndex,
+    currentSku: skus[currentSkuIndex] || skus[0] || null,
+    currentStage,
+    currentAgentId: orderedAgents[currentStage]?.id || orderedAgents[0]?.id || 'agent0',
+    nextAgentId: orderedAgents[currentStage + 1]?.id || null,
+    startedAt,
+    finishedAt,
+    updatedAt,
+    completedUnits,
+    totalUnits,
+    progressPct,
+    staleThresholdSec,
+    waitingUser: stageResults.waitingUser || null,
+    summary: stageResults.summary || { total: skus.length, completed: 0, failed: 0, ignored: 0 },
+    skuProgress: stageResults.skuProgress,
+    invalidSkus: stageResults.invalidSkus || [],
+    options
+  };
+}
+
+/**
+ * Retorna o snapshot completo da esteira para a Barra de Topo, Matriz de Lote, Sidebar e Perfil
+ */
+export function getPipelineSnapshot(telemetry = null) {
+  const orderedAgents = getOrderedAgents();
+  const rawActive = activePipelineRun;
+  const rawLatest = chatRepo.getLatestPipelineRun();
+
+  const normalizedActive = rawActive ? normalizeRunRecord(rawActive, orderedAgents, telemetry) : null;
+  const normalizedLatest = rawLatest ? normalizeRunRecord(rawLatest, orderedAgents, telemetry) : null;
+
+  // Se o último run do SQLite ficou com status 'running' de um processo anterior mas activePipelineRun é null, trata como finalizado/interrompido no histórico
+  if (!normalizedActive && normalizedLatest && normalizedLatest.status === 'running') {
+    normalizedLatest.status = 'completed';
+  }
+
+  const currentRun = normalizedActive;
+  const lastRun = normalizedActive ? null : normalizedLatest;
+
+  // Calcula o estado atual de cada um dos 6 agentes (para a lista da esquerda e painel de perfil "Agora")
+  const agentStates = {};
+  const sourceRun = currentRun || lastRun;
+
+  for (const ag of Object.values(AGENTS_REGISTRY)) {
+    let state = 'waiting';
+    let sku = null;
+    let since = null;
+    let activityText = 'Pronto para executar';
+    let lastActionText = 'Nenhuma execução recente nesta sessão';
+    let messageId = null;
+    let needsUserAction = false;
+    let isStale = false;
+    let silentSeconds = 0;
+
+    if (currentRun) {
+      const curSku = currentRun.currentSku;
+      const curSp = curSku ? currentRun.skuProgress?.[curSku] : null;
+      const stageCell = curSp?.stages?.[ag.id];
+      if (stageCell) {
+        state = stageCell.state;
+        sku = curSku;
+        since = stageCell.startedAt || currentRun.startedAt;
+        activityText = stageCell.activityText || DEFAULT_AGENT_ACTIVITIES[ag.id] || '';
+        messageId = stageCell.approvalMessageId || stageCell.messageId;
+        needsUserAction = state === 'waiting_user';
+        isStale = Boolean(stageCell.isStale);
+        silentSeconds = stageCell.silentSeconds || 0;
+        if (state === 'completed') {
+          lastActionText = `Concluiu SKU ${curSku}`;
+        } else if (state === 'failed') {
+          lastActionText = `Falhou em ${curSku}: ${stageCell.errorReason || 'erro'}`;
+        } else if (state === 'running') {
+          lastActionText = `${activityText} (${curSku})`;
+        } else if (state === 'waiting_user') {
+          lastActionText = `Esperando sua aprovação (${curSku})`;
+        }
+      }
+    } else if (telemetry && telemetry.currentAgent === ag.id && telemetry.status === 'running') {
+      // Execução avulsa no chat 1:1
+      state = 'running';
+      sku = telemetry.currentSku || null;
+      since = telemetry.startTime ? new Date(telemetry.startTime).toISOString() : new Date().toISOString();
+      activityText = [telemetry.currentStep, telemetry.stepDetail].filter(Boolean).join(' • ') || DEFAULT_AGENT_ACTIVITIES[ag.id];
+      lastActionText = activityText;
+    } else if (sourceRun && sourceRun.skus?.length > 0) {
+      // Procura a última participação deste agente no último lote
+      for (let i = sourceRun.skus.length - 1; i >= 0; i--) {
+        const s = sourceRun.skus[i];
+        const cell = sourceRun.skuProgress?.[s]?.stages?.[ag.id];
+        if (cell && cell.state !== 'waiting') {
+          state = cell.state;
+          sku = s;
+          since = cell.finishedAt || cell.startedAt || sourceRun.updatedAt;
+          activityText = cell.activityText || '';
+          messageId = cell.messageId;
+          lastActionText = `${PIPELINE_STATUS_VOCABULARY[cell.state]?.label || cell.state} para SKU ${s}`;
+          break;
+        }
+      }
+    }
+
+    agentStates[ag.id] = {
+      agentId: ag.id,
+      name: ag.name,
+      shortName: ag.name.split('•')[0].trim(),
+      role: ag.role,
+      avatarIcon: ag.avatarIcon,
+      color: ag.color,
+      inPipeline: ag.inPipeline !== false && typeof ag.order === 'number',
+      order: typeof ag.order === 'number' ? ag.order : null,
+      state,
+      vocabulary: PIPELINE_STATUS_VOCABULARY[state] || PIPELINE_STATUS_VOCABULARY.waiting,
+      sku,
+      since,
+      activityText,
+      lastActionText,
+      messageId,
+      needsUserAction,
+      isStale,
+      silentSeconds
+    };
+  }
+
+  const pendingApprovalsCount = currentRun?.waitingUser ? 1 : 0;
+
+  const allRegistryAgents = Object.values(AGENTS_REGISTRY)
+    .filter(a => typeof a.order === 'number')
+    .sort((a, b) => a.order - b.order);
+
+  return {
+    success: true,
+    isRunning: Boolean(currentRun && (currentRun.status === 'running' || currentRun.status === 'paused')),
+    isPaused: Boolean(currentRun && currentRun.status === 'paused'),
+    staleThresholdSec: PIPELINE_CONFIG.staleThresholdSec,
+    pendingApprovalsCount,
+    orderedAgents: allRegistryAgents.map(a => ({
+      id: a.id,
+      order: a.order,
+      inPipeline: a.inPipeline !== false,
+      name: a.name,
+      shortName: a.name.split('•')[0].trim(),
+      role: a.name.includes('•') ? a.name.split('•')[1].trim() : a.role,
+      fullRole: a.role,
+      avatarIcon: a.avatarIcon,
+      color: a.color
+    })),
+    vocabulary: PIPELINE_STATUS_VOCABULARY,
+    run: currentRun,
+    lastRun,
+    agentStates
+  };
 }
 
 function postRoomMessage(content, senderId = 'system', type = 'text', metadata = {}) {

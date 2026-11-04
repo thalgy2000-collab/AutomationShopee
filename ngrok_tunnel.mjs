@@ -30,7 +30,18 @@ if (existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || '80';
-const PERMANENT_URL = process.env.NGROK_URL || 'https://daredevil-splashy-scrawny.ngrok-free.dev';
+const PERMANENT_URL = process.env.NGROK_URL || '';
+
+if (!process.env.PANEL_TOKEN || !process.env.PANEL_TOKEN.trim()) {
+  console.error('❌ [SEGURANÇA] Recusando iniciar o túnel Ngrok: a variável PANEL_TOKEN não está definida no .env ou no ambiente.');
+  console.error('👉 Defina um PANEL_TOKEN forte no arquivo .env antes de expor o painel externamente.');
+  process.exit(1);
+}
+
+if (!PERMANENT_URL) {
+  console.error('❌ Defina NGROK_URL no arquivo .env com o seu domínio do Ngrok antes de iniciar o túnel.');
+  process.exit(1);
+}
 
 let serverProc = null;
 let ngrokProc = null;
@@ -60,9 +71,9 @@ async function ensureServerRunning() {
   }
 
   console.log(`🚀 Iniciando Servidor Web local (agent2-enricher/server.mjs) na porta ${PORT}...`);
-  serverProc = spawn('node', ['agent2-enricher/server.mjs'], {
+  serverProc = spawn(process.execPath, ['agent2-enricher/server.mjs'], {
     stdio: 'inherit',
-    shell: true,
+    shell: false,
   });
 
   serverProc.on('close', (code) => {
@@ -90,7 +101,7 @@ function startNgrok() {
 
   ngrokProc = spawn('ngrok.exe', args, {
     stdio: ['inherit', 'pipe', 'pipe'],
-    shell: true,
+    shell: false,
   });
 
   isOnline = false;

@@ -1,18 +1,21 @@
 # Pipeline de Automação Shopee — BRK Fishing 🎣
 
-Sistema integrado de agentes autônomos para extração, enriquecimento com Inteligência Artificial Multimodal, publicação automatizada via RPA na plataforma **Magis5** e diagnóstico de rejeições para a **Shopee**.
+Sistema integrado de **7 agentes autônomos (Agente 0 a Agente 6)** para consulta no ERP **Sankhya**, coleta e tratamento de fotos, estúdio de imagens com modelo humano e fidelidade anatômica (**Leonardo Da Vinci**), enriquecimento com Inteligência Artificial Multimodal, publicação automatizada via RPA na **Magis5**, auditoria/diagnóstico de rejeições e atualização na **Shopee**.
 
 ---
 
 ## 📑 Sumário
 
 - [Visão Geral e Arquitetura](#-visão-geral-e-arquitetura)
-- [Os 5 Agentes Autônomos](#-os-5-agentes-autônomos)
+- [Os 7 Agentes Autônomos](#-os-7-agentes-autônomos)
+  - [Agente 0 — Scout ERP Sankhya](#0-agente-0--scout-erp-sankhya-agent0-sankhya)
   - [Agente 1 — Coletor & Scraper](#1-agente-1--coletor--scraper-agent1-scraper)
+  - [Agente 6 — Leonardo Da Vinci • Estúdio & Realismo](#6-agente-6--leonardo-da-vinci--estúdio--realismo-agent6-ai-images)
   - [Agente 2 — Enriquecedor com IA Multimodal](#2-agente-2--enriquecedor-com-ia-multimodal-agent2-enricher)
   - [Agente 3 — Publicador RPA Magis5 / Shopee](#3-agente-3--publicador-rpa-magis5--shopee-agent3-rpa-magis5)
   - [Agente 4 — Diagnóstico e Soluções Automáticas](#4-agente-4--diagnóstico-e-soluções-automáticas-agent4-diagnostician)
-  - [Agente 5 — Atualizador de Atributos Shopee Seller Center](#5-agente-5--atualizador-de-atributos-shopee-seller-center-agent5-shopee-attributes)
+  - [Agente 5 — Importador Magis5 & Atributos Shopee](#5-agente-5--atualizador-de-atributos-shopee-seller-center-agent5-shopee-attributes)
+- [Segurança e Autenticação do Servidor](#-segurança-e-autenticação-do-servidor)
 - [Gestão Visual por Cores (Planilhas Excel)](#-gestão-visual-por-cores-planilhas-excel)
 - [Central de Controle Web (Mission Control)](#-central-de-controle-web-mission-control)
 - [Rotas da API HTTP do Servidor](#-rotas-da-api-http-do-servidor)
@@ -26,50 +29,74 @@ Sistema integrado de agentes autônomos para extração, enriquecimento com Inte
 
 ## 🏛️ Visão Geral e Arquitetura
 
-O pipeline foi projetado para operar de forma modular, permitindo a execução autônoma de cada etapa ou o controle unificado através do painel web.
+O pipeline opera de forma modular ou integrada através da **Sala dos Agentes (Esteira)** em `http://127.0.0.1:3000`.
 
 ```mermaid
 flowchart TD
     subgraph Entrada["📥 Fontes de Dados"]
+        ERP["Sankhya ERP Web<br/>Códigos Pai/Filho, Grade e Estoque"]
         XLS["Planilha Excel (.xls / .xlsx)<br/>Cores Hexadecimais BIFF8"]
         SHOPIFY["Shopify API<br/>Fotos Oficiais e Preços"]
     end
 
-    subgraph Pipeline["🤖 Pipeline Multi-Agente"]
-        A1["Agente 1: Coletor<br/>• Filtro por Cor (#D1FAE5)<br/>• Download Fotos HD (1200x1200)<br/>• Otimização Sharp.js"]
+    subgraph Pipeline["🤖 Pipeline Multi-Agente (0 a 6)"]
+        A0["Agente 0: Scout ERP Sankhya<br/>• Consulta de SKUs e Coleções<br/>• Extração de Grade & Códigos Sankhya<br/>• Geração de Planilha Validada"]
+        A1["Agente 1: Coletor & Fotos<br/>• Filtro por Cor (#D1FAE5)<br/>• Download Fotos HD (1200x1200)<br/>• Otimização Sharp.js"]
+        A6["Agente 6: Leonardo Da Vinci • Estúdio & Realismo<br/>• Fotos com Modelo Humano Realista<br/>• Preservação Estrita de Degradês e Cores<br/>• Checkpoint Obrigatório de Revisão Humana"]
         A2["Agente 2: Enriquecedor IA<br/>• Visão Computacional (Gemini/Groq)<br/>• Títulos SEO Shopee (≤120 chars)<br/>• Ficha Técnica & Variações Sankhya"]
-        A3["Agente 3: RPA Magis5<br/>• Checkpoint Pré-Voo<br/>• Preenchimento Shopee Automatizado<br/>• Upload de Fotos & Ficha Técnica"]
-        A4["Agente 4: Diagnóstico<br/>• Auditoria de Screenshots de Erro<br/>• Resolução Automática 1-Clique<br/>• Padronização de Categorias"]
+        A3["Agente 3: RPA Magis5<br/>• Checkpoint de Aprovação Humana<br/>• Preenchimento Shopee Automatizado<br/>• Upload de Fotos & Ficha Técnica"]
+        A4["Agente 4: Auditor & Diagnóstico<br/>• Auditoria de Execução e Screenshots<br/>• Resolução Automática 1-Clique<br/>• Padronização de Categorias"]
+        A5["Agente 5: Importador / Shopee<br/>• Sincronização Magis5 / Seller Center<br/>• Atualização de Ficha Técnica"]
     end
 
     subgraph Saida["🚀 Destino Final"]
         MAGIS5["Magis5 ERP / Integrador"]
         SHOPEE["Shopee Marketplace"]
-        DASH["Mission Control Web<br/>http://localhost:3000"]
+        DASH["Central Web Autenticada<br/>http://127.0.0.1:3000"]
     end
 
+    ERP --> A0
+    A0 --> XLS
     XLS --> A1
     SHOPIFY --> A1
+    A1 --> A6
+    A6 --> A2
     A1 --> A2
     A2 --> A3
     A3 --> MAGIS5
     MAGIS5 --> SHOPEE
-    A3 -.->|Falhas/Screenshots| A4
-    A4 -.->|Correções em Lote| A2
+    A3 --> A4
+    A5 <--> SHOPEE
+    A0 <--> DASH
+    A1 <--> DASH
+    A6 <--> DASH
     A2 <--> DASH
     A3 <--> DASH
     A4 <--> DASH
+    A5 <--> DASH
 ```
 
 ---
 
-## 🤖 Os 4 Agentes Autônomos
+## 🤖 Os 7 Agentes Autônomos
+
+### 0. Agente 0 — Scout ERP Sankhya (`agent0-sankhya`)
+- **Consulta Automatizada no Sankhya Web:** Conecta ao ERP Sankhya via Playwright utilizando sessão persistente (`session_sankhya.json`).
+- **Extração de Variações e Códigos ERP:** Localiza SKUs por lista ou coleção, extrai código Sankhya individual de cada tamanho/variação, NCM, marca e descrição técnica.
+- **Portão de Qualidade da Esteira:** Gera a planilha estruturada em `uploads/` e garante que o Agente 1 só avance na esteira quando os dados do ERP estiverem validados.
 
 ### 1. Agente 1 — Coletor & Scraper (`agent1-scraper`)
 - **Leitura de Planilhas Binárias:** Suporta arquivos `.xls` legados (BIFF8) e `.xlsx` modernos, inspecionando tabelas de estilo `XFEXT` para extração da cor de preenchimento real de cada célula.
 - **Coleta de Imagens Oficiais:** Conecta à API pública da Shopify da loja `brkfishing.com.br` e faz download das imagens dos produtos em resolução máxima (1200×1200) organizadas por SKU pai e variações.
 - **Processamento de Imagens:** Converte automaticamente formatos WebP/PNG para JPEG de alta compatibilidade através do `sharp`.
 - **Exportação de Lotes:** Gera arquivos CSV limpos (como `lote_d1fae5.csv`) contendo SKU, Código Sankhya, Título original e Cor de controle.
+
+### 6. Agente 6 — Leonardo Da Vinci • Estúdio & Realismo (`agent6-ai-images`)
+- **Estúdio de Imagens Hiper-Realistas:** Composição de fotografia publicitária de catálogo com modelos brasileiros reais (diversos rostos naturais, textura de pele com poros visíveis, lentes 85mm f/1.8 DSLR, bokeh suave) vestindo a peça exata do produto.
+- **Fidelidade Cromática & Estampa:** Engine de prompts com preservação estrita de degradês (nunca achata degradê em cor sólida), logos e grafismos técnicos BRK Agro / Pesca.
+- **Automação RPA ChatGPT Web:** Operação assistida via Playwright com perfil de navegador persistente (`.chatgpt_profile`), dispensando logins contínuos.
+- **Checkpoint Obrigatório de Revisão Humana:** Nenhuma imagem gerada entra na pasta de aprovados (`ai_model/approved/`) sem o crivo visual explícito do operador no painel dedicado `ai-review.html`.
+- **Integração na Sala dos Agentes:** Atua na ordem 1.5 (logo após a coleta de fotos do Agente 1 e antes do enriquecimento de ficha técnica pelo Agente 2).
 
 ### 2. Agente 2 — Enriquecedor com IA Multimodal (`agent2-enricher`)
 - **Visão Computacional Multimodal:** Utiliza os modelos **Google Gemini 2.5 Flash / Pro** e **Groq (LLaMA/Qwen)** para analisar fotos reais do produto em conjunto com os dados técnicos.
@@ -119,6 +146,28 @@ flowchart TD
 
 ---
 
+## 🔒 Segurança e Autenticação do Servidor
+
+O servidor HTTP (`agent2-enricher/server.mjs`) aplica controles estritos de segurança por padrão:
+
+1. **Autenticação Obrigatória (`PANEL_TOKEN`):**
+   - Todas as páginas HTML, ativos (`/screenshots/*`, `/uploads/*`, `/downloads/*`, `/produtos/*`) e rotas `/api/*` exigem autenticação.
+   - Se `PANEL_TOKEN` não estiver definido no `.env`, o servidor gera um token criptográfico aleatório no boot e o exibe apenas no terminal local.
+   - O login na interface web (`/login` → `POST /api/login`) emite um cookie `HttpOnly; SameSite=Strict` (`Secure` em HTTPS) e aplica limite de 10 tentativas por minuto por IP (`429`).
+   - Clientes de API podem autenticar enviando o header `x-api-token: <PANEL_TOKEN>` (comparado via `crypto.timingSafeEqual`).
+2. **Escuta Local e CORS Estrito:**
+   - Por padrão o servidor escuta exclusivamente em `HOST=127.0.0.1` (nunca `0.0.0.0`).
+   - Não utiliza `Access-Control-Allow-Origin: *`; apenas a origem configurada em `ALLOWED_ORIGIN` (se definida) recebe permissão CORS.
+   - Os scripts de túnel (`ngrok_tunnel.mjs`, `cloudflare_tunnel.mjs` e `.bat`) recusam iniciar se `PANEL_TOKEN` não estiver definido no `.env`.
+3. **Execução Segura e Validação de Entrada (`validators.mjs`):**
+   - Todos os processos filhos são iniciados com `spawn(process.execPath, args, { shell: false })` e `execFileSync`, sem interpolação em shell.
+   - Todos os parâmetros (`sku`, `skus`, `collection`, `filterFull`, `color`, `limit`, `batch`, `inputFile`) são validados antes da execução.
+   - Limite de payload de **1 MB** para JSON e **25 MB** para `/api/upload` (`413 Payload Too Large`).
+4. **Scanner de Segredos (`npm run check:secrets`):**
+   - O script `scripts/check-secrets.mjs` varre o repositório em busca de senhas literais, cookies `SPC_*`, chaves `AIza...` / `gsk_...` e tokens JWT, saindo com código `1` caso encontre algum padrão.
+
+---
+
 ## 🎨 Gestão Visual por Cores (Planilhas Excel)
 
 O sistema utiliza os padrões visuais adotados pela equipe comercial nas planilhas de estoque para guiar a esteira de publicação:
@@ -133,47 +182,44 @@ O sistema utiliza os padrões visuais adotados pela equipe comercial nas planilh
 
 ## 💻 Central de Controle Web (Mission Control)
 
-Ao iniciar o servidor (`node server.mjs`), a aplicação disponibiliza três telas interativas em `http://localhost:3000`:
+Ao iniciar o servidor (`npm start`), a aplicação disponibiliza as telas interativas em `http://127.0.0.1:3000`:
 
-### 1. Painel Geral (`/painel.html`)
+### 1. Painel Geral & Sala dos Agentes (`/painel.html`)
+- **Sala dos Agentes & Esteira Visual:** Acompanhamento em tempo real dos 6 agentes (Agente 0 a Agente 5), barra fixa da esteira com status por SKU, matriz de lote e checkpoints de aprovação humana.
 - **Métricas do Catálogo:** Total de linhas na planilha, produtos enriquecidos com IA, pendentes de publicação e publicados.
-- **Disparo com 1 Clique:** Botões para iniciar ou parar o Agente 1 (Scraper), Agente 2 (IA), Agente 3 (Publicador) e Agente 4 (Diagnóstico).
-- **Prévia do Lote:** Tabela ordenada exatamente na sequência da planilha, exibindo SKU, título, código Sankhya, variações, preço e status.
-- **Modal de Lote:** Seleção de limites de processamento (ex: 5, 10, 25 produtos por rodada) com indicação visual dos SKUs que entrarão no lote.
-- **Terminal de Logs em Tempo Real:** Visualizador com autoscroll e badges de streaming stdout/stderr.
-- **Upload de Novas Planilhas:** Arraste e solte planilhas `.xls`, `.xlsx` ou `.csv` para alimentar o pipeline diretamente pelo navegador.
+- **Disparo Individual ou em Lote:** Controle dedicado para cada um dos 6 agentes, com terminal de logs em tempo real e upload de planilhas (`.xls`, `.xlsx`, `.csv`).
 
 ### 2. Painel de Rejeições & Diagnósticos (`/rejeitados.html`)
 - **Visão de Rejeições:** Exibição dos produtos que falharam durante a execução do robô.
 - **Evidências Visuais:** Miniaturas das capturas de tela tiradas no exato instante da falha (`screenshots/erro-*.png`).
-- **Solução Proposta:** Diagnóstico claro do motivo da rejeição acompanhado da ação recomendada.
-- **Ações Rápidas:**
-  - `Aplicar Solução Automática`: Atualiza o JSON do produto com a categoria, marca ou atributos corrigidos.
-  - `Aplicar a Todos Desta Categoria`: Replica a correção para todos os produtos correlatos da base.
-  - `Abrir Ficha Técnica`: Visualização de todos os atributos gerados.
+- **Solução Proposta:** Diagnóstico claro do motivo da rejeição acompanhado da ação recomendada com 1 clique.
 
 ### 3. Relatório Completo de Enriquecimento (`/relatorio.html`)
-- **Galeria Visual:** Visualização de todos os 134 produtos enriquecidos com fotos originais e variações.
+- **Galeria Visual:** Visualização dos produtos enriquecidos com fotos originais e variações.
 - **Checklist de SEO:** Indicadores de tamanho de título, persuasão da cópia, escaneabilidade e densidade de palavras-chave.
-- **Auditoria de Arquivos Locais:** Status da existência das imagens em disco e integridade do JSON gerado.
 
 ---
 
 ## 🔌 Rotas da API HTTP do Servidor
 
-O servidor `server.mjs` expõe as seguintes rotas REST:
+Todas as rotas (exceto `GET /login` e `POST /api/login`) exigem sessão autenticada (cookie `HttpOnly` ou header `x-api-token`):
 
 | Método | Endpoint | Descrição |
 |---|---|---|
+| `POST` | `/api/login` | Autentica com `PANEL_TOKEN` e define cookie `HttpOnly; SameSite=Strict` |
+| `POST` | `/api/logout` | Encerra a sessão ativa do navegador |
 | `GET` | `/api/stats` | Retorna métricas globais do catálogo, contagem de status e estado atual dos agentes |
+| `GET` | `/api/pipeline/active` | Retorna snapshot em tempo real da esteira e matriz SKU × Agente |
+| `POST` | `/api/pipeline/start` | Inicia a esteira integrada para uma lista validada de SKUs |
+| `POST` | `/api/agents/start` | Inicia um agente (`agent0` a `agent5`) com argumentos validados sem shell |
 | `GET` | `/api/agents/logs` | Retorna os últimos 500 logs em tempo real |
 | `GET` | `/api/files` | Lista as planilhas disponíveis para processamento |
 | `GET` | `/api/batch/preview` | Retorna a fila ordenada de produtos pendentes e concluídos do lote |
-| `POST` | `/api/upload` | Recebe upload de novas planilhas codificadas em base64 |
-| `POST` | `/api/agents/create-kit` | Cria Kit/Combo unindo 2 ou mais SKUs com título Shopee, descrição e ficha técnica com IA |
-| `POST` | `/api/open-folder` | Abre a pasta de downloads de fotos localmente no Windows Explorer com 1 clique |
-| `GET` | `/api/downloads/info` | Retorna informações estruturadas da pasta de fotos (caminho local, contagem de fotos e subpastas) |
-| `GET` | `/downloads/` | Visualização e navegação web das fotos baixadas pelo Agente 1 (compatível com ngrok) |
+| `POST` | `/api/upload` | Recebe upload de novas planilhas codificadas em base64 (limite 25 MB) |
+| `POST` | `/api/agents/create-kit` | Cria Kit/Combo unindo 2 ou mais SKUs com IA |
+| `POST` | `/api/open-folder` | Abre pasta permitida (`uploads`, `produtos`, `downloads`) localmente via `spawn` sem shell |
+| `GET` | `/api/downloads/info` | Retorna informações estruturadas da pasta de fotos |
+| `GET` | `/downloads/` | Galeria web autenticada das fotos baixadas pelo Agente 1 |
 | `GET` | `/api/agents/history` | Histórico detalhado de ações executadas por cada agente |
 
 ---
@@ -194,7 +240,6 @@ Para garantir conformidade com as regras da Shopee e evitar rejeições na Magis
   - **Condição:** `Novo`
   - **Produto Personalizado:** `Não`
   - **Quantidade por Pacote:** `1`
-  - **Tamanho do Pacote:** Deixado em branco (evita rejeição)
 
 ### Sandálias e Calçados Masculinos (Boaonda / Linha Brave, Colt, Star)
 - **Caminho da Categoria Shopee:**  
@@ -207,12 +252,6 @@ Para garantir conformidade com as regras da Shopee e evitar rejeições na Magis
   - **Condição:** `Novo`
   - **Ajuste Amplo:** `Não`
 
-### Iscas Artificiais e Linhas de Pesca
-- **Iscas:** `... > Pescaria > Iscas`
-- **Linhas:** `... > Pescaria > Linhas de Pesca`
-- **Anzóis:** `... > Pescaria > Anzóis de Pesca`
-- **Acessórios Gerais:** `... > Pescaria > Acessórios de Pesca`
-
 ---
 
 ## ⚙️ Instalação e Configuração
@@ -220,46 +259,39 @@ Para garantir conformidade com as regras da Shopee e evitar rejeições na Magis
 ### 1. Pré-requisitos
 - **Node.js** v18.0.0 ou superior
 - **npm** v9.0.0 ou superior
-- Navegador Google Chrome / Chromium instalado (o Playwright fará o download do driver automaticamente)
 
-### 2. Clonar o Repositório
-```bash
+### 2. Clonar o Repositório e Instalar Dependências
+O script `postinstall` da raiz instala automaticamente as dependências dos agentes `0, 1, 2, 3 e 5`:
+```powershell
 git clone https://github.com/thalgy2000-collab/AutomationShopee.git
 cd AutomationShopee
+npm install
+npx playwright install chromium
 ```
 
-### 3. Instalação das Dependências
-Execute a instalação nos módulos do sistema:
-```powershell
-# Agente 1
-cd agent1-scraper ; npm install ; cd ..
-
-# Agente 2
-cd agent2-enricher ; npm install ; cd ..
-
-# Agente 3
-cd agent3-rpa-magis5 ; npm install ; npx playwright install chromium ; cd ..
-```
-
-### 4. Configuração das Variáveis de Ambiente
-
-Crie o arquivo `.env` dentro de `agent2-enricher/`:
+### 3. Configuração das Variáveis de Ambiente (`.env`)
+Copie o arquivo `.env.example` para `.env` na raiz do projeto e preencha suas credenciais:
 ```env
-GEMINI_API_KEY=sua_chave_do_google_gemini
+PORT=3000
+HOST=127.0.0.1
+PANEL_TOKEN=defina_um_token_forte_aqui
+ALLOWED_ORIGIN=
+
+# Chaves de IA (Agente 2)
+GEMINI_API_KEY=sua_chave_gemini_aqui
 GEMINI_MODEL=gemini-2.5-flash
-GROQ_API_KEY=sua_chave_opcional_groq
-```
+GROQ_API_KEY=
 
-Crie o arquivo `.env` dentro de `agent3-rpa-magis5/`:
-```env
-MAGIS5_LOGIN_URL=https://app.magis5.com.br/v2/admin/autenticacao/login.php
+# Credenciais Magis5 (Agente 3)
+MAGIS5_LOGIN_URL=https://app.magis5.com.br/login
 MAGIS5_BASE_URL=https://app.magis5.com.br
-MAGIS5_EMAIL=seu_usuario@empresa.com.br
+MAGIS5_EMAIL=seu_email@brkfishing.com.br
 MAGIS5_PASSWORD=sua_senha_secreta
-MAGIS5_INTEGRATION_NAME=Shopee
-HEADLESS=true
-ACTION_TIMEOUT_MS=15000
-NAVIGATION_TIMEOUT_MS=30000
+MAGIS5_INTEGRATION_NAME=Shopee BRK Fishing
+
+# Credenciais Shopee Seller Center (Agente 5 / Debug)
+SHOPEE_USER=
+SHOPEE_PASS=
 ```
 
 ---
@@ -267,51 +299,33 @@ NAVIGATION_TIMEOUT_MS=30000
 ## 🚀 Como Executar
 
 ### Modo 1: Via Central de Controle Web (Recomendado)
-Inicie o servidor HTTP central:
 ```powershell
-cd agent2-enricher
-node server.mjs
+npm start
 ```
-Acesse **[http://localhost:3000](http://localhost:3000)** e controle todos os agentes pela interface visual.
+Acesse **[http://127.0.0.1:3000](http://127.0.0.1:3000)**, informe o `PANEL_TOKEN` na tela de login e controle todos os 6 agentes pela interface visual.
 
-### Modo 2: Via Linha de Comando (CLI)
-
-#### Executar Agente 1 (Scraper):
+### Modo 2: Via Scripts NPM / CLI
 ```powershell
-cd agent1-scraper
-# Extrai produtos com cor #D1FAE5 da planilha original:
-node scraper.mjs --input "C:\caminho\planilha.xls" --color "#D1FAE5" --limit 10
-```
+# Verificar ausência de segredos literais no repositório:
+npm run check:secrets
 
-#### Executar Agente 2 (Enriquecedor IA):
-```powershell
-cd agent2-enricher
-# Processa produtos enriquecendo com Gemini:
-node enricher.mjs --limit 10
-# Regenera o relatório HTML:
-node report.mjs
-```
+# Executar Agente 0 (Scout ERP Sankhya):
+npm run agent0 -- --skus "C02846BL_FULL,C02849BL_FULL"
 
-#### Executar Agente 3 (Publicador RPA Magis5):
-```powershell
-cd agent3-rpa-magis5
-# Modo de Simulação Segura (Dry-Run):
-node src/runner.mjs --limit 5
+# Executar Agente 1 (Coletor & Scraper):
+npm run agent1
 
-# Publicação Real em Produção:
-node src/runner.mjs --publish --limit 10
+# Executar Agente 2 (Enriquecedor IA):
+npm run agent2 -- --limit 10
 
-# Com navegador visível na tela:
-node src/runner.mjs --publish --headed --limit 5
+# Executar Agente 3 (Publicador RPA Magis5 em modo simulação):
+npm run agent3 -- --limit 5 --dry-run
 
-# Processar apenas um SKU específico:
-node src/runner.mjs --sku "7793423361089" --publish --headed
-```
+# Executar Agente 4 (Relatório & Diagnóstico da Esteira):
+npm run agent4
 
-#### Executar Agente 4 (Diagnóstico):
-```powershell
-cd agent4-diagnostician
-node diagnose.mjs
+# Executar Agente 5 (Atributos Shopee Seller Center):
+npm run agent5
 ```
 
 ---
@@ -320,39 +334,43 @@ node diagnose.mjs
 
 ```text
 AutomationShopee/
-├── README.md                           ← Documentação completa do sistema
-├── .gitignore                          ← Proteção de dados confidenciais (.env, session, downloads)
-├── sync_shopee_catalog.mjs             ← Script utilitário de sincronização com a Shopee
+├── README.md                           ← Documentação completa do sistema (6 agentes + segurança)
+├── .env.example                        ← Modelo de variáveis de ambiente sem segredos
+├── .gitignore                          ← Proteção de dados confidenciais (.env, session*, cookies*)
+├── package.json                        ← Scripts unificados (agent0 a agent5, check:secrets)
+│
+├── scripts/
+│   ├── check-secrets.mjs               ← Scanner estático de segredos literais (zero dependências)
+│   ├── sync_front.mjs                  ← Sincronização de páginas estáticas
+│   └── debug/                          ← Scripts utilitários de inspeção e depuração isolados
+│
+├── agent0-sankhya/                     ← AGENTE 0: Scout ERP Sankhya
+│   └── src/runner.mjs                  ← Extração de produtos, grade e códigos ERP no Sankhya Web
 │
 ├── agent1-scraper/                     ← AGENTE 1: Coletor & Scraper
-│   ├── scraper.mjs                     ← Motor de download e extração
+│   ├── scraper.mjs                     ← Motor de download e processamento de fotos HD
 │   ├── create_lote.mjs                 ← Utilitário de filtragem por cor hexadecimal
-│   ├── lote_d1fae5.csv                 ← Planilha de trabalho do lote atual
 │   └── downloads/                      ← Imagens dos produtos organizadas por SKU
 │
 ├── agent2-enricher/                    ← AGENTE 2: Enriquecedor IA & Servidor Web
-│   ├── server.mjs                      ← Servidor HTTP / API REST da Central de Controle
-│   ├── enricher.mjs                    ← Script de enriquecimento com Gemini / Groq
-│   ├── report.mjs                      ← Gerador do relatório visual de auditoria
-│   ├── painel.html                     ← Central de Controle (Mission Control)
-│   ├── rejeitados.html                 ← Central de Rejeições & Soluções Automáticas
-│   ├── relatorio.html                  ← Relatório visual completo de catálogo
-│   └── produtos/                       ← 134 arquivos JSON enriquecidos por SKU
+│   ├── server.mjs                      ← Servidor HTTP / API REST endurecido e autenticado
+│   ├── validators.mjs                  ← Validação estrita de entradas e contenção de caminhos
+│   ├── enricher.mjs                    ← Enriquecimento multimodal com Gemini / Groq
+│   ├── pipeline_runner.mjs             ← Orquestrador determinístico da esteira (Agentes 0 a 5)
+│   ├── painel.html                     ← Central de Controle & Sala dos Agentes
+│   └── produtos/                       ← Arquivos JSON enriquecidos por SKU
 │
 ├── agent3-rpa-magis5/                  ← AGENTE 3: Publicador RPA Magis5 / Shopee
-│   ├── session.json                    ← Sessão autenticada persistente (Playwright)
-│   ├── screenshots/                    ← Capturas de tela de sucesso e erros
-│   └── src/
-│       ├── runner.mjs                  ← CLI principal e orquestrador do RPA
-│       ├── publisher.mjs               ← Automação do formulário, variações e fotos
-│       ├── checkpoint.mjs              ← Validação de pré-voo e fallback de preços
-│       ├── auth.mjs                    ← Gerenciamento de login e cookies
-│       └── config.mjs                  ← Configurações e constantes do robô
+│   └── src/runner.mjs                  ← Automação Playwright de publicação e pré-voo
 │
-└── agent4-diagnostician/               ← AGENTE 4: Diagnóstico de Rejeições
-    ├── diagnose.mjs                    ← Motor de auditoria de screenshots e falhas
-    ├── rules.mjs                       ← Catálogo de regras oficiais Shopee e resoluções
-    └── diagnostics_result.json         ← Relatório consolidado de diagnósticos
+├── agent4-diagnostician/               ← AGENTE 4: Diagnóstico e Auditoria da Esteira
+│   ├── diagnose.mjs                    ← Motor de auditoria de falhas e soluções automáticas
+│   └── pipeline_reporter.mjs           ← Relatório consolidado da esteira
+│
+└── agent5-shopee-attributes/           ← AGENTE 5: Atualizador Shopee Seller Center
+    └── src/
+        ├── login.mjs                   ← Login persistente no Shopee Seller Center
+        └── runner.mjs                  ← Preenchimento automatizado de atributos
 ```
 
 ---
@@ -361,19 +379,15 @@ AutomationShopee/
 
 ### 1. "Total de produtos aptos à publicar: 0"
 - **Causa:** O Checkpoint de Pré-Voo (`checkpoint.mjs`) bloqueou o produto porque o campo de preço (`preco`) estava nulo ou vazio, ou o produto já constava com status `publicado` ou cor verde `#83E28E`.
-- **Solução:** O `checkpoint.mjs` já possui fallback inteligente para variações. Certifique-se de que o produto possui preço no JSON em `agent2-enricher/produtos/{sku}.json` e que seu status no CSV esteja como `enriched` / cor `#D1FAE5`.
+- **Solução:** Certifique-se de que o produto possui preço no JSON em `agent2-enricher/produtos/{sku}.json` e que seu status no CSV esteja como `enriched` / cor `#D1FAE5`.
 
 ### 2. "SKU já cadastrado em outro produto" no Magis5
 - **Causa:** O produto já foi cadastrado anteriormente na loja Shopee ou Magis5.
-- **Solução:** No painel de diagnósticos (`rejeitados.html`), marque o produto como já existente ou utilize o script `sync_shopee_catalog.mjs` para reconciliar o catálogo e atualizar o status para `publicado` (`#83E28E`).
+- **Solução:** No painel de diagnósticos (`rejeitados.html`), marque o produto como já existente ou utilize o script `sync_shopee_catalog.mjs` para reconciliar o catálogo.
 
-### 3. "Shopee: X/1 imagens de variação"
-- **Causa:** O Magis5 herdou todas as fotos da galeria principal para dentro da caixinha da variação, ultrapassando o limite da Shopee (máximo 1 foto por variação).
-- **Solução:** O módulo `publisher.mjs` já inclui a rotina `limparFotosResiduaisDaVariacao()`, que remove as imagens herdadas automaticamente antes de anexar a foto exclusiva da variação.
-
-### 4. "Erro de autenticação ou sessão expirada"
-- **Causa:** O token salvo em `session.json` expirou na Magis5.
-- **Solução:** O Agente 3 detecta o redirecionamento para a tela de login e refaz a autenticação automaticamente utilizando as credenciais cadastradas no arquivo `.env`.
+### 3. "Acesso bloqueado / Redirecionado para `/login`"
+- **Causa:** Todas as rotas do servidor exigem `PANEL_TOKEN`.
+- **Solução:** Verifique o valor de `PANEL_TOKEN` no arquivo `.env` (ou o token temporário impresso no terminal ao iniciar `npm start`) e autentique-se em `http://127.0.0.1:3000/login`.
 
 ---
 

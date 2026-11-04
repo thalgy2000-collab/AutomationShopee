@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Configuração declarativa e editável de prioridades de eventos dos Agentes",
+  "priorities": {
+    "URGENT": {
+      "level": 3,
+      "label": "Urgente",
+      "amberIndicator": true,
+      "requiresUserAction": true,
+      "desktopNotification": true,
+      "soundChime": "urgent",
+      "events": [
+        "approval_pending",
+        "stage_stalled",
+        "batch_failed",
+        "pipeline_paused_error",
+        "decision_requested"
+      ]
+    },
+    "NORMAL": {
+      "level": 2,
+      "label": "Normal",
+      "amberIndicator": false,
+      "requiresUserAction": false,
+      "desktopNotification": true,
+      "soundChime": "normal",
+      "groupingWindowSeconds": 10,
+      "events": [
+        "stage_completed",
+        "sku_completed",
+        "batch_completed",
+        "manual_agent_started"
+      ]
+    },
+    "SILENT": {
+      "level": 1,
+      "label": "Silencioso",
+      "amberIndicator": false,
+      "requiresUserAction": false,
+      "desktopNotification": false,
+      "soundChime": null,
+      "events": [
+        "progress_tick",
+        "handoff_message",
+        "log_trace"
+      ]
+    }
+  },
+  "defaultSettings": {
+    "notificationsEnabled": true,
+    "notifyUrgent": true,
+    "notifyNormal": true,
+    "soundEnabled": false,
+    "hideDetails": false,
+    "dndEnabled": false,
+    "dndUntil": null,
+    "dndWindowStart": null,
+    "dndWindowEnd": null,
+    "dndAllowUrgent": false,
+    "mutedAgents": []
+  }
+}

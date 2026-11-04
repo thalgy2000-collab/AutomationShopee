@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-30T19:36:15.374Z",
-  "generatedAtBr": "30/10/2026, 16:36:15",
+  "generatedAt": "2026-11-04T15:49:43.783Z",
+  "generatedAtBr": "04/11/2026, 12:49:43",
   "activeBatch": {
     "name": "Nenhuma planilha ativa",
     "path": null,
@@ -22,38 +22,74 @@
     "agent0": {
       "name": "Sankhya Scout",
       "status": "Aguardando",
-      "totalPlanilhas": 132,
+      "totalPlanilhas": 138,
       "planilhaAtiva": "Nenhuma planilha ativa",
       "skusNoLote": 1
     },
     "agent1": {
       "name": "Coletor de Fotos",
       "status": "Concluído",
-      "totalPastas": 978,
-      "totalFotos": 5829,
+      "totalPastas": 979,
+      "totalFotos": 5831,
       "coberturaLote": "0/1 (0%)"
     },
     "agent2": {
       "name": "IA Vision & SEO",
       "status": "Ativo",
-      "totalEnriquecidos": 406,
+      "totalEnriquecidos": 409,
       "coberturaLote": "1/1 (100%)",
-      "titulosMais60Carac": 309,
+      "titulosMais60Carac": 311,
       "modelosUsados": {
-        "gemini-2.5-flash": 404,
+        "gemini-2.5-flash": 407,
         "groq/qwen/qwen3.8-27b": 2
       }
     },
     "agent3": {
       "name": "Magis5 RPA",
       "status": "Ativo",
-      "publicadosSucesso": 164,
+      "publicadosSucesso": 168,
       "publicadosNoLote": "1/1 (100%)",
       "falhasDetectadas": 75,
-      "totalComprovantes": 832
+      "totalComprovantes": 836
     }
   },
   "recentEvidences": [
+    {
+      "name": "draft-T674-1793807377583.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "T674",
+      "time": "2026-11-04T15:49:43.337Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-T674-1793807377583.png",
+      "url": "/screenshots/draft-T674-1793807377583.png"
+    },
+    {
+      "name": "draft-T679-1793807114365.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "T679",
+      "time": "2026-11-04T15:45:20.417Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-T679-1793807114365.png",
+      "url": "/screenshots/draft-T679-1793807114365.png"
+    },
+    {
+      "name": "draft-C01047BL-1793738034240.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "C01047BL",
+      "time": "2026-11-03T20:34:03.574Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01047BL-1793738034240.png",
+      "url": "/screenshots/draft-C01047BL-1793738034240.png"
+    },
+    {
+      "name": "draft-C01860BL-1793709744896.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "C01860BL",
+      "time": "2026-11-03T12:42:33.997Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01860BL-1793709744896.png",
+      "url": "/screenshots/draft-C01860BL-1793709744896.png"
+    },
     {
       "name": "dryrun-C02406-1793388974097.png",
       "isSuccess": false,
@@ -125,64 +161,28 @@
       "time": "2026-10-30T17:53:34.556Z",
       "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793382814001.png",
       "url": "/screenshots/dryrun-C02406-1793382814001.png"
-    },
-    {
-      "name": "dryrun-C02237_FULL-1793381794451.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02237_FULL",
-      "time": "2026-10-30T17:36:35.353Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02237_FULL-1793381794451.png",
-      "url": "/screenshots/dryrun-C02237_FULL-1793381794451.png"
-    },
-    {
-      "name": "erro-ADV256_257_341BL-1793379071339.png",
-      "isSuccess": false,
-      "isError": true,
-      "sku": "ADV256_257_341BL",
-      "time": "2026-10-30T16:51:12.020Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\erro-ADV256_257_341BL-1793379071339.png",
-      "url": "/screenshots/erro-ADV256_257_341BL-1793379071339.png"
-    },
-    {
-      "name": "draft-ADV256_257_341BL-1793379065143.png",
-      "isSuccess": true,
-      "isError": false,
-      "sku": "ADV256_257_341BL",
-      "time": "2026-10-30T16:51:11.320Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ADV256_257_341BL-1793379065143.png",
-      "url": "/screenshots/draft-ADV256_257_341BL-1793379065143.png"
-    },
-    {
-      "name": "draft-C02348_FULL-1793304512290.png",
-      "isSuccess": true,
-      "isError": false,
-      "sku": "C02348_FULL",
-      "time": "2026-10-29T20:08:37.236Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C02348_FULL-1793304512290.png",
-      "url": "/screenshots/draft-C02348_FULL-1793304512290.png"
     }
   ],
   "funnel": [
     {
-      "parentSku": "C02406",
-      "title": "Camisa de Pesca Masculina BRK Brasil Garateia UV50+ Manga Longa",
+      "parentSku": "T674",
+      "title": "Bandana Tubeneck Brk Smoking Monkey Preta Protecao Uv50",
       "collection": "Planilha",
       "totalVariations": 1,
       "hasPhotos": false,
       "photosCount": 0,
       "isEnriched": true,
-      "enrichedTitleLen": 63,
+      "enrichedTitleLen": 55,
       "isPublished": true,
       "hasFailedRPA": false,
       "currentStage": "3_publicado",
       "stageLabel": "✓ Publicado Magis5",
       "stageColor": "#10B981",
       "rpaProof": {
-        "name": "draft-C02406-1793114642879.png",
-        "url": "/screenshots/draft-C02406-1793114642879.png",
+        "name": "draft-T674-1793807377583.png",
+        "url": "/screenshots/draft-T674-1793807377583.png",
         "isSuccess": true,
-        "time": "2026-10-27T15:24:17.826Z"
+        "time": "2026-11-04T15:49:43.337Z"
       }
     }
   ]

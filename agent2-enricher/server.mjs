@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { spawn, exec, execSync, execFileSync } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { parse } from 'csv-parse/sync';
 import { stringify } from 'csv-stringify/sync';
 import { extractParentSku } from './grouping.mjs';
@@ -14,14 +14,68 @@ import { acquireAgentLock, releaseLock, checkAndCleanOrphanLock, LOCK_FILE } fro
 import * as chatRepo from './chat_repository.mjs';
 import * as roomOrchestrator from './room_orchestrator.mjs';
 import * as pipelineRunner from './pipeline_runner.mjs';
+import * as eventBus from './event_bus.mjs';
+import {
+  resolveSkuFolder as resolveAgent6SkuFolder,
+  selectBestSourcePhoto as selectAgent6BestPhoto,
+  listBaseModelPhotos as listAgent6BaseModels,
+  resolveGarmentMetadata as resolveAgent6GarmentMeta,
+  renderModelPrompt as renderAgent6Prompt,
+} from '../agent6-ai-images/src/runner.mjs';
+import {
+  ValidationError,
+  isPathContained,
+  resolveContainedPath,
+  validateSku,
+  validateSkus,
+  validateCollection,
+  validateFilterFull,
+  validateColor,
+  validatePositiveInt,
+  validateInputFile,
+  validateAgentOptions,
+  validateOpenFolderParam,
+} from './validators.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+// Carrega variáveis do .env da raiz ou de agent2-enricher (se existir) sem sobrescrever process.env existente
+for (const envCandidate of [path.join(REPO_ROOT, '.env'), path.join(__dirname, '.env')]) {
+  if (fs.existsSync(envCandidate)) {
+    try {
+      const lines = fs.readFileSync(envCandidate, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#')) {
+          const eqIdx = trimmed.indexOf('=');
+          if (eqIdx > 0) {
+            const k = trimmed.slice(0, eqIdx).trim();
+            const v = trimmed.slice(eqIdx + 1).trim();
+            if (k && process.env[k] === undefined) {
+              process.env[k] = v;
+            }
+          }
+        }
+      }
+    } catch {}
+  }
+}
+
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
-const PANEL_TOKEN = process.env.PANEL_TOKEN || null;
-const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+const HOST = (process.env.HOST && process.env.HOST.trim()) ? process.env.HOST.trim() : '127.0.0.1';
+const IS_GENERATED_TOKEN = !process.env.PANEL_TOKEN || !process.env.PANEL_TOKEN.trim();
+const PANEL_TOKEN = IS_GENERATED_TOKEN
+  ? crypto.randomBytes(24).toString('hex')
+  : process.env.PANEL_TOKEN.trim();
+const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN && process.env.ALLOWED_ORIGIN.trim())
+  ? process.env.ALLOWED_ORIGIN.trim()
+  : '';
+const MAX_JSON_BYTES = 1 * 1024 * 1024; // 1 MB
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
 const MIN_MANUAL_PRICE = process.env.MIN_MANUAL_PRICE ? parseFloat(process.env.MIN_MANUAL_PRICE) : 1.00;
 const MAX_MANUAL_PRICE = process.env.MAX_MANUAL_PRICE ? parseFloat(process.env.MAX_MANUAL_PRICE) : 5000.00;
-const NGROK_URL = process.env.NGROK_URL || process.env.SYSTEM_URL || 'https://daredevil-splashy-scrawny.ngrok-free.dev';
+const NGROK_URL = process.env.NGROK_URL || process.env.SYSTEM_URL || '';
 const RELATORIO_PATH = path.join(__dirname, 'relatorio.html');
 const PAINEL_PATH = path.join(__dirname, 'painel.html');
 const ROADMAP_PATH = path.resolve(__dirname, '../roadmap_shopee_brk.html');
@@ -30,6 +84,9 @@ const PRODUTOS_DIR = path.join(__dirname, 'produtos');
 const SCRAPER_DIR = path.resolve(__dirname, '../agent1-scraper');
 const RPA_DIR = path.resolve(__dirname, '../agent3-rpa-magis5');
 const IMPORT_DIR = path.resolve(__dirname, '../agent5-import-shopee-magis5');
+const AGENT6_DIR = path.resolve(__dirname, '../agent6-ai-images');
+const BASE_MODEL_DIR = path.resolve(__dirname, '../assets/modelo_base');
+const AI_REVIEW_PATH = path.join(__dirname, 'ai-review.html');
 const SANKHYA_DIR = path.resolve(__dirname, '../agent0-sankhya');
 const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
 
@@ -88,62 +145,191 @@ function releaseAgentLock() {
   releaseLock(true);
 }
 
-/**
- * Validação de autenticação para endpoints protegidos via PANEL_TOKEN.
- * Detecta confiavelmente requisições vindas de túneis (ngrok, cloudflare)
- * inspecionando X-Forwarded-For, CF-Connecting-IP e Host.
- */
-function authenticateRequest(req, res) {
-  const forwardedFor = req.headers['x-forwarded-for'];
-  const cfConnectingIp = req.headers['cf-connecting-ip'];
-  const host = req.headers['host'] || '';
-  const isHostLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+// ─────────────────────────────────────────────────────────────────────────────
+// Autenticação via PANEL_TOKEN (Cookie HttpOnly + Header x-api-token) & Rate Limit
+// ─────────────────────────────────────────────────────────────────────────────
 
-  // Se tiver headers de proxy reverso ou o Host não for localhost, veio de túnel/externo
-  const isFromTunnelOrExternal = Boolean(forwardedFor || cfConnectingIp || !isHostLocal);
+const loginAttemptsByIp = new Map();
+const LOGIN_WINDOW_MS = 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
 
-  const socketIp = req.socket?.remoteAddress || '';
-  const isSocketLocal = socketIp === '127.0.0.1' || socketIp === '::1' || socketIp === '::ffff:127.0.0.1';
-
-  const isActuallyLocal = isSocketLocal && !isFromTunnelOrExternal;
-
-  if (!PANEL_TOKEN) {
-    if (!isActuallyLocal) {
-      console.warn(`⚠️ [AUTH] Requisição externa/túnel bloqueada para ${req.url} (Host: ${host}, sem PANEL_TOKEN configurado).`);
-      res.writeHead(401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Acesso externo/túnel bloqueado. Configure a variável PANEL_TOKEN no servidor.' }));
-      return false;
-    }
-    return true;
+function checkLoginRateLimit(ip) {
+  const key = ip || 'unknown';
+  const now = Date.now();
+  const entry = loginAttemptsByIp.get(key);
+  if (!entry || now > entry.resetAt) {
+    loginAttemptsByIp.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    return { allowed: true };
   }
-
-  let token = null;
-  const authHeader = req.headers['x-panel-token'] || req.headers['authorization'];
-  if (authHeader) {
-    token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  } else {
-    try {
-      const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-      token = parsedUrl.searchParams.get('token');
-    } catch {}
+  entry.count += 1;
+  if (entry.count > LOGIN_MAX_ATTEMPTS) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
   }
+  return { allowed: true };
+}
 
-  let isValid = false;
-  if (token && typeof token === 'string' && typeof PANEL_TOKEN === 'string') {
-    const tokenBuf = Buffer.from(token);
-    const panelTokenBuf = Buffer.from(PANEL_TOKEN);
-    if (tokenBuf.length === panelTokenBuf.length) {
-      isValid = crypto.timingSafeEqual(tokenBuf, panelTokenBuf);
-    }
-  }
-
-  if (!isValid) {
-    console.warn(`🔒 [AUTH] Token inválido ou ausente para ${req.url} (Host: ${host}, IP: ${forwardedFor || socketIp})`);
-    res.writeHead(401, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Não autorizado. Token de autenticação ausente ou inválido.' }));
+function verifyTokenConstantTime(candidate) {
+  if (!candidate || typeof candidate !== 'string' || !PANEL_TOKEN) return false;
+  const candBuf = Buffer.from(candidate, 'utf8');
+  const panelBuf = Buffer.from(PANEL_TOKEN, 'utf8');
+  if (candBuf.length !== panelBuf.length) {
+    crypto.timingSafeEqual(panelBuf, panelBuf);
     return false;
   }
-  return true;
+  return crypto.timingSafeEqual(candBuf, panelBuf);
+}
+
+function parseCookies(cookieHeader) {
+  const cookies = {};
+  if (!cookieHeader || typeof cookieHeader !== 'string') return cookies;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const eq = part.indexOf('=');
+    if (eq > 0) {
+      const name = part.slice(0, eq).trim();
+      const val = part.slice(eq + 1).trim();
+      try {
+        cookies[name] = decodeURIComponent(val);
+      } catch {
+        cookies[name] = val;
+      }
+    }
+  }
+  return cookies;
+}
+
+function extractRequestToken(req) {
+  const headerToken = req.headers['x-api-token'] || req.headers['x-panel-token'];
+  if (headerToken && typeof headerToken === 'string') {
+    return headerToken.trim();
+  }
+  const authHeader = req.headers['authorization'];
+  if (authHeader && typeof authHeader === 'string') {
+    return authHeader.replace(/^Bearer\s+/i, '').trim();
+  }
+  const cookies = parseCookies(req.headers['cookie']);
+  if (cookies.panel_session) {
+    return cookies.panel_session;
+  }
+  return null;
+}
+
+function isRequestAuthenticated(req) {
+  const token = extractRequestToken(req);
+  return verifyTokenConstantTime(token);
+}
+
+function authenticateRequest(req, res) {
+  if (isRequestAuthenticated(req)) {
+    return true;
+  }
+  const urlPath = (req.url || '/').split('?')[0];
+  const isApiOrData =
+    urlPath.startsWith('/api/') ||
+    urlPath.startsWith('/screenshots/') ||
+    urlPath.startsWith('/uploads/') ||
+    urlPath.startsWith('/produtos/') ||
+    urlPath.startsWith('/avatars/') ||
+    (urlPath.startsWith('/downloads/') && /\.[a-z0-9]{2,5}$/i.test(urlPath));
+
+  if (isApiOrData) {
+    res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Não autorizado. Token ou sessão de autenticação ausente ou inválido.' }));
+    return false;
+  }
+
+  const nextUrl = encodeURIComponent(req.url || '/');
+  res.writeHead(302, {
+    'Location': `/login?next=${nextUrl}`,
+    'Cache-Control': 'no-store',
+  });
+  res.end();
+  return false;
+}
+
+function renderLoginHtml() {
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Autenticação — Central de Automação Shopee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --bg: #0b0f19; --card: #111827; --border: rgba(255,255,255,0.12); --primary: #3b82f6; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+    h1 { font-size: 1.2rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    p { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; line-height: 1.4; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #020617; color: var(--text); font-size: 0.92rem; margin-bottom: 14px; outline: none; }
+    input:focus { border-color: var(--primary); }
+    button { width: 100%; padding: 10px 14px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+    button:hover { background: #2563eb; }
+    .err { color: #f87171; font-size: 0.82rem; margin-top: 10px; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <form class="card" id="loginForm">
+    <h1>🔒 Acesso ao Painel</h1>
+    <p>Informe o <code>PANEL_TOKEN</code> configurado no ambiente ou exibido no terminal do servidor.</p>
+    <label for="tokenInput">Token de Acesso</label>
+    <input id="tokenInput" name="token" type="password" autocomplete="current-password" required autofocus placeholder="Digite o PANEL_TOKEN..." />
+    <button type="submit" id="submitBtn">Entrar no Painel</button>
+    <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center;">
+      <button type="button" id="localLoginBtn" style="background: #059669; padding: 10px 14px; font-weight: 600;">⚡ Entrar com 1 Clique (Acesso Local)</button>
+      <div style="font-size: 0.74rem; color: #64748b; margin-top: 8px;">Disponível automaticamente por você estar na máquina local.</div>
+    </div>
+    <div class="err" id="errMsg"></div>
+  </form>
+  <script>
+    const form = document.getElementById('loginForm');
+    const errMsg = document.getElementById('errMsg');
+    const localBtn = document.getElementById('localLoginBtn');
+
+    localBtn?.addEventListener('click', async () => {
+      errMsg.textContent = '';
+      try {
+        const res = await fetch('/api/login-local', { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          const params = new URLSearchParams(window.location.search);
+          const next = params.get('next') || '/ai-review.html';
+          window.location.href = next.startsWith('/') && !next.startsWith('//') ? next : '/ai-review.html';
+        } else {
+          errMsg.textContent = data.error || 'Falha ao autenticar localmente.';
+        }
+      } catch {
+        errMsg.textContent = 'Erro ao conectar com o servidor.';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errMsg.textContent = '';
+      const token = document.getElementById('tokenInput').value.trim();
+      if (!token) return;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          const params = new URLSearchParams(window.location.search);
+          const next = params.get('next') || '/ai-review.html';
+          window.location.href = next.startsWith('/') && !next.startsWith('//') ? next : '/ai-review.html';
+        } else {
+          errMsg.textContent = data.error || 'Token inválido.';
+        }
+      } catch {
+        errMsg.textContent = 'Erro de conexão com o servidor.';
+      }
+    });
+  </script>
+</body>
+</html>`;
 }
 
 export function atomicWriteFileSync(filePath, content) {
@@ -151,8 +337,6 @@ export function atomicWriteFileSync(filePath, content) {
   fs.writeFileSync(tmpPath, content, 'utf-8');
   fs.renameSync(tmpPath, filePath);
 }
-
-const REPO_ROOT = path.resolve(__dirname, '..');
 
 function saveActiveBatchState(p) {
   try {
@@ -168,7 +352,10 @@ function loadActiveBatchState() {
       const data = JSON.parse(fs.readFileSync(ACTIVE_BATCH_STATE_FILE, 'utf8'));
       if (data.path) {
         const absPath = path.isAbsolute(data.path) ? data.path : path.resolve(REPO_ROOT, data.path);
-        if (fs.existsSync(absPath)) {
+        if (
+          fs.existsSync(absPath) &&
+          (isPathContained(UPLOADS_DIR, absPath) || isPathContained(SCRAPER_DIR, absPath))
+        ) {
           return absPath;
         }
       }
@@ -181,33 +368,34 @@ let activeSpreadsheetPath = loadActiveBatchState();
 
 function resolveActiveSpreadsheet(preferredQuery = null) {
   if (preferredQuery) {
-    const q = String(preferredQuery).trim().toLowerCase();
-    // 1. Caminho direto se existir
-    if (path.isAbsolute(preferredQuery) && fs.existsSync(preferredQuery)) {
-      activeSpreadsheetPath = preferredQuery;
+    if (typeof preferredQuery !== 'string' || preferredQuery.includes('\0')) {
+      return null;
+    }
+    const raw = preferredQuery.trim();
+    // 1. Caminho contido em UPLOADS_DIR ou SCRAPER_DIR
+    const candidateInUploads = resolveContainedPath(UPLOADS_DIR, path.basename(raw), false);
+    if (candidateInUploads && fs.existsSync(candidateInUploads) && /\.(xlsx?|csv)$/i.test(candidateInUploads)) {
+      activeSpreadsheetPath = candidateInUploads;
       saveActiveBatchState(activeSpreadsheetPath);
       return activeSpreadsheetPath;
     }
-    // 2. Busca em uploads/
+    const candidateInScraper = resolveContainedPath(SCRAPER_DIR, path.basename(raw), false);
+    if (candidateInScraper && fs.existsSync(candidateInScraper) && /\.(xlsx?|csv)$/i.test(candidateInScraper)) {
+      activeSpreadsheetPath = candidateInScraper;
+      saveActiveBatchState(activeSpreadsheetPath);
+      return activeSpreadsheetPath;
+    }
+    // 2. Busca por substring apenas dentro de UPLOADS_DIR
+    const q = raw.toLowerCase();
     if (fs.existsSync(UPLOADS_DIR)) {
-      const uFiles = fs.readdirSync(UPLOADS_DIR).filter(f => f.toLowerCase().includes(q));
+      const uFiles = fs.readdirSync(UPLOADS_DIR).filter(f => /\.(xlsx?|csv)$/i.test(f) && f.toLowerCase().includes(q));
       if (uFiles.length > 0) {
         activeSpreadsheetPath = path.join(UPLOADS_DIR, uFiles[0]);
         saveActiveBatchState(activeSpreadsheetPath);
         return activeSpreadsheetPath;
       }
     }
-    // 3. Busca em Downloads do usuário
-    const userHome = process.env.USERPROFILE || process.env.HOME || '.';
-    const dlDir = path.join(userHome, 'Downloads');
-    if (fs.existsSync(dlDir)) {
-      const dFiles = fs.readdirSync(dlDir).filter(f => f.toLowerCase().includes(q));
-      if (dFiles.length > 0) {
-        activeSpreadsheetPath = path.join(dlDir, dFiles[0]);
-        saveActiveBatchState(activeSpreadsheetPath);
-        return activeSpreadsheetPath;
-      }
-    }
+    return null;
   }
 
   // 1. Prioriza a planilha mais recente em uploads/ se for mais nova que a atual
@@ -275,7 +463,8 @@ const agentTelemetry = {
     agent2: { lastRun: null, status: 'idle', lastAction: '17 JSONs enriquecidos com títulos e ficha técnica IA', count: 17, lastModel: 'gemini-2.5-flash' },
     agent3: { lastRun: null, status: 'idle', lastAction: '11 produtos publicados na Shopee via Magis5', count: 11, lastSku: 'C02821I', lastScreenshot: null },
     agent4: { lastRun: null, status: 'idle', lastAction: 'Catálogo de regras ativo e diagnóstico pronto', count: 0 },
-    agent5: { lastRun: null, status: 'idle', lastAction: 'Pronto para importar anúncios da Shopee na Magis5', count: 0, lastChannel: 'filial' }
+    agent5: { lastRun: null, status: 'idle', lastAction: 'Pronto para importar anúncios da Shopee na Magis5', count: 0, lastChannel: 'filial' },
+    agent6: { lastRun: null, status: 'idle', lastAction: 'Pronto para compor imagens de modelo com ambientação e realismo', count: 0 }
   }
 };
 
@@ -319,13 +508,11 @@ function stopCurrentAgent() {
     const targetAgent = currentAgent;
     addLog(`⚠️ Solicitada interrupção imediata da atividade do ${targetAgent} (PID: ${pid})...`, 'stderr');
 
-    // No Windows, encerra toda a árvore de subprocessos (Node, Playwright, Chromium, etc)
-    if (process.platform === 'win32' && pid) {
+    // No Windows, encerra toda a árvore de subprocessos (Node, Playwright, Chromium, etc) sem shell
+    if (process.platform === 'win32' && pid && Number.isInteger(Number(pid))) {
       try {
-        spawn('taskkill', ['/pid', pid.toString(), '/T', '/F']);
-      } catch (err) {
-        console.error('Erro ao executar taskkill:', err);
-      }
+        execFileSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+      } catch {}
     }
 
     try {
@@ -360,7 +547,10 @@ async function waitForAgentAvailable(timeoutMs = 4000) {
   return false;
 }
 
-async function startAgent(agentId, options = {}) {
+async function startAgent(agentId, rawOptions = {}) {
+  // Validação estrita de entrada (lança ValidationError 400 sem ecoar o valor inválido)
+  const options = validateAgentOptions(agentId, rawOptions, UPLOADS_DIR);
+
   // Garantia contra execução em ambiente Vercel / AWS Lambda
   const isVercelServerless = Boolean(
     process.env.VERCEL ||
@@ -413,7 +603,7 @@ async function startAgent(agentId, options = {}) {
   agentTelemetry.history[agentId].lastRun = new Date().toISOString();
   agentTelemetry.history[agentId].status = 'running';
 
-  let cmd = 'node';
+  const cmd = process.execPath;
   let args = [];
   let cwd = __dirname;
   const effectiveInput = options.inputFile || resolveActiveSpreadsheet();
@@ -421,21 +611,7 @@ async function startAgent(agentId, options = {}) {
   if (agentId === 'agent1') {
     cwd = SCRAPER_DIR;
     const action = options.action || 'auto';
-    let inputFile = effectiveInput;
-    if (inputFile) {
-      if (!path.isAbsolute(inputFile)) {
-        const candidateInUploads = path.resolve(UPLOADS_DIR, inputFile);
-        const candidateInRoot = path.resolve(REPO_ROOT, inputFile);
-        const candidateInScraper = path.resolve(SCRAPER_DIR, inputFile);
-        if (fs.existsSync(candidateInUploads)) {
-          inputFile = candidateInUploads;
-        } else if (fs.existsSync(candidateInRoot)) {
-          inputFile = candidateInRoot;
-        } else if (fs.existsSync(candidateInScraper)) {
-          inputFile = candidateInScraper;
-        }
-      }
-    }
+    const inputFile = effectiveInput;
     const isExcel = inputFile && /\.(xlsx?)$/i.test(inputFile);
 
     if (options.sku || options.skus) {
@@ -448,7 +624,7 @@ async function startAgent(agentId, options = {}) {
       agentTelemetry.lastAgent1Skus = splitted;
       args = ['scraper.mjs', '--sku', skusVal];
       if (options.collection) {
-        args.push('--collection', options.collection.trim());
+        args.push('--collection', options.collection);
       }
       if (options.retryErrors) {
         args.push('--retry-errors');
@@ -460,10 +636,10 @@ async function startAgent(agentId, options = {}) {
         args.push('--color', options.color);
       }
       if (options.collection) {
-        args.push('--collection', options.collection.trim());
+        args.push('--collection', options.collection);
       }
-      if (options.limit && parseInt(options.limit, 10) > 0) {
-        args.push('--limit', options.limit.toString());
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
       }
       if (options.retryErrors) {
         args.push('--retry-errors');
@@ -475,19 +651,19 @@ async function startAgent(agentId, options = {}) {
         args.push('--color', options.color);
       }
       if (options.collection) {
-        args.push('--collection', options.collection.trim());
+        args.push('--collection', options.collection);
       }
-      if (options.limit && parseInt(options.limit, 10) > 0) {
-        args.push('--limit', options.limit.toString());
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
       }
     } else if (action === 'scraper') {
       args = ['scraper.mjs'];
       if (inputFile && !isExcel) args.push('--input', inputFile);
       if (options.collection) {
-        args.push('--collection', options.collection.trim());
+        args.push('--collection', options.collection);
       }
-      if (options.limit && parseInt(options.limit, 10) > 0) {
-        args.push('--limit', options.limit.toString());
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
       }
       if (options.retryErrors) {
         args.push('--retry-errors');
@@ -498,8 +674,8 @@ async function startAgent(agentId, options = {}) {
       // Padrão ou 'restore'
       args = ['restore_original_images.mjs'];
       if (inputFile && !isExcel) args.push('--input', inputFile);
-      if (options.limit && parseInt(options.limit, 10) > 0) {
-        args.push('--limit', options.limit.toString());
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
       }
     }
   } else if (agentId === 'agent2') {
@@ -507,12 +683,9 @@ async function startAgent(agentId, options = {}) {
     args = ['enricher.mjs'];
     const inputFile = effectiveInput;
     if (inputFile) {
-      let fullPath = path.isAbsolute(inputFile)
-        ? inputFile
-        : path.resolve(__dirname, '..', inputFile);
+      let fullPath = path.resolve(inputFile);
       if (/\.(xlsx?)$/i.test(fullPath)) {
         const lotePath = path.resolve(SCRAPER_DIR, 'lote_d1fae5.csv');
-        // Se lote_d1fae5.csv ainda não existe ou se foi explicitamente solicitado recriar
         if (!fs.existsSync(lotePath) || options.forceExtract) {
           try {
             const script = path.join(SCRAPER_DIR, 'create_lote.mjs');
@@ -539,17 +712,17 @@ async function startAgent(agentId, options = {}) {
     args.push('--model', chosenModel);
     agent2ActiveModel = chosenModel;
     agentTelemetry.history.agent2.lastModel = chosenModel;
-    if (options.limit && parseInt(options.limit, 10) > 0) {
-      args.push('--limit', options.limit.toString());
+    if (options.limit) {
+      args.push('--limit', String(options.limit));
     }
-    if (options.batch && parseInt(options.batch, 10) > 0) {
-      args.push('--batch', options.batch.toString());
+    if (options.batch) {
+      args.push('--batch', String(options.batch));
     }
     if (options.force) {
       args.push('--force');
     }
     if (options.sku) {
-      args.push('--sku', options.sku.trim());
+      args.push('--sku', options.sku);
       if (options.force !== false && !args.includes('--force')) {
         args.push('--force');
       }
@@ -562,10 +735,10 @@ async function startAgent(agentId, options = {}) {
         args.push('--only-fusion');
       }
       if (options.sku) {
-        args.push('--sku', options.sku.trim());
+        args.push('--sku', options.sku);
       }
-      if (options.limit && parseInt(options.limit, 10) > 0) {
-        args.push('--limit', options.limit.toString());
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
       }
       if (options.headed) {
         args.push('--headed');
@@ -580,9 +753,7 @@ async function startAgent(agentId, options = {}) {
       args = ['src/runner.mjs'];
       const inputFile = (options.sku && !options.inputFile) ? null : effectiveInput;
       if (inputFile) {
-        let fullPath = path.isAbsolute(inputFile)
-          ? inputFile
-          : path.resolve(__dirname, '..', inputFile);
+        let fullPath = path.resolve(inputFile);
         if (/\.(xlsx?)$/i.test(fullPath)) {
           const lotePath = path.resolve(SCRAPER_DIR, 'lote_d1fae5.csv');
           try {
@@ -604,14 +775,14 @@ async function startAgent(agentId, options = {}) {
       } else {
         args.push('--publish');
       }
-      if (options.limit && parseInt(options.limit, 10) > 0) {
-        args.push('--limit', options.limit.toString());
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
       }
       if (options.headed) {
         args.push('--headed');
       }
       if (options.sku) {
-        args.push('--sku', options.sku.trim());
+        args.push('--sku', options.sku);
       }
     }
   } else if (agentId === 'agent0') {
@@ -621,17 +792,16 @@ async function startAgent(agentId, options = {}) {
       args.push('--only-login');
     }
     if (options.collection) {
-      args.push('--collection', options.collection.trim());
+      args.push('--collection', options.collection);
     }
     if (options.filterFull) {
-      args.push('--filter-full', options.filterFull.trim());
+      args.push('--filter-full', options.filterFull);
     }
     if (options.skus && Array.isArray(options.skus) && options.skus.length > 0) {
       args.push('--skus', options.skus.join(','));
     } else if (options.sku) {
-      args.push('--sku', options.sku.trim());
+      args.push('--sku', options.sku);
     } else if (!options.action && !options.collection) {
-      // Se chamado sem coleção e sem SKUs, utiliza os 6 SKUs padrão recentes do Sankhya
       const DEFAULT_SANKHYA_SKUS = [
         'C02846BL_FULL',
         'C02849BL_FULL',
@@ -650,11 +820,38 @@ async function startAgent(agentId, options = {}) {
   } else if (agentId === 'agent4') {
     cwd = path.resolve(__dirname, '../agent4-diagnostician');
     args = ['pipeline_reporter.mjs'];
-  } else if (agentId === 'agent5' || agentId === 'agent6' || agentId === 'agent-import') {
+  } else if (agentId === 'agent6') {
+    cwd = AGENT6_DIR;
+    args = ['src/runner.mjs'];
+    if (options.skus && Array.isArray(options.skus) && options.skus.length > 0) {
+      args.push('--skus', options.skus.join(','));
+    } else if (options.sku) {
+      args.push('--skus', options.sku);
+    }
+    if (options.dryRun) {
+      args.push('--dry-run');
+    }
+    if (options.force) {
+      args.push('--force');
+    }
+    if (options.variations) {
+      args.push('--variations', String(options.variations));
+    }
+    if (options.maxImages) {
+      args.push('--max-images', String(options.maxImages));
+    }
+    if (options.rpa) {
+      args.push('--rpa');
+    }
+    if (options.headless) {
+      args.push('--headless');
+    }
+    addLog(`🎨 [LEONARDO DA VINCI] Estúdio & Realismo (Agente 6)${options.dryRun ? ' (DRY-RUN)' : ''}${options.rpa ? ' (RPA ChatGPT Web)' : ''}${options.sku ? ` | SKU(s): ${options.sku}` : ''}...`);
+  } else if (agentId === 'agent5' || agentId === 'agent-import') {
     cwd = IMPORT_DIR;
     args = ['src/runner.mjs'];
     if (options.channel) {
-      args.push('--channel', options.channel.trim());
+      args.push('--channel', options.channel);
     }
     if (options.sync) {
       args.push('--sync');
@@ -672,12 +869,12 @@ async function startAgent(agentId, options = {}) {
       args.push('--headed');
     }
     if (options.ids) {
-      args.push('--ids', options.ids.trim());
+      args.push('--ids', options.ids);
     } else if (options.single) {
-      args.push('--single', options.single.trim());
+      args.push('--single', options.single);
     }
     if (options.sku) {
-      args.push('--sku', options.sku.trim());
+      args.push('--sku', options.sku);
     }
     if (options.lastAgent3) {
       args.push('--last-agent3');
@@ -687,27 +884,35 @@ async function startAgent(agentId, options = {}) {
     cwd = __dirname;
     args = ['report.mjs'];
   } else {
-    throw new Error(`Agente desconhecido: ${agentId}`);
+    throw new ValidationError('Agente inválido.');
   }
 
-  const safeArgs = args.map(arg => {
-    const str = String(arg);
-    return str.includes(' ') && !str.startsWith('"') ? `"${str}"` : str;
-  });
+  const cleanArgs = args.map(arg => String(arg));
 
-  addLog(`🚀 Iniciando ${agentId.toUpperCase()}: ${cmd} ${safeArgs.join(' ')}`);
+  addLog(`🚀 Iniciando ${agentId.toUpperCase()}: node ${cleanArgs.join(' ')}`);
   addLog(`📂 Diretório de trabalho: ${cwd}`);
 
-  const child = spawn(cmd, safeArgs, {
+  const child = spawn(cmd, cleanArgs, {
     cwd,
-    shell: true,
-    env: { ...process.env, FORCE_COLOR: '1' }
+    shell: false,
+    env: { ...process.env, FORCE_COLOR: '1', CALLED_FROM_SERVER: '1' }
   });
 
   currentProcess = child;
   if (child.pid) {
     acquireAgentLock(agentId, child.pid);
   }
+
+  const regAg = roomOrchestrator.AGENTS_REGISTRY[agentId];
+  const agName = regAg ? regAg.name : agentId.toUpperCase();
+  eventBus.emitEvent({
+    agentId,
+    type: 'manual_agent_started',
+    priority: 'NORMAL',
+    sku: options.sku || null,
+    title: agName,
+    text: `${agName.split('•')[0].trim()}: iniciou tarefa${options.sku ? ` para SKU ${options.sku}` : ''}`
+  });
 
   child.stdout.on('data', (data) => {
     const text = data.toString();
@@ -838,7 +1043,14 @@ async function startAgent(agentId, options = {}) {
         try {
           const resJson = JSON.parse(line.replace('AGENT0_RESULT ', '').trim());
           agentTelemetry.agent0Result = resJson;
-          if (resJson.success && resJson.file) {
+          const isValidAgent0 = Boolean(
+            resJson.success &&
+            resJson.file &&
+            Number(resJson.comCodigo || 0) > 0 &&
+            Number(resJson.semCodigo || 0) === 0 &&
+            (!Array.isArray(resJson.naoEncontrados) || resJson.naoEncontrados.length === 0)
+          );
+          if (isValidAgent0) {
             const rawFile = resJson.file;
             const resolvedPath = path.isAbsolute(rawFile) ? rawFile : path.resolve(UPLOADS_DIR, rawFile);
             const normUploads = path.normalize(UPLOADS_DIR);
@@ -857,6 +1069,10 @@ async function startAgent(agentId, options = {}) {
                 console.error('Erro ao extrair lote do Agente 0:', e.message);
               }
             }
+          } else {
+            const errReason = resJson.error || `Busca do Agente 0 incompleta (Com código: ${resJson.comCodigo || 0}, Sem código: ${resJson.semCodigo || 0}, Não encontrados: ${(resJson.naoEncontrados || []).join(', ') || 'nenhum'}).`;
+            agentTelemetry.lastError = errReason;
+            addLog(`❌ [AGENTE 0 BLOQUEADO] ${errReason} O lote ativo NÃO foi substituído e o Agente 1 não será liberado.`);
           }
         } catch (e) {
           console.warn('Erro ao interpretar AGENT0_RESULT:', e.message);
@@ -878,6 +1094,11 @@ async function startAgent(agentId, options = {}) {
       } else if (line.includes('Planilha gerada com sucesso') || line.includes('planilha_sankhya_') || (line.includes('.xlsx') && line.includes('uploads'))) {
         agentTelemetry.currentStep = 'Concluído';
         agentTelemetry.stepDetail = 'Planilha .xlsx gerada e vinculada a todos os agentes';
+      }
+
+      if (typeof pipelineRunner.touchPipelineActivity === 'function') {
+        const humanStep = [agentTelemetry.currentStep, agentTelemetry.stepDetail].filter(Boolean).join(' • ');
+        pipelineRunner.touchPipelineActivity(agentId, humanStep || null);
       }
     }
   });
@@ -1051,6 +1272,19 @@ async function startAgent(agentId, options = {}) {
           exitCode: code,
           model: agentTelemetry.currentModel
         }
+      });
+
+      const regAg = roomOrchestrator.AGENTS_REGISTRY[agentId];
+      const agName = regAg ? regAg.name : agentId.toUpperCase();
+      eventBus.emitEvent({
+        agentId,
+        type: code === 0 ? 'stage_completed' : 'stage_failed',
+        priority: code === 0 ? 'NORMAL' : 'URGENT',
+        sku: agentTelemetry.currentSku || null,
+        title: agName,
+        text: code === 0
+          ? `${agName.split('•')[0].trim()}: tarefa finalizada com sucesso`
+          : `${agName.split('•')[0].trim()}: falha na execução (código ${code})`
       });
     } catch (e) {
       console.error('Erro ao registrar histórico de execução:', e.message);
@@ -1331,28 +1565,274 @@ function getBatchPreview(csvFilePath, limit = 10) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const server = http.createServer(async (req, res) => {
-  const urlPath = req.url.split('?')[0];
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const urlPath = (req.url || '/').split('?')[0];
+  const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+  // Aplica cabeçalhos de segurança obrigatórios e política estrita de CORS em todas as respostas
+  const origWriteHead = res.writeHead.bind(res);
+  res.writeHead = (statusCode, statusMessage, headers) => {
+    let hdrs = headers;
+    if (typeof statusMessage === 'object' && statusMessage !== null) {
+      hdrs = statusMessage;
+    }
+    const merged = { ...(hdrs || {}) };
+    // Remove qualquer Access-Control-Allow-Origin legado e aplica apenas ALLOWED_ORIGIN se configurado
+    delete merged['Access-Control-Allow-Origin'];
+    delete merged['access-control-allow-origin'];
+    if (ALLOWED_ORIGIN) {
+      const reqOrigin = req.headers['origin'];
+      if (!reqOrigin || reqOrigin === ALLOWED_ORIGIN) {
+        merged['Access-Control-Allow-Origin'] = ALLOWED_ORIGIN;
+        merged['Vary'] = 'Origin';
+      }
+    }
+    merged['X-Content-Type-Options'] = 'nosniff';
+    merged['Referrer-Policy'] = 'no-referrer';
+    merged['X-Frame-Options'] = 'DENY';
+
+    if (typeof statusMessage === 'string') {
+      return origWriteHead(statusCode, statusMessage, merged);
+    }
+    return origWriteHead(statusCode, merged);
+  };
 
   // Tratamento de Preflight CORS (OPTIONS)
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': CORS_ORIGIN,
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-panel-token',
-      'Access-Control-Max-Age': '86400'
-    });
+    const preflightHeaders = {
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-api-token, x-panel-token',
+      'Access-Control-Max-Age': '86400',
+    };
+    res.writeHead(204, preflightHeaders);
     res.end();
     return;
   }
 
   const sendJson = (status, data) => {
+    let payload = data;
+    if (status >= 500) {
+      const errorId = (data && data.errorId) ? data.errorId : crypto.randomBytes(6).toString('hex');
+      const internalMsg = (data && data.error) ? data.error : 'Erro interno não especificado';
+      console.error(`❌ [HTTP ${status}] [errorId=${errorId}] ${req.method} ${urlPath}:`, internalMsg);
+      payload = {
+        error: 'Erro interno do servidor.',
+        errorId,
+      };
+    }
     res.writeHead(status, {
       'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': CORS_ORIGIN
     });
-    res.end(JSON.stringify(data));
+    res.end(JSON.stringify(payload));
   };
+
+  // Limite de tamanho de corpo: 25 MB para /api/upload, 1 MB para as demais rotas
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
+    const maxBodyBytes = urlPath === '/api/upload' ? MAX_UPLOAD_BYTES : MAX_JSON_BYTES;
+    const declaredLen = parseInt(req.headers['content-length'] || '0', 10);
+    if (declaredLen > maxBodyBytes) {
+      sendJson(413, { error: 'Payload excede o limite máximo permitido.' });
+      req.destroy();
+      return;
+    }
+
+    let receivedBytes = 0;
+    const chunks = [];
+    let bodyTooLarge = false;
+    try {
+      for await (const chunk of req) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        receivedBytes += buf.length;
+        if (receivedBytes > maxBodyBytes) {
+          bodyTooLarge = true;
+          break;
+        }
+        chunks.push(buf);
+      }
+    } catch {
+      sendJson(400, { error: 'Falha ao ler corpo da requisição.' });
+      return;
+    }
+
+    if (bodyTooLarge) {
+      sendJson(413, { error: 'Payload excede o limite máximo permitido.' });
+      req.destroy();
+      return;
+    }
+
+    const rawBodyStr = Buffer.concat(chunks).toString('utf8');
+    const origOn = req.on.bind(req);
+    req.on = (event, listener) => {
+      if (event === 'data') {
+        if (rawBodyStr.length > 0) listener(rawBodyStr);
+        return req;
+      }
+      if (event === 'end') {
+        queueMicrotask(() => listener());
+        return req;
+      }
+      return origOn(event, listener);
+    };
+  }
+
+  // Rotas Públicas de Autenticação (/login e /api/login)
+  if (req.method === 'GET' && urlPath === '/login') {
+    const tokenQuery = parsedUrl.searchParams.get('token');
+    if (tokenQuery && verifyTokenConstantTime(tokenQuery.trim())) {
+      const isHttps = req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket?.encrypted);
+      const cookieAttrs = [
+        `panel_session=${encodeURIComponent(PANEL_TOKEN)}`,
+        'HttpOnly',
+        'SameSite=Strict',
+        'Path=/',
+        'Max-Age=86400',
+      ];
+      if (isHttps) cookieAttrs.push('Secure');
+      const next = parsedUrl.searchParams.get('next') || '/ai-review.html';
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/ai-review.html';
+      res.writeHead(302, {
+        'Location': safeNext,
+        'Set-Cookie': cookieAttrs.join('; '),
+        'Cache-Control': 'no-store',
+      });
+      res.end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    res.end(renderLoginHtml());
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/login-local') {
+    const ip = req.socket?.remoteAddress || '';
+    const isLocal = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+    if (!isLocal) {
+      return sendJson(403, { error: 'O login de 1 clique só é permitido para acessos locais (127.0.0.1).' });
+    }
+    const isHttps = req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket?.encrypted);
+    const cookieAttrs = [
+      `panel_session=${encodeURIComponent(PANEL_TOKEN)}`,
+      'HttpOnly',
+      'SameSite=Strict',
+      'Path=/',
+      'Max-Age=86400',
+    ];
+    if (isHttps) cookieAttrs.push('Secure');
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Set-Cookie': cookieAttrs.join('; '),
+    });
+    res.end(JSON.stringify({ success: true, message: 'Autenticado localmente com sucesso!' }));
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/login') {
+    const clientIp = req.socket?.remoteAddress || 'unknown';
+    const rl = checkLoginRateLimit(clientIp);
+    if (!rl.allowed) {
+      res.writeHead(429, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Retry-After': String(rl.retryAfterSec),
+      });
+      res.end(JSON.stringify({ error: 'Muitas tentativas de login. Aguarde antes de tentar novamente.' }));
+      return;
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const token = typeof parsed.token === 'string' ? parsed.token.trim() : '';
+        if (!verifyTokenConstantTime(token)) {
+          return sendJson(401, { error: 'Token de autenticação inválido.' });
+        }
+
+        const isHttps = req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket?.encrypted);
+        const cookieAttrs = [
+          `panel_session=${encodeURIComponent(PANEL_TOKEN)}`,
+          'HttpOnly',
+          'SameSite=Strict',
+          'Path=/',
+          'Max-Age=86400',
+        ];
+        if (isHttps) cookieAttrs.push('Secure');
+
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Set-Cookie': cookieAttrs.join('; '),
+        });
+        res.end(JSON.stringify({ success: true }));
+      } catch {
+        return sendJson(400, { error: 'JSON inválido.' });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/logout') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Set-Cookie': 'panel_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
+    });
+    res.end(JSON.stringify({ success: true }));
+    return;
+  }
+
+  // Ativos estáticos públicos da interface (Avatares e Favicons)
+  if (req.method === 'GET' && urlPath.startsWith('/avatars/')) {
+    const allowedAvatars = new Set([
+      'agent0.jpg',
+      'agent0.png',
+      'agent1.jpg',
+      'agent1.png',
+      'agent2.jpg',
+      'agent2.png',
+      'agent3.jpg',
+      'agent3.png',
+      'agent4.jpg',
+      'agent4.png',
+      'agent5.jpg',
+      'agent5.png',
+      'agent6.jpg',
+      'agent6.png',
+    ]);
+    const avatarName = urlPath.slice('/avatars/'.length);
+    const avatarsDir = path.join(__dirname, 'avatars');
+    const avatarPath = resolveContainedPath(avatarsDir, avatarName, false);
+    if (avatarPath && allowedAvatars.has(path.basename(avatarPath)) && fs.existsSync(avatarPath) && fs.statSync(avatarPath).isFile()) {
+      const ext = path.extname(avatarPath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'image/jpeg' });
+      fs.createReadStream(avatarPath).pipe(res);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Avatar não encontrado.');
+    return;
+  }
+
+  const ALLOWED_STATIC_MAP = {
+    '/favicon.ico': path.join(__dirname, 'favicon.ico'),
+    '/favicon.png': path.join(__dirname, 'favicon.png'),
+    '/favicon.svg': path.join(__dirname, 'favicon.svg'),
+  };
+
+  if (req.method === 'GET' && Object.prototype.hasOwnProperty.call(ALLOWED_STATIC_MAP, urlPath)) {
+    const staticFile = ALLOWED_STATIC_MAP[urlPath];
+    if (isPathContained(__dirname, staticFile, false) && fs.existsSync(staticFile) && fs.statSync(staticFile).isFile()) {
+      const ext = path.extname(staticFile).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      fs.createReadStream(staticFile).pipe(res);
+      return;
+    }
+  }
+
+  // Exige autenticação em todas as demais rotas (/api/*, /screenshots/*, /uploads/*, /downloads/*, /produtos/* e HTMLs)
+  if (!authenticateRequest(req, res)) {
+    return;
+  }
 
   // 0. API: Telemetria Visual em Tempo Real de Todos os Agentes
   if (req.method === 'GET' && urlPath === '/api/telemetry') {
@@ -1390,6 +1870,79 @@ const server = http.createServer(async (req, res) => {
       agentStatus,
       telemetry: agentTelemetry
     });
+  }
+
+  // 2.5 API: Registro Dinâmico de Agentes & Configuração de Eventos
+  if (req.method === 'GET' && urlPath === '/api/agents/registry') {
+    return sendJson(200, {
+      success: true,
+      agents: roomOrchestrator.AGENTS_REGISTRY,
+      eventConfig: eventBus.getEventConfig()
+    });
+  }
+
+  // 2.6 API: Polling de Eventos Delta & Resumo WhatsApp em Tempo Real
+  if (req.method === 'GET' && urlPath === '/api/events/poll') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const sinceParam = parsedUrl.searchParams.get('since') || '0';
+      const sinceSeq = parseInt(sinceParam, 10) || 0;
+      const events = eventBus.getEventsSince(sinceSeq, 50);
+      const summary = chatRepo.getConversationsSummary();
+      const lastSeq = events.length > 0 ? events[events.length - 1].seq : sinceSeq;
+      return sendJson(200, {
+        success: true,
+        events,
+        lastSeq,
+        conversations: summary,
+        summary,
+        serverTime: new Date().toISOString()
+      });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  // 2.7 API: Simulação Segura de Eventos (Ambiente Local / Dev)
+  if (req.method === 'POST' && urlPath === '/api/events/simulate') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const agentId = String(payload.agentId || '').trim();
+        const type = String(payload.type || payload.eventType || '').trim();
+        const text = String(payload.text || '').trim();
+        const priority = payload.priority ? String(payload.priority).trim().toUpperCase() : null;
+        const sku = payload.sku ? String(payload.sku).trim() : null;
+        const messageId = payload.messageId ? String(payload.messageId).trim() : null;
+
+        const validAgents = ['group_room', ...Object.keys(roomOrchestrator.AGENTS_REGISTRY)];
+        if (!validAgents.includes(agentId)) {
+          return sendJson(400, { error: `Agente inválido: "${agentId}". Permitidos: ${validAgents.join(', ')}` });
+        }
+        if (!type || !text) {
+          return sendJson(400, { error: 'Campos obrigatórios: type, text' });
+        }
+
+        const evt = eventBus.emitEvent({
+          agentId,
+          type,
+          priority,
+          sku,
+          messageId,
+          title: payload.title || null,
+          text,
+          metadata: { simulated: true }
+        });
+
+        return sendJson(200, { success: true, event: evt });
+      } catch (err) {
+        return sendJson(400, { error: 'Payload JSON inválido: ' + err.message });
+      }
+    });
+    return;
   }
 
   // 3. API: Listar Arquivos / Planilhas Disponíveis
@@ -1537,12 +2090,16 @@ const server = http.createServer(async (req, res) => {
       try {
         const payload = JSON.parse(body || '{}');
         const { agent, options } = payload;
-        if (!agent) {
+        if (!agent || typeof agent !== 'string') {
           return sendJson(400, { error: 'Campo "agent" é obrigatório (agent0, agent1, agent2, agent3, agent4, agent5)' });
         }
-        const result = await startAgent(agent, options || {});
+        const validatedOpts = validateAgentOptions(agent, options || {}, UPLOADS_DIR);
+        const result = await startAgent(agent, validatedOpts);
         return sendJson(200, result);
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -1561,9 +2118,10 @@ const server = http.createServer(async (req, res) => {
         if (!skus || !Array.isArray(skus) || skus.length < 2) {
           return sendJson(400, { error: 'Informe pelo menos 2 códigos SKUs para gerar o kit.' });
         }
+        const validSkus = validateSkus(skus);
         const { generateKit } = await import('./kit_generator.mjs');
         const kit = await generateKit({
-          skus,
+          skus: validSkus,
           orientacao: orientacao || '',
           model: model || agent2ActiveModel,
           discountPercent: Number(discountPercent) || 0
@@ -1575,15 +2133,18 @@ const server = http.createServer(async (req, res) => {
             agentId: 'agent2',
             agentName: 'Agente 2 — IA Vision & SEO',
             actionName: 'Criação de Kit / Combo',
-            summary: `Kit gerado com sucesso: "${kit.titulo_shopee}" (${skus.join(' + ')})`,
-            itemsProcessed: skus.length,
+            summary: `Kit gerado com sucesso: "${kit.titulo_shopee}" (${validSkus.join(' + ')})`,
+            itemsProcessed: validSkus.length,
             status: 'success',
-            details: { kitSku: kit.sku, skus, preco: kit.preco }
+            details: { kitSku: kit.sku, skus: validSkus, preco: kit.preco }
           });
         } catch {}
 
         return sendJson(200, { success: true, kit });
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         console.error('Erro ao gerar kit:', err);
         return sendJson(500, { error: err.message });
       }
@@ -1601,12 +2162,14 @@ const server = http.createServer(async (req, res) => {
         const payload = JSON.parse(body || '{}');
         const { parentSku, modelos, tamanhos, preco, titulo, genero, autoPublish } = payload;
         
-        if (!parentSku || !parentSku.trim()) {
+        if (!parentSku || typeof parentSku !== 'string' || !parentSku.trim()) {
           return sendJson(400, { error: 'O SKU Pai mestre é obrigatório para preencher o campo Dados Gerais do Magis5.' });
         }
         if (!modelos || !Array.isArray(modelos) || modelos.length === 0) {
           return sendJson(400, { error: 'Informe pelo menos 1 modelo (ex: ADV256BL, ADV257BL, ADV341BL).' });
         }
+        const safeParentSku = validateSku(parentSku);
+        const safeModelos = validateSkus(modelos);
 
         agentTelemetry.currentAgent = 'agent2';
         agentTelemetry.status = 'running';
@@ -1946,6 +2509,76 @@ const server = http.createServer(async (req, res) => {
 
           // 2. Disparo Determinístico da Esteira (apenas lista de SKUs ou comando /esteira)
           if (intent.type === 'PIPELINE_TRIGGER') {
+            const skus = intent.skus;
+            if (skus.length >= 2 && !payload.options?.structure) {
+              // Quando há 2 ou mais SKUs, pergunta qual estrutura o operador deseja usar!
+              const skusListStr = skus.join(', ');
+              const decisionId = 'structure_prompt_' + Date.now();
+              const skusJson = JSON.stringify(skus).replace(/"/g, '&quot;');
+              
+              const promptCardHtml = `
+                <div class="chat-approval-card" id="card-${decisionId}" style="border-left: 4px solid #8B5CF6; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                    <div style="font-size: 0.76rem; font-weight: 800; color: #A78BFA; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+                      <span>✋</span> AGUARDANDO VOCÊ &bull; ESTRUTURA DO LOTE (${skus.length} SKUs)
+                    </div>
+                    <span style="font-size: 0.68rem; font-weight: 800; background: #8B5CF6; color: #fff; padding: 2px 8px; border-radius: 999px;">ESCOLHA O FORMATO</span>
+                  </div>
+
+                  <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
+                    Como você deseja publicar estes ${skus.length} produtos na Shopee?
+                  </div>
+
+                  <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
+                    <div><strong>Códigos identificados:</strong> <code style="color: #38BDF8;">${escapeHtml(skusListStr)}</code></div>
+                    <div style="margin-top: 6px; color: #94A3B8; font-size: 0.78rem;">
+                      • <strong>Estrutura 1 (Recomendado):</strong> Unifica todos os modelos em 1 único anúncio campeão com as estampas como variações.<br/>
+                      • <strong>Anúncios Separados:</strong> Cadastra cada SKU individualmente em anúncios separados na Shopee.
+                    </div>
+                  </div>
+
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-action-primary" style="background: #8B5CF6; border-color: #7C3AED; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="chooseEstrutura1ForBatch(${skusJson}, '${decisionId}')">
+                      🧩 Estrutura 1 (1 Anúncio Campeão com Variações)
+                    </button>
+                    <button class="btn-action-secondary" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #E2E8F0; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="chooseSeparatedForBatch(${skusJson}, '${decisionId}')">
+                      📦 Anúncios Separados (Individual por SKU)
+                    </button>
+                  </div>
+                </div>
+              `;
+
+              chatRepo.saveMessage({
+                id: decisionId,
+                agentId: 'group_room',
+                role: 'agent',
+                senderId: 'agent2',
+                type: 'approval',
+                content: `✋ **Mago reportando:** Identifiquei **${skus.length} SKUs** no seu lote (\`${skusListStr}\`). Como deseja que façamos o cadastro na Shopee?`,
+                metadata: {
+                  extraHtml: promptCardHtml,
+                  isStructureDecision: true,
+                  skus,
+                  senderId: 'agent2',
+                  stageState: 'waiting_user',
+                  startedAt: new Date().toISOString()
+                },
+                status: 'enviada'
+              });
+
+              eventBus.emitEvent({
+                agentId: 'agent2',
+                type: 'decision_pending',
+                priority: 'URGENT',
+                sku: skus[0],
+                messageId: decisionId,
+                title: 'Mago • IA Vision & SEO',
+                text: `Mago: lote de ${skus.length} SKUs detectado. Escolha a estrutura para publicar.`
+              });
+
+              return sendJson(200, { success: true, requiresStructureDecision: true, skus, decisionId });
+            }
+
             const startRes = await pipelineRunner.startPipelineRun(
               intent.skus,
               payload.options || {},
@@ -2007,11 +2640,11 @@ const server = http.createServer(async (req, res) => {
 
   // --- Rotas da Esteira Integrada (Pipeline) ---
   
-  // Status da esteira ativa ou último run
+  // Status da esteira ativa ou último run (Snapshot completo para Barra, Matriz, Sidebar e Perfil)
   if (req.method === 'GET' && urlPath === '/api/pipeline/active') {
     if (!authenticateRequest(req, res)) return;
-    const run = pipelineRunner.getActiveRun();
-    return sendJson(200, { success: true, isRunning: pipelineRunner.isPipelineRunning(), run });
+    const snapshot = pipelineRunner.getPipelineSnapshot(agentTelemetry);
+    return sendJson(200, snapshot);
   }
 
   // Iniciar esteira diretamente via API
@@ -2022,9 +2655,114 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const payload = JSON.parse(body || '{}');
-        const skus = Array.isArray(payload.skus) ? payload.skus : (payload.sku ? [payload.sku] : []);
-        const result = await pipelineRunner.startPipelineRun(skus, payload.options || {}, (ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
+        const rawSkus = Array.isArray(payload.skus) ? payload.skus : (payload.sku ? [payload.sku] : []);
+        const skus = validateSkus(rawSkus);
+        const safeOpts = payload.options ? validateAgentOptions('agent0', payload.options, UPLOADS_DIR) : {};
+        const result = await pipelineRunner.startPipelineRun(skus, safeOpts, (ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
         return sendJson(200, result);
+      } catch (e) {
+        if (e instanceof ValidationError || e?.statusCode === 400) {
+          return sendJson(400, { error: e.message });
+        }
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Escolha de estrutura para lote (Estrutura 1 vs Anúncios Separados)
+  if (req.method === 'POST' && urlPath === '/api/pipeline/structure-choice') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { skus, choice, decisionId, parentSku } = payload;
+        if (!skus || !Array.isArray(skus) || skus.length === 0) {
+          return sendJson(400, { error: 'Lista de SKUs obrigatória' });
+        }
+
+        if (choice === 'individual') {
+          const startRes = await pipelineRunner.startPipelineRun(
+            skus,
+            { structure: 'individual', ...payload.options },
+            (ag, opts) => startAgent(ag, { ...opts, fromPipeline: true })
+          );
+          return sendJson(200, { success: true, choice: 'individual', ...startRes });
+        }
+
+        if (choice === 'estrutura1') {
+          const isBandana = skus.some(s => /^T\d+/i.test(s));
+          const effectiveParentSku = parentSku || (isBandana ? `BANDANA_BRK_${skus[0]}_${skus[skus.length - 1]}` : `${skus[0]}_M${skus.length}`);
+          const { generateMultiModelProduct } = await import('./multi_model_generator.mjs');
+          
+          const prod = await generateMultiModelProduct({
+            parentSku: effectiveParentSku,
+            modelos: skus,
+            preco: isBandana ? 34.90 : null
+          });
+
+          const approvalId = 'approval_publish_' + effectiveParentSku + '_' + Date.now();
+          const cardHtml = `
+            <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="false" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                <div style="font-size: 0.76rem; font-weight: 800; color: #34D399; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+                  <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5) &bull; ESTRUTURA 1
+                </div>
+                <span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">${prod.total_variacoes} MODELOS UNIFICADOS</span>
+              </div>
+
+              <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
+                ${escapeHtml(prod.titulo_shopee)}
+              </div>
+
+              <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
+                <div><strong>SKU Pai:</strong> <code style="color: #38BDF8;">${escapeHtml(effectiveParentSku)}</code></div>
+                <div><strong>Preço:</strong> R$ ${(prod.preco.preco_sem_promocao || 34.90).toFixed(2).replace('.', ',')}</div>
+                <div style="grid-column: span 2;"><strong>Categoria:</strong> ${escapeHtml(prod.categoria_sugerida)}</div>
+                <div><strong>Fotos:</strong> ${prod.imagens.length} fotos oficiais</div>
+                <div><strong>Modelos:</strong> ${prod.modelos_inclusos.length} estampas</div>
+              </div>
+
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer; border-radius: 6px;" onclick="publishEstrutura1Now('${escapeHtml(effectiveParentSku)}')">
+                  ✓ Aprovar e Publicar na Magis5 (Estrutura 1)
+                </button>
+              </div>
+            </div>
+          `;
+
+          chatRepo.saveMessage({
+            id: approvalId,
+            agentId: 'group_room',
+            role: 'agent',
+            senderId: 'agent3',
+            type: 'approval',
+            content: `🤖 **Wall-E reportando:** Unifiquei os **${skus.length} SKUs** em um único anúncio de **Estrutura 1** (\`${effectiveParentSku}\`). Confira a ficha e aprove para publicar no Magis5:`,
+            metadata: {
+              extraHtml: cardHtml,
+              sku: effectiveParentSku,
+              isPipelineCheckpoint: true,
+              senderId: 'agent3',
+              stageState: 'waiting_user',
+              startedAt: new Date().toISOString()
+            },
+            status: 'enviada'
+          });
+
+          eventBus.emitEvent({
+            agentId: 'agent3',
+            type: 'approval_pending',
+            priority: 'URGENT',
+            sku: effectiveParentSku,
+            messageId: approvalId,
+            title: 'Wall-E • RPA Magis5',
+            text: `Wall-E: anúncio unificado ${effectiveParentSku} pronto para publicar, aprove`
+          });
+
+          return sendJson(200, { success: true, choice: 'estrutura1', product: prod, approvalId });
+        }
       } catch (e) {
         return sendJson(500, { error: e.message });
       }
@@ -2057,7 +2795,7 @@ const server = http.createServer(async (req, res) => {
           const resRetry = await pipelineRunner.retryFailedSkus((ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
           return sendJson(200, { success: true, command: 'retomar_falhos', ...resRetry });
         }
-        return sendJson(400, { error: `Comando desconhecido: ${cmd}` });
+        return sendJson(400, { error: 'Comando desconhecido.' });
       } catch (e) {
         return sendJson(500, { error: e.message });
       }
@@ -2075,9 +2813,13 @@ const server = http.createServer(async (req, res) => {
         const payload = JSON.parse(body || '{}');
         const { sku, approved } = payload;
         if (!sku) return sendJson(400, { error: 'SKU é obrigatório' });
-        const resolved = pipelineRunner.resolvePublishApproval(sku, Boolean(approved));
-        return sendJson(200, { success: true, resolved, sku, approved: Boolean(approved) });
+        const safeSku = validateSku(sku);
+        const resolved = pipelineRunner.resolvePublishApproval(safeSku, Boolean(approved));
+        return sendJson(200, { success: true, resolved, sku: safeSku, approved: Boolean(approved) });
       } catch (e) {
+        if (e instanceof ValidationError || e?.statusCode === 400) {
+          return sendJson(400, { error: e.message });
+        }
         return sendJson(500, { error: e.message });
       }
     });
@@ -2153,68 +2895,77 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 6c. API: Abrir Pasta Localmente no Windows Explorer
-  if ((req.method === 'POST' || req.method === 'GET') && urlPath === '/api/open-folder') {
-    const handleOpen = (folderParam) => {
+  // 6c. API: Abrir Pasta Localmente (exclusivamente via POST e spawn sem shell)
+  if (urlPath === '/api/open-folder') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Allow': 'POST',
+      });
+      res.end(JSON.stringify({ error: 'Método não permitido. Use POST.' }));
+      return;
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
       try {
-        let targetFolder = path.join(SCRAPER_DIR, 'downloads');
-        if (folderParam === 'uploads') {
-          targetFolder = UPLOADS_DIR;
-        } else if (folderParam === 'produtos') {
-          targetFolder = PRODUTOS_DIR;
-        } else if (folderParam && typeof folderParam === 'string' && !folderParam.includes('..')) {
-          const sub = path.join(SCRAPER_DIR, 'downloads', folderParam);
-          if (fs.existsSync(sub)) {
-            targetFolder = sub;
+        let payload = {};
+        if (body && body.trim()) {
+          try {
+            payload = JSON.parse(body);
+          } catch {
+            return sendJson(400, { error: 'Corpo JSON inválido.' });
+          }
+        }
+        const downloadsDir = path.join(SCRAPER_DIR, 'downloads');
+        const absPath = validateOpenFolderParam(payload.folder, {
+          uploadsDir: UPLOADS_DIR,
+          produtosDir: PRODUTOS_DIR,
+          downloadsDir,
+        });
+
+        const baseRoots = [
+          path.resolve(UPLOADS_DIR),
+          path.resolve(PRODUTOS_DIR),
+          path.resolve(downloadsDir),
+        ];
+        const isRootFolder = baseRoots.includes(absPath);
+        if (isRootFolder) {
+          if (!fs.existsSync(absPath)) {
+            fs.mkdirSync(absPath, { recursive: true });
+          }
+        } else {
+          if (!fs.existsSync(absPath) || !fs.statSync(absPath).isDirectory()) {
+            return sendJson(400, { error: 'Subpasta solicitada não encontrada.' });
           }
         }
 
-        if (!fs.existsSync(targetFolder)) {
-          fs.mkdirSync(targetFolder, { recursive: true });
-        }
-
-        const absPath = path.resolve(targetFolder);
-
         if (process.platform === 'win32') {
-          // No Windows, cmd /c start e Start-Process abrem a pasta no Explorer garantidamente
-          exec(`cmd.exe /c start "" "${absPath}"`, (err) => {
-            if (err) {
-              spawn('powershell.exe', ['-NoProfile', '-Command', `Start-Process '${absPath}'`], { detached: true, stdio: 'ignore' });
-            }
-          });
+          const child = spawn('explorer.exe', [absPath], { detached: true, stdio: 'ignore', shell: false });
+          child.unref();
         } else if (process.platform === 'darwin') {
-          spawn('open', [absPath], { detached: true, stdio: 'ignore' });
+          const child = spawn('open', [absPath], { detached: true, stdio: 'ignore', shell: false });
+          child.unref();
         } else {
-          spawn('xdg-open', [absPath], { detached: true, stdio: 'ignore' });
+          const child = spawn('xdg-open', [absPath], { detached: true, stdio: 'ignore', shell: false });
+          child.unref();
         }
 
         return sendJson(200, {
           success: true,
           path: absPath,
           opened: true,
-          message: `Pasta aberta no Windows Explorer: ${absPath}`
+          message: 'Comando de abertura de pasta enviado com sucesso.'
         });
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
-    };
-
-    if (req.method === 'GET') {
-      const qFolder = parsedUrl.searchParams.get('folder');
-      return handleOpen(qFolder);
-    } else {
-      let body = '';
-      req.on('data', chunk => { body += chunk; });
-      req.on('end', () => {
-        try {
-          const payload = JSON.parse(body || '{}');
-          handleOpen(payload.folder);
-        } catch {
-          handleOpen(null);
-        }
-      });
-      return;
-    }
+    });
+    return;
   }
 
   // 6d. API: Informações da Pasta de Fotos
@@ -2232,9 +2983,16 @@ const server = http.createServer(async (req, res) => {
           if (item.isDirectory()) {
             folderCount++;
             const subPath = path.join(downloadsDir, item.name);
-            const subFiles = fs.readdirSync(subPath).filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f));
-            fileCount += subFiles.length;
-            subfolders.push({ name: item.name, imageCount: subFiles.length });
+            let imgCount = 0;
+            try {
+              imgCount += fs.readdirSync(subPath).filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f)).length;
+              const d1x1 = path.join(subPath, '1x1');
+              if (fs.existsSync(d1x1)) imgCount = Math.max(imgCount, fs.readdirSync(d1x1).filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f)).length);
+              const d3x4 = path.join(subPath, '3x4');
+              if (fs.existsSync(d3x4)) imgCount = Math.max(imgCount, fs.readdirSync(d3x4).filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f)).length);
+            } catch {}
+            fileCount += imgCount;
+            subfolders.push({ name: item.name, imageCount: imgCount });
           } else if (/\.(png|jpe?g|webp|gif)$/i.test(item.name)) {
             fileCount++;
           }
@@ -2273,7 +3031,11 @@ const server = http.createServer(async (req, res) => {
             const st = fs.statSync(p);
             let photos = 0;
             try {
-              photos = fs.readdirSync(p).filter(x => /\.(jpg|jpeg|png|webp)$/i.test(x)).length;
+              photos += fs.readdirSync(p).filter(x => /\.(jpg|jpeg|png|webp)$/i.test(x)).length;
+              const d1x1 = path.join(p, '1x1');
+              if (fs.existsSync(d1x1)) photos = Math.max(photos, fs.readdirSync(d1x1).filter(x => /\.(jpg|jpeg|png|webp)$/i.test(x)).length);
+              const d3x4 = path.join(p, '3x4');
+              if (fs.existsSync(d3x4)) photos = Math.max(photos, fs.readdirSync(d3x4).filter(x => /\.(jpg|jpeg|png|webp)$/i.test(x)).length);
             } catch {}
             return { sku: f, mtime: st.mtime, photos };
           })
@@ -2300,6 +3062,587 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6f. ROTAS DO AGENTE 6 — ESTÚDIO DE IMAGENS COM MODELO & REVISÃO HUMANA
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  if (req.method === 'GET' && urlPath === '/api/agent6/base-model-image') {
+    const fileParam = parsedUrl.searchParams.get('file') || '';
+    if (!fileParam || !/^[A-Za-z0-9_.-]{1,80}$/.test(fileParam)) {
+      return sendJson(400, { error: 'Nome de arquivo inválido.' });
+    }
+    const targetPath = resolveContainedPath(BASE_MODEL_DIR, fileParam, false);
+    const ext = targetPath ? path.extname(targetPath).toLowerCase() : '';
+    if (!targetPath || !['.png', '.jpg', '.jpeg', '.webp'].includes(ext) || !fs.existsSync(targetPath)) {
+      return sendJson(404, { error: 'Foto de modelo base não encontrada.' });
+    }
+    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'image/png', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(targetPath).pipe(res);
+    return;
+  }
+
+  if (req.method === 'GET' && urlPath === '/api/agent6/status') {
+    try {
+      const skuFilterRaw = parsedUrl.searchParams.get('sku');
+      const skuFilter = skuFilterRaw ? validateSku(skuFilterRaw) : null;
+
+      const baseModels = listAgent6BaseModels().map((b) => ({
+        fileName: b.fileName,
+        relPath: b.relPath,
+        url: `/api/agent6/base-model-image?file=${encodeURIComponent(b.fileName)}`,
+      }));
+
+      const downloadsRoot = path.resolve(SCRAPER_DIR, 'downloads');
+      const candidateSkus = new Set();
+
+      if (skuFilter) {
+        candidateSkus.add(skuFilter);
+      } else {
+        // 1. Produtos enriquecidos (SKUs pai oficiais)
+        if (fs.existsSync(PRODUTOS_DIR)) {
+          for (const f of fs.readdirSync(PRODUTOS_DIR)) {
+            if (f.endsWith('.json')) {
+              const s = f.replace(/\.json$/i, '');
+              if (/^[A-Za-z0-9_-]{1,40}$/.test(s)) candidateSkus.add(s);
+            }
+          }
+        }
+        // 2. Pastas em downloads que já tenham ai_model/ai_manifest.json
+        if (fs.existsSync(downloadsRoot)) {
+          for (const d of fs.readdirSync(downloadsRoot)) {
+            if (!/^[A-Za-z0-9_-]{1,40}$/.test(d)) continue;
+            const mPath = path.join(downloadsRoot, d, 'ai_model', 'ai_manifest.json');
+            if (fs.existsSync(mPath)) candidateSkus.add(d);
+          }
+        }
+      }
+
+      const totals = {
+        skusTotal: 0,
+        skusWithManifest: 0,
+        generated: 0,
+        approved: 0,
+        rejected: 0,
+        failed: 0,
+        pending: 0,
+      };
+
+      const items = [];
+      for (const sku of candidateSkus) {
+        let skuFolder;
+        try {
+          skuFolder = resolveAgent6SkuFolder(sku);
+        } catch {
+          continue;
+        }
+        if (!fs.existsSync(skuFolder) || !isPathContained(downloadsRoot, skuFolder, false)) {
+          continue;
+        }
+
+        const bestSource = selectAgent6BestPhoto(skuFolder);
+        if (!bestSource) continue;
+
+        const folderRel = path.relative(downloadsRoot, skuFolder).replace(/\\/g, '/');
+        const sourcePhotoUrl = `/downloads/${folderRel}/${bestSource.relPath}`;
+
+        const aiModelDir = path.join(skuFolder, 'ai_model');
+        const manifestPath = path.join(aiModelDir, 'ai_manifest.json');
+        let manifest = null;
+
+        if (fs.existsSync(manifestPath)) {
+          try {
+            manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+          } catch {
+            manifest = null;
+          }
+        }
+
+        const garmentMeta = resolveAgent6GarmentMeta(sku);
+        const { tipoPeca, descricao, warning } = garmentMeta;
+        const { rendered: promptRendered, promptHash } = renderAgent6Prompt(garmentMeta, 1);
+
+        const counts = { generated: 0, approved: 0, rejected: 0, failed: 0, pending: 0 };
+        const enrichedImages = [];
+
+        if (manifest && Array.isArray(manifest.images)) {
+          totals.skusWithManifest++;
+          for (const img of manifest.images) {
+            const st = img.status || 'pendente';
+            if (st === 'falha') {
+              counts.failed++;
+              totals.failed++;
+            } else {
+              counts.generated++;
+              totals.generated++;
+              if (st === 'aprovada') {
+                counts.approved++;
+                totals.approved++;
+              } else if (st === 'rejeitada') {
+                counts.rejected++;
+                totals.rejected++;
+              } else {
+                counts.pending++;
+                totals.pending++;
+              }
+            }
+            const imgAbs = resolveContainedPath(aiModelDir, img.file || '', false);
+            const existsOnDisk = Boolean(imgAbs && fs.existsSync(imgAbs));
+            enrichedImages.push({
+              ...img,
+              existsOnDisk,
+              url: existsOnDisk ? `/downloads/${folderRel}/ai_model/${encodeURIComponent(img.file)}` : null,
+              approvedUrl:
+                st === 'aprovada'
+                  ? `/downloads/${folderRel}/ai_model/approved/${encodeURIComponent(img.file)}`
+                  : null,
+            });
+          }
+        }
+
+        totals.skusTotal++;
+        items.push({
+          sku,
+          folderName: folderRel,
+          tipoPeca: manifest?.tipo_peca || tipoPeca,
+          descricao: manifest?.descricao || descricao,
+          warning,
+          promptHash: manifest?.prompt_hash || promptHash,
+          promptRendered: manifest?.prompt_rendered || promptRendered,
+          sourcePhoto: manifest?.source_photo || bestSource.relPath,
+          sourceDimensions: `${bestSource.width}x${bestSource.height}`,
+          sourcePhotoUrl,
+          baseModelPhoto: manifest?.base_model_photo || (baseModels[0]?.relPath || null),
+          hasManifest: Boolean(manifest),
+          manifest: manifest
+            ? {
+                ...manifest,
+                images: enrichedImages,
+              }
+            : null,
+          counts,
+        });
+      }
+
+      // Ordena: primeiro os que têm manifesto ou imagens geradas, depois por SKU
+      items.sort((a, b) => {
+        if (a.hasManifest !== b.hasManifest) return a.hasManifest ? -1 : 1;
+        if (b.counts.generated !== a.counts.generated) return b.counts.generated - a.counts.generated;
+        return a.sku.localeCompare(b.sku);
+      });
+
+      return sendJson(200, {
+        success: true,
+        config: {
+          hasApiKey: Boolean((process.env.GEMINI_IMAGE_API_KEY || '').trim()),
+          model: (process.env.GEMINI_IMAGE_MODEL || '').trim(),
+          maxImagesPerRun: Number.parseInt(process.env.MAX_IMAGES_PER_RUN || '20', 10) || 20,
+          baseModels,
+        },
+        totals,
+        items,
+      });
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        return sendJson(400, { error: err.message });
+      }
+      return sendJson(500, { error: 'Falha ao consultar status do Agente 6.' });
+    }
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/agent6/base-model-upload') {
+    let body = '';
+    let size = 0;
+    let aborted = false;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_UPLOAD_BYTES) {
+        aborted = true;
+        sendJson(413, { error: 'Payload excede o tamanho máximo permitido.' });
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const rawName = String(parsed.filename || 'modelo_base.png').trim();
+        const base64 = String(parsed.base64 || '').replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        if (!base64) {
+          return sendJson(400, { error: 'Imagem em base64 é obrigatória.' });
+        }
+        const buf = Buffer.from(base64, 'base64');
+        if (buf.length < 32) {
+          return sendJson(400, { error: 'Arquivo de imagem inválido ou vazio.' });
+        }
+        const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+        const isJpg = buf[0] === 0xff && buf[1] === 0xd8;
+        const isWebp = buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+        if (!isPng && !isJpg && !isWebp) {
+          return sendJson(400, { error: 'Formato de imagem não suportado (use PNG, JPG ou WebP).' });
+        }
+        const ext = isPng ? '.png' : isWebp ? '.webp' : '.jpg';
+        fs.mkdirSync(BASE_MODEL_DIR, { recursive: true });
+        const existing = listAgent6BaseModels();
+        const safeBase = path.basename(rawName, path.extname(rawName)).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 30) || 'modelo_base';
+        const indexNum = Math.min(3, existing.length + 1);
+        const finalName = `${safeBase}_0${indexNum}${ext}`;
+        const targetPath = resolveContainedPath(BASE_MODEL_DIR, finalName, false);
+        if (!targetPath) {
+          return sendJson(400, { error: 'Destino de arquivo inválido.' });
+        }
+        fs.writeFileSync(targetPath, buf);
+        return sendJson(200, {
+          success: true,
+          fileName: finalName,
+          relPath: `assets/modelo_base/${finalName}`,
+          url: `/api/agent6/base-model-image?file=${encodeURIComponent(finalName)}`,
+        });
+      } catch {
+        return sendJson(400, { error: 'Requisição inválida ao salvar foto de modelo base.' });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/agent6/upload-variation') {
+    let body = '';
+    let size = 0;
+    let aborted = false;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_UPLOAD_BYTES) {
+        aborted = true;
+        sendJson(413, { error: 'Imagem excede o limite de tamanho permitido.' });
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const sku = validateSku(parsed.sku);
+        const rawBase64 = String(parsed.base64 || '').replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        if (!rawBase64) {
+          return sendJson(400, { error: 'Imagem em base64 é obrigatória.' });
+        }
+
+        const buf = Buffer.from(rawBase64, 'base64');
+        const isPng = buf.length > 16 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+        const isJpg = buf.length > 16 && buf[0] === 0xff && buf[1] === 0xd8;
+        const isWebp = buf.length > 16 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+        if (!isPng && !isJpg && !isWebp) {
+          return sendJson(400, { error: 'Os dados enviados não correspondem a uma imagem válida (PNG/JPG/WebP).' });
+        }
+
+        const downloadsRoot = path.resolve(SCRAPER_DIR, 'downloads');
+        const skuFolder = resolveAgent6SkuFolder(sku);
+        if (!fs.existsSync(skuFolder) || !isPathContained(downloadsRoot, skuFolder, false)) {
+          return sendJson(404, { error: 'Pasta de fotos originais do SKU não encontrada.' });
+        }
+
+        const bestSource = selectAgent6BestPhoto(skuFolder);
+        if (!bestSource) {
+          return sendJson(400, { error: 'O SKU não possui foto original para referência.' });
+        }
+
+        const baseModels = listAgent6BaseModels();
+        // Modelo base é opcional: a IA cria rostos diferentes a cada variação.
+
+        const aiModelDir = path.join(skuFolder, 'ai_model');
+        const approvedDir = path.join(aiModelDir, 'approved');
+        fs.mkdirSync(approvedDir, { recursive: true });
+
+        const manifestPath = path.join(aiModelDir, 'ai_manifest.json');
+        let manifest = null;
+        if (fs.existsSync(manifestPath)) {
+          try {
+            manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+          } catch {
+            manifest = null;
+          }
+        }
+
+        const currentImages = Array.isArray(manifest?.images) ? manifest.images : [];
+        const validImagesCount = currentImages.filter((i) => i.status !== 'falha').length;
+        if (validImagesCount >= 4 && !parsed.replaceFile) {
+          return sendJson(400, { error: 'Limite máximo de 4 variações por SKU atingido.' });
+        }
+
+        let targetFileName;
+        let variationIdx;
+        if (parsed.replaceFile && /^[A-Za-z0-9_-]+_ai_0[1-4]\.png$/.test(String(parsed.replaceFile))) {
+          targetFileName = String(parsed.replaceFile);
+          variationIdx = Number.parseInt(targetFileName.match(/_ai_0([1-4])\.png$/)?.[1] || '1', 10);
+        } else {
+          variationIdx = currentImages.length + 1;
+          while (
+            variationIdx <= 4 &&
+            currentImages.some((img) => img.file === `${sku}_ai_${String(variationIdx).padStart(2, '0')}.png`)
+          ) {
+            variationIdx++;
+          }
+          if (variationIdx > 4) variationIdx = 4;
+          targetFileName = `${sku}_ai_${String(variationIdx).padStart(2, '0')}.png`;
+        }
+
+        const targetAbs = resolveContainedPath(aiModelDir, targetFileName, false);
+        if (!targetAbs) {
+          return sendJson(400, { error: 'Caminho de destino inválido.' });
+        }
+
+        fs.writeFileSync(targetAbs, buf);
+
+        // Se substituiu uma imagem que já estava em approved/, remove de approved/ para exigir nova aprovação humana
+        const oldApproved = resolveContainedPath(approvedDir, targetFileName, false);
+        if (oldApproved && fs.existsSync(oldApproved)) {
+          fs.unlinkSync(oldApproved);
+        }
+
+        const garmentMeta = resolveAgent6GarmentMeta(sku);
+        const { tipoPeca, descricao } = garmentMeta;
+        const { rendered: promptRendered, promptHash } = renderAgent6Prompt(garmentMeta, variationIdx);
+        const modelUsed = (process.env.GEMINI_IMAGE_MODEL || 'chatgpt-web-gpt4o').trim();
+        const chosenBaseModel = baseModels.length ? baseModels[(variationIdx - 1) % baseModels.length].relPath : null;
+
+        const newImageEntry = {
+          file: targetFileName,
+          variation_index: variationIdx,
+          status: 'pendente',
+          reason: null,
+          reviewed_at: null,
+          base_model_photo: chosenBaseModel,
+          created_at: new Date().toISOString(),
+        };
+
+        const updatedImages = [...currentImages.filter((i) => i.file !== targetFileName), newImageEntry].sort(
+          (a, b) => (a.variation_index || 0) - (b.variation_index || 0)
+        );
+
+        const updatedManifest = {
+          sku,
+          ai_generated: true,
+          model: modelUsed,
+          prompt_hash: promptHash,
+          prompt_rendered: promptRendered,
+          tipo_peca: tipoPeca,
+          descricao,
+          source_photo: bestSource.relPath,
+          source_dimensions: `${bestSource.width}x${bestSource.height}`,
+          base_model_photo: baseModels[0]?.relPath || null,
+          base_model_candidates: baseModels.map((b) => b.relPath),
+          created_at: manifest?.created_at || new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          images: updatedImages,
+        };
+
+        atomicWriteFileSync(manifestPath, JSON.stringify(updatedManifest, null, 2));
+
+        recordExecution({
+          agentId: 'agent6',
+          status: 'success',
+          summary: `Variação ${targetFileName} adicionada para o SKU ${sku} (${modelUsed})`,
+          durationSeconds: 1,
+          skus: [sku],
+          details: [
+            `Arquivo salvo: ai_model/${targetFileName}`,
+            `Modelo: ${modelUsed}`,
+            `Status inicial: pendente de revisão humana`,
+          ],
+          metadata: { sku, file: targetFileName, model: modelUsed },
+        });
+
+        return sendJson(200, {
+          success: true,
+          sku,
+          file: targetFileName,
+          manifest: updatedManifest,
+        });
+      } catch (err) {
+        if (err instanceof ValidationError) {
+          return sendJson(400, { error: err.message });
+        }
+        return sendJson(500, { error: 'Não foi possível salvar a variação de imagem.' });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/agent6/review') {
+    let body = '';
+    let size = 0;
+    let aborted = false;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_JSON_BYTES) {
+        aborted = true;
+        sendJson(413, { error: 'Payload excede o limite permitido.' });
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const sku = validateSku(parsed.sku);
+        const fileName = String(parsed.file || '').trim();
+        const decision = String(parsed.decision || '').trim().toLowerCase();
+        const reason = parsed.reason ? String(parsed.reason).trim().slice(0, 300) : null;
+        const checklist = parsed.checklist && typeof parsed.checklist === 'object' ? parsed.checklist : null;
+
+        if (!/^[A-Za-z0-9_-]+_ai_0[1-4]\.png$/.test(fileName)) {
+          return sendJson(400, { error: 'Nome de arquivo da imagem gerada inválido.' });
+        }
+        if (decision !== 'aprovada' && decision !== 'rejeitada') {
+          return sendJson(400, { error: 'Decisão inválida. Use "aprovada" ou "rejeitada".' });
+        }
+
+        const downloadsRoot = path.resolve(SCRAPER_DIR, 'downloads');
+        const skuFolder = resolveAgent6SkuFolder(sku);
+        if (!fs.existsSync(skuFolder) || !isPathContained(downloadsRoot, skuFolder, false)) {
+          return sendJson(404, { error: 'Pasta do SKU não encontrada.' });
+        }
+
+        const aiModelDir = path.join(skuFolder, 'ai_model');
+        const approvedDir = path.join(aiModelDir, 'approved');
+        const manifestPath = path.join(aiModelDir, 'ai_manifest.json');
+
+        if (!fs.existsSync(manifestPath)) {
+          return sendJson(404, { error: 'Manifesto ai_manifest.json não encontrado para este SKU.' });
+        }
+
+        const imgSourceAbs = resolveContainedPath(aiModelDir, fileName, false);
+        const imgApprovedAbs = resolveContainedPath(approvedDir, fileName, false);
+        if (!imgSourceAbs || !imgApprovedAbs || !fs.existsSync(imgSourceAbs)) {
+          return sendJson(404, { error: 'Arquivo de imagem gerada não encontrado em ai_model/.' });
+        }
+
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+        const imgEntry = (manifest.images || []).find((i) => i.file === fileName);
+        if (!imgEntry) {
+          return sendJson(404, { error: 'Imagem não consta no manifesto do SKU.' });
+        }
+
+        fs.mkdirSync(approvedDir, { recursive: true });
+
+        if (decision === 'aprovada') {
+          fs.copyFileSync(imgSourceAbs, imgApprovedAbs);
+          imgEntry.status = 'aprovada';
+          imgEntry.reason = null;
+          imgEntry.reviewed_at = new Date().toISOString();
+          if (checklist) imgEntry.checklist = checklist;
+        } else {
+          if (fs.existsSync(imgApprovedAbs)) {
+            fs.unlinkSync(imgApprovedAbs);
+          }
+          imgEntry.status = 'rejeitada';
+          imgEntry.reason = reason || 'Rejeitada na revisão humana';
+          imgEntry.reviewed_at = new Date().toISOString();
+          if (checklist) imgEntry.checklist = checklist;
+        }
+
+        manifest.updated_at = new Date().toISOString();
+        atomicWriteFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+
+        return sendJson(200, {
+          success: true,
+          sku,
+          file: fileName,
+          status: imgEntry.status,
+          reason: imgEntry.reason,
+          reviewed_at: imgEntry.reviewed_at,
+        });
+      } catch (err) {
+        if (err instanceof ValidationError) {
+          return sendJson(400, { error: err.message });
+        }
+        return sendJson(500, { error: 'Falha ao processar revisão da imagem.' });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/agent6/regenerate') {
+    let body = '';
+    let size = 0;
+    let aborted = false;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_JSON_BYTES) {
+        aborted = true;
+        sendJson(413, { error: 'Payload excede o limite permitido.' });
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', async () => {
+      if (aborted) return;
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const sku = validateSku(parsed.sku);
+        const variations = parsed.variations ? validatePositiveInt(parsed.variations, 'variations') : 2;
+        const dryRun = Boolean(parsed.dryRun);
+        const rpa = parsed.rpa !== undefined ? Boolean(parsed.rpa) : true;
+
+        await startAgent('agent6', {
+          sku,
+          force: true,
+          variations: Math.min(4, variations),
+          dryRun,
+          rpa,
+        });
+
+        return sendJson(200, {
+          success: true,
+          message: `Agente 6 iniciado para regerar SKU ${sku}.`,
+          sku,
+        });
+      } catch (err) {
+        if (err instanceof ValidationError) {
+          return sendJson(400, { error: err.message });
+        }
+        return sendJson(400, { error: 'Não foi possível iniciar a regeração do SKU.' });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/agent6/launch-login') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      const batPath = path.join(AGENT6_DIR, 'conectar_chatgpt.bat');
+      if (process.platform === 'win32' && fs.existsSync(batPath)) {
+        const child = spawn('cmd.exe', ['/c', 'start', '""', batPath], {
+          detached: true,
+          stdio: 'ignore',
+          shell: false,
+        });
+        child.unref();
+      } else {
+        const loginScript = path.join(AGENT6_DIR, 'scripts', 'login_chatgpt.mjs');
+        const child = spawn(process.execPath, [loginScript], {
+          cwd: AGENT6_DIR,
+          detached: true,
+          stdio: 'ignore',
+          shell: false,
+        });
+        child.unref();
+      }
+      return sendJson(200, {
+        success: true,
+        message: 'Janela do navegador abrindo na sua tela para login no ChatGPT. Faça seu login e depois retorne a esta página.',
+      });
+    } catch {
+      return sendJson(500, { error: 'Não foi possível iniciar o assistente de login do ChatGPT.' });
+    }
+  }
+
   // 6f. API: Relatório Consolidado da Esteira (Agente 4)
   if (req.method === 'GET' && (urlPath === '/api/agent4/report' || urlPath === '/api/agents/agent4-report')) {
     try {
@@ -2323,6 +3666,7 @@ const server = http.createServer(async (req, res) => {
         if (!sku || !status) {
           return sendJson(400, { error: 'sku e status são obrigatórios' });
         }
+        const safeSku = validateSku(sku);
 
         const isPublished = status === 'publicado' || status === 'concluido';
         const newStatus = isPublished ? 'concluido' : 'enriched';
@@ -2334,7 +3678,7 @@ const server = http.createServer(async (req, res) => {
           const records = parse(content, { columns: true, skip_empty_lines: true, trim: true, bom: true });
           for (const r of records) {
             const pSku = extractParentSku(r.sku);
-            if (r.sku === sku || pSku === sku) {
+            if (r.sku === safeSku || pSku === safeSku) {
               r.status = newStatus;
               r.cor = newCor;
               updatedCount++;
@@ -2344,26 +3688,29 @@ const server = http.createServer(async (req, res) => {
           atomicWriteFileSync(CSV_PATH, updatedCsv);
         }
 
-        const jsonPath = path.join(PRODUTOS_DIR, `${sku}.json`);
-        if (fs.existsSync(jsonPath)) {
+        const jsonPath = resolveContainedPath(PRODUTOS_DIR, `${safeSku}.json`, false);
+        if (jsonPath && fs.existsSync(jsonPath)) {
           try {
             const prodData = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
             prodData.is_published = isPublished;
             prodData.status = newStatus;
             fs.writeFileSync(jsonPath, JSON.stringify(prodData, null, 2), 'utf-8');
           } catch (e) {
-            console.error(`Erro ao atualizar JSON ${sku}.json:`, e);
+            console.error(`Erro ao atualizar JSON ${safeSku}.json:`, e);
           }
         }
 
         return sendJson(200, {
           success: true,
-          sku,
+          sku: safeSku,
           status: newStatus,
           cor: newCor,
           updatedRows: updatedCount
         });
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -2404,15 +3751,17 @@ const server = http.createServer(async (req, res) => {
     req.on('end', () => {
       try {
         const { model } = JSON.parse(body || '{}');
-        if (!model) return sendJson(400, { error: 'Campo "model" é obrigatório' });
+        if (!model || typeof model !== 'string') return sendJson(400, { error: 'Campo "model" é obrigatório' });
+        const validated = validateAgentOptions('agent2', { model }, UPLOADS_DIR);
+        const safeModel = validated.model;
 
-        agent2ActiveModel = model;
-        agentTelemetry.currentModel = model;
+        agent2ActiveModel = safeModel;
+        agentTelemetry.currentModel = safeModel;
         const wasRunning = Boolean(currentProcess && currentAgent === 'agent2');
 
         if (wasRunning) {
-          addLog(`🔄 Alternando modelo para '${model}' em tempo de execução... Reiniciando enricher imediatamente.`);
-          const previousOptions = { ...currentAgentOptions, model };
+          addLog(`🔄 Alternando modelo para '${safeModel}' em tempo de execução... Reiniciando enricher imediatamente.`);
+          const previousOptions = { ...currentAgentOptions, model: safeModel };
           stopCurrentAgent();
           setTimeout(() => {
             try {
@@ -2423,20 +3772,23 @@ const server = http.createServer(async (req, res) => {
           }, 800);
           return sendJson(200, {
             success: true,
-            model,
+            model: safeModel,
             restarted: true,
-            message: `Modelo trocado para ${model}! O robô foi reiniciado e continuará de onde parou.`
+            message: `Modelo trocado para ${safeModel}! O robô foi reiniciado e continuará de onde parou.`
           });
         } else {
-          addLog(`⚡ Modelo ativo do Agente 2 configurado para: ${model}`);
+          addLog(`⚡ Modelo ativo do Agente 2 configurado para: ${safeModel}`);
           return sendJson(200, {
             success: true,
-            model,
+            model: safeModel,
             restarted: false,
-            message: `Modelo ativo configurado para ${model}. Próxima execução usará esse modelo.`
+            message: `Modelo ativo configurado para ${safeModel}. Próxima execução usará esse modelo.`
           });
         }
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -2471,9 +3823,13 @@ const server = http.createServer(async (req, res) => {
         if (!sku || !fixType) {
           return sendJson(400, { error: 'sku e fixType são obrigatórios' });
         }
-        const result = await applySolution(sku, fixType);
+        const safeSku = validateSku(sku);
+        const result = await applySolution(safeSku, fixType);
         return sendJson(200, result);
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -2512,7 +3868,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const { sku, title, timeoutSec = 60 } = JSON.parse(body || '{}');
         if (!sku) return sendJson(400, { error: 'SKU é obrigatório' });
-        const cleanSku = sku.trim().toUpperCase();
+        const cleanSku = validateSku(sku).toUpperCase();
         const reqItem = {
           sku: cleanSku,
           title: title || cleanSku,
@@ -2526,6 +3882,9 @@ const server = http.createServer(async (req, res) => {
         addLog(`💬 [PREÇO D1] Solicitação de preço aberta para SKU "${cleanSku}". Aguardando humano via painel...`);
         return sendJson(200, { success: true, request: reqItem });
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -2534,12 +3893,16 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && urlPath.startsWith('/api/price-requests/status/')) {
     if (!authenticateRequest(req, res)) return;
-    const skuParam = decodeURIComponent(urlPath.replace('/api/price-requests/status/', '')).trim().toUpperCase();
-    const reqItem = pendingPriceRequests.get(skuParam);
-    if (!reqItem) {
-      return sendJson(404, { error: 'Solicitação não encontrada' });
+    try {
+      const skuParam = validateSku(decodeURIComponent(urlPath.replace('/api/price-requests/status/', ''))).toUpperCase();
+      const reqItem = pendingPriceRequests.get(skuParam);
+      if (!reqItem) {
+        return sendJson(404, { error: 'Solicitação não encontrada' });
+      }
+      return sendJson(200, { success: true, request: reqItem });
+    } catch {
+      return sendJson(400, { error: 'SKU inválido.' });
     }
-    return sendJson(200, { success: true, request: reqItem });
   }
 
   if (req.method === 'POST' && urlPath === '/api/price-requests/respond') {
@@ -2552,7 +3915,7 @@ const server = http.createServer(async (req, res) => {
         if (!sku || price === undefined || price === null) {
           return sendJson(400, { error: 'Campos sku e price são obrigatórios' });
         }
-        const cleanSku = sku.trim().toUpperCase();
+        const cleanSku = validateSku(sku).toUpperCase();
         const numPrice = typeof price === 'string' ? parseFloat(price.replace(',', '.')) : Number(price);
         if (isNaN(numPrice) || numPrice <= 0) {
           return sendJson(400, { error: 'Preço inválido. Deve ser um número maior que zero.' });
@@ -2578,8 +3941,8 @@ const server = http.createServer(async (req, res) => {
         pendingPriceRequests.set(cleanSku, existing);
 
         // Se o produto já possui JSON gerado em produtos/, atualiza o preço diretamente
-        const jsonPath = path.join(PRODUTOS_DIR, `${cleanSku}.json`);
-        if (fs.existsSync(jsonPath)) {
+        const jsonPath = resolveContainedPath(PRODUTOS_DIR, `${cleanSku}.json`, false);
+        if (jsonPath && fs.existsSync(jsonPath)) {
           try {
             const pData = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
             pData.preco = {
@@ -2637,27 +4000,73 @@ const server = http.createServer(async (req, res) => {
         addLog(`💰 [PREÇO INFORMADO] SKU "${cleanSku}" recebeu preço regular R$ ${numPrice.toFixed(2)} via painel (${responderIp}) em ${answeredAt}.`);
         return sendJson(200, { success: true, request: existing });
       } catch (err) {
+        if (err instanceof ValidationError || err?.statusCode === 400) {
+          return sendJson(400, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
     return;
   }
 
-  // 10. Servir screenshots do Agente 3
-  if (urlPath.startsWith('/screenshots/')) {
-    const shotName = path.basename(urlPath);
-    const shotPath = path.join(RPA_DIR, 'screenshots', shotName);
-    if (fs.existsSync(shotPath) && fs.statSync(shotPath).isFile()) {
-      res.writeHead(200, { 'Content-Type': 'image/png' });
+  // 10. Servir screenshots do Agente 3 (com contenção estrita via path.relative)
+  if (req.method === 'GET' && urlPath.startsWith('/screenshots/')) {
+    let rawShot = '';
+    try {
+      rawShot = decodeURIComponent(urlPath.slice('/screenshots/'.length));
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Caminho inválido.');
+      return;
+    }
+    const shotsBase = path.join(RPA_DIR, 'screenshots');
+    const shotPath = resolveContainedPath(shotsBase, rawShot, false);
+    if (!shotPath) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Acesso negado.');
+      return;
+    }
+    const ext = path.extname(shotPath).toLowerCase();
+    if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext) && fs.existsSync(shotPath) && fs.statSync(shotPath).isFile()) {
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'image/png' });
       fs.createReadStream(shotPath).pipe(res);
       return;
     }
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Screenshot não encontrado.');
+    return;
   }
 
-  // 11. Páginas HTML
+  // 10b. Servir JSON de produto individual enriquecido (/produtos/<sku>.json) com contenção
+  if (req.method === 'GET' && urlPath.startsWith('/produtos/')) {
+    let rawProd = '';
+    try {
+      rawProd = decodeURIComponent(urlPath.slice('/produtos/'.length));
+    } catch {
+      return sendJson(400, { error: 'Caminho inválido.' });
+    }
+    const prodPath = resolveContainedPath(PRODUTOS_DIR, rawProd, false);
+    if (!prodPath || path.extname(prodPath).toLowerCase() !== '.json') {
+      return sendJson(403, { error: 'Acesso negado.' });
+    }
+    const skuCandidate = path.basename(prodPath, '.json');
+    try {
+      validateSku(skuCandidate);
+    } catch {
+      return sendJson(400, { error: 'SKU inválido.' });
+    }
+    if (fs.existsSync(prodPath) && fs.statSync(prodPath).isFile()) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      fs.createReadStream(prodPath).pipe(res);
+      return;
+    }
+    return sendJson(404, { error: 'Produto não encontrado.' });
+  }
+
+  // 11. Páginas HTML (Lista Explícita)
   const isAgentRoute = /^\/agent[0-6](\.html)?$/i.test(urlPath);
   const isChatRoute = /^\/chat(\/[a-zA-Z0-9_-]+)?$/i.test(urlPath);
-  if (urlPath === '/' || urlPath === '/painel' || urlPath === '/painel.html' || isAgentRoute || isChatRoute) {
+  if (urlPath === '/' || urlPath === '/index.html' || urlPath === '/painel' || urlPath === '/painel.html' || isAgentRoute || isChatRoute) {
     if (fs.existsSync(PAINEL_PATH)) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
@@ -2666,6 +4075,24 @@ const server = http.createServer(async (req, res) => {
         'Expires': '0'
       });
       fs.createReadStream(PAINEL_PATH).pipe(res);
+      return;
+    }
+  }
+
+  const PAINEL_CLASSIC_PATH = path.join(__dirname, 'painel_classic.html');
+  if (urlPath === '/painel-classic' || urlPath === '/painel_classic.html') {
+    if (fs.existsSync(PAINEL_CLASSIC_PATH)) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      fs.createReadStream(PAINEL_CLASSIC_PATH).pipe(res);
+      return;
+    }
+  }
+
+  const ESTEIRA_PATH = path.join(__dirname, 'esteira.html');
+  if (urlPath === '/esteira' || urlPath === '/esteira.html') {
+    if (fs.existsSync(ESTEIRA_PATH)) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      fs.createReadStream(ESTEIRA_PATH).pipe(res);
       return;
     }
   }
@@ -2695,11 +4122,25 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  const RELATORIO_ESTEIRA_PATH = path.resolve(__dirname, '../agent4-diagnostician/relatorio_esteira.html');
-  if (urlPath === '/relatorio-esteira' || urlPath === '/relatorio-esteira.html' || urlPath === '/relatorio_esteira.html') {
-    if (fs.existsSync(RELATORIO_ESTEIRA_PATH)) {
+  if (urlPath === '/ai-review' || urlPath === '/ai-review.html') {
+    if (fs.existsSync(AI_REVIEW_PATH)) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      fs.createReadStream(RELATORIO_ESTEIRA_PATH).pipe(res);
+      fs.createReadStream(AI_REVIEW_PATH).pipe(res);
+      return;
+    } else {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('ai-review.html não encontrado.');
+      return;
+    }
+  }
+
+  const RELATORIO_ESTEIRA_PATH = path.resolve(__dirname, '../agent4-diagnostician/relatorio_esteira.html');
+  const RELATORIO_ESTEIRA_LOCAL = path.join(__dirname, 'relatorio-esteira.html');
+  if (urlPath === '/relatorio-esteira' || urlPath === '/relatorio-esteira.html' || urlPath === '/relatorio_esteira.html') {
+    const targetRelEsteira = fs.existsSync(RELATORIO_ESTEIRA_PATH) ? RELATORIO_ESTEIRA_PATH : RELATORIO_ESTEIRA_LOCAL;
+    if (fs.existsSync(targetRelEsteira)) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      fs.createReadStream(targetRelEsteira).pipe(res);
       return;
     } else {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -2721,7 +4162,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 11.5 Rota para download direto de planilhas geradas e /api/download
+  // 11.5 Rota para download direto de planilhas geradas e /api/download (contenção via path.relative)
   if (urlPath.startsWith('/uploads/') || urlPath === '/api/download') {
     if (!authenticateRequest(req, res)) return;
 
@@ -2731,26 +4172,18 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === '/api/download') {
       const qPath = parsedUrl.searchParams.get('path') || parsedUrl.searchParams.get('file');
       if (qPath) {
-        const safeBase = path.basename(qPath);
-        if (path.isAbsolute(qPath) && fs.existsSync(qPath)) {
-          const normP = path.normalize(qPath);
-          const normUp = path.normalize(UPLOADS_DIR);
-          const normSc = path.normalize(SCRAPER_DIR);
-          if (normP.startsWith(normUp) || normP.startsWith(normSc) || (activeSpreadsheetPath && normP === path.normalize(activeSpreadsheetPath))) {
-            targetFile = qPath;
-            fileName = safeBase;
-          }
-        }
-        if (!targetFile) {
-          const inUploads = path.join(UPLOADS_DIR, safeBase);
-          const inScraper = path.join(SCRAPER_DIR, safeBase);
-          if (fs.existsSync(inUploads)) {
-            targetFile = inUploads;
-            fileName = safeBase;
-          } else if (fs.existsSync(inScraper)) {
-            targetFile = inScraper;
-            fileName = safeBase;
-          }
+        const inUploads = resolveContainedPath(UPLOADS_DIR, qPath, false);
+        const inScraper = resolveContainedPath(SCRAPER_DIR, qPath, false);
+        if (inUploads && fs.existsSync(inUploads) && fs.statSync(inUploads).isFile()) {
+          targetFile = inUploads;
+          fileName = path.basename(inUploads);
+        } else if (inScraper && fs.existsSync(inScraper) && fs.statSync(inScraper).isFile()) {
+          targetFile = inScraper;
+          fileName = path.basename(inScraper);
+        } else {
+          res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Acesso negado.');
+          return;
         }
       } else {
         const latest = resolveActiveSpreadsheet();
@@ -2760,52 +4193,65 @@ const server = http.createServer(async (req, res) => {
         }
       }
     } else {
-      const reqName = decodeURIComponent(urlPath.replace(/^\/uploads\/?/, ''));
-      fileName = path.basename(reqName);
-      const inUploads = path.join(UPLOADS_DIR, fileName);
-      const inScraper = path.join(SCRAPER_DIR, fileName);
-      if (fs.existsSync(inUploads)) {
+      let reqName = '';
+      try {
+        reqName = decodeURIComponent(urlPath.slice('/uploads/'.length));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Caminho inválido.');
+        return;
+      }
+      const inUploads = resolveContainedPath(UPLOADS_DIR, reqName, false);
+      if (!inUploads) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Acesso negado.');
+        return;
+      }
+      if (fs.existsSync(inUploads) && fs.statSync(inUploads).isFile()) {
         targetFile = inUploads;
-      } else if (fs.existsSync(inScraper)) {
-        targetFile = inScraper;
-      } else if (activeSpreadsheetPath && fs.existsSync(activeSpreadsheetPath) && path.basename(activeSpreadsheetPath) === fileName) {
-        targetFile = activeSpreadsheetPath;
+        fileName = path.basename(inUploads);
       }
     }
 
     if (targetFile && fs.existsSync(targetFile) && fs.statSync(targetFile).isFile()) {
-      const normTarget = path.normalize(targetFile);
-      const normUp = path.normalize(UPLOADS_DIR);
-      const normSc = path.normalize(SCRAPER_DIR);
-      if (!normTarget.startsWith(normUp) && !normTarget.startsWith(normSc) && (!activeSpreadsheetPath || normTarget !== path.normalize(activeSpreadsheetPath))) {
+      const isAllowedLocation =
+        isPathContained(UPLOADS_DIR, targetFile, false) ||
+        isPathContained(SCRAPER_DIR, targetFile, false);
+      const ext = path.extname(targetFile).toLowerCase();
+      if (!isAllowedLocation || !['.csv', '.xls', '.xlsx'].includes(ext)) {
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('Acesso negado.');
         return;
       }
 
-      const ext = path.extname(targetFile).toLowerCase();
       const contentType = ext === '.csv' ? 'text/csv; charset=utf-8' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       res.writeHead(200, {
         'Content-Type': contentType,
         'Content-Disposition': `attachment; filename="${fileName}"`,
-        'Access-Control-Allow-Origin': CORS_ORIGIN
       });
       fs.createReadStream(targetFile).pipe(res);
       return;
     } else {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end(`Arquivo não encontrado para download: ${fileName || 'indefinido'}`);
+      res.end('Arquivo não encontrado para download.');
       return;
     }
   }
 
-  // 11.6 Servir imagens e arquivos da pasta de downloads do Agente 1
-  if (urlPath.startsWith('/downloads/')) {
-    const rawSub = decodeURIComponent(urlPath.replace(/^\/downloads\/?/, ''));
-    const safePath = path.normalize(path.join(SCRAPER_DIR, 'downloads', rawSub));
-    const downloadsBase = path.normalize(path.join(SCRAPER_DIR, 'downloads'));
+  // 11.6 Servir imagens e arquivos da pasta de downloads do Agente 1 (contenção via path.relative)
+  if (urlPath === '/downloads' || urlPath.startsWith('/downloads/')) {
+    let rawSub = '';
+    try {
+      rawSub = decodeURIComponent(urlPath.replace(/^\/downloads\/?/, ''));
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Caminho inválido.');
+      return;
+    }
+    const downloadsBase = path.resolve(SCRAPER_DIR, 'downloads');
+    const safePath = resolveContainedPath(downloadsBase, rawSub, true);
 
-    if (!safePath.startsWith(downloadsBase)) {
+    if (!safePath) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Acesso negado');
       return;
@@ -2815,6 +4261,11 @@ const server = http.createServer(async (req, res) => {
       const st = fs.statSync(safePath);
       if (st.isFile()) {
         const ext = path.extname(safePath).toLowerCase();
+        if (!['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'].includes(ext)) {
+          res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Tipo de arquivo não permitido.');
+          return;
+        }
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
         res.writeHead(200, { 'Content-Type': contentType });
         fs.createReadStream(safePath).pipe(res);
@@ -2823,7 +4274,6 @@ const server = http.createServer(async (req, res) => {
         const entries = fs.readdirSync(safePath);
         const subDirs = [];
         const imageFiles = [];
-        const otherFiles = [];
 
         for (const item of entries) {
           try {
@@ -2836,8 +4286,6 @@ const server = http.createServer(async (req, res) => {
               subDirs.push({ name: item, href: relHref, imgCount });
             } else if (/\.(webp|png|jpe?g|gif|svg)$/i.test(item)) {
               imageFiles.push({ name: item, href: relHref });
-            } else {
-              otherFiles.push({ name: item, href: relHref });
             }
           } catch {}
         }
@@ -2928,7 +4376,7 @@ const server = http.createServer(async (req, res) => {
           <a href="/downloads/" class="btn btn-primary">Raiz de Fotos</a>
         </div>
       </div>
-      <div class="path-bar">📍 ${safePath}</div>
+      <div class="path-bar">📍 ${escapeHtml(safePath)}</div>
     </div>
 
     ${subDirs.length > 0 ? `
@@ -2977,33 +4425,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 12. Arquivos estáticos gerais estritamente protegidos (apenas assets da interface web)
-  const normalizedPath = path.normalize(urlPath).replace(/^(\.\.[\/\\])+/, '');
-  const filePath = path.resolve(__dirname, '.' + normalizedPath);
-
-  // Trava anti path-traversal: deve permanecer dentro de __dirname
-  if (!filePath.startsWith(__dirname)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Acesso proibido');
-    return;
-  }
-
-  // Lista branca de arquivos públicos do painel
-  const allowedPublicFiles = new Set(['favicon.ico', 'favicon.png', 'favicon.svg']);
-  const baseName = path.basename(filePath);
-  const ext = path.extname(filePath).toLowerCase();
-  const isAllowedExt = ['.css', '.js', '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp'].includes(ext);
-
-  // Proibir expressamente arquivos sensíveis (.env, .json, .mjs, etc)
-  const isSensitive = baseName.startsWith('.') || ['.env', '.json', '.mjs', '.csv', '.lock'].includes(ext) || baseName === 'package.json';
-
-  if (!isSensitive && (allowedPublicFiles.has(baseName) || isAllowedExt) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': contentType });
-    fs.createReadStream(filePath).pipe(res);
-    return;
-  }
-
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('404 Not Found');
 });
@@ -3012,8 +4433,8 @@ server.on('error', (err) => {
   if (err.code === 'EACCES' || err.code === 'EADDRINUSE') {
     console.error(`\n❌ Porta ${PORT} indisponível ou permissão negada (${err.code}).`);
     if (PORT === 80) {
-      console.log(`⚠️ Tentando iniciar na porta 3000 como fallback...`);
-      server.listen(3000, '0.0.0.0');
+      console.log(`⚠️ Tentando iniciar na porta 3000 (${HOST}) como fallback...`);
+      server.listen(3000, HOST);
     }
   } else {
     console.error('Erro no servidor HTTP:', err.message);
@@ -3031,31 +4452,34 @@ process.on('unhandledRejection', (reason) => {
 const PRIMARY_PORT = process.env.PORT && process.env.PORT !== '80' ? parseInt(process.env.PORT, 10) : 3000;
 const ALT_PORT = 80;
 
-server.listen(PRIMARY_PORT, '0.0.0.0', () => {
+server.listen(PRIMARY_PORT, HOST, () => {
   console.log(`\n=============================================================`);
-  console.log(`🚀 Painel de Automação ativo em: http://localhost:${PRIMARY_PORT}`);
-  console.log(`🌐 Painel Principal:             http://localhost:${PRIMARY_PORT}/painel.html`);
-  if (!PANEL_TOKEN) {
-    console.warn(`⚠️ [AVISO DE SEGURANÇA] PANEL_TOKEN não configurado. Endpoints protegidos funcionarão apenas a partir de localhost.`);
+  console.log(`🚀 Painel de Automação ativo em: http://${HOST}:${PRIMARY_PORT}`);
+  console.log(`🌐 Painel Principal:             http://${HOST}:${PRIMARY_PORT}/painel.html`);
+  if (IS_GENERATED_TOKEN) {
+    console.warn(`⚠️ [AVISO DE SEGURANÇA] PANEL_TOKEN não estava definido no .env.`);
+    console.warn(`🔑 Token temporário gerado para esta sessão: ${PANEL_TOKEN}`);
   } else {
-    console.log(`🔒 [AUTH] Autenticação por token ativada.`);
+    console.log(`🔒 [AUTH] Autenticação obrigatória por PANEL_TOKEN ativada.`);
   }
-  console.log(`🌐 Link Permanente Ngrok:        ${NGROK_URL}`);
-  console.log(`📊 Relatório de Auditoria:       http://localhost:${PRIMARY_PORT}/relatorio.html`);
-  console.log(`🗺️ Roadmap Estratégico Shopee:   http://localhost:${PRIMARY_PORT}/roadmap.html`);
-  console.log(`📋 Quadro Kanban Interativo:    http://localhost:${PRIMARY_PORT}/kanban`);
+  if (NGROK_URL) {
+    console.log(`🌐 Link Túnel Configurado:       ${NGROK_URL}`);
+  }
+  console.log(`📊 Relatório de Auditoria:       http://${HOST}:${PRIMARY_PORT}/relatorio.html`);
+  console.log(`🗺️ Roadmap Estratégico Shopee:   http://${HOST}:${PRIMARY_PORT}/roadmap.html`);
+  console.log(`📋 Quadro Kanban Interativo:     http://${HOST}:${PRIMARY_PORT}/kanban`);
   console.log(`📂 Pasta de Uploads:             ${UPLOADS_DIR}`);
   console.log(`=============================================================\n`);
 });
 
-// Listener redundante na porta 80 (cobre tanto http://localhost quanto http://localhost:3000)
+// Listener redundante na porta 80 (usando o mesmo HOST seguro)
 try {
   const altServer = http.createServer(server._events.request);
-  altServer.on('error', (e) => {
+  altServer.on('error', () => {
     // Silencioso se a porta 80 estiver ocupada
   });
-  altServer.listen(ALT_PORT, '0.0.0.0', () => {
-    console.log(`✨ Listener redundante ativo em: http://localhost (porta 80)`);
+  altServer.listen(ALT_PORT, HOST, () => {
+    console.log(`✨ Listener redundante ativo em: http://${HOST}:${ALT_PORT}`);
   });
 } catch (e) {}
 

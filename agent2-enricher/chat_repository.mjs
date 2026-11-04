@@ -66,6 +66,9 @@ function initSchema(db) {
   if (!convCols.includes('max_rounds')) {
     db.exec("ALTER TABLE conversations ADD COLUMN max_rounds INTEGER DEFAULT 6");
   }
+  if (!convCols.includes('last_activity_at')) {
+    db.exec("ALTER TABLE conversations ADD COLUMN last_activity_at TEXT");
+  }
 
   // 2. Tabela de Mensagens
   db.exec(`
@@ -113,17 +116,38 @@ function initSchema(db) {
     );
   `);
 
+  // 5. Tabela de Eventos Determinísticos (Notificações, Reordenação WhatsApp e Reconexão Confiável)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS agent_events (
+      seq INTEGER PRIMARY KEY AUTOINCREMENT,
+      id TEXT UNIQUE NOT NULL,
+      agent_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      priority TEXT NOT NULL CHECK(priority IN ('URGENT', 'NORMAL', 'SILENT')),
+      sku TEXT,
+      message_id TEXT,
+      title TEXT,
+      text TEXT NOT NULL,
+      metadata TEXT,
+      resolved_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_agent_events_seq ON agent_events(seq);
+    CREATE INDEX IF NOT EXISTS idx_agent_events_agent ON agent_events(agent_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_agent_events_priority ON agent_events(priority, resolved_at);
+  `);
+
   // Inicializa a Sala dos Agentes fixa (group_room)
   db.prepare(`
-    INSERT OR IGNORE INTO conversations (agent_id, type, title, room_status, current_round, max_rounds, last_read_at, created_at, updated_at)
-    VALUES ('group_room', 'group', 'Sala dos agentes', 'idle', 0, 6, datetime('now'), datetime('now'), datetime('now'))
+    INSERT OR IGNORE INTO conversations (agent_id, type, title, room_status, current_round, max_rounds, last_read_at, last_activity_at, created_at, updated_at)
+    VALUES ('group_room', 'group', 'Sala dos agentes', 'idle', 0, 6, datetime('now'), datetime('now'), datetime('now'), datetime('now'))
   `).run();
 
-  // Inicializa conversas padrão para os 6 agentes da plataforma
-  const defaultAgents = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4', 'agent5'];
+  // Inicializa conversas padrão para os 7 agentes da plataforma
+  const defaultAgents = ['agent0', 'agent1', 'agent6', 'agent2', 'agent3', 'agent4', 'agent5'];
   const insertConv = db.prepare(`
-    INSERT OR IGNORE INTO conversations (agent_id, type, last_read_at, created_at, updated_at)
-    VALUES (?, 'direct', datetime('now'), datetime('now'), datetime('now'))
+    INSERT OR IGNORE INTO conversations (agent_id, type, last_read_at, last_activity_at, created_at, updated_at)
+    VALUES (?, 'direct', datetime('now'), datetime('now'), datetime('now'), datetime('now'))
   `);
   for (const ag of defaultAgents) {
     insertConv.run(ag);
@@ -145,8 +169,16 @@ export function getConversationsSummary() {
       c.current_round,
       c.max_rounds,
       c.last_message_at,
+      c.last_activity_at,
       c.last_read_at,
       c.draft,
+      (
+        SELECT COUNT(*)
+        FROM agent_events e
+        WHERE (e.agent_id = c.agent_id OR (c.agent_id = 'group_room' AND e.agent_id = 'group_room'))
+          AND e.priority = 'URGENT'
+          AND e.resolved_at IS NULL
+      ) as pending_urgent_count,
       (
         SELECT COUNT(*) 
         FROM messages m 
@@ -200,9 +232,12 @@ export function getConversationsSummary() {
     currentRound: Number(r.current_round) || 0,
     maxRounds: Number(r.max_rounds) || 6,
     lastMessageAt: r.last_message_at,
+    lastActivityAt: r.last_activity_at || r.last_message_at || r.last_read_at,
     lastReadAt: r.last_read_at,
     draft: r.draft || '',
     unreadCount: Number(r.unread_count) || 0,
+    pendingUrgentCount: Number(r.pending_urgent_count) || 0,
+    hasUrgentPending: (Number(r.pending_urgent_count) || 0) > 0,
     lastMessage: r.last_content ? {
       content: r.last_content,
       type: r.last_type,
@@ -312,9 +347,9 @@ export function saveMessage({ id, agentId, senderId = null, round = 0, role, typ
   // Atualiza timestamp da conversa
   db.prepare(`
     UPDATE conversations
-    SET last_message_at = ?, updated_at = datetime('now')
+    SET last_message_at = ?, last_activity_at = ?, updated_at = datetime('now')
     WHERE agent_id = ?
-  `).run(now, agentId);
+  `).run(now, now, agentId);
 
   return {
     id,
@@ -328,6 +363,134 @@ export function saveMessage({ id, agentId, senderId = null, round = 0, role, typ
     status,
     createdAt: now
   };
+}
+
+/**
+ * Atualiza o timestamp de última atividade de uma conversa (reordena lista estilo WhatsApp)
+ */
+export function updateConversationActivity(agentId, timestamp = null) {
+  const db = getDatabase();
+  const now = timestamp || new Date().toISOString();
+  db.prepare(`
+    INSERT INTO conversations (agent_id, type, last_activity_at, created_at, updated_at)
+    VALUES (?, ?, ?, datetime('now'), datetime('now'))
+    ON CONFLICT(agent_id) DO UPDATE SET
+      last_activity_at = excluded.last_activity_at,
+      updated_at = datetime('now')
+  `).run(agentId, agentId === 'group_room' ? 'group' : 'direct', now);
+  return { agentId, lastActivityAt: now };
+}
+
+/**
+ * Salva um evento determinístico na tabela agent_events
+ */
+export function saveAgentEvent({
+  id = null,
+  agentId,
+  eventType,
+  priority = 'NORMAL',
+  sku = null,
+  messageId = null,
+  title = null,
+  text,
+  metadata = null,
+  createdAt = null
+}) {
+  if (!agentId || !eventType || !text) {
+    throw new Error('Campos obrigatórios: agentId, eventType, text');
+  }
+  const db = getDatabase();
+  const evtId = id || `evt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const now = createdAt || new Date().toISOString();
+  const metaStr = metadata ? JSON.stringify(metadata) : null;
+
+  const stmt = db.prepare(`
+    INSERT INTO agent_events (id, agent_id, event_type, priority, sku, message_id, title, text, metadata, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      priority = excluded.priority,
+      text = excluded.text,
+      metadata = excluded.metadata
+  `);
+
+  stmt.run(evtId, agentId, eventType, priority, sku, messageId, title, text, metaStr, now);
+  const row = db.prepare('SELECT * FROM agent_events WHERE id = ?').get(evtId);
+
+  // Se o evento for NORMAL ou URGENTE, atualiza a atividade da conversa para subir no topo estilo WhatsApp
+  if (priority === 'URGENT' || priority === 'NORMAL') {
+    updateConversationActivity(agentId, now);
+    if (agentId !== 'group_room') {
+      updateConversationActivity('group_room', now);
+    }
+  }
+
+  return {
+    seq: row.seq,
+    id: row.id,
+    agentId: row.agent_id,
+    eventType: row.event_type,
+    priority: row.priority,
+    sku: row.sku,
+    messageId: row.message_id,
+    title: row.title,
+    text: row.text,
+    metadata: row.metadata ? JSON.parse(row.metadata) : null,
+    resolvedAt: row.resolved_at,
+    createdAt: row.created_at
+  };
+}
+
+/**
+ * Marca um evento (ex: card de aprovação ou pendência resolvida) como resolvido
+ */
+export function resolveAgentEvent(messageIdOrEventId) {
+  const db = getDatabase();
+  const now = new Date().toISOString();
+  db.prepare(`
+    UPDATE agent_events
+    SET resolved_at = ?
+    WHERE (id = ? OR message_id = ?) AND resolved_at IS NULL
+  `).run(now, messageIdOrEventId, messageIdOrEventId);
+}
+
+/**
+ * Busca eventos a partir de um seq ou timestamp para reconexão confiável e polling delta
+ */
+export function getAgentEvents({ sinceSeq = 0, limit = 50, sinceTime = null, unresolvedOnly = false } = {}) {
+  const db = getDatabase();
+  let sql = 'SELECT * FROM agent_events WHERE 1=1';
+  const args = [];
+
+  if (sinceSeq > 0) {
+    sql += ' AND seq > ?';
+    args.push(Number(sinceSeq));
+  } else if (sinceTime) {
+    sql += ' AND created_at > ?';
+    args.push(String(sinceTime));
+  }
+
+  if (unresolvedOnly) {
+    sql += ' AND resolved_at IS NULL';
+  }
+
+  sql += ' ORDER BY seq ASC LIMIT ?';
+  args.push(Number(limit));
+
+  const rows = db.prepare(sql).all(...args);
+  return rows.map(r => ({
+    seq: r.seq,
+    id: r.id,
+    agentId: r.agent_id,
+    eventType: r.event_type,
+    priority: r.priority,
+    sku: r.sku,
+    messageId: r.message_id,
+    title: r.title,
+    text: r.text,
+    metadata: r.metadata ? JSON.parse(r.metadata) : null,
+    resolvedAt: r.resolved_at,
+    createdAt: r.created_at
+  }));
 }
 
 /**
@@ -388,6 +551,11 @@ export function updateApproval(messageId, { decision, decidedAt = null, metadata
     SET metadata = ?, status = 'respondida'
     WHERE id = ?
   `).run(JSON.stringify(updatedMeta), messageId);
+
+  // Se o card foi decidido, resolve os eventos associados
+  if (decision === 'aprovado' || decision === 'rejeitado' || decision === 'aprovada' || decision === 'rejeitada') {
+    resolveAgentEvent(messageId);
+  }
 
   return {
     id: messageId,
@@ -580,6 +748,31 @@ export function getActivePipelineRun() {
   const row = db.prepare(`
     SELECT * FROM pipeline_runs 
     WHERE status IN ('running', 'paused', 'pending')
+    ORDER BY created_at DESC 
+    LIMIT 1
+  `).get();
+  if (!row) return null;
+  return {
+    runId: row.run_id,
+    skus: row.skus ? JSON.parse(row.skus) : [],
+    status: row.status,
+    currentSkuIndex: Number(row.current_sku_index) || 0,
+    currentStage: Number(row.current_stage) || 0,
+    stageResults: row.stage_results ? JSON.parse(row.stage_results) : {},
+    options: row.options ? JSON.parse(row.options) : {},
+    errorMessage: row.error_message || '',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
+
+/**
+ * Busca a última execução da esteira (concluída, cancelada ou ativa) para exibir no estado recolhido da barra
+ */
+export function getLatestPipelineRun() {
+  const db = getDatabase();
+  const row = db.prepare(`
+    SELECT * FROM pipeline_runs 
     ORDER BY created_at DESC 
     LIMIT 1
   `).get();

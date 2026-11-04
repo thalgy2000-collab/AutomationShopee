@@ -1658,7 +1658,8 @@
     .msg-bot-avatar {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: 50%;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1666,8 +1667,24 @@
       flex-shrink: 0;
       background: #141722;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       position: relative;
+    }
+    .msg-bot-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    .msg-bot-avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-size: 1.05rem;
+      line-height: 1;
     }
 
     .msg-bot-content {
@@ -2086,14 +2103,7 @@
     }
 
     /* Chips Rápidos (Frosted Monoline Controls) */
-    .quick-chips-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding: 0.25rem 0;
-      scrollbar-width: none;
-    }
+    .quick-chips-row { display: none !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
 
     .quick-chips-row::-webkit-scrollbar {
       display: none;
@@ -2962,6 +2972,203 @@
 
     .btn-bulk-sync:hover {
       background: var(--primary-hover);
+    }
+
+    /* Reordenação Fluida Estilo WhatsApp & Indicadores */
+    .wa-conversations-list {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .wa-conversation-item {
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.25s ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wa-conversation-item {
+        transition: none !important;
+      }
+    }
+    .wa-urgent-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.2);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      animation: pulseAmber 2.2s infinite ease-in-out;
+    }
+    @keyframes pulseAmber {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.98); }
+    }
+    .wa-muted-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.15);
+      color: #94A3B8;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .wa-unread-badge.wa-unread-muted {
+      background: #475569 !important;
+      color: #CBD5E1 !important;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Modal de Configurações de Eventos & Notificações */
+    .modal-settings-card {
+      width: 760px;
+      max-width: 95vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: #0E121D;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+    .settings-modal-body {
+      padding: 1.25rem 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      max-height: calc(90vh - 140px);
+    }
+    .settings-section-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .settings-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: 0.02em;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+    .settings-row-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .settings-row-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+    .settings-row-desc {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+    .switch-toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .22s;
+      border-radius: 24px;
+    }
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .22s;
+      border-radius: 50%;
+    }
+    .switch-toggle input:checked + .slider-toggle {
+      background-color: #10B981;
+    }
+    .switch-toggle input:checked + .slider-toggle:before {
+      transform: translateX(20px);
+    }
+    .perm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .perm-granted { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .perm-denied { background: rgba(239, 68, 68, 0.16); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .perm-default { background: rgba(148, 163, 184, 0.16); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.4); }
+    .agent-mute-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .agent-mute-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.78rem;
+      color: #E2E8F0;
+      cursor: pointer;
+    }
+    .agent-mute-item:hover {
+      background: rgba(255, 255, 255, 0.06);
     }
 
     /* Toast Notification (Linear Pill) */
@@ -4381,9 +4588,10 @@
     .msg-bot-avatar {
       width: 32px;
       height: 32px;
-      border-radius: 8px;
+      border-radius: 50% !important;
+      overflow: hidden !important;
       background: #1E293B;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -4393,6 +4601,7 @@
       flex-shrink: 0;
       font-family: var(--font-mono, monospace);
       margin-top: 3px;
+      position: relative;
     }
 
     .msg-bot-content {
@@ -4470,13 +4679,7 @@
       z-index: 20;
     }
 
-    .wa-quick-chips-row {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
+    .wa-quick-chips-row { display: none !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
     .wa-quick-chips-row::-webkit-scrollbar { display: none; }
 
     .wa-input-bar {
@@ -4547,7 +4750,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 0.15s ease, background 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
     .wa-btn-send:hover {
@@ -4555,18 +4758,43 @@
       transform: scale(1.05);
     }
 
-    .wa-btn-stop {
-      background: rgba(239, 68, 68, 0.2);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #F87171;
-      cursor: pointer;
-      padding: 0 10px;
-      height: 34px;
+    /* Estilo do Botão de Pausa / Stop estilo LLM */
+    .wa-btn-send.is-working {
+      background: #0F172A !important;
+      color: #EF4444 !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.7) !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
       border-radius: 8px;
-      display: none;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.78rem;
+      animation: llmPulseStop 1.8s infinite ease-in-out;
+    }
+
+    .wa-btn-send.is-working:hover {
+      background: #EF4444 !important;
+      color: #FFFFFF !important;
+      border-color: #DC2626 !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
+      transform: scale(1.08);
+    }
+
+    .wa-btn-send.is-working svg rect {
+      fill: currentColor;
+    }
+
+    @keyframes llmPulseStop {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+      }
+      70% {
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+      }
+    }
+
+    .wa-btn-stop {
+      display: none !important;
+    }
       font-weight: 700;
       flex-shrink: 0;
     }
@@ -5056,6 +5284,465 @@
       border-radius: 6px;
       margin-bottom: 10px;
     }
+
+    /* ─────────────────────────────────────────────────────────────────────────
+       BARRA DA ESTEIRA FIXA NO TOPO, VOCABULÁRIO DE STATUS E MATRIZ DE LOTE
+       ───────────────────────────────────────────────────────────────────────── */
+    .status-vocab-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .status-vocab-badge.state-waiting {
+      color: #94A3B8;
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.32);
+    }
+    .status-vocab-badge.state-running {
+      color: #38BDF8;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .status-vocab-badge.state-waiting_user {
+      color: #F59E0B;
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.6);
+      animation: vocabAmberPulse 1.8s infinite ease-in-out;
+    }
+    .status-vocab-badge.state-completed {
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .status-vocab-badge.state-failed {
+      color: #EF4444;
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.48);
+    }
+    .status-vocab-badge.state-skipped {
+      color: #94A3B8;
+      background: rgba(100, 116, 139, 0.12);
+      border: 1px dashed rgba(148, 163, 184, 0.42);
+    }
+    .status-vocab-badge.state-paused {
+      color: #EAB308;
+      background: rgba(234, 179, 8, 0.18);
+      border-color: rgba(234, 179, 8, 0.48);
+    }
+    .vocab-spin {
+      display: inline-block;
+      animation: vocabSpinAnim 1.4s linear infinite;
+    }
+    @keyframes vocabSpinAnim {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes vocabAmberPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vocab-spin,
+      .status-vocab-badge.state-waiting_user,
+      .pipeline-agent-step.is-active,
+      .pipeline-amber-banner {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    .pipeline-top-bar {
+      position: relative;
+      z-index: 35;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(11, 17, 30, 0.98) 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .pipeline-top-bar.has-waiting-user {
+      border-bottom-color: rgba(245, 158, 11, 0.65);
+    }
+    .pipeline-amber-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.18) 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FEF3C7;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+    .pipeline-amber-banner-btn {
+      background: #F59E0B;
+      color: #0F172A;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 11px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .pipeline-amber-banner-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .pipeline-stepper-track {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      padding: 10px 14px 8px 14px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scroll-snap-type: x mandatory;
+    }
+    .pipeline-agent-step {
+      flex: 1 1 0;
+      min-width: 138px;
+      background: rgba(30, 41, 59, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      position: relative;
+      scroll-snap-align: center;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pipeline-agent-step:hover,
+    .pipeline-agent-step:focus-visible {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(30, 41, 59, 0.78);
+      outline: none;
+    }
+    .pipeline-agent-step.is-active {
+      flex: 1.35 1 0;
+      min-width: 175px;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(30, 41, 59, 0.92));
+      border: 1.5px solid #38BDF8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+      transform: translateY(-1px);
+    }
+    .pipeline-agent-step.is-waiting-user {
+      flex: 1.35 1 0;
+      min-width: 175px;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.26), rgba(30, 41, 59, 0.92));
+      border: 1.5px solid #F59E0B;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.28);
+    }
+    .pipeline-agent-step.is-completed {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.07);
+    }
+    .pipeline-agent-step.is-failed {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.1);
+    }
+    .pipeline-agent-step.is-skipped {
+      border-style: dashed;
+      opacity: 0.78;
+    }
+
+    .pipeline-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pipeline-step-identity {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .pipeline-step-avatar-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .pipeline-step-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    .pipeline-step-emoji {
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+    .pipeline-step-names {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .pipeline-step-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #F1F5F9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pipeline-step-role {
+      font-size: 0.64rem;
+      color: #94A3B8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pipeline-step-activity {
+      font-size: 0.7rem;
+      color: #BAE6FD;
+      font-weight: 600;
+      line-height: 1.25;
+      padding-top: 3px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pipeline-agent-step.is-waiting-user .pipeline-step-activity {
+      color: #FDE68A;
+    }
+    .pipeline-agent-step.is-failed .pipeline-step-activity {
+      color: #FCA5A5;
+    }
+
+    .pipeline-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pipeline-connector::before {
+      content: '';
+      width: 100%;
+      height: 2px;
+      background: rgba(148, 163, 184, 0.25);
+      transition: background 0.2s ease;
+    }
+    .pipeline-connector.filled::before {
+      background: #10B981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+    }
+
+    .pipeline-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 14px 8px 14px;
+      background: rgba(9, 13, 22, 0.65);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.75rem;
+      color: #CBD5E1;
+    }
+    .pipeline-subrow-left,
+    .pipeline-subrow-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pipeline-sku-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38BDF8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+    .pipeline-stale-pill {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #FCD34D;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .pipeline-collapsed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 16px;
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      flex-wrap: wrap;
+    }
+    .pipeline-help-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(30, 41, 59, 0.8);
+      color: #E2E8F0;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pipeline-help-btn:hover {
+      border-color: #38BDF8;
+      color: #38BDF8;
+    }
+
+    /* Legenda Popover ("?") */
+    .pipeline-legend-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 14px;
+      width: 320px;
+      max-width: calc(100vw - 28px);
+      background: #0F172A;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      z-index: 90;
+    }
+    .pipeline-legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .pipeline-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: #CBD5E1;
+    }
+
+    /* Painel Matriz de Lote (SKU x Agente) */
+    .pipeline-batch-matrix-drawer {
+      background: #0B111E;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 10px 14px;
+      max-height: 270px;
+      overflow-y: auto;
+      position: relative;
+      z-index: 30;
+    }
+    .pipeline-matrix-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .pipeline-matrix-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pipeline-filter-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #CBD5E1;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pipeline-filter-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38BDF8;
+      color: #38BDF8;
+    }
+    .pipeline-matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+    .pipeline-matrix-table th,
+    .pipeline-matrix-table td {
+      padding: 6px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+    .pipeline-matrix-table th {
+      background: rgba(15, 23, 42, 0.9);
+      color: #94A3B8;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .pipeline-matrix-table td.sku-col {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #E2E8F0;
+      background: rgba(15, 23, 42, 0.6);
+      white-space: nowrap;
+    }
+    .pipeline-matrix-cell {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .pipeline-matrix-cell:hover {
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    /* Popover de Motivo de Falha na Matriz */
+    .pipeline-error-popover {
+      position: fixed;
+      width: 290px;
+      background: #1E1B2E;
+      border: 1.5px solid #EF4444;
+      border-radius: 10px;
+      padding: 11px 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+      z-index: 120;
+      color: #FEE2E2;
+      font-size: 0.76rem;
+    }
+
+    /* Destaque temporário ao rolar até mensagem */
+    @keyframes msgHighlightFlash {
+      0%, 100% { box-shadow: none; }
+      30% { box-shadow: 0 0 0 2px #38BDF8, 0 0 18px rgba(56, 189, 248, 0.45); }
+    }
+    .msg-scroll-highlight {
+      animation: msgHighlightFlash 2s ease;
+      border-radius: 10px;
+    }
   
   </style>
 </head>
@@ -5083,10 +5770,23 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
           </button>
           <!-- Notificações -->
-          <button class="wa-icon-btn" id="wa-notif-btn" onclick="toggleNotifications()" title="Notificações Sonoras">
+          <button class="wa-icon-btn" id="wa-notif-btn" onclick="openEventSettingsModal()" title="Configurações de Notificações e Agentes">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           </button>
+          <!-- Configurações de Eventos & Agentes -->
+          <button class="wa-icon-btn" id="wa-settings-btn" onclick="openEventSettingsModal()" title="Configurações de Notificações e Agentes">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
         </div>
+      </div>
+
+      <!-- Banner de Permissão de Notificações do Navegador -->
+      <div id="wa-notif-permission-banner" style="display: none; padding: 8px 12px; background: rgba(245, 158, 11, 0.15); border-bottom: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.74rem; color: #FDE68A; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;" onclick="requestNotificationPermissionExplicit()">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span>🔔</span>
+          <span>Alertas em outra aba desativados. <strong>Clique para permitir</strong>.</span>
+        </div>
+        <button type="button" class="btn btn-accent" style="font-size: 0.7rem; padding: 2px 8px; white-space: nowrap;">Ativar</button>
       </div>
 
       <!-- Barra de Busca -->
@@ -5234,18 +5934,18 @@
           </div>
         </div>
 
-        <!-- Barra de Controle da Sala dos Agentes -->
-        <div id="group-room-bar" style="display: none; padding: 0.45rem 1.25rem; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.25); align-items: center; justify-content: space-between; font-size: 0.8rem;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span id="room-status-badge" class="pill-emerald" style="padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem;">🟢 DISCUSSÃO ATIVA</span>
-            <span id="room-round-badge" style="color: #94A3B8; font-weight: 600; font-size: 0.76rem;">Rodada <strong id="room-round-val" style="color: #38BDF8;">1</strong>/6</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <button class="chip-btn" id="btn-room-pause" onclick="toggleRoomPause()" style="font-size: 0.74rem;">⏸️ Pausar</button>
-            <button class="chip-btn" onclick="stopRoomDiscussion()" style="font-size: 0.74rem;">⏹️ Encerrar</button>
-            <button class="chip-btn" onclick="clearRoomDiscussion()" style="font-size: 0.74rem;">🗑️ Limpar Sala</button>
-          </div>
+        <!-- Barra da Esteira Fixa no Topo da Sala dos Agentes -->
+        <div id="group-room-bar" class="pipeline-top-bar" style="display: none;" role="region" aria-label="Status da Esteira de Agentes" aria-live="polite">
+          <div id="pipeline-top-bar-content" style="width: 100%;"></div>
+          <!-- Popover da Legenda de Estados ("?") -->
+          <div id="pipeline-legend-popover" class="pipeline-legend-popover" style="display: none;" role="dialog" aria-label="Legenda de estados da esteira"></div>
         </div>
+
+        <!-- Painel de Matriz de Lote (SKU x Agente) -->
+        <div id="pipeline-batch-matrix-panel" class="pipeline-batch-matrix-drawer" style="display: none;" role="region" aria-label="Matriz de Lote SKU por Agente"></div>
+
+        <!-- Popover de Erro de Célula da Matriz -->
+        <div id="pipeline-cell-error-popover" class="pipeline-error-popover" style="display: none;" role="dialog" aria-label="Motivo da falha na etapa"></div>
 
         <!-- Seletor Rápido de Modelo de IA (exclusivo Agente 2, compacto) -->
         <div id="agent2-model-bar" style="display: none; padding: 0.4rem 1.25rem; background: rgba(16, 21, 36, 0.8); border-bottom: 1px solid rgba(255,255,255,0.05); gap: 0.4rem; align-items: center; font-size: 0.78rem;">
@@ -5267,6 +5967,7 @@
           <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent3" style="display: none;"></div>
           <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent4" style="display: none;"></div>
           <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent5" style="display: none;"></div>
+          <div class="chat-scroll-view agent-chat-feed" id="chat-feed-agent6" style="display: none;"></div>
 
           <!-- Indicador de Digitando / Executando -->
           <div class="wa-typing-indicator" id="wa-typing-indicator">
@@ -5315,8 +6016,8 @@
               <span>Parar</span>
             </button>
 
-            <!-- Botão Enviar -->
-            <button class="wa-btn-send" id="btn-send-message" onclick="submitInput()" title="Enviar mensagem (Enter)">
+            <!-- Botão Enviar / Pausar (Design LLM com Stop Quadrado) -->
+            <button class="wa-btn-send" id="btn-send-message" onclick="handleSendOrStop()" title="Enviar mensagem (Enter)" aria-label="Enviar mensagem">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             </button>
           </div>
@@ -5474,6 +6175,205 @@
             <span>🚀</span> Gravar & Sincronizar Magis5
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações de Eventos & Notificações -->
+  <div id="event-settings-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card modal-settings-card">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 1.35rem;">⚙️</span>
+          <div>
+            <h3 id="settings-modal-title" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #FFF;">Configurações de Notificações & Eventos</h3>
+            <p style="margin: 0; font-size: 0.76rem; color: var(--text-muted);">Defina prioridades, silencie agentes, ajuste alertas e ative notificações do navegador</p>
+          </div>
+        </div>
+        <button class="btn-close-modal" onclick="closeEventSettingsModal()" title="Fechar">✕</button>
+      </div>
+
+      <div class="settings-modal-body">
+        <!-- 1. Estado da Permissão no Navegador -->
+        <div class="settings-section-card">
+          <div class="settings-section-title">
+            <span>🌐</span> PERMISSÃO DO NAVEGADOR
+          </div>
+          <div class="settings-row" style="flex-wrap: wrap; gap: 10px;">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Status da Notification API</span>
+              <span class="settings-row-desc" id="settings-perm-desc">Permissão do navegador para emitir alertas fora desta aba</span>
+            </div>
+            <div id="settings-perm-action-box" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span id="settings-perm-status" style="font-size: 0.82rem; font-weight: 700;">Verificando...</span>
+              <button type="button" class="btn btn-accent" id="btn-request-perm" onclick="requestNotificationPermissionExplicit()" style="font-size: 0.74rem; padding: 6px 14px; font-weight: 700;">
+                🔔 Ativar Notificações no Navegador
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-test-notif" onclick="testNotificationDelay(3)" style="font-size: 0.74rem; padding: 6px 12px;" title="Dispara em 3 segundos para você testar trocando de aba">
+                🧪 Testar em outra aba (3s)
+              </button>
+            </div>
+          </div>
+          <div id="settings-perm-instructions" style="display: none; font-size: 0.76rem; color: #FCA5A5; background: rgba(239, 68, 68, 0.08); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.25); line-height: 1.4; margin-top: 8px;">
+            <strong>Como desbloquear:</strong> Clique no ícone de <strong>cadeado ou configurações</strong> ao lado da URL <code>http://127.0.0.1:3000</code> na barra de endereços do seu navegador, mude <em>Notificações</em> para <em>Permitir</em> e recarregue a página.
+          </div>
+        </div>
+
+        <!-- 2. Canais e Prioridades de Notificação -->
+        <div class="settings-section-card">
+          <div class="settings-section-title">
+            <span>🔔</span> PREFERÊNCIAS DE ALERTA
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Notificações na Área de Trabalho (Desktop)</span>
+              <span class="settings-row-desc">Exibir balões nativos do sistema quando a janela estiver em segundo plano</span>
+            </div>
+            <label class="switch-toggle" title="Ativar ou desativar notificações desktop">
+              <input type="checkbox" id="toggle-notif-desktop" onchange="handleSettingToggle('notificationsEnabled', this.checked)">
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Eventos Urgentes (Aguardando Você)</span>
+              <span class="settings-row-desc">Card de aprovação pendente, falhas impeditivas ou esteira parada</span>
+            </div>
+            <label class="switch-toggle" title="Notificar eventos urgentes">
+              <input type="checkbox" id="toggle-notif-urgent" onchange="handleSettingToggle('notifyUrgent', this.checked)">
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Eventos Normais (Ações Concluídas)</span>
+              <span class="settings-row-desc">Etapa concluída, SKU finalizado ou lote concluído (agrupamento anti-spam de 10s)</span>
+            </div>
+            <label class="switch-toggle" title="Notificar eventos normais">
+              <input type="checkbox" id="toggle-notif-normal" onchange="handleSettingToggle('notifyNormal', this.checked)">
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Alertas Sonoros Diferenciados</span>
+              <span class="settings-row-desc">Timbres melódicos suaves para ações normais e tom de atenção para urgentes</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem;" onclick="playNotificationSound(true)" title="Ouvir som normal">▶ Normal</button>
+              <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; color: #FBBF24;" onclick="playNotificationSound(false)" title="Ouvir som urgente">▶ Urgente</button>
+              <label class="switch-toggle" title="Ativar ou desativar som">
+                <input type="checkbox" id="toggle-notif-sound" onchange="handleSettingToggle('soundEnabled', this.checked)">
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Ocultar Detalhes Sensíveis</span>
+              <span class="settings-row-desc">Exibir apenas mensagem genérica nas notificações do sistema operacional</span>
+            </div>
+            <label class="switch-toggle" title="Ocultar detalhes">
+              <input type="checkbox" id="toggle-notif-hide-details" onchange="handleSettingToggle('hideDetails', this.checked)">
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Não Perturbe (DND) -->
+        <div class="settings-section-card">
+          <div class="settings-section-title">
+            <span>🌙</span> MODO NÃO PERTURBE
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Silenciar Temporariamente</span>
+              <span class="settings-row-desc" id="settings-dnd-status-desc">Nenhum silêncio temporário ativo</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn" id="btn-dnd-off" onclick="setDndDuration(0)" style="font-size: 0.74rem;">Desligado</button>
+              <button type="button" class="btn" id="btn-dnd-1h" onclick="setDndDuration(60)" style="font-size: 0.74rem;">Pausar 1 hora</button>
+              <button type="button" class="btn" id="btn-dnd-tomorrow" onclick="setDndUntilTomorrow()" style="font-size: 0.74rem;">Até amanhã</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-label">
+              <span class="settings-row-title">Permitir que URGENTE fure o Não Perturbe</span>
+              <span class="settings-row-desc">Se ativado, cards de aprovação pendentes ainda emitirão alerta</span>
+            </div>
+            <label class="switch-toggle" title="Permitir urgente furar silêncio">
+              <input type="checkbox" id="toggle-dnd-allow-urgent" onchange="handleSettingToggle('dndAllowUrgent', this.checked)">
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Silenciar Agentes Específicos -->
+        <div class="settings-section-card">
+          <div class="settings-section-title">
+            <span>🔇</span> SILENCIAR CONVERSAS ESPECÍFICAS
+          </div>
+          <p style="font-size: 0.74rem; color: var(--text-dim); margin-top: -4px;">Agentes silenciados continuam subindo na lista com contador cinza, mas não emitem som nem pop-up desktop.</p>
+          <div class="agent-mute-grid" id="settings-agent-mute-list">
+            <!-- Gerado dinamicamente via renderAgentMuteList() -->
+          </div>
+        </div>
+
+        <!-- 5. Simulador de Eventos Fictícios (Ambiente de Testes / Dev) -->
+        <div class="settings-section-card" style="border-color: rgba(56, 189, 248, 0.25); background: rgba(56, 189, 248, 0.025);">
+          <div class="settings-section-title" style="color: #38BDF8;">
+            <span>🧪</span> SIMULADOR DE EVENTOS (TESTE SEM ACIONAR ROBÔS)
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="bulk-form-group">
+              <label class="bulk-label" for="sim-agent-select">Agente:</label>
+              <select id="sim-agent-select" class="input-field" style="width: 100%;">
+                <option value="agent3">Wall-E • RPA Magis5</option>
+                <option value="agent1">Peter Parker • Coletor & Fotos</option>
+                <option value="agent2">Mago • IA Vision & SEO</option>
+                <option value="agent0">Indiana Jones • Scout ERP</option>
+                <option value="agent4">Sherlock Holmes • Auditor</option>
+                <option value="agent5">Sonic • Importador Shopee</option>
+                <option value="agent6">Leonardo Da Vinci • Estúdio & Realismo</option>
+                <option value="group_room">Sala dos Agentes (group_room)</option>
+              </select>
+            </div>
+            <div class="bulk-form-group">
+              <label class="bulk-label" for="sim-priority-select">Prioridade & Tipo:</label>
+              <select id="sim-priority-select" class="input-field" style="width: 100%;">
+                <option value="URGENT|approval_pending">URGENTE: Card de aprovação pendente</option>
+                <option value="URGENT|batch_failed">URGENTE: Falha que bloqueia o lote</option>
+                <option value="URGENT|stage_stalled">URGENTE: Agente travado sem atualização</option>
+                <option value="NORMAL|stage_completed">NORMAL: Etapa concluída com sucesso</option>
+                <option value="NORMAL|sku_completed">NORMAL: SKU finalizado</option>
+                <option value="NORMAL|batch_completed">NORMAL: Lote concluído</option>
+                <option value="SILENT|progress_tick">SILENCIOSO: Atualização de progresso in-place</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 120px 1fr 130px; gap: 10px; align-items: flex-end;">
+            <div class="bulk-form-group">
+              <label class="bulk-label" for="sim-sku-input">SKU:</label>
+              <input type="text" id="sim-sku-input" class="input-field" value="C02406" style="width: 100%;">
+            </div>
+            <div class="bulk-form-group">
+              <label class="bulk-label" for="sim-text-input">Texto do Evento:</label>
+              <input type="text" id="sim-text-input" class="input-field" value="Pronto para publicar SKU C02406, aprove o anúncio" style="width: 100%;">
+            </div>
+            <button type="button" class="btn-action-primary" onclick="triggerSimulatedDevEvent()" style="height: 36px; background: #38bdf8; color: #022c22; font-weight: 700; border-radius: 8px; cursor: pointer;">
+              <span>🚀</span> Disparar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="padding: 12px 24px; display: flex; justify-content: flex-end; background: #090C14; border-top: 1px solid rgba(255,255,255,0.06);">
+        <button type="button" class="btn" onclick="closeEventSettingsModal()">Fechar</button>
       </div>
     </div>
   </div>
@@ -5757,6 +6657,7 @@
       agent3: { name: 'Wall-E • RPA Magis5', color: '#10B981', icon: '🤖', role: 'RPA Magis5' },
       agent4: { name: 'Sherlock Holmes • Auditor da Esteira', color: '#EF4444', icon: '🔍', role: 'Auditor da Esteira' },
       agent5: { name: 'Sonic • Importador Shopee', color: '#3B82F6', icon: '⚡', role: 'Importador Shopee' },
+      agent6: { name: 'Leonardo Da Vinci • Estúdio & Realismo', color: '#EC4899', icon: '🎨', role: 'Estúdio & Realismo Visual' },
       esteira: { name: 'Esteira', color: '#94A3B8', icon: '⚙️', role: 'Sistema Central', isSystem: true },
       system: { name: 'Esteira', color: '#94A3B8', icon: '⚙️', role: 'Sistema Central', isSystem: true }
     };
@@ -5768,19 +6669,13 @@
         photoUrl: '',
         avatarIcon: '👥',
         isGroup: true,
-        description: 'Sala de discussão colaborativa entre todos os 6 agentes da esteira. Os agentes analisam divergências, cruzam dados de estoque, raspagem, catálogo e publicação, propondo soluções técnicas estruturadas com cards de aprovação.',
+        description: 'Sala da esteira automatizada e deliberação conjunta entre os agentes. Envie códigos SKU para iniciar a esteira completa ou converse com a equipe.',
         avatarClass: 'avatar-group-room',
         icon: '👥',
-        role: 'Discussão & Solução Colaborativa',
-        placeholder: 'Descreva uma dúvida/problema ou mencione (@Sonic, @Diagnosticador)...',
-        welcome: `👋 **Bem-vindo à Sala dos Agentes!**\n\nNeste espaço colaborativo, todos os agentes conversam entre si para resolver problemas em conjunto, analisar gargalos na esteira e sugerir planos de ação estruturados.\n\n🔒 **Regra de Segurança:** Os agentes **apenas debatem e propõem**. Nenhuma ação real na Shopee, Magis5 ou ERP é executada sem sua aprovação explícita em um card de decisão.\n\n💡 *Dica:* Você pode mencionar agentes específicos usando \`@Sonic\`, \`@Diagnosticador\`, \`@Enriquecedor\`, \`@RPA\`, \`@Scraper\` ou \`@Sankhya\`.`,
-        chips: [
-          { label: '🔍 Auditar Integridade', action: 'roomPromptAudit' },
-          { label: '⚠️ Corrigir Categorias', action: 'roomPromptCategories' },
-          { label: '⚡ Importar da Shopee', action: 'roomPromptImport' },
-          { label: '⏸️ Pausar Discussão', action: 'roomPauseDiscussion' },
-          { label: '▶️ Retomar Discussão', action: 'roomResumeDiscussion' }
-        ]
+        role: 'Esteira Automatizada & Equipe de Agentes',
+        placeholder: 'Envie códigos SKU para iniciar a esteira (ex: C02406, C02820) ou faça uma pergunta à equipe...',
+        welcome: `🚀 **Para iniciar a esteira:** digite ou cole um ou mais códigos SKU aqui na sala (ex.: \`C02406\`, \`C02820\`) e os agentes trabalharão em sequência do Sankhya até a auditoria final.\n💬 **Sala vs. Conversas individuais:** aqui na Sala todos os agentes atuam em conjunto sobre o lote; nas conversas individuais à esquerda você aciona apenas um agente específico para tarefas avulsas.`,
+        chips: []
       },
       agent5: {
         name: 'Sonic • Importador Shopee',
@@ -5831,13 +6726,53 @@
             </div>
           </div>
         `,
-        chips: [
-          { label: '⚡ Último do Wall-E', action: 'runAgent5ImportLastAgent3' },
-          { label: '🎯 Baixar por ID Shopee...', action: 'runAgent5ImportSpecificId' },
-          { label: '🔍 Buscar por SKU...', action: 'runAgent5PromptSku' },
-          { label: '📥 Importar Fila (Filial)', action: 'runAgent5ImportFilial' },
-          { label: '🔄 Sincronizar Loja (Filial)', action: 'runAgent5SyncFilial' }
-        ]
+        chips: []
+      },
+      agent6: {
+        name: 'Leonardo Da Vinci • Estúdio & Realismo',
+        avatarImg: '/avatars/agent6.jpg?v=1',
+        photoUrl: '/avatars/agent6.jpg?v=1',
+        description: 'Mestre da estética, anatomia e realismo visual: gera variações de catálogo com modelo vestindo a peça original (com ambientação e poses contextuais) e organiza o checkpoint de revisão humana em ai-review.html.',
+        avatarClass: 'avatar-agent2',
+        icon: '🎨',
+        role: 'Estúdio & Realismo Visual',
+        placeholder: 'Digite 1 ou mais SKUs separados por vírgula (ex: C01047BL, C02820, C02846BL)...',
+        welcome: `Olá! Sou o **Leonardo Da Vinci (Agente 6 — Estúdio & Realismo)**.\n\nMinha função é compor imagens de catálogo com modelo vestindo a peça original, ambientando o cenário e respeitando proporções, cores, degradês e estampas, com **revisão humana obrigatória** antes que qualquer imagem chegue em \`approved/\`.\n\n🎨 **Ações rápidas disponíveis em 1 clique:**`,
+        welcomeExtraHtml: `
+          <div class="agent-msg-actions-card">
+            <div class="agent-msg-section-box">
+              <div class="agent-msg-section-header">
+                <span>1. LEONARDO DA VINCI • ESTÚDIO & REVISÃO HUMANA:</span>
+              </div>
+              <div class="agent-msg-btn-group">
+                <button class="agent-msg-btn btn-accent" onclick="executeChipAction('showAgent6PhotoInChat')" title="Envia a foto humanizada criada com botões de aprovar/rejeitar no chat">
+                  <span>🖼️ Ver Foto Humanizada no Chat</span>
+                </button>
+                <button class="agent-msg-btn" onclick="window.open('/ai-review.html', '_blank')" title="Abre a página de revisão lado a lado (Original vs Gerada) e Kit ChatGPT Web">
+                  <span>🎨 Abrir Revisão Completa (ai-review.html)</span>
+                </button>
+                <button class="agent-msg-btn" onclick="executeChipAction('runAgent6DryRun')" title="Simula sem custo quais fotos e prompts seriam usados">
+                  <span>🧪 Simular (--dry-run)</span>
+                </button>
+                <button class="agent-msg-btn" onclick="executeChipAction('runAgent6PromptSkus')" title="Informar SKUs para preparar kit / gerar variações">
+                  <span>🚀 Gerar / Preparar SKUs...</span>
+                </button>
+                <button class="agent-msg-btn btn-ghost" onclick="executeChipAction('runAgent6Summary')" title="Mostra contagem por SKU: geradas, aprovadas, rejeitadas e falhas">
+                  <span>📊 Contagem por SKU</span>
+                </button>
+              </div>
+            </div>
+            <div id="agent6-inline-counts-box" style="margin-top: 10px; font-size: 0.78rem; color: #cbd5e1;"></div>
+          </div>
+        `,
+        heroAction: {
+          badge: 'CHECKPOINT DE REVISÃO HUMANA',
+          title: 'Leonardo Da Vinci • Estúdio de Imagens',
+          desc: 'Compare a foto original e as variações geradas lado a lado e aprove apenas o que tiver fidelidade total.',
+          btnText: '🎨 ABRIR REVISÃO HUMANA',
+          execute: () => window.open('/ai-review.html', '_blank')
+        },
+        chips: []
       },
       agent0: {
         name: 'Indiana Jones • Scout ERP',
@@ -5876,11 +6811,7 @@
           btnText: 'GERAR PLANILHA AGORA',
           execute: () => executeChipAction('runRecentSkus')
         },
-        chips: [
-          { label: 'Gerar Planilha (6 SKUs Recentes)', action: 'runRecentSkus' },
-          { label: 'Autenticar / Login Sankhya', action: 'loginSankhya' },
-          { label: 'Baixar Última Planilha (.xlsx)', action: 'downloadLatestSpreadsheet' }
-        ]
+        chips: []
       },
       agent1: {
         name: 'Peter Parker • Coletor & Fotos',
@@ -5934,12 +6865,7 @@
           btnText: 'BAIXAR FOTOS SHOPIFY AGORA',
           execute: () => executeChipAction('runAgent1Auto')
         },
-        chips: [
-          { label: 'Iniciar Coleta Completa (Auto)', action: 'runAgent1Auto' },
-          { label: '🔄 Reprocessar Erros', action: 'runAgent1RetryErrors' },
-          { label: 'Apenas Download de Imagens', action: 'runAgent1ScraperOnly' },
-          { label: 'Ver Pasta de Fotos', action: 'openAgent1Folder' }
-        ]
+        chips: []
       },
       agent2: {
         name: 'Mago • IA Vision & SEO',
@@ -6025,19 +6951,7 @@
           btnText: 'ENRIQUECER COM IA AGORA',
           execute: () => startAgent2WithActiveModel()
         },
-        chips: [
-          { label: 'Estrutura 1 com Fotos Recentes', action: 'openEstrutura1Recent' },
-          { label: 'Criar Estrutura 1 (Multi-Modelos)', action: 'openEstrutura1' },
-          { label: 'Criar Kit Casal (C02820 + C02820BL)', action: 'demoKitCasal' },
-          { label: 'Montar Novo Kit', action: 'promptCreateKit' },
-          { label: 'Digitar SKU Manual', action: 'promptManualSku' },
-          { label: 'Motors (BA0112)', action: 'enrichMotorsExample' },
-          { label: 'Agro (C02820)', action: 'enrichAgroExample' },
-          { label: 'Gemini Flash Lite', action: 'useGemini25Flash' },
-          { label: 'Groq / Qwen', action: 'useGroq' },
-          { label: '⚡ Forçar Reenriquecer Lote (Sobrescrever)', action: 'runAgent2ForceAll' },
-          { label: 'Resetar Limites de IA', action: 'resetAiQuotas' }
-        ]
+        chips: []
       },
       agent3: {
         name: 'Wall-E • RPA Magis5',
@@ -6095,15 +7009,7 @@
           btnText: 'CORRIGIR RASCUNHOS FUSION AGORA',
           execute: () => executeChipAction('runAgent3FixDraftsFusion')
         },
-        chips: [
-          { label: '🔧 Corrigir Rascunhos FUSION', action: 'runAgent3FixDraftsFusion' },
-          { label: '🛡️ Simular Correção (Dry-Run)', action: 'runAgent3FixDraftsDryRun' },
-          { label: '🎯 Corrigir 1 SKU...', action: 'promptFixDraftSku' },
-          { label: 'Publicar Estrutura 1 no Magis5', action: 'promptPublishEstrutura1' },
-          { label: 'Publicar 10 Produtos no Magis5', action: 'runAgent3Publish10' },
-          { label: 'Modo Teste / Dry-Run (Publicação)', action: 'runAgent3DryRun' },
-          { label: 'Abrir com Navegador Visível', action: 'runAgent3Headed' }
-        ]
+        chips: []
       },
       agent4: {
         name: 'Sherlock Holmes • Auditor da Esteira',
@@ -6154,12 +7060,7 @@
           btnText: '📊 GERAR RELATÓRIO DA ESTEIRA',
           execute: () => executeChipAction('runPipelineReport')
         },
-        chips: [
-          { label: '📊 Relatório Geral da Operação', action: 'runPipelineReport' },
-          { label: '🎯 Funil SKU a SKU do Lote Ativo', action: 'runBatchFunnelAudit' },
-          { label: '📸 Galeria de Comprovantes Magis5', action: 'openEvidencesGallery' },
-          { label: '🌐 Abrir Painel Consolidado em Nova Aba', action: 'openEsteiraFullPage' }
-        ]
+        chips: []
       }
     };
 
@@ -6579,233 +7480,875 @@
       showToast(`Chat do ${agentName} foi limpo com sucesso!`);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Sistema de Notificações Nativas do Navegador & Alertas Sonoros
-    // ─────────────────────────────────────────────────────────────────────────
-    let audioCtx = null;
-    let notificationsEnabled = localStorage.getItem('shopee_notif_enabled') !== 'false';
+// ═════════════════════════════════════════════════════════════════════════
+// SISTEMA DE EVENTOS, NOTIFICAÇÕES & REORDENAÇÃO WHATSAPP
+// ═════════════════════════════════════════════════════════════════════════
 
-    function getAudioContext() {
-      try {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-      } catch (e) {
-        console.warn('AudioContext indisponível:', e);
-      }
-      return audioCtx;
+const DEFAULT_EVENT_SETTINGS = {
+  notifications_enabled: true,
+  sound_enabled: false,
+  hide_details: false,
+  urgent_notifications: true,
+  normal_notifications: true,
+  silent_in_app_only: true,
+  dnd_mode: 'off', // 'off' | '1h' | 'tomorrow' | 'custom'
+  dnd_until: null,
+  dnd_start_time: '22:00',
+  dnd_end_time: '08:00',
+  dnd_urgent_bypass: true,
+  agent_mutes: {}
+};
+
+let eventSettings = { ...DEFAULT_EVENT_SETTINGS };
+let lastPolledEventSeq = 0;
+let isPollingEvents = false;
+let audioCtx = null;
+let originalFaviconImg = null;
+let faviconCanvas = null;
+const docOriginalTitle = document.title || 'Central de Automação Shopee - BRK Fishing';
+
+// Canal multi-abas para não duplicar som nem notificações desktop
+const eventBroadcastChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('shopee_agent_events_bus') : null;
+const handledEvents = new Set();
+const activeUrgentNotifications = {};
+
+if (eventBroadcastChannel) {
+  eventBroadcastChannel.onmessage = (msg) => {
+    if (!msg || !msg.data) return;
+    if (msg.data.type === 'EVENT_HANDLED' && msg.data.eventId) {
+      handledEvents.add(msg.data.eventId);
     }
-
-    function playNotificationSound(isSuccess = true) {
-      if (!notificationsEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
-        const now = ctx.currentTime;
-        if (isSuccess) {
-          // Sucesso: acorde melódico ascendente suave de 3 notas (C5 -> E5 -> G5)
-          const notes = [523.25, 659.25, 783.99];
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-
-            gain.gain.setValueAtTime(0, now + idx * 0.11);
-            gain.gain.linearRampToValueAtTime(0.2, now + idx * 0.11 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.32);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now + idx * 0.11);
-            osc.stop(now + idx * 0.11 + 0.34);
-          });
-        } else {
-          // Erro / Atenção: 2 notas descendentes com onda triangular (F4 -> D4)
-          const notes = [349.23, 293.66];
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-
-            gain.gain.setValueAtTime(0, now + idx * 0.16);
-            gain.gain.linearRampToValueAtTime(0.25, now + idx * 0.16 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.38);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now + idx * 0.16);
-            osc.stop(now + idx * 0.16 + 0.4);
-          });
-        }
-      } catch (err) {
-        console.warn('Erro ao reproduzir alerta sonoro:', err);
-      }
+    if (msg.data.type === 'SETTINGS_UPDATED') {
+      loadEventSettings(false);
+      renderEventSettingsUi();
+      renderAgentSidebarList();
     }
+  };
+}
 
-    async function requestNotificationPermission() {
-      if (!('Notification' in window)) {
-        return false;
-      }
-      if (Notification.permission === 'granted') {
-        return true;
-      }
-      if (Notification.permission !== 'denied') {
-        try {
-          const perm = await Notification.requestPermission();
-          return perm === 'granted';
-        } catch (e) {
-          return false;
-        }
-      }
+function loadEventSettings(notifyChannel = false) {
+  try {
+    const raw = localStorage.getItem('shopee_event_settings_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      eventSettings = { ...DEFAULT_EVENT_SETTINGS, ...parsed, agent_mutes: { ...DEFAULT_EVENT_SETTINGS.agent_mutes, ...(parsed.agent_mutes || {}) } };
+    }
+  } catch (e) {
+    console.warn('Erro ao carregar configurações de eventos:', e);
+    eventSettings = { ...DEFAULT_EVENT_SETTINGS };
+  }
+}
+
+function saveEventSettings(broadcast = true) {
+  try {
+    localStorage.setItem('shopee_event_settings_v1', JSON.stringify(eventSettings));
+    if (broadcast && eventBroadcastChannel) {
+      eventBroadcastChannel.postMessage({ type: 'SETTINGS_UPDATED' });
+    }
+  } catch (e) {
+    console.warn('Erro ao salvar configurações de eventos:', e);
+  }
+}
+
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+// Chimes com Web Audio API nativo (sine para normal, triangle para urgente)
+function playDualToneSound(isUrgent = false) {
+  if (!eventSettings.sound_enabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (isUrgent) {
+      // Tom URGENTE (Triângulo de advertência harmônico: E5 -> C5 -> E5)
+      const freqs = [659.25, 523.25, 659.25];
+      freqs.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+        gain.gain.setValueAtTime(0, now + idx * 0.12);
+        gain.gain.linearRampToValueAtTime(0.24, now + idx * 0.12 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.22);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.12);
+        osc.stop(now + idx * 0.12 + 0.24);
+      });
+    } else {
+      // Tom NORMAL (Melódico harmônico suave: C5 -> G5)
+      const notes = [523.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+        gain.gain.setValueAtTime(0, now + idx * 0.14);
+        gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.30);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.32);
+      });
+    }
+  } catch (err) {
+    console.warn('Erro ao tocar chime de áudio:', err);
+  }
+}
+
+function initFaviconBadge() {
+  if (!originalFaviconImg) {
+    originalFaviconImg = new Image();
+    originalFaviconImg.src = '/favicon.svg';
+  }
+}
+
+function updateFaviconAndTitle() {
+  let totalUnread = 0;
+  let totalUrgent = 0;
+
+  Object.keys(agentMetadata).forEach(id => {
+    const meta = agentMetadata[id];
+    if (!meta) return;
+    if (meta.unreadCount) totalUnread += meta.unreadCount;
+    if (meta.hasUrgentPending) totalUrgent += (meta.pendingUrgentCount || 1);
+  });
+
+  const snap = window.latestPipelineSnapshot;
+  if (snap && snap.pendingApprovalsCount) {
+    totalUrgent = Math.max(totalUrgent, snap.pendingApprovalsCount);
+  }
+
+  // 1. Título dinâmico da aba
+  if (totalUrgent > 0) {
+    document.title = `(${totalUrgent}) Aguardando você — Agentes`;
+  } else if (totalUnread > 0) {
+    document.title = `(${totalUnread}) Agentes`;
+  } else {
+    document.title = docOriginalTitle;
+  }
+
+  // 2. Favicon Badge no canvas
+  const iconLink = document.querySelector("link[rel*='icon']");
+  if (!iconLink) return;
+
+  if (totalUrgent === 0 && totalUnread === 0) {
+    iconLink.href = '/favicon.svg';
+    return;
+  }
+
+  if (!faviconCanvas) {
+    faviconCanvas = document.createElement('canvas');
+    faviconCanvas.width = 32;
+    faviconCanvas.height = 32;
+  }
+  const ctx = faviconCanvas.getContext('2d');
+  ctx.clearRect(0, 0, 32, 32);
+
+  if (originalFaviconImg && originalFaviconImg.complete && originalFaviconImg.naturalWidth > 0) {
+    ctx.drawImage(originalFaviconImg, 0, 0, 32, 32);
+  } else {
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(16, 16, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#EE4D2D';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('S', 16, 17);
+  }
+
+  const badgeColor = totalUrgent > 0 ? '#F59E0B' : '#10B981';
+  const badgeText = totalUrgent > 0 ? (totalUrgent > 9 ? '!' : String(totalUrgent)) : (totalUnread > 9 ? '9+' : String(totalUnread));
+
+  ctx.fillStyle = badgeColor;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(23, 9, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = totalUrgent > 0 ? '#0F172A' : '#FFFFFF';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(badgeText, 23, 9.5);
+
+  iconLink.href = faviconCanvas.toDataURL('image/png');
+}
+
+function isDndActive() {
+  if (eventSettings.dnd_mode === 'off') return false;
+  const now = Date.now();
+  if (eventSettings.dnd_mode === '1h' || eventSettings.dnd_mode === 'tomorrow') {
+    if (eventSettings.dnd_until && now < eventSettings.dnd_until) {
+      return true;
+    } else {
+      eventSettings.dnd_mode = 'off';
+      eventSettings.dnd_until = null;
+      saveEventSettings();
       return false;
     }
+  }
+  return false;
+}
 
-    function sendDesktopNotification(title, body, isSuccess = true) {
-      if (!notificationsEnabled) return;
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          const notif = new Notification(title, {
-            body: body,
-            icon: isSuccess
-              ? 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="%2310B981"/><path d="M28 50 L44 66 L72 34" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
-              : 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="%23EF4444"/><path d="M32 32 L68 68 M68 32 L32 68" stroke="white" stroke-width="10" stroke-linecap="round" fill="none"/></svg>',
-            tag: 'shopee-agent-notification',
-            renotify: true
-          });
-          notif.onclick = function () {
-            window.focus();
-            this.close();
-          };
-        } catch (e) {
-          console.warn('Erro ao disparar Desktop Notification:', e);
-        }
+let titleFlashInterval = null;
+
+function flashTabTitle(alertMsg) {
+  if (titleFlashInterval) clearInterval(titleFlashInterval);
+  let flag = true;
+  titleFlashInterval = setInterval(() => {
+    if (document.hasFocus() && !document.hidden) {
+      clearInterval(titleFlashInterval);
+      titleFlashInterval = null;
+      updateFaviconAndTitle();
+      return;
+    }
+    document.title = flag ? `🔔 ${alertMsg}` : `(1) Aguardando você — Agentes`;
+    flag = !flag;
+  }, 900);
+}
+
+window.addEventListener('focus', () => {
+  if (titleFlashInterval) {
+    clearInterval(titleFlashInterval);
+    titleFlashInterval = null;
+    updateFaviconAndTitle();
+  }
+});
+
+// Disparo seguro da Desktop Notification
+function fireDesktopNotification({ title, body, tag, agentId, messageId, isUrgent }) {
+  if (!('Notification' in window)) {
+    console.warn('[Desktop Notification] API Notification não suportada');
+    return;
+  }
+  if (Notification.permission !== 'granted') {
+    console.warn('[Desktop Notification] Permissão de notificação não concedida:', Notification.permission);
+    return;
+  }
+  if (!eventSettings.notifications_enabled) {
+    console.warn('[Desktop Notification] Notificações desativadas nas preferências');
+    return;
+  }
+
+  try {
+    const notif = new Notification(title, {
+      body: body,
+      icon: '/favicon.png',
+      badge: '/favicon.png',
+      tag: tag || ('shopee-notif-' + Date.now()),
+      renotify: true,
+      requireInteraction: Boolean(isUrgent),
+      silent: false
+    });
+
+    if (isUrgent && messageId) {
+      activeUrgentNotifications[messageId] = notif;
+    }
+
+    notif.onclick = function () {
+      try {
+        window.focus();
+      } catch (e) {}
+      if (agentId) {
+        selectAgentConversation(agentId);
       }
-    }
-
-    async function triggerAgentNotification(agentId, isSuccess, details = '') {
-      const agConf = AGENT_CONFIGS[agentId] || { name: agentId, icon: '🤖' };
-      const agentName = agConf.name || agentId.toUpperCase();
-
-      // 1. Emite som no navegador
-      playNotificationSound(isSuccess);
-
-      // 2. Dispara notificação nativa da área de trabalho do Windows/Navegador
-      const title = isSuccess
-        ? `✅ ${agConf.icon} ${agentName} Finalizado!`
-        : `⚠️ ${agConf.icon} ${agentName} com Erro!`;
-
-      let bodyText = details;
-      if (!bodyText) {
-        if (agentId === 'agent0') bodyText = 'Planilha do Sankhya gerada e pronta para download.';
-        else if (agentId === 'agent1') bodyText = 'Download e tratamento das fotos dos produtos concluído.';
-        else if (agentId === 'agent2') bodyText = 'Enriquecimento com IA, títulos SEO e ficha técnica concluídos.';
-        else if (agentId === 'agent3') bodyText = 'Publicação na Shopee via Magis5 concluída com sucesso.';
-        else if (agentId === 'agent4') bodyText = 'Auditoria de catálogo e diagnóstico finalizados.';
-        else bodyText = isSuccess ? 'Tarefa finalizada com sucesso!' : 'Falha na execução do processo.';
+      if (messageId) {
+        setTimeout(() => scrollToMessageOrCard(messageId), 350);
       }
+      this.close();
+    };
 
-      sendDesktopNotification(title, bodyText, isSuccess);
+    notif.onerror = function (err) {
+      console.warn('[Desktop Notification] Erro na notificação:', err);
+    };
+  } catch (err) {
+    console.warn('Erro ao disparar Desktop Notification:', err);
+  }
+}
 
-      // 3. Faz o título da aba do navegador piscar para chamar atenção imediata
-      flashTitle(title);
-    }
+// Anti-spam grouping para eventos NORMAL (janela de 10s)
+const normalGroupState = {};
 
-    let titleFlashInterval = null;
-    const docOriginalTitle = document.title || 'Central de Automação Shopee';
+function handleNormalEventGrouping(evt) {
+  const agId = evt.agentId;
+  const now = Date.now();
+  if (!normalGroupState[agId]) {
+    normalGroupState[agId] = { count: 0, skus: new Set(), timer: null, lastTitle: '', lastText: '', firstFired: 0 };
+  }
+  const st = normalGroupState[agId];
+  st.count++;
+  if (evt.sku) st.skus.add(evt.sku);
+  st.lastTitle = evt.title;
+  st.lastText = evt.text;
 
-    function flashTitle(alertMsg) {
-      if (titleFlashInterval) clearInterval(titleFlashInterval);
-      let flag = true;
-      titleFlashInterval = setInterval(() => {
-        document.title = flag ? `🔔 ${alertMsg}` : docOriginalTitle;
-        flag = !flag;
-      }, 850);
-
-      const clearOnFocus = () => {
-        clearInterval(titleFlashInterval);
-        titleFlashInterval = null;
-        document.title = docOriginalTitle;
-        window.removeEventListener('focus', clearOnFocus);
-        window.removeEventListener('click', clearOnFocus);
-      };
-      window.addEventListener('focus', clearOnFocus);
-      window.addEventListener('click', clearOnFocus);
-    }
-
-    function updateNotificationButtonUi() {
-      const btn = document.getElementById('btn-toggle-notifications');
-      const label = document.getElementById('notif-label');
-      if (!btn || !label) return;
-
-      if (notificationsEnabled) {
-        btn.classList.add('notif-active');
-        btn.classList.remove('notif-muted');
-        label.textContent = 'Notificações: ON';
-        btn.title = 'Notificações e Som ativados (clique para alternar)';
+  // Primeiro disparo da janela
+  if (!st.firstFired || (now - st.firstFired > 10000)) {
+    st.firstFired = now;
+    const agConf = AGENT_CONFIGS[agId] || { name: agId };
+    const title = agConf.name || agId;
+    const body = eventSettings.hide_details ? 'Nova atualização do agente' : (evt.text || 'Etapa concluída');
+    fireDesktopNotification({
+      title,
+      body,
+      tag: 'normal_' + agId,
+      agentId: agId,
+      isUrgent: false
+    });
+  } else {
+    // Agrupa e atualiza a notificação existente via tag
+    if (st.timer) clearTimeout(st.timer);
+    st.timer = setTimeout(() => {
+      const agConf = AGENT_CONFIGS[agId] || { name: agId };
+      const title = agConf.name || agId;
+      const skuArr = Array.from(st.skus);
+      let body = '';
+      if (skuArr.length > 0) {
+        body = `${st.count} SKUs concluídos (${skuArr.slice(0, 3).join(', ')}${skuArr.length > 3 ? '...' : ''})`;
       } else {
-        btn.classList.remove('notif-active');
-        btn.classList.add('notif-muted');
-        label.textContent = 'Notificações: OFF';
-        btn.title = 'Notificações e Som desativados (clique para ativar)';
+        body = `${st.count} etapas concluídas`;
+      }
+      if (eventSettings.hide_details) body = 'Nova atualização do agente';
+
+      fireDesktopNotification({
+        title,
+        body,
+        tag: 'normal_' + agId,
+        agentId: agId,
+        isUrgent: false
+      });
+
+      st.firstFired = 0;
+      st.count = 0;
+      st.skus.clear();
+      st.timer = null;
+    }, 1500);
+  }
+}
+
+function handleIncomingAgentEvent(evt) {
+  if (!evt || !evt.id) return;
+  if (handledEvents.has(evt.id)) return;
+  handledEvents.add(evt.id);
+
+  if (eventBroadcastChannel) {
+    eventBroadcastChannel.postMessage({ type: 'EVENT_HANDLED', eventId: evt.id });
+  }
+
+  const priority = (evt.priority || 'NORMAL').toUpperCase();
+  const isAgentMuted = Boolean(eventSettings.agent_mutes && eventSettings.agent_mutes[evt.agentId]);
+  const isDnd = isDndActive();
+  const isTabFocused = document.hasFocus() && !document.hidden;
+  const isCurrentAgentOpen = currentAgent === evt.agentId;
+
+  // Atualiza prévia e timestamp no agentMetadata imediatamente
+  if (!agentMetadata[evt.agentId]) agentMetadata[evt.agentId] = {};
+  if (evt.text) agentMetadata[evt.agentId].lastMessage = evt.text;
+  agentMetadata[evt.agentId].lastTimestamp = Date.now();
+  agentMetadata[evt.agentId].lastTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (priority === 'URGENT') {
+    agentMetadata[evt.agentId].hasUrgentPending = true;
+    agentMetadata[evt.agentId].pendingUrgentCount = (agentMetadata[evt.agentId].pendingUrgentCount || 0) + 1;
+  }
+
+  // 1. Prioridade SILENCIOSO: só atualiza a conversa sem som nem pop-up
+  if (priority === 'SILENT') {
+    return;
+  }
+
+  // Se o agente está silenciado, não emite som nem notificação desktop (mas reordena na lista)
+  if (isAgentMuted) {
+    return;
+  }
+
+  // 2. Prioridade URGENTE (precisa de mim)
+  if (priority === 'URGENT') {
+    if (!eventSettings.urgent_notifications) return;
+    if (isDnd && !eventSettings.dnd_urgent_bypass) return;
+
+    playDualToneSound(true);
+
+    if (isTabFocused && isCurrentAgentOpen) {
+      // Já está olhando para esta conversa
+      if (evt.messageId) {
+        setTimeout(() => scrollToMessageOrCard(evt.messageId), 150);
+      }
+    } else {
+      // Janela em foco em outra conversa OU janela em segundo plano:
+      const agConf = AGENT_CONFIGS[evt.agentId] || { name: evt.agentId };
+      const title = `⚠️ ${agConf.name || evt.agentId}`;
+      const body = eventSettings.hide_details ? 'Aguardando sua decisão ou aprovação' : (evt.text || 'Ação necessária');
+      const tag = 'urgent_' + (evt.messageId || evt.id || Date.now());
+
+      if (!isTabFocused) {
+        flashTabTitle(`⚠️ AGUARDANDO VOCÊ: ${agConf.name}`);
+      }
+
+      fireDesktopNotification({
+        title,
+        body,
+        tag,
+        agentId: evt.agentId,
+        messageId: evt.messageId,
+        isUrgent: true
+      });
+
+      if (isTabFocused) {
+        showToast(`⚠️ [${agConf.name}] ${body}`, 5000);
+      }
+    }
+    return;
+  }
+
+  // 3. Prioridade NORMAL (ação concluída)
+  if (priority === 'NORMAL') {
+    if (!eventSettings.normal_notifications) return;
+    if (isDnd) return;
+
+    if (isTabFocused && isCurrentAgentOpen) {
+      // Visualização direta no chat
+      return;
+    }
+
+    playDualToneSound(false);
+
+    const agConf = AGENT_CONFIGS[evt.agentId] || { name: evt.agentId };
+    if (isTabFocused && !isCurrentAgentOpen) {
+      // Janela em foco em outra conversa: aviso discreto (toast)
+      const body = eventSettings.hide_details ? 'Nova atualização do agente' : (evt.text || 'Etapa finalizada com sucesso.');
+      showToast(`🔔 [${agConf.name}] ${body}`, 3500);
+    } else if (!isTabFocused) {
+      // Janela sem foco ou em segundo plano: notificação do sistema com agrupamento 10s
+      flashTabTitle(`✅ Concluído: ${agConf.name}`);
+      handleNormalEventGrouping(evt);
+    }
+  }
+}
+
+async function pollAgentEventsDelta() {
+  if (isPollingEvents) return;
+  isPollingEvents = true;
+  try {
+    const res = await fetch(`/api/events/poll?since=${lastPolledEventSeq}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.success) return;
+
+    if (data.lastSeq && data.lastSeq > lastPolledEventSeq) {
+      lastPolledEventSeq = data.lastSeq;
+    }
+
+    // Sincroniza estado das conversas do servidor
+    if (Array.isArray(data.conversations)) {
+      data.conversations.forEach(c => {
+        if (!agentMetadata[c.agentId]) agentMetadata[c.agentId] = {};
+        if (c.lastActivityAt) {
+          const dt = new Date(c.lastActivityAt);
+          agentMetadata[c.agentId].lastTimestamp = dt.getTime();
+          agentMetadata[c.agentId].lastTime = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        if (c.lastMessage) {
+          agentMetadata[c.agentId].lastMessage = c.lastMessage.content;
+        }
+        agentMetadata[c.agentId].unreadCount = c.unreadCount || 0;
+        agentMetadata[c.agentId].pendingUrgentCount = c.pendingUrgentCount || 0;
+        agentMetadata[c.agentId].hasUrgentPending = Boolean(c.hasUrgentPending);
+      });
+    }
+
+    // Processa eventos novos
+    if (Array.isArray(data.events) && data.events.length > 0) {
+      for (const evt of data.events) {
+        handleIncomingAgentEvent(evt);
       }
     }
 
-    async function toggleNotifications() {
+    renderAgentSidebarList();
+    updateFaviconAndTitle();
+  } catch (err) {
+    console.warn('Erro ao consultar delta de eventos:', err);
+  } finally {
+    isPollingEvents = false;
+  }
+}
+
+function scrollToMessageOrCard(messageId) {
+  if (!messageId) return;
+  const msgEl = document.getElementById(`msg-${messageId}`) || document.querySelector(`[data-message-id="${messageId}"]`) || document.querySelector(`[data-action-target="${messageId}"]`);
+  if (msgEl) {
+    msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    msgEl.classList.add('wa-highlight-pulse');
+    setTimeout(() => msgEl.classList.remove('wa-highlight-pulse'), 3000);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Configurações & Modal de Notificações
+// ─────────────────────────────────────────────────────────────────────────
+function openEventSettingsModal() {
+  const modal = document.getElementById('event-settings-modal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  renderEventSettingsUi();
+}
+
+function closeEventSettingsModal() {
+  const modal = document.getElementById('event-settings-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function updateNotifBannerUi() {
+  const banner = document.getElementById('wa-notif-permission-banner');
+  if (!banner) return;
+  if (!('Notification' in window)) {
+    banner.style.display = 'none';
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    banner.style.display = 'none';
+  } else {
+    banner.style.display = 'flex';
+  }
+}
+
+function renderPermissionStatusUi() {
+  updateNotifBannerUi();
+  const statusEl = document.getElementById('settings-perm-status');
+  const btnEl = document.getElementById('btn-request-perm');
+  const testBtn = document.getElementById('btn-test-notif');
+  const instrEl = document.getElementById('settings-perm-instructions');
+  if (!statusEl) return;
+
+  if (!('Notification' in window)) {
+    statusEl.innerHTML = '<span style="color: #94A3B8;">Não suportado neste navegador</span>';
+    if (btnEl) btnEl.style.display = 'none';
+    if (instrEl) instrEl.style.display = 'none';
+    if (testBtn) testBtn.style.display = 'none';
+    return;
+  }
+
+  const perm = Notification.permission;
+  if (perm === 'granted') {
+    statusEl.innerHTML = '<span style="color: #10B981; font-weight: 700;">Ativada no Navegador ✅</span>';
+    if (btnEl) btnEl.style.display = 'none';
+    if (instrEl) instrEl.style.display = 'none';
+    if (testBtn) testBtn.style.display = 'inline-block';
+  } else if (perm === 'denied') {
+    statusEl.innerHTML = '<span style="color: #EF4444; font-weight: 700;">Bloqueada pelo Navegador 🚫</span>';
+    if (btnEl) {
+      btnEl.textContent = 'Permissão Bloqueada';
+      btnEl.disabled = true;
+      btnEl.style.opacity = '0.5';
+    }
+    if (testBtn) testBtn.style.display = 'none';
+    if (instrEl) {
+      instrEl.style.display = 'block';
+    }
+  } else {
+    statusEl.innerHTML = '<span style="color: #F59E0B; font-weight: 600;">Não solicitada ℹ️</span>';
+    if (btnEl) {
+      btnEl.style.display = 'inline-block';
+      btnEl.disabled = false;
+      btnEl.style.opacity = '1';
+      btnEl.textContent = 'Ativar Notificações no Navegador';
+    }
+    if (testBtn) testBtn.style.display = 'none';
+    if (instrEl) instrEl.style.display = 'none';
+  }
+}
+
+async function requestNotificationPermissionExplicit() {
+  if (!('Notification' in window)) {
+    alert('Seu navegador não suporta notificações de área de trabalho.');
+    return;
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    renderPermissionStatusUi();
+    updateNotifBannerUi();
+    if (perm === 'granted') {
+      showToast('🔔 Permissão concedida! Notificações em outra aba estão ativas.');
+      fireDesktopNotification({
+        title: 'Central de Agentes Shopee',
+        body: 'Notificações ativadas! Você será avisado quando os agentes precisarem de você.',
+        isUrgent: false
+      });
+    } else if (perm === 'denied') {
+      showToast('🚫 Notificações bloqueadas pelo navegador. Veja as instruções no painel.');
+    }
+  } catch (e) {
+    console.warn('Erro ao solicitar permissão:', e);
+  }
+}
+
+async function testNotificationDelay(seconds = 3) {
+  if (!('Notification' in window)) {
+    showToast('Navegador não suporta Notification API.');
+    return;
+  }
+  if (Notification.permission !== 'granted') {
+    const perm = await Notification.requestPermission();
+    renderPermissionStatusUi();
+    updateNotifBannerUi();
+    if (perm !== 'granted') {
+      showToast('⚠️ Permissão negada pelo navegador.');
+      return;
+    }
+  }
+  showToast(`⏱️ Troque para outra aba agora! Alerta disparará em ${seconds} segundos...`, 4000);
+  setTimeout(() => {
+    playDualToneSound(true);
+    flashTabTitle('TESTE: Você está em outra aba!');
+    fireDesktopNotification({
+      title: '🔔 Central de Agentes Shopee',
+      body: 'O teste funcionou! Você está em outra aba e recebeu este alerta.',
+      tag: 'test_notif_' + Date.now(),
+      agentId: 'group_room',
+      isUrgent: true
+    });
+  }, seconds * 1000);
+}
+
+function handleSettingToggle(key, val) {
+  if (key === 'notificationsMaster') eventSettings.notifications_enabled = val;
+  else if (key === 'soundMaster') {
+    eventSettings.sound_enabled = val;
+    if (val) {
       getAudioContext();
+      playDualToneSound(false);
+    }
+  }
+  else if (key === 'hideDetails') eventSettings.hide_details = val;
+  else if (key === 'urgentNotif') eventSettings.urgent_notifications = val;
+  else if (key === 'normalNotif') eventSettings.normal_notifications = val;
+  else if (key === 'silentNotif') eventSettings.silent_in_app_only = val;
+  else if (key === 'dndAllowUrgent') eventSettings.dnd_urgent_bypass = val;
 
-      if (!notificationsEnabled) {
-        notificationsEnabled = true;
-        localStorage.setItem('shopee_notif_enabled', 'true');
-        const granted = await requestNotificationPermission();
-        updateNotificationButtonUi();
-        playNotificationSound(true);
-        showToast(granted ? '🔔 Som e Notificações de Área de Trabalho ativados!' : '🔔 Som ativado! Permita notificações no navegador para pop-ups.');
-        if (granted) {
-          sendDesktopNotification('🔔 Notificações Ativadas!', 'Você receberá avisos sonoros e pop-ups sempre que um agente terminar.');
+  saveEventSettings();
+  renderEventSettingsUi();
+  renderAgentSidebarList();
+}
+
+function setDndDuration(mins) {
+  if (mins === 0) {
+    eventSettings.dnd_mode = 'off';
+    eventSettings.dnd_until = null;
+    showToast('Não Perturbe desativado.');
+  } else {
+    eventSettings.dnd_mode = '1h';
+    eventSettings.dnd_until = Date.now() + mins * 60 * 1000;
+    const timeStr = new Date(eventSettings.dnd_until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    showToast(`Não Perturbe ativado por ${mins} minutos (até ${timeStr}).`);
+  }
+  saveEventSettings();
+  renderEventSettingsUi();
+}
+
+function setDndUntilTomorrow() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(8, 0, 0, 0);
+  eventSettings.dnd_mode = 'tomorrow';
+  eventSettings.dnd_until = tomorrow.getTime();
+  showToast('Não Perturbe ativado até amanhã às 08:00.');
+  saveEventSettings();
+  renderEventSettingsUi();
+}
+
+function toggleAgentMute(agentId) {
+  if (!eventSettings.agent_mutes) eventSettings.agent_mutes = {};
+  eventSettings.agent_mutes[agentId] = !eventSettings.agent_mutes[agentId];
+  const isMuted = eventSettings.agent_mutes[agentId];
+  saveEventSettings();
+  renderAgentMuteList();
+  renderAgentSidebarList();
+  const agConf = AGENT_CONFIGS[agentId] || { name: agentId };
+  showToast(isMuted ? `🔇 ${agConf.name} silenciado.` : `🔔 ${agConf.name} com alertas reativados.`);
+}
+
+function renderAgentMuteList() {
+  const container = document.getElementById('settings-agent-mute-list');
+  if (!container) return;
+
+  const keys = Object.keys(AGENT_CONFIGS).filter(k => k !== 'system');
+  container.innerHTML = keys.map(id => {
+    const conf = AGENT_CONFIGS[id] || {};
+    const isMuted = Boolean(eventSettings.agent_mutes && eventSettings.agent_mutes[id]);
+    return `
+      <div class="agent-mute-item ${isMuted ? 'muted' : ''}" id="mute-item-${id}" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.06);">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.1rem;">${conf.icon || '🤖'}</span>
+          <div>
+            <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-main);">${escapeHtml(conf.name || id)}</div>
+            <div style="font-size: 0.7rem; color: var(--text-dim);">${escapeHtml(conf.role || '')}</div>
+          </div>
+        </div>
+        <button type="button" class="btn ${isMuted ? 'btn-danger' : 'btn-ghost'}" onclick="toggleAgentMute('${id}')" style="font-size: 0.72rem; padding: 4px 10px;">
+          ${isMuted ? '🔇 Silenciado' : '🔔 Alertas Ativos'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderEventSettingsUi() {
+  renderPermissionStatusUi();
+
+  const toggleNotif = document.getElementById('toggle-notif-master');
+  const toggleSound = document.getElementById('toggle-sound-master');
+  const toggleHide = document.getElementById('toggle-hide-details');
+  const toggleUrgent = document.getElementById('toggle-urgent-notif');
+  const toggleNormal = document.getElementById('toggle-normal-notif');
+  const toggleSilent = document.getElementById('toggle-silent-notif');
+  const toggleDndUrgent = document.getElementById('toggle-dnd-allow-urgent');
+
+  if (toggleNotif) toggleNotif.checked = eventSettings.notifications_enabled;
+  if (toggleSound) toggleSound.checked = eventSettings.sound_enabled;
+  if (toggleHide) toggleHide.checked = eventSettings.hide_details;
+  if (toggleUrgent) toggleUrgent.checked = eventSettings.urgent_notifications;
+  if (toggleNormal) toggleNormal.checked = eventSettings.normal_notifications;
+  if (toggleSilent) toggleSilent.checked = eventSettings.silent_in_app_only;
+  if (toggleDndUrgent) toggleDndUrgent.checked = eventSettings.dnd_urgent_bypass;
+
+  // DND status desc
+  const dndDesc = document.getElementById('settings-dnd-status-desc');
+  const btnOff = document.getElementById('btn-dnd-off');
+  const btn1h = document.getElementById('btn-dnd-1h');
+  const btnTom = document.getElementById('btn-dnd-tomorrow');
+
+  const activeDnd = isDndActive();
+  if (dndDesc) {
+    if (activeDnd && eventSettings.dnd_until) {
+      const dtStr = new Date(eventSettings.dnd_until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      dndDesc.textContent = `Ativo até ${dtStr}`;
+      dndDesc.style.color = '#F59E0B';
+    } else {
+      dndDesc.textContent = 'Nenhum silêncio temporário ativo';
+      dndDesc.style.color = 'var(--text-dim)';
+    }
+  }
+
+  if (btnOff) btnOff.className = (!activeDnd) ? 'btn btn-accent' : 'btn';
+  if (btn1h) btn1h.className = (activeDnd && eventSettings.dnd_mode === '1h') ? 'btn btn-accent' : 'btn';
+  if (btnTom) btnTom.className = (activeDnd && eventSettings.dnd_mode === 'tomorrow') ? 'btn btn-accent' : 'btn';
+
+  renderAgentMuteList();
+}
+
+// Simulador de Eventos em ambiente de teste
+async function triggerSimulatedDevEvent() {
+  const agentSelect = document.getElementById('sim-agent-select');
+  const prioSelect = document.getElementById('sim-priority-select');
+  const skuInput = document.getElementById('sim-sku-input');
+  const textInput = document.getElementById('sim-text-input');
+
+  const agentId = agentSelect ? agentSelect.value : 'agent3';
+  const rawPrioVal = prioSelect ? prioSelect.value : 'URGENT|approval_pending';
+  const [priority, eventType] = rawPrioVal.split('|');
+  const sku = skuInput ? skuInput.value.trim() : 'C02406';
+  const text = textInput ? textInput.value.trim() : 'Simulação de evento';
+
+  try {
+    const res = await fetch('/api/events/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        agentId,
+        type: eventType,
+        eventType,
+        priority,
+        sku,
+        text
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`🧪 Evento disparado: [${priority}] ${agentId} - ${eventType}`);
+      await pollAgentEventsDelta();
+    } else {
+      showToast(`Erro ao simular: ${data.error || 'Falha no servidor'}`);
+    }
+  } catch (err) {
+    showToast(`Erro de conexão: ${err.message}`);
+  }
+}
+
+// Sincronização dinâmica de agentes a partir do registro oficial do servidor
+async function syncDynamicAgentRegistry() {
+  try {
+    const res = await fetch('/api/agents/registry');
+    if (!res.ok) return;
+    const data = await res.json();
+    const agentList = Array.isArray(data.registry) ? data.registry : (data.agents ? Object.values(data.agents) : []);
+    if (data.success && agentList.length > 0) {
+      agentList.forEach(ag => {
+        if (!AGENT_CONFIGS[ag.id]) {
+          AGENT_CONFIGS[ag.id] = {
+            name: ag.fullName || ag.name,
+            role: ag.role,
+            avatarImg: ag.avatarImg || '',
+            photoUrl: ag.avatarImg || '',
+            icon: ag.avatarIcon || ag.icon || '🤖',
+            avatarClass: 'avatar-' + ag.id,
+            description: ag.role
+          };
+        } else {
+          AGENT_CONFIGS[ag.id].name = ag.fullName || ag.name;
+          if (ag.avatarImg) {
+            AGENT_CONFIGS[ag.id].avatarImg = ag.avatarImg;
+            AGENT_CONFIGS[ag.id].photoUrl = ag.avatarImg;
+          }
+          if (ag.role) AGENT_CONFIGS[ag.id].role = ag.role;
+          if (ag.avatarIcon) AGENT_CONFIGS[ag.id].icon = ag.avatarIcon;
         }
-      } else {
-        notificationsEnabled = false;
-        localStorage.setItem('shopee_notif_enabled', 'false');
-        updateNotificationButtonUi();
-        showToast('🔕 Som e Notificações desativados.');
-      }
+      });
+      renderAgentSidebarList();
+      renderAgentMuteList();
     }
+  } catch (err) {
+    console.warn('Erro ao sincronizar registro de agentes:', err);
+  }
+}
 
-    function initNotificationSystem() {
-      updateNotificationButtonUi();
-      document.addEventListener('click', () => {
-        getAudioContext();
-      }, { once: false });
+function initNotificationSystem() {
+  loadEventSettings();
+  renderPermissionStatusUi();
+  document.addEventListener('click', () => {
+    getAudioContext();
+  }, { once: false });
+}
 
-      // Se ainda não foi solicitado permissão de notificação no navegador, solicita amigavelmente no primeiro clique
-      if ('Notification' in window && Notification.permission === 'default' && notificationsEnabled) {
-        const askOnce = () => {
-          requestNotificationPermission().then(() => {
-            document.removeEventListener('click', askOnce);
-          });
-        };
-        document.addEventListener('click', askOnce, { once: true });
-      }
-    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Sincroniza dados persistidos do SQLite (resumo, últimas mensagens, horários, não lidas e rascunhos)
       let initialAgent = 'agent0';
-      const chatMatch = window.location.pathname.match(/\/chat\/(agent[0-5])/i) || window.location.pathname.match(/\/agent([0-5])/i);
+      const chatMatch = window.location.pathname.match(/\/chat\/(group_room|agent[0-5])/i) || window.location.pathname.match(/\/(group_room|agent[0-5])/i);
       const urlParams = new URLSearchParams(window.location.search);
       if (chatMatch) {
-        initialAgent = chatMatch[1].startsWith('agent') ? chatMatch[1] : 'agent' + chatMatch[1];
+        const matched = chatMatch[1].toLowerCase();
+        initialAgent = (matched === 'group_room' || matched.startsWith('agent')) ? matched : 'agent' + matched;
       } else if (urlParams.get('agent') && AGENT_CONFIGS[urlParams.get('agent')]) {
         initialAgent = urlParams.get('agent');
       } else if (window.location.hash) {
@@ -6817,6 +8360,10 @@
 
       initAgentMetadata();
 
+      loadEventSettings();
+      renderEventSettingsUi();
+      initFaviconBadge();
+
       try {
         const res = await chatRepository.getSummary();
         if (res.success && Array.isArray(res.conversations)) {
@@ -6824,11 +8371,16 @@
             if (!agentMetadata[c.agentId]) agentMetadata[c.agentId] = {};
             if (c.lastMessage) {
               agentMetadata[c.agentId].lastMessage = c.lastMessage.content;
-              agentMetadata[c.agentId].lastTime = c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-              agentMetadata[c.agentId].lastTimestamp = c.lastMessageAt ? new Date(c.lastMessageAt).getTime() : 0;
+            }
+            if (c.lastActivityAt || c.lastMessageAt) {
+              const dt = new Date(c.lastActivityAt || c.lastMessageAt);
+              agentMetadata[c.agentId].lastTime = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              agentMetadata[c.agentId].lastTimestamp = dt.getTime();
             }
             agentMetadata[c.agentId].unreadCount = c.unreadCount || 0;
             agentMetadata[c.agentId].draft = c.draft || '';
+            agentMetadata[c.agentId].pendingUrgentCount = c.pendingUrgentCount || 0;
+            agentMetadata[c.agentId].hasUrgentPending = Boolean(c.hasUrgentPending);
           });
         }
       } catch (err) {
@@ -6836,8 +8388,10 @@
       }
 
       renderAgentSidebarList();
+      updateFaviconAndTitle();
       selectAgentConversation(initialAgent);
       initNotificationSystem();
+      await syncDynamicAgentRegistry();
       updateContinuousPipelineUi();
 
       // Sincroniza modelo de IA ativo no backend
@@ -6904,9 +8458,15 @@
       // Exibe barra de controle específica para a Sala dos Agentes
       const groupBar = document.getElementById('group-room-bar');
       if (groupBar) {
-        groupBar.style.display = (agentId === 'group_room') ? 'flex' : 'none';
-        if (agentId === 'group_room' && typeof updateRoomHeaderState === 'function') {
-          updateRoomHeaderState();
+        groupBar.style.display = (agentId === 'group_room') ? 'block' : 'none';
+        if (agentId === 'group_room') {
+          if (typeof updateRoomHeaderState === 'function') updateRoomHeaderState();
+          if (typeof pollPipelineSnapshot === 'function') pollPipelineSnapshot();
+        } else {
+          const matrixDrawer = document.getElementById('pipeline-batch-matrix-panel');
+          if (matrixDrawer) matrixDrawer.style.display = 'none';
+          const errPop = document.getElementById('pipeline-cell-error-popover');
+          if (errPop) errPop.style.display = 'none';
         }
       }
 
@@ -7110,19 +8670,10 @@
 
     function renderQuickChips(agentId) {
       const container = document.getElementById('quick-chips-row');
-      if (!container) return;
-      container.innerHTML = '';
-
-      const config = AGENT_CONFIGS[agentId];
-      if (!config || !config.chips) return;
-
-      config.chips.forEach(chip => {
-        const btn = document.createElement('button');
-        btn.className = 'chip-btn' + (chip.action.includes('run') || chip.action.includes('Download') ? ' chip-highlight' : '');
-        btn.innerHTML = chip.label;
-        btn.onclick = () => executeChipAction(chip.action);
-        container.appendChild(btn);
-      });
+      if (container) {
+        container.innerHTML = '';
+        container.style.display = 'none';
+      }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -7136,6 +8687,8 @@
       // Determina remetente específico (vital para a Sala dos Agentes)
       const senderId = metadata?.senderId || (metadata?.proposta?.agente_proponente) || (targetAgent === 'group_room' ? 'esteira' : targetAgent);
       const senderInfo = AGENTS_REGISTRY_UI[senderId] || AGENT_CONFIGS[senderId] || { name: (config.name || senderId), color: '#38BDF8', icon: config.icon || '🤖' };
+      const senderConf = AGENT_CONFIGS[senderId] || (senderId === targetAgent ? config : null);
+      const avatarPhoto = (senderId !== 'esteira' && senderId !== 'system') ? (senderConf?.photoUrl || senderConf?.avatarImg || '') : '';
 
       let renderedExtra = extraHtml;
 
@@ -7212,16 +8765,26 @@
       row.className = 'msg-bot-row' + (senderInfo.isSystem ? ' msg-system-row' : '');
       row.dataset.msgId = msgId;
       row.dataset.senderId = senderId;
+
+      const stageHeaderMetaHtml = typeof buildStageMessageHeaderMeta === 'function'
+        ? buildStageMessageHeaderMeta(createdAt, metadata)
+        : `<span class="msg-bot-time">${timeStr}</span>`;
+
       row.innerHTML = `
-        <div class="msg-bot-avatar ${senderInfo.avatarClass || config.avatarClass}" style="${senderInfo.color ? `box-shadow: 0 0 10px ${senderInfo.color}40;` : ''}">
-          ${senderInfo.icon || config.icon}
+        <div class="msg-bot-avatar ${senderInfo.avatarClass || config.avatarClass || ''}" style="${senderInfo.color ? `box-shadow: 0 0 10px ${senderInfo.color}35;` : ''}">
+          ${avatarPhoto ? `
+            <img src="${avatarPhoto}" alt="${escapeHtml(senderInfo.name || config.name)}" class="msg-bot-avatar-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+            <span class="msg-bot-avatar-fallback" style="display:none;">${senderInfo.icon || config.icon || '🤖'}</span>
+          ` : `
+            <span class="msg-bot-avatar-fallback">${senderInfo.icon || config.icon || '🤖'}</span>
+          `}
         </div>
         <div class="msg-bot-content">
-          <div class="msg-bot-header">
+          <div class="msg-bot-header" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span class="msg-bot-title" style="color: ${senderInfo.color || '#F1F5F9'}; font-weight: 700;">${senderInfo.name || config.name}</span>
             ${senderInfo.isSystem ? '<span class="msg-round-pill" style="background: rgba(148, 163, 184, 0.2); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3);">ESTEIRA</span>' : ''}
             ${metadata?.round ? `<span class="msg-round-pill">Rodada ${metadata.round}</span>` : ''}
-            <span class="msg-bot-time">${timeStr}</span>
+            <span class="msg-stage-meta-slot" style="display: inline-flex; align-items: center; gap: 6px; margin-left: auto;">${stageHeaderMetaHtml}</span>
           </div>
           <div>${formatMarkdown(text)}</div>
           ${renderedExtra}
@@ -7412,17 +8975,85 @@
     };
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Interação do Usuário (Envio de Texto ou SKUs)
+    // Interação do Usuário (Envio de Texto ou SKUs) & Botão Stop/Play Estilo LLM
     // ─────────────────────────────────────────────────────────────────────────
     function autoExpandTextarea(el) {
       el.style.height = 'auto';
       el.style.height = Math.min(el.scrollHeight, 120) + 'px';
     }
 
+    function isAnyTaskRunning() {
+      const individualRunning = Boolean(window.isAgentRunning && window.isAgentRunning());
+      const snap = window.latestPipelineSnapshot;
+      const pipelineRunning = Boolean(snap && snap.isRunning && !snap.isPaused);
+      return individualRunning || pipelineRunning;
+    }
+
+    function updateSendButtonState(forcedRunning = null) {
+      const sendBtn = document.getElementById('btn-send-message');
+      const stopBtn = document.getElementById('btn-stop-agent');
+      if (stopBtn) stopBtn.style.display = 'none';
+
+      const isRunning = forcedRunning !== null ? Boolean(forcedRunning) : isAnyTaskRunning();
+      if (!sendBtn) return;
+
+      if (isRunning) {
+        if (!sendBtn.classList.contains('is-working')) {
+          sendBtn.classList.add('is-working');
+          sendBtn.setAttribute('title', 'Pausar agente (Clique para pausar)');
+          sendBtn.setAttribute('aria-label', 'Pausar agente');
+          sendBtn.innerHTML = `
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="2.5" />
+            </svg>
+          `;
+        }
+      } else {
+        if (sendBtn.classList.contains('is-working') || sendBtn.innerHTML.includes('<rect')) {
+          sendBtn.classList.remove('is-working');
+          sendBtn.setAttribute('title', 'Enviar mensagem (Enter)');
+          sendBtn.setAttribute('aria-label', 'Enviar mensagem');
+          sendBtn.innerHTML = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          `;
+        }
+      }
+    }
+
+    async function handleSendOrStop() {
+      if (isAnyTaskRunning()) {
+        const snap = window.latestPipelineSnapshot;
+        if (snap && snap.isRunning && !snap.isPaused) {
+          showToast('⏸️ Pausando esteira dos agentes...');
+          await sendPipelineCommand('pausar');
+        } else {
+          showToast('⏸️ Pausando atividade do agente...');
+          try {
+            const res = await fetch('/api/agents/stop', { method: 'POST', headers: getPanelAuthHeaders() });
+            const data = await res.json();
+            if (data.success) {
+              showToast('🛑 Atividade do agente pausada com sucesso!');
+              appendBotMessage(currentAgent || 'agent0', '⏸️ **Atividade do agente pausada pelo operador.**');
+              await pollStatusAndLogs();
+            } else {
+              showToast(data.message || 'Processo finalizado.');
+            }
+          } catch (e) {
+            showToast('Erro ao pausar: ' + e.message, true);
+          }
+        }
+        updateSendButtonState(false);
+      } else {
+        submitInput();
+      }
+    }
+
     function handleInputKeyDown(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        submitInput();
+        handleSendOrStop();
       }
     }
 
@@ -7682,6 +9313,39 @@
         } else {
           executeChipAction('runAgent5ImportFilial');
         }
+      } else if (currentAgent === 'agent6') {
+        const raw = val.trim();
+        const isPhotoQuery = /foto|imagem|humanizad|mostrar|ver|aprov|revis|card/i.test(raw);
+        if (isPhotoQuery && !/--dry-run|\bdry[- ]?run\b|\bsimula/i.test(raw)) {
+          const skuMatch = raw.match(/\b([A-Za-z0-9_-]{4,30})\b/);
+          const stopWords = new Set(['FOTO', 'IMAGEM', 'HUMANIZADA', 'MOSTRAR', 'APROVAR', 'REVISAR', 'CHAT', 'CRIOU', 'CRIADA', 'QUERO', 'MANDE', 'APENAS', 'UMA', 'VARIACAO', 'VARIAÇÃO', 'POLUIR', 'DIRETO', 'COM', 'ELE', 'PARA']);
+          const explicitSku = skuMatch && !stopWords.has(skuMatch[1].toUpperCase()) ? skuMatch[1].toUpperCase() : null;
+          sendAgent6ReviewCardFromChat(explicitSku);
+          return;
+        }
+        const isDry = /--dry-run|\bdry[- ]?run\b|\bsimula/i.test(raw);
+        const cleaned = raw.replace(/--dry-run|\bdry[- ]?run\b|\bsimular?\b|\bgerar\b|\bskus?\b/gi, '');
+        const skus = cleaned
+          .split(/[\s,;]+/)
+          .map(s => s.trim().toUpperCase())
+          .filter(s => /^[A-Z0-9_-]{3,40}$/.test(s));
+        if (skus.length > 0) {
+          appendBotMessage(
+            'agent6',
+            `🎨 Iniciando Agente 6 (${isDry ? 'Modo Simulação --dry-run' : 'Execução'}) para **${skus.length} SKU(s)**: \`${skus.join(', ')}\`...`
+          );
+          sendAgentStartRequest({
+            agent: 'agent6',
+            options: {
+              sku: skus.join(','),
+              skus,
+              dryRun: isDry,
+              force: isForceOverwriteEnabled
+            }
+          });
+        } else {
+          fetchAndShowAgent6Summary();
+        }
       }
     }
 
@@ -7909,6 +9573,7 @@
         isAgentRunning = true;
         wasRecentlyCompleted = false;
         updateLiveCardVisibility();
+        updateSendButtonState(true);
 
         if (payload.agent === 'agent2' && isForceOverwriteEnabled) {
           if (!payload.options) payload.options = {};
@@ -7931,6 +9596,7 @@
         if (!res.ok || data.error) {
           isAgentRunning = false;
           updateLiveCardVisibility();
+          updateSendButtonState();
           const errorMsg = data.error || `Erro de execução (HTTP ${res.status})`;
           showToast(`Erro: ${errorMsg}`, true);
           
@@ -7955,6 +9621,7 @@
       } catch (err) {
         isStartingAgent = false;
         isAgentRunning = false;
+        updateSendButtonState();
         updateLiveCardVisibility();
         showToast(`Falha de conexão: ${err.message}`, true);
         appendBotMessage(payload.agent || currentAgent, `⚠️ **Falha de rede ao contatar o servidor:** ${err.message}`);
@@ -8300,6 +9967,230 @@
           appendUserMessage('Abrir Painel Consolidado da Esteira');
           window.open('/relatorio-esteira.html', '_blank');
           break;
+
+        case 'openAgent6ReviewPage':
+          window.open('/ai-review.html', '_blank');
+          break;
+
+        case 'runAgent6Summary':
+          appendUserMessage('Consultar contagem por SKU do Agente 6');
+          fetchAndShowAgent6Summary();
+          break;
+
+        case 'runAgent6DryRun': {
+          const skusRaw = prompt('Informe os SKUs para simular em --dry-run (separados por vírgula):', 'C01047BL,C02820,C02846BL');
+          if (skusRaw && skusRaw.trim()) {
+            const skus = skusRaw.split(/[,;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+            appendUserMessage(`Simular (--dry-run) Agente 6 para: ${skus.join(', ')}`);
+            appendBotMessage('agent6', `🧪 Executando \`--dry-run\` (sem custo de API) para **${skus.join(', ')}**...`);
+            sendAgentStartRequest({
+              agent: 'agent6',
+              options: { sku: skus.join(','), skus, dryRun: true }
+            });
+          }
+          break;
+        }
+
+        case 'runAgent6PromptSkus': {
+          const skusRaw = prompt('Informe os SKUs para preparar / gerar no Agente 6:', 'C01047BL');
+          if (skusRaw && skusRaw.trim()) {
+            const skus = skusRaw.split(/[,;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+            appendUserMessage(`Executar Agente 6 para: ${skus.join(', ')}`);
+            appendBotMessage('agent6', `🚀 Preparando / gerando imagens para **${skus.join(', ')}**...`);
+            sendAgentStartRequest({
+              agent: 'agent6',
+              options: { sku: skus.join(','), skus, dryRun: false, force: true }
+            });
+          }
+          break;
+        }
+
+        case 'showAgent6PhotoInChat': {
+          appendUserMessage('Mostrar foto humanizada para aprovação no chat');
+          sendAgent6ReviewCardFromChat('C01047BL');
+          break;
+        }
+      }
+    }
+
+    async function fetchAndShowAgent6Summary() {
+      try {
+        const res = await fetch('/api/agent6/status', { headers: getPanelAuthHeaders() });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          appendBotMessage('agent6', `⚠️ Não foi possível consultar o status do Agente 6: ${data.error || 'erro'}`);
+          return;
+        }
+        const t = data.totals || {};
+        const withManifest = (data.items || []).filter(i => i.hasManifest);
+        const rowsHtml = withManifest.slice(0, 15).map(item => `
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.8rem;">
+            <td style="padding: 6px 8px; font-family: monospace; font-weight: 700; color: #f472b6;">${escapeHtml(item.sku)}</td>
+            <td style="padding: 6px 8px; color: #cbd5e1;">${escapeHtml(item.tipoPeca)}</td>
+            <td style="padding: 6px 8px; text-align: center; color: #38bdf8; font-weight: 700;">${item.counts.generated}</td>
+            <td style="padding: 6px 8px; text-align: center; color: #34d399; font-weight: 700;">${item.counts.approved}</td>
+            <td style="padding: 6px 8px; text-align: center; color: #fb7185; font-weight: 700;">${item.counts.rejected}</td>
+            <td style="padding: 6px 8px; text-align: center; color: #fbbf24; font-weight: 700;">${item.counts.failed}</td>
+          </tr>
+        `).join('');
+
+        const cardHtml = `
+          <div style="background: rgba(15,23,42,0.95); border: 1px solid rgba(236,72,153,0.35); border-radius: 10px; padding: 14px; margin-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-weight: 700; color: #f472b6; font-size: 0.88rem;">🎨 CONTAGEM POR SKU — AGENTE 6</span>
+              <span style="font-size: 0.74rem; color: #94a3b8;">Geradas: <strong>${t.generated || 0}</strong> | Aprovadas: <strong style="color:#34d399;">${t.approved || 0}</strong> | Rejeitadas: <strong style="color:#fb7185;">${t.rejected || 0}</strong> | Falhas: <strong style="color:#fbbf24;">${t.failed || 0}</strong></span>
+            </div>
+            ${withManifest.length > 0 ? `
+              <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 10px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.12); color: #94a3b8; font-size: 0.72rem;">
+                    <th style="padding: 5px 8px;">SKU</th>
+                    <th style="padding: 5px 8px;">TIPO PEÇA</th>
+                    <th style="padding: 5px 8px; text-align: center;">GERADAS</th>
+                    <th style="padding: 5px 8px; text-align: center;">APROVADAS</th>
+                    <th style="padding: 5px 8px; text-align: center;">REJEITADAS</th>
+                    <th style="padding: 5px 8px; text-align: center;">FALHAS</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            ` : `<div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">Nenhum SKU possui <code>ai_manifest.json</code> ainda.</div>`}
+            <a href="/ai-review.html" target="_blank" class="btn-action-primary" style="background: #db2777; border-color: #be185d; padding: 7px 14px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; color: #fff; border-radius: 6px; font-weight: 600;">
+              <span>🎨</span> Abrir Página de Revisão Humana (ai-review.html) &rarr;
+            </a>
+          </div>
+        `;
+        appendBotMessage('agent6', `Resumo atualizado do **Leonardo Da Vinci • Estúdio & Realismo**:`, cardHtml);
+      } catch (err) {
+        appendBotMessage('agent6', `❌ Erro ao consultar contagem do Agente 6: ${err.message}`);
+      }
+    }
+
+    window.reviewAgent6ImageFromChat = async function(btn, sku, file, decision) {
+      try {
+        btn.disabled = true;
+        const parent = btn.closest('.chat-agent6-review-card');
+        if (parent) parent.style.opacity = '0.7';
+
+        const res = await fetch('/api/agent6/review', {
+          method: 'POST',
+          headers: { ...getPanelAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku, file, decision })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          alert('Erro na revisão: ' + (data.error || 'Falha ao processar'));
+          if (parent) parent.style.opacity = '1';
+          btn.disabled = false;
+          return;
+        }
+
+        if (parent) {
+          parent.style.opacity = '1';
+          if (decision === 'aprovada') {
+            parent.style.borderColor = '#10B981';
+            parent.innerHTML = `
+              <div style="font-weight: 700; color: #10B981; font-size: 0.9rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <span>✓</span> IMAGEM APROVADA PARA O CATÁLOGO!
+              </div>
+              <div style="font-size: 0.82rem; color: #cbd5e1; margin-bottom: 8px;">
+                Arquivo <strong>${escapeHtml(file)}</strong> aprovado e copiado para <code>ai_model/approved/</code> com sucesso.
+              </div>
+              <img src="/downloads/${encodeURIComponent(sku)}/ai_model/approved/${encodeURIComponent(file)}?t=${Date.now()}" alt="Aprovada" style="max-width: 260px; max-height: 260px; border-radius: 8px; border: 1px solid #10B981; display: block;" />
+            `;
+          } else {
+            parent.style.borderColor = '#EF4444';
+            parent.innerHTML = `
+              <div style="font-weight: 700; color: #EF4444; font-size: 0.9rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <span>✕</span> IMAGEM REJEITADA
+              </div>
+              <div style="font-size: 0.82rem; color: #cbd5e1;">
+                A variação <strong>${escapeHtml(file)}</strong> foi marcada como rejeitada e não será enviada ao catálogo.
+              </div>
+            `;
+          }
+        }
+        showToast(decision === 'aprovada' ? '✅ Imagem aprovada pelo Leonardo Da Vinci!' : '⚠️ Imagem rejeitada.');
+      } catch (err) {
+        alert('Erro de conexão: ' + err.message);
+        if (parent) parent.style.opacity = '1';
+        btn.disabled = false;
+      }
+    };
+
+    async function sendAgent6ReviewCardFromChat(targetSku = null) {
+      try {
+        const res = await fetch('/api/agent6/status' + (targetSku ? `?sku=${encodeURIComponent(targetSku)}` : ''), { headers: getPanelAuthHeaders() });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          appendBotMessage('agent6', `⚠️ Não consegui localizar imagens geradas: ${data.error || 'erro desconhecido'}`);
+          return;
+        }
+
+        const itemsWithImages = (data.items || []).filter(i => (i.images || []).length > 0);
+        const item = (targetSku ? itemsWithImages.find(i => i.sku.toUpperCase() === targetSku.toUpperCase()) : null) || itemsWithImages[0];
+
+        if (!item) {
+          appendBotMessage('agent6', `⚠️ Ainda não há imagens geradas em \`ai_model/\`. Use o botão **"Gerar / Preparar SKUs..."** para criar a primeira variação.`);
+          return;
+        }
+
+        const sku = item.sku;
+        const img = item.images[0]; // Apenas 1 variação para não poluir
+        const sourceUrl = item.sourcePhotoUrl || `/downloads/${encodeURIComponent(sku)}/1x1/01.jpg`;
+        const generatedUrl = img.url ? `${img.url}?t=${Date.now()}` : `/downloads/${encodeURIComponent(sku)}/ai_model/${encodeURIComponent(img.file)}?t=${Date.now()}`;
+        const isApproved = img.status === 'aprovada';
+        const isRejected = img.status === 'rejeitada';
+
+        const cardHtml = `
+          <div class="chat-agent6-review-card" id="card-agent6-${sku}-${img.file.replace(/\./g, '_')}" style="background: rgba(15,23,42,0.96); border: 1px solid rgba(236,72,153,0.45); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 18px rgba(0,0,0,0.4); max-width: 600px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-weight: 700; color: #f472b6; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
+                <span>🎨</span> REVISÃO HUMANA: ${escapeHtml(sku)}
+              </span>
+              <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; text-transform: uppercase; background: ${isApproved ? 'rgba(16,185,129,0.2)' : isRejected ? 'rgba(244,63,94,0.2)' : 'rgba(245,158,11,0.2)'}; color: ${isApproved ? '#34d399' : isRejected ? '#fb7185' : '#fbbf24'};">
+                ${escapeHtml(img.status || 'pendente')}
+              </span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+              <div style="background: #020617; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 8px; text-align: center;">
+                <span style="font-size: 0.72rem; color: #94a3b8; display: block; margin-bottom: 4px; font-weight: 600;">PEÇA ORIGINAL (SITE BRK)</span>
+                <img src="${sourceUrl}" alt="Original" style="width: 100%; max-height: 200px; object-fit: contain; border-radius: 6px;" onerror="this.src='/avatars/agent1.jpg';" />
+              </div>
+              <div style="background: #020617; border: 1px solid rgba(236,72,153,0.3); border-radius: 8px; padding: 8px; text-align: center;">
+                <span style="font-size: 0.72rem; color: #f472b6; display: block; margin-bottom: 4px; font-weight: 600;">FOTO AMBIENTADA (LEONARDO)</span>
+                <img src="${generatedUrl}" alt="Variação Gerada" style="width: 100%; max-height: 200px; object-fit: contain; border-radius: 6px;" />
+              </div>
+            </div>
+
+            <div style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; margin-bottom: 12px; background: rgba(2,6,23,0.5); padding: 8px 10px; border-radius: 6px; border-left: 3px solid #ec4899;">
+              <div><strong>Peça:</strong> ${escapeHtml(item.tipoPeca || 'Camisa manga longa técnica')}</div>
+              <div><strong>Variação:</strong> <code>${escapeHtml(img.file)}</code> (Variação 1 de 1)</div>
+              <div><strong>Cenário:</strong> Golden hour campestre com desfoque de fundo (85mm f/1.8)</div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button onclick="reviewAgent6ImageFromChat(this, '${escapeHtml(sku)}', '${escapeHtml(img.file)}', 'aprovada')" class="btn-action-primary" style="flex: 1; min-width: 120px; background: #10b981; border-color: #059669; color: #fff; padding: 8px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                <span>✅</span> Aprovar Foto
+              </button>
+              <button onclick="reviewAgent6ImageFromChat(this, '${escapeHtml(sku)}', '${escapeHtml(img.file)}', 'rejeitada')" class="btn-action-primary" style="flex: 1; min-width: 120px; background: rgba(244,63,94,0.18); border-color: rgba(244,63,94,0.4); color: #fb7185; padding: 8px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                <span>❌</span> Rejeitar Foto
+              </button>
+              <a href="/ai-review.html" target="_blank" class="btn-action-primary" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #94a3b8; padding: 8px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                <span>🔍</span> Abrir Estúdio Completo &rarr;
+              </a>
+            </div>
+          </div>
+        `;
+
+        appendBotMessage(
+          'agent6',
+          `🎨 **Aqui está a fotografia hiper-realista que criei para o SKU \`${sku}\`!**\n\nPreservei fielmente o degradê rosa-vinho, o zíper frontal e a gola mandarim. Como solicitado, estou enviando apenas a **variação 1** para manter o chat limpo e objetivo.\n\nVocê pode **Aprovar** ou **Rejeitar** diretamente pelos botões abaixo:`,
+          cardHtml
+        );
+      } catch (err) {
+        appendBotMessage('agent6', `❌ Erro ao buscar imagem para revisão: ${err.message}`);
       }
     }
 
@@ -8917,6 +10808,13 @@
                   if (area) area.scrollTop = area.scrollHeight;
                 }
               }
+              const metaSlot = stageEl.querySelector('.msg-stage-meta-slot');
+              if (metaSlot && typeof buildStageMessageHeaderMeta === 'function') {
+                const newMetaHtml = buildStageMessageHeaderMeta(msg.createdAt, msg.metadata);
+                if (metaSlot.innerHTML !== newMetaHtml) {
+                  metaSlot.innerHTML = newMetaHtml;
+                }
+              }
               return;
             }
           }
@@ -8943,6 +10841,12 @@
 
     async function pollStatusAndLogs() {
       try {
+        if (typeof pollAgentEventsDelta === 'function') {
+          await pollAgentEventsDelta();
+        }
+        if (typeof pollPipelineSnapshot === 'function') {
+          pollPipelineSnapshot();
+        }
         if (currentAgent === 'group_room') {
           syncRoomMessagesInPlace();
         }
@@ -9055,7 +10959,9 @@
           // Atualiza pílula de status e botões de ação e parada
           statusPill.classList.add('busy');
           statusText.textContent = `${(owner || 'Robô').toUpperCase()} em Execução...`;
-          if (stopBtn) stopBtn.style.display = 'inline-flex';
+          if (stopBtn) stopBtn.style.display = 'none';
+          updateSendButtonState();
+          updateSendButtonState(true);
           if (waTyping) waTyping.style.display = (owner === currentAgent) ? 'inline-flex' : 'none';
           if (waHeaderStatus) {
             waHeaderStatus.className = 'wa-chat-header-status running';
@@ -9075,6 +10981,7 @@
           statusPill.classList.remove('busy');
           statusText.textContent = 'Sistema Pronto';
           if (stopBtn) stopBtn.style.display = 'none';
+          updateSendButtonState();
           if (waTyping) waTyping.style.display = 'none';
           if (waHeaderStatus) {
             waHeaderStatus.className = 'wa-chat-header-status';
@@ -9169,12 +11076,14 @@
                 const markerIdx = txt.indexOf('AGENT0_RESULT ');
                 const jsonStr = txt.slice(markerIdx + 'AGENT0_RESULT '.length).trim();
                 const resJson = JSON.parse(jsonStr);
-                if (resJson.file && !isTransitioning) {
-                  const fileName = resJson.file.split(/[\\/]/).pop();
-                  latestSpreadsheetFile = {
-                    path: resJson.file,
+                if (!isTransitioning) {
+                  const fileName = resJson.file ? resJson.file.split(/[\\/]/).pop() : '';
+                  const fileObj = {
+                    success: Boolean(resJson.success),
+                    error: resJson.error || null,
+                    path: resJson.file || '',
                     name: fileName,
-                    downloadUrl: '/uploads/' + encodeURIComponent(fileName),
+                    downloadUrl: fileName ? '/uploads/' + encodeURIComponent(fileName) : '',
                     metrics: {
                       total: resJson.total || 0,
                       comCodigo: resJson.comCodigo || 0,
@@ -9182,7 +11091,10 @@
                       naoEncontrados: resJson.naoEncontrados || []
                     }
                   };
-                  showSpreadsheetReadyCard(latestSpreadsheetFile);
+                  if (fileObj.success && fileObj.metrics.comCodigo > 0 && fileObj.metrics.semCodigo === 0 && fileObj.metrics.naoEncontrados.length === 0) {
+                    latestSpreadsheetFile = fileObj;
+                  }
+                  showSpreadsheetReadyCard(fileObj);
                 }
               } catch (e) {
                 console.warn('Erro ao decodificar AGENT0_RESULT:', e);
@@ -9465,6 +11377,10 @@
       } else if (agentId === 'agent4') {
         showToast('✅ Agente 4 finalizou o diagnóstico!');
         triggerAgentNotification('agent4', true, 'Auditoria de catálogo e diagnóstico finalizados.');
+      } else if (agentId === 'agent6') {
+        showToast('✅ Agente 6 concluiu a execução!');
+        triggerAgentNotification('agent6', true, 'Processamento do Estúdio de Imagens finalizado.');
+        fetchAndShowAgent6Summary();
       } else {
         triggerAgentNotification(agentId, true, 'Tarefa finalizada com sucesso.');
       }
@@ -9636,6 +11552,33 @@
 
     function showSpreadsheetReadyCard(file) {
       if (!file) return;
+      const comCodigo = file.metrics ? (file.metrics.comCodigo || 0) : 1;
+      const semCodigo = file.metrics ? (file.metrics.semCodigo || 0) : 0;
+      const naoEncontrados = (file.metrics && Array.isArray(file.metrics.naoEncontrados)) ? file.metrics.naoEncontrados : [];
+      const isAgent0Valid = (file.success !== false) && comCodigo > 0 && semCodigo === 0 && naoEncontrados.length === 0;
+      if (!isAgent0Valid) {
+        const errCardHtml = `
+          <div class="chat-action-card chat-card-error" style="border-left: 4px solid #EF4444; background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95)); border: 1px solid rgba(239,68,68,0.35); border-radius: 10px; padding: 14px; margin-top: 10px;">
+            <div style="font-weight: 700; color: #F87171; font-size: 0.88rem; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
+              <span>❌ FALHA NO AGENTE 0 — AGENTE 1 BLOQUEADO</span>
+              <span style="font-size:0.72rem; color:#FCA5A5; font-weight:700; background: rgba(239,68,68,0.2); padding: 2px 8px; border-radius: 4px;">Contrato Reprovado</span>
+            </div>
+            <div style="font-size: 0.83rem; color: #d1d5db; margin-bottom: 8px; line-height: 1.45;">
+              ${escapeHtml(file.error || 'O Agente 0 não conseguiu obter os códigos Sankhya e a grade de variações válida. O Agente 1 só dará sequência quando o Agente 0 concluir com todos os códigos certos.')}
+            </div>
+            ${file.metrics ? `
+              <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                <span style="background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); border-radius: 4px; padding: 2px 8px; font-size: 0.75rem; color: #93c5fd;"><strong>Total:</strong> ${file.metrics.total} itens</span>
+                <span style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); border-radius: 4px; padding: 2px 8px; font-size: 0.75rem; color: #6ee7b7;"><strong>Com Cód Sankhya:</strong> ${comCodigo}</span>
+                <span style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); border-radius: 4px; padding: 2px 8px; font-size: 0.75rem; color: #fca5a5;"><strong>Sem Cód:</strong> ${semCodigo}</span>
+                ${naoEncontrados.length > 0 ? `<span style="background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.4); border-radius: 4px; padding: 2px 8px; font-size: 0.75rem; color: #fca5a5;"><strong>Não encontrados:</strong> ${escapeHtml(naoEncontrados.join(', '))}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+        appendBotMessage('agent0', '⚠️ A busca no Sankhya falhou ou retornou itens sem Código Sankhya válido. O Agente 1 foi bloqueado até que o Agente 0 conclua corretamente:', errCardHtml);
+        return;
+      }
       latestSpreadsheetFile = file;
       updateActiveBatchUi();
 
@@ -10859,12 +12802,21 @@
         return name.includes(query) || role.includes(query) || id.toLowerCase().includes(query);
       });
 
-      // Ordenação: group_room sempre fixado no topo; demais por última atividade
+      // Ordenação: group_room sempre fixado no topo; conversas com URGENTE têm prioridade, depois por última atividade
       filteredKeys.sort((a, b) => {
         if (a === 'group_room') return -1;
         if (b === 'group_room') return 1;
-        const timeA = agentMetadata[a]?.lastTimestamp || 0;
-        const timeB = agentMetadata[b]?.lastTimestamp || 0;
+        const metaA = agentMetadata[a] || {};
+        const metaB = agentMetadata[b] || {};
+
+        const urgentA = metaA.hasUrgentPending ? 1 : 0;
+        const urgentB = metaB.hasUrgentPending ? 1 : 0;
+        if (urgentA !== urgentB) {
+          return urgentB - urgentA;
+        }
+
+        const timeA = metaA.lastTimestamp || 0;
+        const timeB = metaB.lastTimestamp || 0;
         return timeB - timeA;
       });
 
@@ -10876,26 +12828,73 @@
         const isActive = id === currentAgent;
         const isGroup = id === 'group_room' || conf.isGroup;
 
-        const isRunning = meta.status === 'running';
-        const isWaiting = meta.status === 'waiting';
-        const isError = meta.status === 'error';
+        const snap = window.latestPipelineSnapshot || null;
+        const agState = (!isGroup && snap && snap.agentStates) ? snap.agentStates[id] : null;
+        const pendingRoomApprovals = snap ? (snap.pendingApprovalsCount || 0) : 0;
 
         let dotClass = 'status-idle';
-        let pillClass = 'wa-pill-idle';
-        let statusText = 'Ocioso';
+        let statusBadgeHtml = '';
+        let previewText = meta.lastMessage || conf.role || '';
+        let pendingUserCount = 0;
 
-        if (isRunning) {
-          dotClass = 'status-running';
-          pillClass = 'wa-pill-running';
-          statusText = 'Executando...';
-        } else if (isWaiting) {
-          dotClass = 'status-waiting';
-          pillClass = 'wa-pill-waiting';
-          statusText = 'Decisão';
-        } else if (isError) {
-          dotClass = 'status-error';
-          pillClass = 'wa-pill-error';
-          statusText = 'Erro';
+        if (isGroup) {
+          if (snap && snap.isRunning) {
+            const curRun = snap.run;
+            const curAg = snap.orderedAgents?.find(a => a.id === curRun?.currentAgentId);
+            const curName = curAg ? curAg.shortName : 'Agente';
+            if (curRun?.waitingUser) {
+              dotClass = 'status-waiting';
+              statusBadgeHtml = renderStatusBadge('waiting_user');
+              previewText = `✋ Aguardando você • ${curRun.waitingUser.agentName?.split('•')[0]?.trim() || curName} • SKU ${curRun.waitingUser.sku}`;
+              pendingUserCount = pendingRoomApprovals;
+            } else if (snap.isPaused) {
+              dotClass = 'status-waiting';
+              statusBadgeHtml = renderStatusBadge('paused');
+              previewText = `⏸️ Pausado • SKU ${curRun?.currentSku || ''}`;
+            } else {
+              dotClass = 'status-running';
+              statusBadgeHtml = renderStatusBadge('running');
+              previewText = `🔄 ${curName} • SKU ${curRun?.currentSku || ''}`;
+            }
+          } else {
+            statusBadgeHtml = `<span class="wa-pill-status wa-pill-idle">Pronta</span>`;
+          }
+        } else if (agState) {
+          const st = agState.state || 'waiting';
+          statusBadgeHtml = renderStatusBadge(st);
+          if (st === 'running') {
+            dotClass = 'status-running';
+            previewText = agState.sku ? `Executando • SKU ${agState.sku}` : (agState.activityText || previewText);
+          } else if (st === 'waiting_user') {
+            dotClass = 'status-waiting';
+            previewText = agState.sku ? `Aguardando você • SKU ${agState.sku}` : 'Aguardando sua aprovação';
+            pendingUserCount = 1;
+          } else if (st === 'failed') {
+            dotClass = 'status-error';
+            previewText = agState.sku ? `Falhou • SKU ${agState.sku}` : previewText;
+          } else if (st === 'paused') {
+            dotClass = 'status-waiting';
+            previewText = agState.sku ? `Pausado • SKU ${agState.sku}` : previewText;
+          } else if (meta.status === 'running') {
+            dotClass = 'status-running';
+            statusBadgeHtml = renderStatusBadge('running');
+          }
+        } else {
+          const isRunning = meta.status === 'running';
+          const isWaiting = meta.status === 'waiting';
+          const isError = meta.status === 'error';
+          if (isRunning) {
+            dotClass = 'status-running';
+            statusBadgeHtml = renderStatusBadge('running');
+          } else if (isWaiting) {
+            dotClass = 'status-waiting';
+            statusBadgeHtml = renderStatusBadge('waiting_user');
+          } else if (isError) {
+            dotClass = 'status-error';
+            statusBadgeHtml = renderStatusBadge('failed');
+          } else {
+            statusBadgeHtml = renderStatusBadge('waiting');
+          }
         }
 
         const item = document.createElement('div');
@@ -10912,6 +12911,9 @@
           }
         };
 
+        const isMuted = Boolean(eventSettings?.agent_mutes?.[id]);
+        const hasUrgent = Boolean(meta.hasUrgentPending || meta.pendingUrgentCount > 0);
+
         item.innerHTML = `
           <div class="wa-avatar-box">
             <div class="wa-avatar ${conf.avatarClass || ''}">${renderAvatarHtml(conf, id)}</div>
@@ -10919,14 +12921,15 @@
           </div>
           <div class="wa-item-body">
             <div class="wa-item-header">
-              <span class="wa-item-name">${conf.name || id} ${isGroup ? '<span class="wa-pin-badge">📌 FIXADA</span>' : ''}</span>
+              <span class="wa-item-name">${escapeHtml(conf.name || id)} ${isGroup ? '<span class="wa-pin-badge">📌 FIXADA</span>' : ''} ${isMuted ? '<span class="wa-muted-indicator" title="Silenciado">🔇</span>' : ''}</span>
               <span class="wa-item-time">${meta.lastTime || ''}</span>
             </div>
             <div class="wa-item-sub">
-              <span class="wa-item-preview">${escapeHtml(meta.lastMessage || conf.role || '')}</span>
+              <span class="wa-item-preview" style="${hasUrgent || pendingUserCount > 0 ? 'color: #FCD34D; font-weight: 700;' : (dotClass === 'status-running' ? 'color: #7DD3FC; font-weight: 600;' : '')}">${escapeHtml(previewText)}</span>
               <div class="wa-item-badges">
-                <span class="wa-pill-status ${pillClass}">${statusText}</span>
-                ${meta.unreadCount > 0 ? `<span class="wa-unread-badge">${meta.unreadCount}</span>` : ''}
+                ${statusBadgeHtml}
+                ${hasUrgent ? `<span class="wa-unread-badge wa-urgent-indicator" title="Ação que depende de você">✋ Aguardando você</span>` : (pendingUserCount > 0 ? `<span class="wa-unread-badge wa-urgent-indicator" title="Ação que depende de você">✋ ${pendingUserCount}</span>` : '')}
+                ${meta.unreadCount > 0 ? `<span class="wa-unread-badge ${isMuted ? 'wa-unread-muted' : ''}">${meta.unreadCount}</span>` : ''}
               </div>
             </div>
           </div>
@@ -10982,14 +12985,14 @@
     }
 
     function renderGroupRoomProfile(body) {
-      const allAgentsList = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4', 'agent5'];
+      const allAgentsList = ['agent0', 'agent1', 'agent6', 'agent2', 'agent3', 'agent4', 'agent5'];
       const participantsHtml = allAgentsList.map(agId => {
         const conf = AGENT_CONFIGS[agId] || {};
         const reg = AGENTS_REGISTRY_UI[agId] || {};
         return `
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 8px;">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-              <div style="width: 36px; height: 36px; border-radius: 8px; overflow: hidden; flex-shrink: 0;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex-shrink: 0;">
                 ${renderAvatarHtml(conf, agId)}
               </div>
               <div style="min-width: 0;">
@@ -11023,6 +13026,8 @@
         </div>
 
         <div class="wa-profile-divider"></div>
+
+        ${typeof buildProfileNowSectionHtml === 'function' ? buildProfileNowSectionHtml('group_room') : ''}
 
         <div class="wa-profile-section">
           <div class="wa-profile-section-header">
@@ -11089,6 +13094,8 @@
         </div>
 
         <div class="wa-profile-divider"></div>
+
+        ${typeof buildProfileNowSectionHtml === 'function' ? buildProfileNowSectionHtml(agentId) : ''}
 
         <div class="wa-profile-section">
           <div class="wa-profile-section-header">
@@ -11214,6 +13221,10 @@
       if (agentMetadata[agentId]) {
         agentMetadata[agentId].unreadCount = 0;
       }
+      chatRepository.markAsRead(agentId);
+      updateFaviconAndTitle();
+      chatRepository.markAsRead(agentId);
+      updateFaviconAndTitle();
 
       // Preserva rascunho anterior
       const input = document.getElementById('chat-input');
@@ -11505,7 +13516,52 @@
     // ─────────────────────────────────────────────────────────────────────────
     // Integração da Esteira na Sala dos Agentes (Pipeline & Checkpoints)
     // ─────────────────────────────────────────────────────────────────────────
-    async function approvePipelinePublish(sku, approved, isFallback = false) {
+    
+    async function chooseEstrutura1ForBatch(skus, decisionId) {
+      try {
+        const res = await fetch('/api/pipeline/structure-choice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getPanelAuthHeaders() },
+          body: JSON.stringify({ choice: 'estrutura1', skus, decisionId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Estrutura 1 ativada! Unificando em 1 anúncio com variações...');
+          const card = document.getElementById('decision-card-' + decisionId);
+          if (card) {
+            card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">✓ Estrutura 1 selecionada! Gerando anúncio campeão com os modelos...</div>';
+          }
+        } else {
+          showToast('Erro: ' + (data.error || 'Falha ao acionar Estrutura 1'), true);
+        }
+      } catch (e) {
+        showToast('Erro ao processar: ' + e.message, true);
+      }
+    }
+
+    async function chooseSeparatedForBatch(skus, decisionId) {
+      try {
+        const res = await fetch('/api/pipeline/structure-choice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getPanelAuthHeaders() },
+          body: JSON.stringify({ choice: 'individual', skus, decisionId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Anúncios separados selecionados! Iniciando esteira sequencial...');
+          const card = document.getElementById('decision-card-' + decisionId);
+          if (card) {
+            card.innerHTML = '<div style="font-size: 0.85rem; color: #38BDF8; font-weight: 700;">✓ Anúncios individuais selecionados. Esteira iniciando SKU a SKU...</div>';
+          }
+        } else {
+          showToast('Erro: ' + (data.error || 'Falha ao acionar esteira'), true);
+        }
+      } catch (e) {
+        showToast('Erro ao processar: ' + e.message, true);
+      }
+    }
+
+async function approvePipelinePublish(sku, approved, isFallback = false) {
       if (approved && isFallback) {
         const confirmed = confirm(`⚠️ ALERTA DE SEGURANÇA:\n\nO anúncio do SKU "${sku}" possui título padrão ou categoria não validada.\n\nTem certeza de que deseja autorizar a publicação mesmo com dados pendentes?`);
         if (!confirmed) return;
@@ -11570,22 +13626,687 @@
       await sendRoomDiscussionPrompt('Por favor, discutam sobre esses SKUs e analisem eventuais divergências na sala.');
     }
 
-    // Inspeciona se há esteira ativa ou interrompida ao carregar a sala
-    async function checkActivePipelineStatus() {
+    // ─────────────────────────────────────────────────────────────────────────
+    // Vocabulário Único de Status, Barra da Esteira (PipelineBar) & Matriz de Lote
+    // ─────────────────────────────────────────────────────────────────────────
+    const PIPELINE_VOCAB_UI = {
+      waiting:      { id: 'waiting',      label: 'Aguardando',      icon: '🕒', desc: 'Ainda não chegou a vez desta etapa.' },
+      running:      { id: 'running',      label: 'Executando',      icon: '🔄', desc: 'Agente trabalhando agora nesta etapa.' },
+      waiting_user: { id: 'waiting_user', label: 'Aguardando você', icon: '✋', desc: 'Parado esperando sua aprovação ou decisão.' },
+      completed:    { id: 'completed',    label: 'Concluído',       icon: '✓',  desc: 'Etapa finalizada com sucesso.' },
+      failed:       { id: 'failed',       label: 'Falhou',          icon: '✕',  desc: 'Parou por erro; clique na célula para ver o motivo.' },
+      skipped:      { id: 'skipped',      label: 'Pulado',          icon: '⏭️', desc: 'Etapa já pronta anteriormente, pulada ou processo 1:1.' },
+      paused:       { id: 'paused',       label: 'Pausado',         icon: '⏸️', desc: 'Esteira pausada manualmente por você.' }
+    };
+
+    window.latestPipelineSnapshot = null;
+    let isBatchMatrixOpen = false;
+    let batchMatrixStateFilter = 'all';
+    let lastRenderedPipelineSignature = '';
+
+    function renderStatusBadge(stateId, customLabel = null) {
+      const st = PIPELINE_VOCAB_UI[stateId] || PIPELINE_VOCAB_UI.waiting;
+      const iconHtml = st.id === 'running'
+        ? `<span class="vocab-spin" aria-hidden="true">${st.icon}</span>`
+        : `<span aria-hidden="true">${st.icon}</span>`;
+      const text = customLabel || st.label;
+      return `<span class="status-vocab-badge state-${st.id}" title="${escapeHtml(st.desc)}">${iconHtml}<span>${escapeHtml(text)}</span></span>`;
+    }
+
+    function formatDurationShortPt(ms) {
+      if (ms == null || isNaN(ms) || ms < 0) return '0 s';
+      const totalSec = Math.max(0, Math.round(ms / 1000));
+      if (totalSec < 60) return `${totalSec} s`;
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return secs > 0 ? `${mins}m ${secs}s` : `${mins} min`;
+    }
+
+    function formatClockMMSS(ms) {
+      const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function formatRelativeTimePt(isoOrMs) {
+      if (!isoOrMs) return '';
+      const ts = typeof isoOrMs === 'number' ? isoOrMs : Date.parse(isoOrMs);
+      if (isNaN(ts)) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 10) return 'agora mesmo';
+      if (diffSec < 60) return `há ${diffSec} s`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `há ${diffMin} min`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `há ${diffHr} h`;
+      const diffDays = Math.floor(diffHr / 24);
+      return `há ${diffDays} d`;
+    }
+
+    function formatFullDateTimePt(isoOrMs) {
+      if (!isoOrMs) return '';
+      const d = new Date(isoOrMs);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString('pt-BR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+
+    function buildStageMessageHeaderMeta(createdAt, metadata) {
+      const baseDate = metadata?.startedAt || createdAt || new Date().toISOString();
+      const startTimeStr = new Date(baseDate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const fullTooltip = formatFullDateTimePt(baseDate);
+      const relStr = formatRelativeTimePt(baseDate);
+
+      if (!metadata || (!metadata.isStageMessage && !metadata.stageState && !metadata.isPipelineCheckpoint)) {
+        return `<span class="msg-bot-time" title="${escapeHtml(fullTooltip)}">${startTimeStr}${relStr ? ` • ${relStr}` : ''}</span>`;
+      }
+
+      const st = metadata.stageState || (metadata.isPipelineCheckpoint ? 'waiting_user' : 'running');
+      let timingHtml = '';
+
+      if (st === 'running') {
+        const startMs = Date.parse(baseDate) || Date.now();
+        const elapsedStr = formatClockMMSS(Date.now() - startMs);
+        timingHtml = `<span class="msg-bot-time" title="Início: ${escapeHtml(fullTooltip)}">${startTimeStr} • <strong class="msg-stage-live-timer" data-stage-start="${startMs}" style="color: #38BDF8; font-family: var(--font-mono);">⏱️ ${elapsedStr}</strong></span>`;
+      } else if (metadata.durationMs != null || metadata.finishedAt) {
+        const durMs = metadata.durationMs != null
+          ? metadata.durationMs
+          : Math.max(0, (Date.parse(metadata.finishedAt) || Date.now()) - (Date.parse(baseDate) || Date.now()));
+        const endTooltip = metadata.finishedAt ? `Início: ${fullTooltip} | Fim: ${formatFullDateTimePt(metadata.finishedAt)}` : `Início: ${fullTooltip}`;
+        timingHtml = `<span class="msg-bot-time" title="${escapeHtml(endTooltip)}">${startTimeStr} • <strong>${formatDurationShortPt(durMs)}</strong> (${relStr})</span>`;
+      } else {
+        timingHtml = `<span class="msg-bot-time" title="${escapeHtml(fullTooltip)}">${startTimeStr}${relStr ? ` • ${relStr}` : ''}</span>`;
+      }
+
+      return `${timingHtml} ${renderStatusBadge(st)}`;
+    }
+
+    function buildProfileNowSectionHtml(agentId) {
+      const snap = window.latestPipelineSnapshot;
+      if (!snap) return '';
+
+      if (agentId === 'group_room') {
+        const run = snap.run || snap.lastRun;
+        if (!run) return '';
+        const isLive = snap.isRunning;
+        const curAg = snap.orderedAgents?.find(a => a.id === run.currentAgentId);
+        const curState = run.waitingUser ? 'waiting_user' : (snap.isPaused ? 'paused' : (isLive ? 'running' : 'completed'));
+        const sinceIso = run.startedAt || run.updatedAt;
+        return `
+          <div class="wa-profile-section" id="wa-profile-now-section" style="margin-bottom: 1rem; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 12px;">
+            <div class="wa-profile-section-header" style="margin-bottom: 8px; justify-content: space-between;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; color: #38BDF8; font-weight: 800;">⚡ Agora na Esteira</span>
+              ${renderStatusBadge(curState)}
+            </div>
+            <div style="font-size: 0.79rem; color: #E2E8F0; display: flex; flex-direction: column; gap: 5px;">
+              <div><strong>SKU em andamento:</strong> <code>${escapeHtml(run.currentSku || '-')}</code> (${(run.currentSkuIndex || 0) + 1} de ${run.skus?.length || 1})</div>
+              <div><strong>Agente na vez:</strong> ${escapeHtml(curAg?.name || run.currentAgentId || '-')}</div>
+              <div><strong>Desde quando:</strong> <span title="${escapeHtml(formatFullDateTimePt(sinceIso))}">${escapeHtml(formatRelativeTimePt(sinceIso) || '-')}</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const agState = snap.agentStates?.[agentId];
+      if (!agState) return '';
+      const sinceTooltip = formatFullDateTimePt(agState.since);
+      const sinceRel = formatRelativeTimePt(agState.since) || 'Sem registro recente';
+
+      return `
+        <div class="wa-profile-section" id="wa-profile-now-section" style="margin-bottom: 1rem; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 12px;">
+          <div class="wa-profile-section-header" style="margin-bottom: 8px; justify-content: space-between;">
+            <span style="display: inline-flex; align-items: center; gap: 6px; color: #38BDF8; font-weight: 800;">⚡ Agora</span>
+            ${renderStatusBadge(agState.state)}
+          </div>
+          <div style="font-size: 0.79rem; color: #E2E8F0; display: flex; flex-direction: column; gap: 6px;">
+            <div><strong>SKU em andamento:</strong> ${agState.sku ? `<code>${escapeHtml(agState.sku)}</code>` : '<span style="color:#94A3B8;">Nenhum no momento</span>'}</div>
+            <div><strong>Desde quando:</strong> <span title="${escapeHtml(sinceTooltip)}" style="border-bottom: 1px dotted rgba(148,163,184,0.5);">${escapeHtml(sinceRel)}</span></div>
+            <div><strong>Última ação realizada:</strong> <span style="color:#CBD5E1;">${escapeHtml(agState.lastActionText || agState.activityText || '-')}</span></div>
+            ${agState.messageId ? `
+              <div style="margin-top: 4px;">
+                <button type="button" class="chip-btn chip-highlight" onclick="closeAgentProfile(); selectAgentConversation('group_room'); setTimeout(() => scrollToPipelineMessage('${escapeHtml(agState.messageId)}'), 180);" style="font-size: 0.73rem; padding: 4px 10px;">
+                  ↗ Ir para a mensagem na Sala
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePipelineTabTitle(snap) {
+      if (titleFlashInterval) return; // preserva alerta sonoro/flash se ativo
+      const count = snap?.pendingApprovalsCount || 0;
+      if (count > 0) {
+        document.title = `(${count}) Aguardando você — Central de Agentes Shopee BRK`;
+      } else if (snap?.isRunning && snap?.run) {
+        const curAg = snap.orderedAgents?.find(a => a.id === snap.run.currentAgentId);
+        document.title = `🔄 ${curAg ? curAg.shortName : 'Esteira'} • ${snap.run.currentSku || ''} — Central de Agentes Shopee BRK`;
+      } else {
+        document.title = docOriginalTitle;
+      }
+    }
+
+    function renderLegendPopoverContent() {
+      const pop = document.getElementById('pipeline-legend-popover');
+      if (!pop) return;
+      const itemsHtml = Object.values(PIPELINE_VOCAB_UI).map(st => `
+        <div class="pipeline-legend-item">
+          ${renderStatusBadge(st.id)}
+          <span style="flex: 1; text-align: right; color: #94A3B8; font-size: 0.71rem;">${escapeHtml(st.desc)}</span>
+        </div>
+      `).join('');
+
+      pop.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;">
+          <strong style="font-size: 0.78rem; color: #F8FAFC;">Legenda de Estados da Esteira</strong>
+          <button type="button" onclick="togglePipelineLegend(false)" style="background:none; border:none; color:#94A3B8; cursor:pointer; font-size:0.85rem;" aria-label="Fechar legenda">✕</button>
+        </div>
+        <div class="pipeline-legend-list">
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    function togglePipelineLegend(forceState = null, ev = null) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById('pipeline-legend-popover');
+      if (!pop) return;
+      renderLegendPopoverContent();
+      const nextOpen = forceState !== null ? forceState : (pop.style.display === 'none');
+      pop.style.display = nextOpen ? 'block' : 'none';
+    }
+
+    document.addEventListener('click', (e) => {
+      const leg = document.getElementById('pipeline-legend-popover');
+      if (leg && leg.style.display !== 'none' && !leg.contains(e.target) && !e.target.closest('.pipeline-help-btn')) {
+        leg.style.display = 'none';
+      }
+      const errPop = document.getElementById('pipeline-cell-error-popover');
+      if (errPop && errPop.style.display !== 'none' && !errPop.contains(e.target) && !e.target.closest('.pipeline-matrix-cell')) {
+        errPop.style.display = 'none';
+      }
+    });
+
+    function scrollToPipelineMessage(msgId, skuFallback = null, agentIdFallback = null) {
+      if (currentAgent !== 'group_room') {
+        selectAgentConversation('group_room');
+      }
+      const feed = document.getElementById('chat-feed-group_room');
+      if (!feed) return;
+
+      let targetEl = msgId ? feed.querySelector(`[data-msg-id="${msgId}"]`) : null;
+      if (!targetEl && skuFallback && agentIdFallback) {
+        targetEl = feed.querySelector(`[data-msg-id*="pipeline_stage_"][data-msg-id*="_${skuFallback}_${agentIdFallback}"]`);
+      }
+      if (!targetEl && skuFallback) {
+        targetEl = feed.querySelector(`[data-msg-id*="${skuFallback}"]`);
+      }
+
+      if (targetEl) {
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        targetEl.scrollIntoView({ behavior: prefersReduced ? 'instant' : 'smooth', block: 'center' });
+        targetEl.classList.remove('msg-scroll-highlight');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('msg-scroll-highlight');
+      } else {
+        showToast('Mensagem desta etapa ainda não foi postada na sala.');
+      }
+    }
+
+    async function sendPipelineCommand(cmd) {
+      try {
+        const res = await fetch('/api/pipeline/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getPanelAuthHeaders() },
+          body: JSON.stringify({ command: cmd })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || `Comando "${cmd}" enviado.`);
+          await pollPipelineSnapshot(true);
+          await syncRoomMessagesInPlace();
+        } else {
+          showToast(data.error || 'Não foi possível executar o comando.', true);
+        }
+      } catch (err) {
+        showToast('Erro de comunicação: ' + err.message, true);
+      }
+    }
+
+    function renderPipelineTopBar(snap) {
+      const bar = document.getElementById('group-room-bar');
+      const content = document.getElementById('pipeline-top-bar-content');
+      if (!bar || !content) return;
+
+      if (currentAgent !== 'group_room') {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = 'block';
+
+      const orderedAgents = snap?.orderedAgents || [];
+      const isRunning = Boolean(snap?.isRunning && snap?.run);
+      const run = isRunning ? snap.run : snap?.lastRun;
+
+      if (run?.waitingUser) {
+        bar.classList.add('has-waiting-user');
+      } else {
+        bar.classList.remove('has-waiting-user');
+      }
+
+      // MODO RECOLHIDO (1 linha quando não há esteira em andamento)
+      if (!isRunning) {
+        let lastSummaryHtml = `<span style="color: #94A3B8;">Nenhuma esteira em execução no momento • Envie SKUs na sala para iniciar.</span>`;
+        let hasMultiSkuLast = false;
+
+        if (run && Array.isArray(run.skus) && run.skus.length > 0) {
+          const sum = run.summary || { completed: 0, failed: 0 };
+          const refIso = run.finishedAt || run.updatedAt || run.startedAt;
+          const rel = formatRelativeTimePt(refIso);
+          const fullDt = formatFullDateTimePt(refIso);
+          hasMultiSkuLast = run.skus.length > 1;
+          lastSummaryHtml = `
+            <span style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="color: #F8FAFC;">Último lote:</strong>
+              <span style="color: #10B981; font-weight: 700;">✓ ${sum.completed || 0} concluído(s)</span>,
+              <span style="color: ${(sum.failed || 0) > 0 ? '#EF4444' : '#94A3B8'}; font-weight: 700;">✕ ${sum.failed || 0} falho(s)</span>
+              ${rel ? `<span style="color: #94A3B8;" title="${escapeHtml(fullDt)}">• ${escapeHtml(rel)}</span>` : ''}
+            </span>
+          `;
+        }
+
+        content.innerHTML = `
+          <div class="pipeline-collapsed-bar">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="status-vocab-badge state-waiting">⚙️ Esteira</span>
+              ${lastSummaryHtml}
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              ${(hasMultiSkuLast || (run && run.skus?.length > 0)) ? `
+                <button type="button" class="chip-btn ${isBatchMatrixOpen ? 'chip-highlight' : ''}" onclick="toggleBatchMatrixDrawer()" style="font-size: 0.73rem; padding: 3px 9px;">
+                  📦 Lote (${run.skus.length})
+                </button>
+              ` : ''}
+              <button type="button" class="chip-btn" onclick="clearRoomDiscussion()" style="font-size: 0.73rem; padding: 3px 9px;">🗑️ Limpar Sala</button>
+              <button type="button" class="pipeline-help-btn" onclick="togglePipelineLegend(null, event)" title="Abrir legenda de estados da esteira" aria-label="Legenda de estados">?</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // MODO ATIVO (Barra Completa com os 6 Agentes na Ordem Real do Registro)
+      const curSku = run.currentSku || run.skus?.[0] || '-';
+      const curSkuIdx = (run.currentSkuIndex || 0) + 1;
+      const totalSkus = run.skus?.length || 1;
+      const sp = run.skuProgress?.[curSku] || { stages: {} };
+      const waitingUser = run.waitingUser;
+
+      let staleBannerWarningHtml = '';
+      const stepsHtml = orderedAgents.map((ag, idx) => {
+        const agConf = AGENT_CONFIGS[ag.id] || {};
+        const agPhoto = agConf.photoUrl || agConf.avatarImg || '';
+        const cell = sp.stages?.[ag.id] || { state: ag.inPipeline === false ? 'skipped' : 'waiting', activityText: '' };
+        const st = cell.state || 'waiting';
+        const isCurrentStep = (st === 'running' || st === 'waiting_user' || st === 'paused');
+
+        let stepClass = 'pipeline-agent-step';
+        if (st === 'running') stepClass += ' is-active';
+        else if (st === 'waiting_user') stepClass += ' is-waiting-user';
+        else if (st === 'completed') stepClass += ' is-completed';
+        else if (st === 'failed') stepClass += ' is-failed';
+        else if (st === 'skipped') stepClass += ' is-skipped';
+
+        let activityLine = '';
+        if (isCurrentStep || st === 'failed' || ag.inPipeline === false) {
+          const textToShow = st === 'waiting_user'
+            ? (waitingUser?.reason || 'Esperando você aprovar a publicação')
+            : (cell.activityText || '');
+          if (textToShow) {
+            activityLine = `<div class="pipeline-step-activity" title="${escapeHtml(textToShow)}">${escapeHtml(textToShow)}</div>`;
+          }
+        }
+
+        if (cell.isStale && cell.silentSeconds >= (snap.staleThresholdSec || 90)) {
+          staleBannerWarningHtml = `<span class="pipeline-stale-pill" title="O agente está executando sem emitir nova atualização há ${cell.silentSeconds} segundos">⚠️ sem atualização há ${cell.silentSeconds}s</span>`;
+        }
+
+        const msgTarget = cell.approvalMessageId || cell.messageId || '';
+        const connectorHtml = idx < orderedAgents.length - 1
+          ? `<div class="pipeline-connector ${st === 'completed' ? 'filled' : ''}" aria-hidden="true"></div>`
+          : '';
+
+        return `
+          <div class="${stepClass}" tabindex="0" role="button"
+               aria-label="${escapeHtml(ag.shortName)} - ${escapeHtml(PIPELINE_VOCAB_UI[st]?.label || st)}"
+               onclick="scrollToPipelineMessage('${escapeHtml(msgTarget)}', '${escapeHtml(curSku)}', '${escapeHtml(ag.id)}')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToPipelineMessage('${escapeHtml(msgTarget)}', '${escapeHtml(curSku)}', '${escapeHtml(ag.id)}');}">
+            <div class="pipeline-step-top">
+              <div class="pipeline-step-identity">
+                <div class="pipeline-step-avatar-box">
+                  ${agPhoto ? `
+                    <img src="${agPhoto}" class="pipeline-step-avatar-img" alt="${escapeHtml(ag.shortName)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';">
+                    <span class="pipeline-step-emoji" style="display:none;">${ag.avatarIcon || '🤖'}</span>
+                  ` : `
+                    <span class="pipeline-step-emoji">${ag.avatarIcon || '🤖'}</span>
+                  `}
+                </div>
+                <div class="pipeline-step-names">
+                  <span class="pipeline-step-name">${escapeHtml(ag.shortName)}</span>
+                  <span class="pipeline-step-role">${escapeHtml(ag.role)}</span>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px;">
+              ${renderStatusBadge(st)}
+            </div>
+            ${activityLine}
+          </div>
+          ${connectorHtml}
+        `;
+      }).join('');
+
+      // Faixa âmbar de destaque quando depende do usuário ("Aguardando você")
+      const amberBannerHtml = waitingUser ? `
+        <div class="pipeline-amber-banner" role="alert">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>✋</span>
+            <span>Aguardando sua aprovação: <strong>${escapeHtml(waitingUser.agentName?.split('•')[0]?.trim() || 'Wall-E')} • SKU ${escapeHtml(waitingUser.sku)}</strong></span>
+            <span style="color: #FDE68A; font-weight: 500; font-size: 0.75rem;">(${escapeHtml(waitingUser.reason || 'Esperando você aprovar a publicação')})</span>
+          </div>
+          <button type="button" class="pipeline-amber-banner-btn" onclick="scrollToPipelineMessage('${escapeHtml(waitingUser.messageId || '')}', '${escapeHtml(waitingUser.sku)}', 'agent3')">
+            Ver card &rarr;
+          </button>
+        </div>
+      ` : '';
+
+      // Cálculo inicial dos relógios da etapa atual e do lote total
+      const activeCell = sp.stages?.[run.currentAgentId] || null;
+      const stageStartMs = Date.parse(activeCell?.startedAt || run.updatedAt || run.startedAt) || Date.now();
+      const batchStartMs = Date.parse(run.startedAt) || Date.now();
+      const stageClockStr = formatClockMMSS(Date.now() - stageStartMs);
+      const batchClockStr = formatClockMMSS(Date.now() - batchStartMs);
+
+      content.innerHTML = `
+        ${amberBannerHtml}
+        <div class="pipeline-stepper-track" id="pipeline-stepper-track">
+          ${stepsHtml}
+        </div>
+        <div class="pipeline-subrow">
+          <div class="pipeline-subrow-left">
+            <span class="pipeline-sku-pill">SKU ${escapeHtml(curSku)} • ${curSkuIdx} de ${totalSkus}</span>
+            <span title="Início da etapa: ${escapeHtml(formatFullDateTimePt(stageStartMs))}">
+              Etapa: <strong id="pipeline-live-stage-clock" data-start-ms="${stageStartMs}" style="color: #F8FAFC; font-family: var(--font-mono);">${stageClockStr}</strong>
+            </span>
+            <span style="color: #64748B;">|</span>
+            <span title="Início do lote: ${escapeHtml(formatFullDateTimePt(batchStartMs))}">
+              Total do lote: <strong id="pipeline-live-batch-clock" data-start-ms="${batchStartMs}" style="color: #CBD5E1; font-family: var(--font-mono);">${batchClockStr}</strong>
+            </span>
+            ${staleBannerWarningHtml}
+          </div>
+          <div class="pipeline-subrow-right">
+            ${totalSkus > 1 ? `
+              <button type="button" class="chip-btn ${isBatchMatrixOpen ? 'chip-highlight' : ''}" onclick="toggleBatchMatrixDrawer()" style="font-size: 0.73rem; padding: 3px 10px;">
+                📦 Lote (${totalSkus})
+              </button>
+            ` : ''}
+            <button type="button" class="chip-btn" onclick="sendPipelineCommand('${snap.isPaused ? 'retomar' : 'pausar'}')" style="font-size: 0.73rem; padding: 3px 9px;">
+              ${snap.isPaused ? '▶️ Retomar' : '⏸️ Pausar'}
+            </button>
+            <button type="button" class="chip-btn" onclick="sendPipelineCommand('cancelar')" style="font-size: 0.73rem; padding: 3px 9px;">
+              ⏹️ Cancelar
+            </button>
+            <button type="button" class="pipeline-help-btn" onclick="togglePipelineLegend(null, event)" title="Abrir legenda de estados da esteira" aria-label="Legenda de estados">?</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleBatchMatrixDrawer(forceState = null) {
+      isBatchMatrixOpen = forceState !== null ? forceState : !isBatchMatrixOpen;
+      const drawer = document.getElementById('pipeline-batch-matrix-panel');
+      if (!drawer) return;
+      if (isBatchMatrixOpen && window.latestPipelineSnapshot) {
+        drawer.style.display = 'block';
+        renderBatchMatrix(window.latestPipelineSnapshot);
+      } else {
+        drawer.style.display = 'none';
+      }
+      if (window.latestPipelineSnapshot) {
+        renderPipelineTopBar(window.latestPipelineSnapshot);
+      }
+    }
+
+    function setBatchMatrixFilter(filterId) {
+      batchMatrixStateFilter = filterId || 'all';
+      if (window.latestPipelineSnapshot) {
+        renderBatchMatrix(window.latestPipelineSnapshot);
+      }
+    }
+
+    function handleMatrixCellClick(event, sku, agentId, state, msgId, errorReason) {
+      event.stopPropagation();
+      const errPop = document.getElementById('pipeline-cell-error-popover');
+      if (state === 'failed' && errorReason && errPop) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const top = Math.min(window.innerHeight - 160, rect.bottom + 6);
+        const left = Math.min(window.innerWidth - 310, Math.max(12, rect.left));
+        errPop.style.top = `${top}px`;
+        errPop.style.left = `${left}px`;
+        errPop.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="color: #F87171;">✕ Falha em ${escapeHtml(sku)}</strong>
+            <button type="button" onclick="document.getElementById('pipeline-cell-error-popover').style.display='none'" style="background:none; border:none; color:#FCA5A5; cursor:pointer;">✕</button>
+          </div>
+          <div style="color: #FEE2E2; line-height: 1.4; margin-bottom: 8px;">
+            ${escapeHtml(errorReason)}
+          </div>
+          <button type="button" class="chip-btn chip-highlight" style="width: 100%; justify-content: center; font-size: 0.72rem;"
+                  onclick="document.getElementById('pipeline-cell-error-popover').style.display='none'; scrollToPipelineMessage('${escapeHtml(msgId || '')}', '${escapeHtml(sku)}', '${escapeHtml(agentId)}');">
+            ↗ Ver mensagem do agente na sala
+          </button>
+        `;
+        errPop.style.display = 'block';
+        return;
+      }
+      if (errPop) errPop.style.display = 'none';
+      scrollToPipelineMessage(msgId, sku, agentId);
+    }
+
+    function renderBatchMatrix(snap) {
+      const drawer = document.getElementById('pipeline-batch-matrix-panel');
+      if (!drawer) return;
+      if (!isBatchMatrixOpen || currentAgent !== 'group_room') {
+        drawer.style.display = 'none';
+        return;
+      }
+
+      const run = snap?.run || snap?.lastRun;
+      const orderedAgents = snap?.orderedAgents || [];
+      if (!run || !Array.isArray(run.skus) || run.skus.length === 0) {
+        drawer.style.display = 'none';
+        return;
+      }
+      drawer.style.display = 'block';
+
+      let countCompleted = 0;
+      let countRunning = 0;
+      let countWaitingUser = 0;
+      let countFailed = 0;
+
+      const skuRowsMeta = run.skus.map(sku => {
+        const sp = run.skuProgress?.[sku] || { stages: {} };
+        const stages = sp.stages || {};
+        const statesList = orderedAgents.filter(a => a.inPipeline !== false).map(a => stages[a.id]?.state || 'waiting');
+        let rowState = 'waiting';
+        if (statesList.includes('failed') || sp.status === 'failed') {
+          rowState = 'failed';
+          countFailed++;
+        } else if (statesList.includes('waiting_user')) {
+          rowState = 'waiting_user';
+          countWaitingUser++;
+        } else if (statesList.includes('running')) {
+          rowState = 'running';
+          countRunning++;
+        } else if (statesList.every(s => s === 'completed' || s === 'skipped') || sp.status === 'completed') {
+          rowState = 'completed';
+          countCompleted++;
+        }
+        return { sku, sp, stages, rowState };
+      });
+
+      const filteredRows = skuRowsMeta.filter(r => {
+        if (batchMatrixStateFilter === 'all') return true;
+        return r.rowState === batchMatrixStateFilter;
+      });
+
+      const headersHtml = orderedAgents.map(ag => {
+        const agConf = AGENT_CONFIGS[ag.id] || {};
+        const agPhoto = agConf.photoUrl || agConf.avatarImg;
+        return `
+          <th>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+              ${agPhoto ? `<img src="${agPhoto}" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="${escapeHtml(ag.shortName)}">` : `<span>${ag.avatarIcon || ''}</span>`}
+              <span>${escapeHtml(ag.shortName)}</span>
+            </div>
+          </th>
+        `;
+      }).join('');
+
+      const rowsHtml = filteredRows.map(r => {
+        const cellsHtml = orderedAgents.map(ag => {
+          const cell = r.stages[ag.id] || { state: ag.inPipeline === false ? 'skipped' : 'waiting' };
+          const st = cell.state || 'waiting';
+          const msgId = cell.approvalMessageId || cell.messageId || '';
+          const errReason = cell.errorReason || '';
+          return `
+            <td class="pipeline-matrix-cell" tabindex="0" role="button"
+                onclick="handleMatrixCellClick(event, '${escapeHtml(r.sku)}', '${escapeHtml(ag.id)}', '${escapeHtml(st)}', '${escapeHtml(msgId)}', '${escapeHtml(errReason)}')"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleMatrixCellClick(event, '${escapeHtml(r.sku)}', '${escapeHtml(ag.id)}', '${escapeHtml(st)}', '${escapeHtml(msgId)}', '${escapeHtml(errReason)}');}">
+              ${renderStatusBadge(st)}
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="sku-col">${escapeHtml(r.sku)}</td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+
+      drawer.innerHTML = `
+        <div class="pipeline-matrix-header">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.76rem;">
+            <strong style="color: #F8FAFC;">📦 Visão de Lote (${run.skus.length} SKUs)</strong>
+            <span style="color: #10B981; font-weight: 700;">✓ ${countCompleted} concluídos</span>
+            <span style="color: #38BDF8; font-weight: 700;">🔄 ${countRunning} executando</span>
+            <span style="color: #F59E0B; font-weight: 700;">✋ ${countWaitingUser} aguardando você</span>
+            <span style="color: #EF4444; font-weight: 700;">✕ ${countFailed} falhos</span>
+          </div>
+          <div class="pipeline-matrix-filters">
+            <button type="button" class="pipeline-filter-btn ${batchMatrixStateFilter === 'all' ? 'active' : ''}" onclick="setBatchMatrixFilter('all')">Todos (${run.skus.length})</button>
+            <button type="button" class="pipeline-filter-btn ${batchMatrixStateFilter === 'running' ? 'active' : ''}" onclick="setBatchMatrixFilter('running')">Executando (${countRunning})</button>
+            <button type="button" class="pipeline-filter-btn ${batchMatrixStateFilter === 'waiting_user' ? 'active' : ''}" onclick="setBatchMatrixFilter('waiting_user')">Aguardando você (${countWaitingUser})</button>
+            <button type="button" class="pipeline-filter-btn ${batchMatrixStateFilter === 'failed' ? 'active' : ''}" onclick="setBatchMatrixFilter('failed')">Falhou (${countFailed})</button>
+            <button type="button" class="pipeline-filter-btn ${batchMatrixStateFilter === 'completed' ? 'active' : ''}" onclick="setBatchMatrixFilter('completed')">Concluído (${countCompleted})</button>
+            <button type="button" class="pipeline-filter-btn" onclick="toggleBatchMatrixDrawer(false)" title="Fechar painel de lote">✕ Fechar</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="pipeline-matrix-table">
+            <thead>
+              <tr>
+                <th style="text-align: left;">SKU</th>
+                ${headersHtml}
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="${orderedAgents.length + 1}" style="color:#94A3B8; padding:12px;">Nenhum SKU neste filtro.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function pollPipelineSnapshot(forceRender = false) {
       try {
         const res = await fetch('/api/pipeline/active', { headers: getPanelAuthHeaders() });
-        const data = await res.json();
-        if (data.success && data.run && data.run.status === 'interrupted') {
-          appendBotMessage('group_room', `⚠️ **Uma esteira anterior foi interrompida.** Deseja retomar a execução?`, `
-            <div style="margin-top: 8px;">
-              <button class="btn-action-primary" style="background: #3B82F6; padding: 6px 14px; font-size: 0.82rem;" onclick="triggerPipelineRetryFailed()">
-                ▶️ Retomar Esteira Interrompida
-              </button>
-            </div>
-          `);
+        if (!res.ok) return;
+        const snap = await res.json();
+        if (!snap || !snap.success) return;
+
+        window.latestPipelineSnapshot = snap;
+        updatePipelineTabTitle(snap);
+        updateSendButtonState();
+
+        // Gera assinatura leve para evitar re-render desnecessário do DOM da barra
+        const runRef = snap.run || snap.lastRun;
+        const sig = JSON.stringify({
+          agent: currentAgent,
+          isRunning: snap.isRunning,
+          isPaused: snap.isPaused,
+          matrixOpen: isBatchMatrixOpen,
+          filter: batchMatrixStateFilter,
+          runId: runRef?.runId,
+          status: runRef?.status,
+          curSku: runRef?.currentSku,
+          curStage: runRef?.currentStage,
+          waiting: runRef?.waitingUser,
+          progress: runRef?.skuProgress,
+          agentStates: snap.agentStates
+        });
+
+        if (forceRender || sig !== lastRenderedPipelineSignature) {
+          lastRenderedPipelineSignature = sig;
+          renderPipelineTopBar(snap);
+          if (isBatchMatrixOpen) {
+            renderBatchMatrix(snap);
+          }
+          renderAgentSidebarList();
+          if (isProfilePanelOpen && currentProfileAgent) {
+            renderAgentProfile(currentProfileAgent);
+          }
         }
       } catch (e) {}
     }
+
+    // Relógio suave de 1s no cliente (atualiza apenas os contadores de tempo em andamento sem re-renderizar a sala)
+    function updatePipelineLiveClocks() {
+      const now = Date.now();
+      const stageClock = document.getElementById('pipeline-live-stage-clock');
+      if (stageClock && stageClock.dataset.startMs) {
+        const startMs = Number(stageClock.dataset.startMs);
+        if (!isNaN(startMs)) stageClock.textContent = formatClockMMSS(now - startMs);
+      }
+      const batchClock = document.getElementById('pipeline-live-batch-clock');
+      if (batchClock && batchClock.dataset.startMs) {
+        const startMs = Number(batchClock.dataset.startMs);
+        if (!isNaN(startMs)) batchClock.textContent = formatClockMMSS(now - startMs);
+      }
+      document.querySelectorAll('.msg-stage-live-timer[data-stage-start]').forEach(el => {
+        const startMs = Number(el.dataset.stageStart);
+        if (!isNaN(startMs)) {
+          el.textContent = `⏱️ ${formatClockMMSS(now - startMs)}`;
+        }
+      });
+    }
+    setInterval(updatePipelineLiveClocks, 1000);
+
+    // Inspeciona se há esteira ativa ou interrompida ao carregar a sala
+    async function checkActivePipelineStatus() {
+      try {
+        await pollPipelineSnapshot(true);
+      } catch (e) {}
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => pollPipelineSnapshot(true), 250);
+    });
 
   </script>
   </div><!-- fecha .shopee-main-wrapper -->

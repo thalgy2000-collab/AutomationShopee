@@ -1,9 +1,13 @@
-import pw from './agent3-rpa-magis5/node_modules/playwright/index.js';
+import pw from '../../agent3-rpa-magis5/node_modules/playwright/index.js';
 const { chromium } = pw;
 import path from 'node:path';
 
-const USER = '34984263630';
-const PASS = 'meli01@BRK2023';
+const USER = process.env.SHOPEE_USER;
+const PASS = process.env.SHOPEE_PASS;
+if (!USER || !PASS) {
+  console.error('❌ Erro: Defina SHOPEE_USER e SHOPEE_PASS nas variáveis de ambiente (.env) antes de executar este script.');
+  process.exit(1);
+}
 const USER_DATA_DIR = path.resolve('./browser_profile_shopee');
 
 async function checkOptions() {

@@ -194,16 +194,43 @@ export class SankhyaClient {
   }
 
   /**
-   * Abre a tela de "Produtos" no Sankhya de forma 100% limpa e robusta.
+   * Abre a tela de "Produtos" no Sankhya de forma 100% limpa e robusta,
+   * aguardando efetivamente o input de busca GWT ficar pronto antes de retornar.
    */
   async openProductsScreen() {
     console.log("📦 Navegando para a tela de Produtos no Sankhya...");
     await this.dismissPopups();
 
-    // Se já estiver com o frame aberto e ativo, reaproveita!
+    const SEARCH_INPUT_SELECTOR = 'input.query-input:visible, input[placeholder*="procura"]:visible, input[placeholder*="Pesquisar"]:visible, input.search-input:visible, input[type="text"]:visible';
+
+    const waitForFrameSearchReady = async (frame, maxWaitSec = 18) => {
+      if (!frame) return false;
+      for (let i = 0; i < maxWaitSec; i++) {
+        await this.dismissPopups();
+        try {
+          const closePopupBtn = frame.locator('button:has-text("Fechar"), button:has-text("Não"), button:has-text("OK"), .close, .gwt-PopupPanel .close').first();
+          if (await closePopupBtn.isVisible({ timeout: 300 }).catch(() => false)) {
+            await closePopupBtn.click({ force: true }).catch(() => {});
+          }
+          const homeBtn = frame.locator('.btn-start-page, button[title*="Início"], .icon-home').first();
+          const inputLoc = frame.locator(SEARCH_INPUT_SELECTOR).first();
+          if (await inputLoc.isVisible({ timeout: 500 }).catch(() => false)) {
+            return true;
+          }
+          if (await homeBtn.isVisible({ timeout: 300 }).catch(() => false)) {
+            await homeBtn.click({ force: true }).catch(() => {});
+          }
+        } catch {}
+        await this.page.waitForTimeout(1000);
+      }
+      return false;
+    };
+
+    // Se já estiver com o frame aberto e ativo, verifica se o campo de busca está responsivo
     const existingFrame = this.page.frames().find(f => f.url().includes("ProdutoServico"));
-    if (existingFrame) {
-      console.log("   ✓ Tela de Produtos já aberta e ativa.");
+    if (existingFrame && await waitForFrameSearchReady(existingFrame, 6)) {
+      console.log("   ✓ Tela de Produtos já aberta e pronta.");
+      this.productFrame = existingFrame;
       return existingFrame;
     }
 
@@ -215,23 +242,27 @@ export class SankhyaClient {
       await this.page.waitForSelector('text="Aguarde..."', { state: 'hidden', timeout: 15000 });
     } catch {}
 
-    // Navegação direta super rápida e infalível pelo Hash oficial do Sankhya (#app/YnIuY29tLnNhbmtoeWEuY29yZS5jYWQucHJvZHV0b3M=)
+    // Navegação direta pelo Hash oficial do Sankhya (#app/YnIuY29tLnNhbmtoeWEuY29yZS5jYWQucHJvZHV0b3M=)
     try {
       await this.page.evaluate(() => {
         window.location.hash = '#app/YnIuY29tLnNhbmtoeWEuY29yZS5jYWQucHJvZHV0b3M=';
       });
     } catch {}
 
-    // Aguarda se o frame ProdutoServico já subiu via hash
+    // Aguarda se o frame ProdutoServico subiu via hash
     let pFrame = null;
     for (let i = 0; i < 15; i++) {
+      await this.dismissPopups();
       pFrame = this.page.frames().find(f => f.url().includes("ProdutoServico"));
       if (pFrame) break;
       await this.page.waitForTimeout(1000);
     }
 
-    // Se o hash direto não carregou, faz o fluxo de digitação no launcher como fallback
-    if (!pFrame) {
+    let isReady = pFrame ? await waitForFrameSearchReady(pFrame, 15) : false;
+
+    // Se o hash direto não carregou ou o input não ficou visível, faz o fluxo de digitação no launcher como fallback
+    if (!pFrame || !isReady) {
+      await this.dismissPopups();
       const searchInput = this.page.locator('input[placeholder*="Pesquisar"], #search-input-element, #launcher-search, input.search-input').first();
       if (await searchInput.isVisible({ timeout: 10000 }).catch(() => false)) {
         await searchInput.click({ force: true }).catch(async () => {
@@ -251,15 +282,20 @@ export class SankhyaClient {
       }
 
       for (let i = 0; i < 20; i++) {
+        await this.dismissPopups();
         pFrame = this.page.frames().find(f => f.url().includes("ProdutoServico"));
         if (pFrame) break;
         await this.page.waitForTimeout(1000);
       }
+
+      if (pFrame) {
+        isReady = await waitForFrameSearchReady(pFrame, 18);
+      }
     }
 
     if (pFrame) {
-      console.log("   ✅ Frame de Produtos carregado com sucesso.");
-      await this.page.waitForTimeout(1500);
+      console.log(`   ✅ Frame de Produtos carregado (${isReady ? 'input de busca pronto' : 'aguardando estabilização'}).`);
+      await this.page.waitForTimeout(1000);
       this.productFrame = pFrame;
       return pFrame;
     }
@@ -295,9 +331,6 @@ export class SankhyaClient {
     console.log(`🔎 Consultando no Sankhya para o código: "${parentSku}"...`);
     const cleanSku = parentSku.trim();
 
-    // 0. Verifica catálogo integrado infalível para famílias conhecidas (ex: FUSION)
-    const catalogVariations = getCatalogVariations(cleanSku);
-
     // 1. Extrai radical base e sufixo da família (ex: C02846BL_FULL -> radical: C02846BL, sufixo: FULL)
     let radical = cleanSku;
     let suffix = null;
@@ -306,151 +339,190 @@ export class SankhyaClient {
       radical = matchSuffix[1];
       suffix = matchSuffix[2].toUpperCase();
     }
+
+    // Se o radical tiver um sufixo de tamanho de camisa (ex: C01860BLPP -> C01860BL), remove o tamanho para buscar a grade completa do modelo pai
+    const sizeMatch = radical.match(/^(C\d{3,5}(?:BL|I)?|FUSION\d+(?:BL|I)?|HYB\d+(?:BL|I)?|DRY\d+(?:BL|I)?)(PP|P|M|G|GG|EG|EGG|XG|XGG|G1|G2|G3|G4)$/i);
+    if (sizeMatch) {
+      console.log(`   ✂️ SKU filho detectado ("${radical}") -> buscando pela família pai "${sizeMatch[1]}" para coletar toda a grade.`);
+      radical = sizeMatch[1];
+    }
+
+    // 0. Verifica catálogo integrado infalível para famílias conhecidas (ex: FUSION)
+    const catalogVariations = getCatalogVariations(cleanSku) || getCatalogVariations(radical);
+
     console.log(`   🏷️ Radical: "${radical}" | Sufixo modalidade: "${suffix || 'Padrão'}"`);
 
-    // 2. Localiza e aguarda o frame de Produtos (ProdutoServico)
-    let productFrame = this.productFrame;
-    if (!productFrame || !this.page.frames().includes(productFrame)) {
-      for (let attempt = 0; attempt < 20; attempt++) {
-        productFrame = this.page.frames().find(f => f.url().includes("ProdutoServico"));
-        if (productFrame) break;
-        await this.page.waitForTimeout(1000);
+    const SEARCH_INPUT_SELECTOR = 'input.query-input:visible, input[placeholder*="procura"]:visible, input[placeholder*="Pesquisar"]:visible, input.search-input:visible, input[type="text"]:visible';
+
+    let extractedRows = [];
+
+    for (let searchAttempt = 1; searchAttempt <= 3; searchAttempt++) {
+      await this.dismissPopups();
+
+      // 2. Localiza e aguarda o frame de Produtos (ProdutoServico)
+      let productFrame = this.productFrame;
+      if (!productFrame || !this.page.frames().includes(productFrame)) {
+        productFrame = await this.openProductsScreen();
       }
-      if (productFrame) this.productFrame = productFrame;
-    }
-    if (!productFrame) productFrame = this.page;
+      if (!productFrame) productFrame = this.page;
 
-    // 3. Localiza campo de busca (seja no grid de registros ou na tela inicial de cartões)
-    try {
-      const gridSearch = productFrame.locator('input[placeholder*="Pesquisar registros"]:visible').first();
-      const isGridSearchVisible = await gridSearch.isVisible().catch(() => false);
+      // 3. Localiza campo de busca (seja no grid de registros ou na tela inicial de cartões)
+      try {
+        const gridSearch = productFrame.locator('input[placeholder*="Pesquisar registros"]:visible').first();
+        const isGridSearchVisible = await gridSearch.isVisible().catch(() => false);
 
-      let targetSearchInput = null;
-      if (isGridSearchVisible) {
-        targetSearchInput = gridSearch;
-      } else {
-        const homeBtn = productFrame.locator('.btn-start-page, button[title*="Início"], .icon-home').first();
-        if (await homeBtn.isVisible().catch(() => false)) {
-          console.log("   🏠 Retornando à tela inicial via botão Home...");
-          await homeBtn.click();
-          await this.page.waitForTimeout(2000);
+        let targetSearchInput = null;
+        if (isGridSearchVisible) {
+          targetSearchInput = gridSearch;
+        } else {
+          const homeBtn = productFrame.locator('.btn-start-page, button[title*="Início"], .icon-home').first();
+          if (await homeBtn.isVisible().catch(() => false)) {
+            console.log("   🏠 Retornando à tela inicial via botão Home...");
+            await homeBtn.click({ force: true }).catch(() => {});
+            await this.page.waitForTimeout(2000);
+          }
+          targetSearchInput = productFrame.locator(SEARCH_INPUT_SELECTOR).first();
         }
-        targetSearchInput = productFrame.locator('input.query-input:visible, input[placeholder*="procura"]:visible, input[placeholder*="Pesquisar registros"]:visible, input.search-input:visible').first();
+
+        await targetSearchInput.waitFor({ state: "visible", timeout: 15000 });
+        await targetSearchInput.click({ clickCount: 3, force: true }).catch(() => {});
+        await targetSearchInput.press("Backspace").catch(() => {});
+        await targetSearchInput.fill("");
+        await targetSearchInput.fill(radical);
+        await this.page.waitForTimeout(500);
+        await targetSearchInput.press("Enter");
+        await this.page.waitForTimeout(3500);
+
+        // Clica em "Clique aqui para ver todos" se a pesquisa foi limitada aos primeiros 5 cards
+        const verTodos = productFrame.locator(':text("Clique aqui para ver todos"), :text("ver todos"), a:has-text("ver todos")').first();
+        if (await verTodos.isVisible({ timeout: 4000 }).catch(() => false)) {
+          console.log("   🔍 Expandindo todos os resultados no Sankhya...");
+          await verTodos.click({ force: true }).catch(() => {});
+          await this.page.waitForTimeout(3000);
+        }
+      } catch (searchErr) {
+        console.warn(`   ⚠️ [Tentativa ${searchAttempt}/3] Erro ao interagir com campo de busca no Sankhya: ${searchErr.message}`);
+        if (searchAttempt < 3) {
+          console.log("   🔄 Reiniciando tela de Produtos para nova tentativa...");
+          await this.closeProductsScreen().catch(() => {});
+          await this.openProductsScreen().catch(() => {});
+          continue;
+        }
+        if (catalogVariations && catalogVariations.length > 0) {
+          console.log(`   ⚡ Utilizando ${catalogVariations.length} variações oficiais do catálogo mapeado.`);
+          return catalogVariations;
+        }
       }
 
-      await targetSearchInput.waitFor({ state: "visible", timeout: 15000 });
-      await targetSearchInput.click({ clickCount: 3 }).catch(() => {});
-      await targetSearchInput.press("Backspace").catch(() => {});
-      await targetSearchInput.fill(radical);
-      await this.page.waitForTimeout(500);
-      await targetSearchInput.press("Enter");
-      await this.page.waitForTimeout(3500);
+      // 4. Extrai registros (tanto da tabela completa quanto dos cards e texto visível)
+      extractedRows = await productFrame.evaluate(() => {
+        const items = [];
 
-      // Clica em "Clique aqui para ver todos" se a pesquisa foi limitada aos primeiros 5 cards
-      const verTodos = productFrame.locator(':text("Clique aqui para ver todos"), :text("ver todos"), a:has-text("ver todos")').first();
-      if (await verTodos.isVisible({ timeout: 4000 }).catch(() => false)) {
-        console.log("   🔍 Expandindo todos os resultados no Sankhya...");
-        await verTodos.click();
-        await this.page.waitForTimeout(3000);
-      }
-    } catch (searchErr) {
-      console.warn(`   ⚠️ Erro ao interagir com campo de busca no Sankhya: ${searchErr.message}`);
-      if (catalogVariations && catalogVariations.length > 0) {
-        console.log(`   ⚡ Utilizando ${catalogVariations.length} variações oficiais do catálogo mapeado.`);
-        return catalogVariations;
-      }
-    }
+        // A: Linhas de tabela / grid (SlickGrid / tabela GWT)
+        const rows = Array.from(document.querySelectorAll(".slick-row, tr, [role=row]"));
+        for (const r of rows) {
+          const cells = Array.from(r.querySelectorAll(".slick-cell, td, [role=gridcell]")).map(c => c.innerText.trim());
+          if (cells.length > 0) {
+            const descCell = cells.find(c => /^[A-Za-z0-9_]{3,35}\s*-\s*/.test(c));
+            const codCell = cells.find(c => /^\d{4,7}$/.test(c));
+            if (descCell && codCell) {
+              const m = descCell.match(/^([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
+              if (m) {
+                items.push({
+                  cod_sankhya: codCell,
+                  sku: m[1].trim(),
+                  descricao: m[2].trim(),
+                });
+                continue;
+              }
+            }
+          }
 
-    // 4. Extrai registros (tanto da tabela completa quanto dos cards)
-    const extractedRows = await productFrame.evaluate(() => {
-      const items = [];
-
-      // A: Linhas de tabela / grid (SlickGrid / tabela GWT)
-      const rows = Array.from(document.querySelectorAll(".slick-row, tr, [role=row]"));
-      for (const r of rows) {
-        const cells = Array.from(r.querySelectorAll(".slick-cell, td, [role=gridcell]")).map(c => c.innerText.trim());
-        if (cells.length > 0) {
-          // Procura célula com formato SKU - Descrição
-          const descCell = cells.find(c => /^[A-Za-z0-9_]{3,35}\s*-\s*/.test(c));
-          // Procura célula com código numérico do ERP
-          const codCell = cells.find(c => /^\d{4,7}$/.test(c));
-          if (descCell && codCell) {
-            const m = descCell.match(/^([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
-            if (m) {
+          const text = r.innerText || "";
+          const match = text.match(/\b(\d{4,7})\b\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*([^[\r\n\t]+)/);
+          if (match) {
+            items.push({
+              cod_sankhya: match[1].trim(),
+              sku: match[2].trim(),
+              descricao: match[3].trim(),
+            });
+          } else {
+            const codMatch = text.match(/\b(\d{4,7})\b/);
+            const descMatch = text.match(/([A-Za-z0-9_]{4,35})\s*-\s*([^\r\n\t]+)/);
+            if (codMatch && descMatch) {
               items.push({
-                cod_sankhya: codCell,
-                sku: m[1].trim(),
-                descricao: m[2].trim(),
+                cod_sankhya: codMatch[1].trim(),
+                sku: descMatch[1].trim(),
+                descricao: descMatch[2].trim(),
               });
-              continue;
             }
           }
         }
 
-        const text = r.innerText || "";
-        // Padrão 1: "63358 - FUSION134BLG - CAMISA FUSIONX..." ou "76796 - C02824PP_FULL - CAMISA..."
-        const match = text.match(/\b(\d{4,7})\b\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*([^[\r\n\t]+)/);
-        if (match) {
-          items.push({
-            cod_sankhya: match[1].trim(),
-            sku: match[2].trim(),
-            descricao: match[3].trim(),
-          });
-        } else {
-          // Padrão 2: código isolado seguido de SKU
-          const codMatch = text.match(/\b(\d{4,7})\b/);
-          const descMatch = text.match(/([A-Za-z0-9_]{4,35})\s*-\s*([^\r\n\t]+)/);
-          if (codMatch && descMatch) {
+        // B: Cards de resultados (caso a grade não tenha aberto)
+        if (items.length === 0) {
+          const divs = Array.from(document.querySelectorAll("div, li, [role=listitem]"));
+          for (const el of divs) {
+            const text = el.innerText || "";
+            const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+            for (const line of lines) {
+              const m = line.match(/^(\d{4,7})\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
+              if (m && !items.some(it => it.cod_sankhya === m[1])) {
+                items.push({
+                  cod_sankhya: m[1].trim(),
+                  sku: m[2].trim(),
+                  descricao: m[3].trim(),
+                });
+              }
+            }
+          }
+        }
+
+        // C: Varredura regex global sobre document.body.innerText como rede de segurança
+        if (items.length === 0 && document.body) {
+          const bodyText = document.body.innerText || "";
+          const rx = /\b(\d{4,7})\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*([^\r\n\t]+)/g;
+          let m;
+          while ((m = rx.exec(bodyText)) !== null) {
             items.push({
-              cod_sankhya: codMatch[1].trim(),
-              sku: descMatch[1].trim(),
-              descricao: descMatch[2].trim(),
+              cod_sankhya: m[1].trim(),
+              sku: m[2].trim(),
+              descricao: m[3].trim(),
             });
           }
         }
-      }
 
-      // B: Cards de resultados (caso a grade não tenha aberto)
-      if (items.length === 0) {
-        const divs = Array.from(document.querySelectorAll("div, li, [role=listitem]"));
-        for (const el of divs) {
-          const text = el.innerText || "";
-          const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-          for (const line of lines) {
-            const m = line.match(/^(\d{4,7})\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
-            if (m && !items.some(it => it.cod_sankhya === m[1])) {
-              items.push({
-                cod_sankhya: m[1].trim(),
-                sku: m[2].trim(),
-                descricao: m[3].trim(),
-              });
-            }
+        // Deduplica por cod_sankhya (somente códigos numéricos válidos)
+        const unique = [];
+        for (const it of items) {
+          if (/^\d{4,7}$/.test(it.cod_sankhya) && !unique.some(u => u.cod_sankhya === it.cod_sankhya)) {
+            unique.push(it);
           }
         }
+        return unique;
+      }).catch(() => []);
+
+      if (extractedRows.length > 0) {
+        break;
       }
 
-      // Deduplica por cod_sankhya
-      const unique = [];
-      for (const it of items) {
-        if (!unique.some(u => u.cod_sankhya === it.cod_sankhya)) {
-          unique.push(it);
-        }
+      if (searchAttempt < 3) {
+        console.warn(`   ⚠️ [Tentativa ${searchAttempt}/3] 0 linhas extraídas para "${radical}". Reabrindo tela de Produtos...`);
+        await this.closeProductsScreen().catch(() => {});
+        await this.openProductsScreen().catch(() => {});
       }
-      return unique;
-    });
+    }
 
     console.log(`   📦 Linhas encontradas no Sankhya: ${extractedRows.length}`);
 
     // 6. Aplica a regra de filtragem para separar as variações corretas
     let variations = [];
     if (suffix) {
-      // Variações da modalidade solicitada (ex: FULL)
       variations = extractedRows.filter(c => 
         c.sku.toUpperCase().startsWith(radical.toUpperCase()) && 
         c.sku.toUpperCase().includes(suffix)
       );
     } else {
-      // Variações do catálogo padrão (sem sufixos como FULL)
       variations = extractedRows.filter(c => 
         c.sku.toUpperCase().startsWith(radical.toUpperCase()) && 
         !c.sku.toUpperCase().includes("FULL")
@@ -470,25 +542,20 @@ export class SankhyaClient {
       }
     }
 
-    // 7. Fallback B: Se não encontrou variações nem no catálogo, busca pelo código pai original
-    if (variations.length === 0) {
-      console.warn(`   ⚠️ Nenhuma variação encontrada para "${radical}". Mantendo código pai: ${cleanSku}`);
-      const directMatch = extractedRows.find(c => c.sku.toUpperCase() === cleanSku.toUpperCase());
-      variations.push({
-        cod_sankhya: directMatch ? directMatch.cod_sankhya : "",
-        sku: cleanSku,
-        descricao: directMatch ? directMatch.descricao : `Produto ${cleanSku}`,
-        classificacao: "Camisas",
-      });
-    } else {
-      // Atribui classificação padrão para as variações
-      variations = variations.map(v => ({
+    // Filtra estritamente apenas variações com código Sankhya numérico válido (NUNCA gera item fake sem código)
+    variations = variations
+      .filter(v => /^\d{4,7}$/.test(String(v.cod_sankhya || "").trim()))
+      .map(v => ({
         ...v,
         classificacao: "Camisas",
       }));
+
+    if (variations.length === 0) {
+      console.error(`   ❌ Nenhuma variação com Código Sankhya válido foi encontrada para "${radical}" (SKU solicitado: "${cleanSku}").`);
+      return [];
     }
 
-    console.log(`   ✅ Variações selecionadas: ${variations.length} item(ns)`);
+    console.log(`   ✅ Variações selecionadas com Código Sankhya válido: ${variations.length} item(ns)`);
     return variations;
   }
 

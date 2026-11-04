@@ -105,6 +105,7 @@ export const AGENTS_REGISTRY = {
   agent5: {
     id: 'agent5',
     order: 5,
+    inPipeline: false,
     name: 'Sonic • Importador Shopee',
     role: 'Importação e sincronização de anúncios Shopee -> Magis5 por ID ou lote',
     color: '#3B82F6',
@@ -112,6 +113,19 @@ export const AGENTS_REGISTRY = {
     avatarIcon: '⚡',
     description: 'Sincroniza a Shopee diretamente com a Magis5, importando anúncios por Shopee Item ID único ou múltiplos, acompanhando a fila de importação e catalogação.',
     tools: ['importShopeeById', 'syncCatalogShopee', 'checkQueueStatus']
+  },
+  agent6: {
+    id: 'agent6',
+    order: 1.5,
+    afterAgent: 'agent1',
+    inPipeline: false,
+    name: 'Leonardo Da Vinci • Estúdio & Realismo',
+    role: 'Geração de fotos com modelo, ambientação de cena e fidelidade anatômica',
+    color: '#EC4899',
+    badgeClass: 'pill-pink',
+    avatarIcon: '🎨',
+    description: 'Mestre da estética, proporção e realismo visual: gera variações de catálogo com modelo vestindo a peça original (com ambientação e poses contextuais) e organiza o checkpoint de revisão humana.',
+    tools: ['generateModelImages', 'reviewModelImages']
   }
 };
 

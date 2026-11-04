@@ -210,7 +210,9 @@ export function recordExecution({
     agent1: 'Agente 1 — Coletor de Imagens',
     agent2: 'Agente 2 — IA Vision & SEO',
     agent3: 'Agente 3 — RPA Publicador Magis5',
-    agent4: 'Agente 4 — Auditor & Diagnóstico'
+    agent4: 'Agente 4 — Auditor & Diagnóstico',
+    agent5: 'Agente 5 — Importador Shopee',
+    agent6: 'Agente 6 — Leonardo Da Vinci • Estúdio & Realismo'
   };
 
   let entryFiles = Array.isArray(files) ? [...files] : [files].filter(Boolean);

@@ -1,0 +1,23 @@
+Using the attached image as the exact reference for the garment, generate a hyper-realistic photograph of {sujeito_artigo} wearing this exact garment ({tipo_peca}).
+
+GARMENT (reproduce faithfully, do not alter the design):
+- First study the attached image carefully, then reproduce the garment exactly: every base color, print, graphic, logo and piece of text (same spelling, position and size), zipper, collar, cuffs, seams, sleeve length and hem length
+- If the color has a gradient / ombre / fade, reproduce the transition exactly (where it starts, where it ends and the colors at each end). NEVER flatten a gradient into a single solid color
+- If the reference shows both front and back views, use the front view for the chest and the back view only for back details. Do not invent anything that is not visible in the reference
+- Product context (reference only, the image always prevails): {titulo}
+- Main color: {cor}. Print / pattern: {estampa}
+- Matte, lightweight, breathable technical synthetic fabric with a slight natural sheen and realistic wrinkles and folds
+
+SUBJECT:
+- {sujeito}
+- {pose}
+
+SCENE:
+- {cenario}
+
+PHOTOGRAPHIC SPECS:
+- Shot on a full-frame DSLR (Canon EOS R5), 85mm f/1.8 lens, shallow depth of field with smooth bokeh
+- Ultra-detailed, 8K, sharp focus on the face and the garment print, realistic skin texture with visible pores, natural color grading, lifestyle/advertising editorial style
+- Vertical composition (4:5)
+
+AVOID: distorted or misspelled text, altered or invented graphics on the garment, changing the color palette or removing gradients, extra fingers, plastic or airbrushed skin, cartoon or illustration look, watermarks, extra logos.

@@ -1,0 +1,222 @@
+{
+  "sku": "BANDANA_BRK_FACES_5M",
+  "parent_sku": "BANDANA_BRK_FACES_5M",
+  "cod_sankhya": "BANDANA_BRK_FACES_5M",
+  "is_multi_model": true,
+  "modelos_inclusos": [
+    "T681",
+    "T676",
+    "T682",
+    "T675",
+    "T677"
+  ],
+  "modelos_info": [
+    {
+      "sku": "T681",
+      "nome": "Big Nose",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\04.jpg"
+      ]
+    },
+    {
+      "sku": "T676",
+      "nome": "CrazySmile",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\04.jpg"
+      ]
+    },
+    {
+      "sku": "T682",
+      "nome": "Old Man",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\04.jpg"
+      ]
+    },
+    {
+      "sku": "T675",
+      "nome": "Diam Smile",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\04.jpg"
+      ]
+    },
+    {
+      "sku": "T677",
+      "nome": "DudeTongue",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\04.jpg"
+      ]
+    }
+  ],
+  "atributos_magis5": [
+    {
+      "nome": "Modelo",
+      "valores": [
+        "Big Nose",
+        "CrazySmile",
+        "Old Man",
+        "Diam Smile",
+        "DudeTongue"
+      ]
+    }
+  ],
+  "total_variacoes": 5,
+  "titulo_shopee": "Bandana Tubeneck Com Proteção Solar UV50+ Várias Estampas BRK",
+  "titulos_alternativos": [
+    "Bandana Tubeneck Proteção Solar UV50+ Várias Estampas BRK",
+    "Bandana Multifuncional Térmica UV50+ Estampada BRK Pesca e Moto"
+  ],
+  "marca": "BRK",
+  "modelo": "Tubeneck UV50+",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "preco": {
+    "preco_sem_promocao": 34.9,
+    "preco_com_promocao": null,
+    "preco_atual": 34.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "descricao": "Bandana Tubeneck Com Proteção Solar UV50+ Várias Estampas BRK\n\nBandana Tubeneck BRK de alta proteção e versatilidade. Desenvolvida para pescarias, trilhas, motociclismo, corrida e atividades ao ar livre.\n\nConfeccionada com tecido leve e respirável com proteção solar UV50+, ajuda a proteger o rosto e o pescoço contra os raios solares, vento, poeira e insetos sem esquentar.\n\nMultiuso: pode ser usada como bandana, máscara, balaclava, gola, touca, faixa de cabeça ou munhequeira.\n\nEscolha a sua estampa favorita no seletor de variações acima.\n\nDiferenciais:\n- Proteção Solar UV50+ homologada.\n- Tecido térmico com secagem ultra rápida e respirabilidade.\n- Costura anatômica confortável.\n- Estampas vivas em alta definição que não desbotam na lavagem.\n\nCuidados:\n- Lavar em água fria com sabão neutro.\n- Secar à sombra.\n- Não passar ferro.\n\nNossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!",
+  "atributos": {
+    "modelo": "Tubeneck UV50+",
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster com Proteção UV50+",
+    "estilo_de_chapeu": "Bandana",
+    "condicao": "Novo",
+    "quantidade_da_embalagem": 1,
+    "quantidade_por_pacote": 1,
+    "produto_personalizado": "Não"
+  },
+  "variacoes": [
+    {
+      "sku": "T681",
+      "cod_sankhya": "90773",
+      "parent_sku": "BANDANA_BRK_FACES_5M",
+      "nome": "Big Nose",
+      "modelo": "T681",
+      "modelo_nome": "Big Nose",
+      "tamanho": "Único",
+      "preco": 34.9,
+      "preco_sem_promocao": 34.9,
+      "preco_com_promocao": null,
+      "preco_atual": 34.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\01.jpg"
+      ]
+    },
+    {
+      "sku": "T676",
+      "cod_sankhya": "T676",
+      "parent_sku": "BANDANA_BRK_FACES_5M",
+      "nome": "CrazySmile",
+      "modelo": "T676",
+      "modelo_nome": "CrazySmile",
+      "tamanho": "Único",
+      "preco": 34.9,
+      "preco_sem_promocao": 34.9,
+      "preco_com_promocao": null,
+      "preco_atual": 34.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\01.jpg"
+      ]
+    },
+    {
+      "sku": "T682",
+      "cod_sankhya": "T682",
+      "parent_sku": "BANDANA_BRK_FACES_5M",
+      "nome": "Old Man",
+      "modelo": "T682",
+      "modelo_nome": "Old Man",
+      "tamanho": "Único",
+      "preco": 34.9,
+      "preco_sem_promocao": 34.9,
+      "preco_com_promocao": null,
+      "preco_atual": 34.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\01.jpg"
+      ]
+    },
+    {
+      "sku": "T675",
+      "cod_sankhya": "T675",
+      "parent_sku": "BANDANA_BRK_FACES_5M",
+      "nome": "Diam Smile",
+      "modelo": "T675",
+      "modelo_nome": "Diam Smile",
+      "tamanho": "Único",
+      "preco": 34.9,
+      "preco_sem_promocao": 34.9,
+      "preco_com_promocao": null,
+      "preco_atual": 34.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\01.jpg"
+      ]
+    },
+    {
+      "sku": "T677",
+      "cod_sankhya": "T677",
+      "parent_sku": "BANDANA_BRK_FACES_5M",
+      "nome": "DudeTongue",
+      "modelo": "T677",
+      "modelo_nome": "DudeTongue",
+      "tamanho": "Único",
+      "preco": 34.9,
+      "preco_sem_promocao": 34.9,
+      "preco_com_promocao": null,
+      "preco_atual": 34.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\01.jpg"
+      ]
+    }
+  ],
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T676\\1x1\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T682\\1x1\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675\\1x1\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T677\\1x1\\02.jpg"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 95,
+  "data_criacao": "2026-11-04T17:00:52.774Z"
+}

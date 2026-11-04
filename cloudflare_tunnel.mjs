@@ -28,6 +28,12 @@ if (existsSync(envPath)) {
 const PORT = process.env.PORT || '3000';
 const CLOUDFLARED_BIN = resolve('./bin/cloudflared.exe');
 
+if (!process.env.PANEL_TOKEN || !process.env.PANEL_TOKEN.trim()) {
+  console.error('❌ [SEGURANÇA] Recusando iniciar o Cloudflare Tunnel: a variável PANEL_TOKEN não está definida no .env ou no ambiente.');
+  console.error('👉 Defina um PANEL_TOKEN forte no arquivo .env antes de expor o painel externamente.');
+  process.exit(1);
+}
+
 if (!existsSync(CLOUDFLARED_BIN)) {
   console.error('❌ Executável cloudflared.exe não encontrado em bin/cloudflared.exe!');
   process.exit(1);
@@ -60,9 +66,9 @@ async function ensureServerRunning() {
   }
 
   console.log(`🚀 Iniciando Servidor Web local (agent2-enricher/server.mjs) na porta ${PORT}...`);
-  serverProc = spawn('node', ['agent2-enricher/server.mjs'], {
+  serverProc = spawn(process.execPath, ['agent2-enricher/server.mjs'], {
     stdio: 'inherit',
-    shell: true,
+    shell: false,
   });
 
   serverProc.on('close', (code) => {

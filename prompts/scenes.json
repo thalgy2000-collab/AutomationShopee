@@ -1,0 +1,43 @@
+{
+  "_comentario": "Regras de ambientação do Agente 6. A primeira regra cujo 'keywords' (regex, sem acento/minúsculo) casar com título+categoria vence. Edite à vontade; nenhuma cena fica fixa no código.",
+  "scenes": [
+    {
+      "id": "ranch",
+      "keywords": "texas|country|cowboy|vaqueiro|rodeio|boiadeiro|fazenda|agro|trator|campo|nossa senhora|sertanej|cavalo|peao",
+      "text": "Outdoor ranch at golden hour: wooden fence, dry grass, a blurred horse and a rural landscape in the background. Soft warm sunlight from the side, gentle rim light on the shoulders, natural shadows"
+    },
+    {
+      "id": "river_dock",
+      "keywords": "pesca|fishing|tucunare|tilapia|peixe|pescador|rio |pantanal|amazon|lancha|barco|dourado|pintado",
+      "text": "Outdoor on a riverside dock at sunrise, calm water, a fishing boat and green riverbank softly blurred in the background. Soft warm sunlight from the side, gentle rim light on the hair and shoulders, natural shadows"
+    },
+    {
+      "id": "forest",
+      "keywords": "camuflad|camo|caca|hunt|trilha|mata|floresta",
+      "text": "Outdoor at the edge of a green forest trail in the early morning, soft mist and blurred trees in the background. Soft diffused sunlight filtering through the leaves, natural shadows"
+    },
+    {
+      "id": "default_outdoor",
+      "keywords": ".*",
+      "text": "Outdoor countryside lifestyle setting at golden hour, softly blurred green landscape in the background. Soft warm sunlight from the side, gentle rim light on the shoulders, natural shadows"
+    }
+  ],
+  "subjects": {
+    "man": [
+      "Brazilian man, around 30-35 years old, athletic build, short dark hair, light well-groomed beard, confident and relaxed expression, looking slightly off-camera",
+      "Brazilian man, around 25-30 years old, fit build, short curly dark hair, clean-shaven, friendly smile, looking slightly off-camera",
+      "Brazilian man, around 35-42 years old, strong build, short graying hair, short salt-and-pepper beard, calm confident expression, looking slightly off-camera",
+      "Brazilian man, around 28-34 years old, athletic build, dark wavy hair pulled back, trimmed stubble, relaxed expression, looking slightly off-camera"
+    ],
+    "woman": [
+      "Brazilian woman, around 25-32 years old, athletic and fit build, long dark hair in a high ponytail, natural makeup, confident and friendly expression, looking slightly off-camera",
+      "Brazilian woman, around 28-35 years old, fit build, shoulder-length light brown wavy hair, natural makeup, warm smile, looking slightly off-camera",
+      "Brazilian woman, around 22-28 years old, slim athletic build, long straight black hair worn loose, minimal makeup, relaxed expression, looking slightly off-camera",
+      "Brazilian woman, around 33-40 years old, fit build, dark curly hair in a loose braid, natural makeup, confident expression, looking slightly off-camera"
+    ]
+  },
+  "poses": {
+    "man": "Natural pose: half-body (waist up), arms relaxed, one hand lightly resting on a leather belt, zipper (if the shirt has one) pulled up halfway",
+    "woman": "Natural pose: half-body (waist up), one hand adjusting the zipper (if the shirt has one), the other relaxed, zipper pulled up halfway"
+  }
+}

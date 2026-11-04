@@ -1,0 +1,95 @@
+{
+  "sku": "T681",
+  "titulo_shopee": "Bandana Tubeneck Brk Big Nose Preta Protecao Solar Uv50+",
+  "titulos_alternativos": [
+    "Tubeneck Mascara Bandana Pesca Uv50 Brk Big Nose Divertida",
+    "Bandana Pesca Esportiva Tubeneck Brk Big Nose Com Uv50"
+  ],
+  "marca": "BRK",
+  "modelo": "Big Nose",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "descricao": "Bandana Tubeneck Brk Big Nose Preta com Protecao Uv50+\n\nA Bandana Tubeneck Brk Big Nose e desenvolvida para pescadores e entusiastas de atividades ao ar livre que buscam protecao solar avancada com muito estilo e diversao. Com design anatomico e estampa exclusiva de grande impacto visual, garante conforto termico e protecao eficiente durante longas jornadas sob o sol.\n\nPor que escolher este produto:\n- Protecao solar UV50+ homologada: bloqueia os raios ultravioleta nocivos durante a exposicao prolongada ao sol\n- Tecido de alta performance: toque suave na pele, alta respirabilidade e secagem ultra rapida\n- Design tubeneck versatil: pode ser utilizada de diversas formas como mascara, gola, touca ou faixa\n- Estampa exclusiva com alta durabilidade: nao desbota com facilidade e mantem as cores vivas por muito mais tempo\n- Conforto termico superior: ajuda a manter a regulação da temperatura e protege contra poeira e vento\n\nIndicado para pescar:\nPescaria esportiva em rios, represas e mar, além de atividades como trilhas, ciclismo, moto e esportes ao ar livre em geral.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Big Nose\n- Material: Poliéster com elastano\n- Tipo: Tubeneck / Bandana tubular\n- Proteção: UV50+\n- Cor: Preta com estampa personalizada",
+  "atributos": {
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster com Proteção UV50+",
+    "estampa": "Big Nose",
+    "estilo_de_chapeu": "Bandana",
+    "tipo_de_couro": "",
+    "condicao": "Novo",
+    "numero_de_registro_da_fda": "",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "bandana pesca",
+    "tubeneck brk",
+    "bandana uv50",
+    "mascara pesca",
+    "tubeneck pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 85,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "56/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 20,
+      "maxScore": 25,
+      "reason": "20/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "12 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 34.9,
+    "preco_com_promocao": null,
+    "preco_atual": 34.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "T681",
+  "is_parent": false,
+  "cod_sankhya": "90773",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\04.jpg"
+  ]
+}

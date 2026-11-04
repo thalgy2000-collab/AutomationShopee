@@ -196,27 +196,33 @@ export async function runAgent0(options = {}) {
     }
     await client.closeProductsScreen().catch(() => {});
 
+    // Filtra apenas itens que realmente possuem código Sankhya numérico válido (4 a 7 dígitos)
+    const validAllItems = allItems.filter(it => /^\d{4,7}$/.test(String(it.cod_sankhya || "").trim()));
+
     // Deduplica itens (importante quando coleção + SKUs trazem sobreposição)
-    const uniqueItems = deduplicateItems(allItems);
-    if (uniqueItems.length < allItems.length) {
-      console.log(`\n🔄 Deduplicação: ${allItems.length} → ${uniqueItems.length} itens únicos`);
+    const uniqueItems = deduplicateItems(validAllItems);
+    if (uniqueItems.length < validAllItems.length) {
+      console.log(`\n🔄 Deduplicação: ${validAllItems.length} → ${uniqueItems.length} itens únicos`);
     }
 
     // Calcula SKUs não encontrados em relação ao pedido inicial
     const foundSkusSet = new Set(uniqueItems.map(it => (it.sku || "").toUpperCase()));
     const naoEncontrados = (options.skus || []).filter(requestedSku => {
-      const reqUpper = requestedSku.trim().toUpperCase();
-      // Verifica se o SKU ou algum SKU filho com o prefixo dele foi encontrado
-      return !Array.from(foundSkusSet).some(f => f === reqUpper || f.startsWith(reqUpper));
+      let reqBase = requestedSku.trim().toUpperCase().replace(/_FULL$/i, "");
+      const sizeMatch = reqBase.match(/^(C\d{3,5}(?:BL|I)?|FUSION\d+(?:BL|I)?|HYB\d+(?:BL|I)?|DRY\d+(?:BL|I)?)(PP|P|M|G|GG|EG|EGG|XG|XGG|G1|G2|G3|G4)$/i);
+      if (sizeMatch) reqBase = sizeMatch[1].toUpperCase();
+      // Verifica se o SKU ou algum SKU filho com o radical dele foi encontrado com código Sankhya válido
+      return !Array.from(foundSkusSet).some(f => f === reqBase || f.startsWith(reqBase));
     });
 
-    console.log(`\n📊 Total de registros coletados: ${uniqueItems.length}`);
+    console.log(`\n📊 Total de registros com Código Sankhya válido: ${uniqueItems.length}`);
     if (naoEncontrados.length > 0) {
-      console.warn(`⚠️ SKUs não encontrados no Sankhya (${naoEncontrados.length}): ${naoEncontrados.join(', ')}`);
+      console.warn(`⚠️ SKUs não encontrados ou sem Código Sankhya válido (${naoEncontrados.length}): ${naoEncontrados.join(', ')}`);
     }
 
     if (uniqueItems.length === 0) {
-      console.warn("⚠️ Nenhum produto foi localizado no Sankhya para os termos ou SKUs consultados.");
+      const errMsg = `Nenhum produto com Código Sankhya válido foi localizado para: ${(options.skus || []).join(', ') || options.collection || 'consulta'}.`;
+      console.error(`❌ Error: ${errMsg}`);
       await client.close();
       const emptyResult = {
         success: false,
@@ -225,7 +231,7 @@ export async function runAgent0(options = {}) {
         comCodigo: 0,
         semCodigo: 0,
         naoEncontrados,
-        error: "Nenhum produto foi localizado no Sankhya para os termos ou SKUs consultados."
+        error: errMsg
       };
       console.log(`AGENT0_RESULT ${JSON.stringify(emptyResult)}`);
       return emptyResult;
@@ -266,7 +272,7 @@ export async function runAgent0(options = {}) {
       for (let r = 1; r < sheetData.length; r++) {
         const row = sheetData[r] || [];
         const cod = String(row[1] || "").trim();
-        if (/^\d{5}$/.test(cod)) {
+        if (/^\d{4,7}$/.test(cod)) {
           comCodigo++;
         } else {
           semCodigo++;
@@ -278,19 +284,29 @@ export async function runAgent0(options = {}) {
       throw valErr;
     }
 
-    console.log(`\n✅ Planilha gerada e validada com sucesso:`);
+    console.log(`\n✅ Planilha gerada e validada:`);
     console.log(`   📂 Arquivo: ${generatedFile}`);
-    console.log(`   📊 Total de linhas: ${totalLinhas} | Códigos 5 dígitos: ${comCodigo} | Sem código: ${semCodigo}`);
+    console.log(`   📊 Total de linhas: ${totalLinhas} | Com Código Sankhya: ${comCodigo} | Sem código: ${semCodigo}`);
 
     await client.close();
 
+    const isSuccess = comCodigo > 0 && semCodigo === 0 && naoEncontrados.length === 0;
+    const errorMsg = !isSuccess
+      ? `Inconsistência na busca do Agente 0: ${naoEncontrados.length > 0 ? `SKUs não encontrados (${naoEncontrados.join(', ')})` : `${semCodigo} item(ns) sem código Sankhya`}. O Agente 1 foi bloqueado até que o Agente 0 obtenha todos os códigos.`
+      : undefined;
+
+    if (!isSuccess) {
+      console.error(`❌ Error: ${errorMsg}`);
+    }
+
     const resultPayload = {
-      success: true,
+      success: isSuccess,
       file: generatedFile,
       total: totalLinhas,
       comCodigo,
       semCodigo,
       naoEncontrados,
+      ...(errorMsg ? { error: errorMsg } : {})
     };
 
     console.log(`AGENT0_RESULT ${JSON.stringify(resultPayload)}`);
@@ -306,7 +322,7 @@ export async function runAgent0(options = {}) {
 if (process.argv[1] && process.argv[1].endsWith("runner.mjs")) {
   const opts = parseArgs();
   runAgent0(opts).then((res) => {
-    if (!res || !res.success || res.total === 0) {
+    if (!res || !res.success || res.total === 0 || res.comCodigo === 0 || res.semCodigo > 0) {
       process.exit(1);
     }
   }).catch(() => process.exit(1));

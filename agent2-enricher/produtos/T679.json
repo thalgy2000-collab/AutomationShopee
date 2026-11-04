@@ -1,0 +1,97 @@
+{
+  "sku": "T679",
+  "titulo_shopee": "Bandana Tubeneck Brk Smoking Grandpa Proteção Solar Uv50 Preto",
+  "titulos_alternativos": [
+    "Bandana Pesca Esportiva Tubeneck Uv50 Grandpa Estampa Realista",
+    "Tubeneck Proteção Solar Uv50 Pesca Corrida Brk Smoking Grandpa"
+  ],
+  "marca": "BRK",
+  "modelo": "Smoking Grandpa",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "descricao": "Bandana Tubeneck Brk Smoking Grandpa Preta Com Protecao Uv50+\n\nA Bandana Tubeneck Brk Smoking Grandpa é o acessório indispensável para pescadores e entusiastas de atividades ao ar livre que buscam máxima proteção contra os raios solares sem abrir mão do estilo. Desenvolvida com tecido de alta performance, garante conforto térmico e toque suave na pele durante todo o dia de pescaria.\n\nPor que escolher este produto:\n- Proteção solar UV50+ homologada: bloqueia os raios ultravioleta protegendo rosto, pescoço e nuca\n- Tecido leve e respirável: evita o acúmulo de calor e suor excessivo\n- Secagem ultra rápida: mantém a peça seca mesmo após uso intenso ou contato com a água\n- Estampa digital de alta definição: design exclusivo e realista que não desbota\n- Modelagem tubular versátil: pode ser usada de diversas formas como protetor de pescoço, touca ou máscara\n\nIndicado para pescar:\nPraticantes de pesca esportiva em geral, caiaque, camping, trilhas, ciclismo e demais atividades sob forte exposição solar.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Smoking Grandpa\n- Material: Poliéster de alta performance\n- Peso: 50g\n- Tipo / Ação: Bandana Tubeneck com Proteção UV50+\n- Cor / Variação: Preto com Estampa\n\nDicas de uso:\nUse posicionada cobrindo o pescoço e a parte inferior do rosto combinada com óculos polarizados e chapéu para garantir proteção solar completa durante suas pescarias.",
+  "atributos": {
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster com Proteção UV50+",
+    "estampa": "Smoking Grandpa",
+    "estilo_de_chapeu": "Bandana",
+    "tipo_de_couro": "",
+    "condicao": "Novo",
+    "numero_de_registro_da_fda": "",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "bandana pesca",
+    "tubeneck brk",
+    "protecao uv50",
+    "bandana uv pescaria",
+    "mascara pesca esportiva"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "62/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "12 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 34.9,
+    "preco_com_promocao": null,
+    "preco_atual": 34.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false
+  },
+  "parent_sku": "T679",
+  "is_parent": false,
+  "cod_sankhya": "90771",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\04.jpg"
+  ],
+  "is_published": true,
+  "status": "publicado"
+}

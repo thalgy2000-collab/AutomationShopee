@@ -9,8 +9,13 @@ node_modules/
 **/.env.*
 !**/.env.example
 **/session.json
+session*.json
+**/session*.json
+cookies*.json
+**/cookies*.json
 session_sankhya.json
 **/session_sankhya.json
+scripts/debug/*.local.*
 
 # Binários e executáveis
 bin/
@@ -21,6 +26,9 @@ browser_profile/
 **/browser_profile/
 browser_profile_shopee/
 **/browser_profile_shopee/
+.chatgpt_profile/
+**/.chatgpt_profile/
+**/.*_profile/
 *.bak
 
 # Imagens locais pesadas e capturas de tela

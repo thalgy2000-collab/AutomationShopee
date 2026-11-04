@@ -97,9 +97,25 @@ function findLocalPhotos(sku) {
   for (const dir of candidates) {
     if (existsSync(dir)) {
       try {
-        const files = readdirSync(dir).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
+        let files = readdirSync(dir).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
         if (files.length > 0) {
           return files.sort().map(f => join(dir, f));
+        }
+        // Subpasta 1x1 preferencial da Shopee
+        const dir1x1 = join(dir, '1x1');
+        if (existsSync(dir1x1)) {
+          files = readdirSync(dir1x1).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
+          if (files.length > 0) {
+            return files.sort().map(f => join(dir1x1, f));
+          }
+        }
+        // Subpasta 3x4
+        const dir3x4 = join(dir, '3x4');
+        if (existsSync(dir3x4)) {
+          files = readdirSync(dir3x4).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
+          if (files.length > 0) {
+            return files.sort().map(f => join(dir3x4, f));
+          }
         }
       } catch (_) {}
     }
@@ -126,7 +142,7 @@ export function sanitizeModelName10(name, sku = '') {
   if (!name) return (sku || 'Modelo').slice(0, 10).trim();
   let clean = String(name)
     .replace(/^Amazon\s+/i, '')
-    .replace(/\b(camisa|baby\s*look|feminina|masculina|manga\s*longa|manga\s*curta|com\s*protecao|protecao|solar|uv\d*\+?)\b/gi, '')
+    .replace(/\b(bandana|tubeneck|face\s*funny|funny|preta|preto|camisa|baby\s*look|feminina|masculina|manga\s*longa|manga\s*curta|com\s*protecao|protecao|solar|uv\d*\+?)\b/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 
@@ -135,6 +151,15 @@ export function sanitizeModelName10(name, sku = '') {
     .replace(/boto[\s-]*(?:cor[\s-]*)?de[\s-]*rosa/i, 'Boto Rosa')
     .replace(/escamas?\s*(?:de\s*)?tucunar[eé]/i, 'Escamas')
     .replace(/tucunar[eé]\s*rei(?:\s*dos\s*rios)?/i, 'Tucunaré')
+    .replace(/smoking\s*grandpa/i, 'SmkGrandpa')
+    .replace(/smoking\s*old\s*man/i, 'Smk OldMan')
+    .replace(/smoking\s*monkey/i, 'Smk Monkey')
+    .replace(/no\s*dentist/i, 'No Dentist')
+    .replace(/crazy\s*smile/i, 'CrazySmile')
+    .replace(/diamond\s*smile/i, 'Diam Smile')
+    .replace(/cools?\s*dude\s*tongue/i, 'DudeTongue')
+    .replace(/big\s*nose/i, 'Big Nose')
+    .replace(/old\s*man/i, 'Old Man')
     .trim();
 
   if (clean.length <= 10) return clean;
@@ -189,8 +214,10 @@ export async function resolveModelCommercialName(skuOrObj) {
       if (prods.length > 0) {
         const title = prods[0].title;
         let name = title
+          .replace(/bandana(?:\s+tubeneck)?(?:\s+face\s+funny)?/gi, "")
           .replace(/camisa(?:\s+de\s+motociclismo)?(?:\s+feminina|\s+masculina)?(?:\s+baby\s+look)?/gi, "")
           .replace(/\bbrk\b/gi, "")
+          .replace(/\b(preta|preto)\b/gi, "")
           .replace(/com\s+prote[çc][aã]o\s+solar.*$/gi, "")
           .replace(/com\s+prote[çc][aã]o.*$/gi, "")
           .replace(/prote[çc][aã]o\s+uv\d*\+?/gi, "")
@@ -278,15 +305,28 @@ export async function generateMultiModelProduct(params) {
   const cleanModelos = modelosInfo.map(m => m.sku);
   const cleanModelosNomes = modelosInfo.map(m => m.nome);
 
+  // Detecta se o lote é de Bandanas/Tubenecks (ex: SKUs iniciados em T ou títulos de bandana)
+  const isBandana = cleanModelos.some(m => /^T\d+/i.test(m)) || cleanModelos.some(m => {
+    const info = modelosInfo.find(mi => mi.sku === m);
+    return info && /bandana|tubeneck|smile|grandpa|dentist|nose/i.test(info.nome);
+  });
+
+  // Tamanhos efetivos: se for bandana e tamanhos não foi especificado explicitamente, usa ['Único']
+  const effectiveTamanhos = isBandana && (!params.tamanhos || params.tamanhos === DEFAULT_SIZES)
+    ? ['Único']
+    : tamanhos;
+
   // Detecta características gerais pelos modelos
   const isBabyLook = cleanModelos.some(m => m.includes("BL"));
-  const genero = customGender || (isBabyLook ? "Feminino" : "Masculino");
-  const categoria = isBabyLook
-    ? "Roupas Femininas > Blusas > Camisas e Blusas"
-    : "Roupas Masculinas > Blusas > Camisas";
+  const genero = customGender || (isBandana ? "Unissex" : (isBabyLook ? "Feminino" : "Masculino"));
+  const categoria = isBandana
+    ? "Acessórios de Moda > Bonés, Chapéus e Toucas"
+    : (isBabyLook
+      ? "Roupas Femininas > Blusas > Camisas e Blusas"
+      : "Roupas Masculinas > Blusas > Camisas");
 
   // Resolve preços
-  let precoSemPromo = customPrice || 139.90;
+  let precoSemPromo = customPrice || (isBandana ? 34.90 : 139.90);
   for (const m of cleanModelos) {
     const pInfo = getProductPrices(m);
     if (pInfo && pInfo.preco_sem_promocao) {
@@ -318,14 +358,14 @@ export async function generateMultiModelProduct(params) {
     const modNome = modInfo.nome;
     const mainPhoto = modInfo.foto || "";
 
-    for (const tam of tamanhos) {
-      const childSku = `${modSku}${tam}`; // Ex: C02874BLPP
+    for (const tam of effectiveTamanhos) {
+      const childSku = (effectiveTamanhos.length === 1 && effectiveTamanhos[0] === 'Único') ? modSku : `${modSku}${tam}`;
       const realCodSankhya = sankhyaMap[childSku] || sankhyaMap[childSku.toUpperCase()] || childSku;
       variacoes.push({
         sku: childSku,
         cod_sankhya: realCodSankhya,
         parent_sku: cleanParentSku,
-        nome: `${modNome} - ${tam}`,
+        nome: effectiveTamanhos.length === 1 ? modNome : `${modNome} - ${tam}`,
         modelo: modSku,
         modelo_nome: modNome,
         tamanho: tam,
@@ -343,63 +383,86 @@ export async function generateMultiModelProduct(params) {
   // Gera título persuasivo de SEO SEM SKU
   let finalTitle = customTitle;
   if (!finalTitle) {
-    const tipoVestuario = isBabyLook ? "Camisa Baby Look Feminina" : "Camisa Manga Longa Masculina";
-    finalTitle = `${tipoVestuario} Proteção Solar UV50+ Térmica Várias Estampas BRK Agro`;
+    if (isBandana) {
+      finalTitle = "Bandana Tubeneck Com Proteção Solar UV50+ Várias Estampas BRK";
+    } else {
+      const tipoVestuario = isBabyLook ? "Camisa Baby Look Feminina" : "Camisa Manga Longa Masculina";
+      finalTitle = `${tipoVestuario} Proteção Solar UV50+ Térmica Várias Estampas BRK Agro`;
+    }
   }
   // Aplica estritamente a remoção de SKUs
   finalTitle = stripSkusFromTitle(finalTitle);
 
   // Palavra-chave core compartilhada em todos os modelos para a Ficha Técnica
-  const coreModelKeyword = isBabyLook ? "Baby Look UV50+" : "Manga Longa UV50+";
+  const coreModelKeyword = isBandana ? "Tubeneck UV50+" : (isBabyLook ? "Baby Look UV50+" : "Manga Longa UV50+");
 
   // Descrição estruturada (Regras Shopee: 0 emojis, 0 *, 0 SKU, SEM nome dos modelos na descrição, com tabela de medidas)
-  const rawDescricao = `${finalTitle}\n\n` +
-    `Alta performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n\n` +
-    `Vista-se com as vibrantes Camisas Brk, que não desbotam, não precisam ser passadas, possuem costura reforçada e secagem ultra rápida.\n\n` +
-    `Escolha a sua estampa favorita e o seu tamanho ideal no seletor de variações acima.\n\n` +
-    `Cuidados para Conservação:\n` +
-    `As Camisas Brk são uma inovação no segmento, unindo qualidade, estilo e performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n` +
-    `Para preservar as propriedades do tecido e a eficácia da tecnologia utilizada, atente-se aos seguintes cuidados:\n` +
-    `- Lave em água fria com detergente líquido.\n` +
-    `- Após a lavagem, deixe secar na sombra.\n` +
-    `- Não utilize máquina de secar e nem lavagem a seco.\n` +
-    `- Não passe sua camisa com ferro elétrico.\n\n` +
-    `Diferenciais da Camisa Brk:\n` +
-    `- Costura reforçada com tecnologia.\n` +
-    `- Tecido XTech Pro® exclusivo.\n` +
-    `- Proteção solar UV50+ homologada.\n` +
-    `- Estampas exclusivas.\n` +
-    `- Garantia de 1 ano contra defeitos de fábrica.\n` +
-    `- Troca fácil.\n\n` +
-    `Tabela de Medidas Total:\n\n` +
-    `Masculino Tamanho PP: Tórax: 99cm - Altura: 67cm - Manga: 56cm.\n` +
-    `Masculino Tamanho P: Tórax: 103cm - Altura: 69cm - Manga: 59,5cm.\n` +
-    `Masculino Tamanho M: Tórax: 108cm - Altura: 71cm - Manga: 62cm.\n` +
-    `Masculino Tamanho G: Tórax: 112cm - Altura: 72cm - Manga: 64cm.\n` +
-    `Masculino Tamanho GG: Tórax: 118cm - Altura: 74cm - Manga: 64,5cm.\n` +
-    `Masculino Tamanho G1: Tórax: 124cm - Altura: 75cm - Manga: 66cm.\n` +
-    `Masculino Tamanho G2: Tórax: 130cm - Altura: 76,5cm - Manga: 66,5cm.\n\n` +
-    `Feminino Tamanho Baby Look PP: Tórax: 81cm - Altura: 54cm - Manga: 61cm.\n` +
-    `Feminino Tamanho Baby Look P: Tórax: 86cm - Altura: 56cm - Manga: 62cm.\n` +
-    `Feminino Tamanho Baby Look M: Tórax: 94cm - Altura: 58cm - Manga: 63cm.\n` +
-    `Feminino Tamanho Baby Look G: Tórax: 97cm - Altura: 60cm - Manga: 65,5cm.\n` +
-    `Feminino Tamanho Baby Look GG: Tórax: 102cm - Altura: 62cm - Manga: 66,5cm.\n` +
-    `Feminino Tamanho Baby Look G1: Tórax: 110cm - Altura: 65cm - Manga: 67cm.\n` +
-    `Feminino Tamanho Baby Look G2: Tórax: 118cm - Altura: 66cm - Manga: 69cm.\n\n` +
-    `Infantil Tamanho PP: Tórax: 59cm - Altura: 38,5cm - Manga: 35,5cm.\n` +
-    `Infantil Tamanho P: Tórax: 63cm - Altura: 42cm - Manga: 38cm.\n` +
-    `Infantil Tamanho M: Tórax: 70cm - Altura: 43,5cm - Manga: 39,5cm.\n` +
-    `Infantil Tamanho G: Tórax: 73cm - Altura: 47,5cm - Manga: 41,5cm.\n` +
-    `Infantil Tamanho GG: Tórax: 79cm - Altura: 53cm - Manga: 46cm.\n` +
-    `Infantil Tamanho G1: Tórax: 88cm - Altura: 58,5cm - Manga: 49,5cm.\n` +
-    `Infantil Tamanho G2: Tórax: 95cm - Altura: 61,5cm - Manga: 51,5cm.\n\n` +
-    `Nossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!`;
+  let rawDescricao = "";
+  if (isBandana) {
+    rawDescricao = `${finalTitle}\n\n` +
+      `Bandana Tubeneck BRK de alta proteção e versatilidade. Desenvolvida para pescarias, trilhas, motociclismo, corrida e atividades ao ar livre.\n\n` +
+      `Confeccionada com tecido leve e respirável com proteção solar UV50+, ajuda a proteger o rosto e o pescoço contra os raios solares, vento, poeira e insetos sem esquentar.\n\n` +
+      `Multiuso: pode ser usada como bandana, máscara, balaclava, gola, touca, faixa de cabeça ou munhequeira.\n\n` +
+      `Escolha a sua estampa favorita no seletor de variações acima.\n\n` +
+      `Diferenciais:\n` +
+      `- Proteção Solar UV50+ homologada.\n` +
+      `- Tecido térmico com secagem ultra rápida e respirabilidade.\n` +
+      `- Costura anatômica confortável.\n` +
+      `- Estampas vivas em alta definição que não desbotam na lavagem.\n\n` +
+      `Cuidados:\n` +
+      `- Lavar em água fria com sabão neutro.\n` +
+      `- Secar à sombra.\n` +
+      `- Não passar ferro.\n\n` +
+      `Nossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!`;
+  } else {
+    rawDescricao = `${finalTitle}\n\n` +
+      `Alta performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n\n` +
+      `Vista-se com as vibrantes Camisas Brk, que não desbotam, não precisam ser passadas, possuem costura reforçada e secagem ultra rápida.\n\n` +
+      `Escolha a sua estampa favorita e o seu tamanho ideal no seletor de variações acima.\n\n` +
+      `Cuidados para Conservação:\n` +
+      `As Camisas Brk são uma inovação no segmento, unindo qualidade, estilo e performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n` +
+      `Para preservar as propriedades do tecido e a eficácia da tecnologia utilizada, atente-se aos seguintes cuidados:\n` +
+      `- Lave em água fria com detergente líquido.\n` +
+      `- Após a lavagem, deixe secar na sombra.\n` +
+      `- Não utilize máquina de secar e nem lavagem a seco.\n` +
+      `- Não passe sua camisa com ferro elétrico.\n\n` +
+      `Diferenciais da Camisa Brk:\n` +
+      `- Costura reforçada com tecnologia.\n` +
+      `- Tecido XTech Pro® exclusivo.\n` +
+      `- Proteção solar UV50+ homologada.\n` +
+      `- Estampas exclusivas.\n` +
+      `- Garantia de 1 ano contra defeitos de fábrica.\n` +
+      `- Troca fácil.\n\n` +
+      `Tabela de Medidas Total:\n\n` +
+      `Masculino Tamanho PP: Tórax: 99cm - Altura: 67cm - Manga: 56cm.\n` +
+      `Masculino Tamanho P: Tórax: 103cm - Altura: 69cm - Manga: 59,5cm.\n` +
+      `Masculino Tamanho M: Tórax: 108cm - Altura: 71cm - Manga: 62cm.\n` +
+      `Masculino Tamanho G: Tórax: 112cm - Altura: 72cm - Manga: 64cm.\n` +
+      `Masculino Tamanho GG: Tórax: 118cm - Altura: 74cm - Manga: 64,5cm.\n` +
+      `Masculino Tamanho G1: Tórax: 124cm - Altura: 75cm - Manga: 66cm.\n` +
+      `Masculino Tamanho G2: Tórax: 130cm - Altura: 76,5cm - Manga: 66,5cm.\n\n` +
+      `Feminino Tamanho Baby Look PP: Tórax: 81cm - Altura: 54cm - Manga: 61cm.\n` +
+      `Feminino Tamanho Baby Look P: Tórax: 86cm - Altura: 56cm - Manga: 62cm.\n` +
+      `Feminino Tamanho Baby Look M: Tórax: 94cm - Altura: 58cm - Manga: 63cm.\n` +
+      `Feminino Tamanho Baby Look G: Tórax: 97cm - Altura: 60cm - Manga: 65,5cm.\n` +
+      `Feminino Tamanho Baby Look GG: Tórax: 102cm - Altura: 62cm - Manga: 66,5cm.\n` +
+      `Feminino Tamanho Baby Look G1: Tórax: 110cm - Altura: 65cm - Manga: 67cm.\n` +
+      `Feminino Tamanho Baby Look G2: Tórax: 118cm - Altura: 66cm - Manga: 69cm.\n\n` +
+      `Infantil Tamanho PP: Tórax: 59cm - Altura: 38,5cm - Manga: 35,5cm.\n` +
+      `Infantil Tamanho P: Tórax: 63cm - Altura: 42cm - Manga: 38cm.\n` +
+      `Infantil Tamanho M: Tórax: 70cm - Altura: 43,5cm - Manga: 39,5cm.\n` +
+      `Infantil Tamanho G: Tórax: 73cm - Altura: 47,5cm - Manga: 41,5cm.\n` +
+      `Infantil Tamanho GG: Tórax: 79cm - Altura: 53cm - Manga: 46cm.\n` +
+      `Infantil Tamanho G1: Tórax: 88cm - Altura: 58,5cm - Manga: 49,5cm.\n` +
+      `Infantil Tamanho G2: Tórax: 95cm - Altura: 61,5cm - Manga: 51,5cm.\n\n` +
+      `Nossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!`;
+  }
 
   const descricao = sanitizeDescription(rawDescricao, {
     sku: cleanParentSku,
     skus: [...cleanModelos, cleanParentSku],
     title: finalTitle,
-    isCamisa: true,
+    isCamisa: !isBandana,
     isBabyLook,
   });
 
@@ -410,19 +473,27 @@ export async function generateMultiModelProduct(params) {
     is_multi_model: true,
     modelos_inclusos: cleanModelos,
     modelos_info: modelosInfo,
-    atributos_magis5: [
+    atributos_magis5: isBandana ? [
+      {
+        nome: "Modelo",
+        valores: cleanModelosNomes,
+      }
+    ] : [
       {
         nome: "Modelo",
         valores: cleanModelosNomes,
       },
       {
         nome: "Tamanho",
-        valores: tamanhos,
+        valores: effectiveTamanhos,
       },
     ],
     total_variacoes: variacoes.length,
     titulo_shopee: finalTitle,
-    titulos_alternativos: [
+    titulos_alternativos: isBandana ? [
+      stripSkusFromTitle(`Bandana Tubeneck Proteção Solar UV50+ Várias Estampas BRK`),
+      stripSkusFromTitle(`Bandana Multifuncional Térmica UV50+ Estampada BRK Pesca e Moto`),
+    ] : [
       stripSkusFromTitle(`Camiseta ${genero} Manga Longa UV50+ Vários Modelos e Estampas BRK`),
       stripSkusFromTitle(`Camisa Térmica Solar UV50+ ${genero} Estampada BRK Agro e Pesca`),
     ],
@@ -437,7 +508,17 @@ export async function generateMultiModelProduct(params) {
       desconto_percentual: 0,
     },
     descricao,
-    atributos: {
+    atributos: isBandana ? {
+      modelo: coreModelKeyword,
+      genero,
+      pais_de_origem: "Brasil",
+      material: "Poliéster com Proteção UV50+",
+      estilo_de_chapeu: "Bandana",
+      condicao: "Novo",
+      quantidade_da_embalagem: 1,
+      quantidade_por_pacote: 1,
+      produto_personalizado: "Não",
+    } : {
       modelo: coreModelKeyword,
       genero,
       pais_de_origem: "Brasil",

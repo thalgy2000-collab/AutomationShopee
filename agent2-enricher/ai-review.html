@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Leonardo Da Vinci • Revisão Humana (Agente 6)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: rgba(15, 23, 42, 0.85);
+      --card-inner: rgba(2, 6, 23, 0.65);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(236, 72, 153, 0.45);
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 24px 60px;
+    }
+
+    .container { max-width: 1480px; margin: 0 auto; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 24px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 46px; height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(236,72,153,0.25), rgba(139,92,246,0.25));
+      border: 1px solid var(--border-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; color: #fff; }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 15px; border-radius: 9px;
+      font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent;
+      text-decoration: none; transition: all 0.18s ease;
+      color: var(--text); background: rgba(255,255,255,0.07);
+    }
+    .btn:hover { background: rgba(255,255,255,0.13); }
+    .btn-pink { background: linear-gradient(135deg, #db2777, #9333ea); color: #fff; }
+    .btn-pink:hover { filter: brightness(1.1); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+    .btn-emerald:hover { background: #10b981; color: #022c22; }
+    .btn-rose { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.4); color: #fb7185; }
+    .btn-rose:hover { background: #f43f5e; color: #fff; }
+    .btn-cyan { background: rgba(6, 182, 212, 0.16); border-color: rgba(6, 182, 212, 0.4); color: #22d3ee; }
+    .btn-cyan:hover { background: #06b6d4; color: #022c22; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 7px; }
+
+    /* Stats & Base Model Row */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1024px) {
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+    .panel-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 768px) {
+      .kpi-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; }
+    .kpi-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .base-models-wrap {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .base-model-thumb {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .base-model-thumb img {
+      width: 44px; height: 44px; object-fit: cover; border-radius: 7px; cursor: zoom-in;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .base-model-empty {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      flex: 1;
+    }
+
+    /* Controls / Filters Bar */
+    .controls-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .input-field {
+      background: #020617;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--pink); }
+
+    /* SKU Review Cards */
+    .sku-list { display: flex; flex-direction: column; gap: 20px; }
+    .sku-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .sku-card.active-paste {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
+    }
+    .sku-card-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 20px;
+      background: rgba(2, 6, 23, 0.6);
+      border-bottom: 1px solid var(--border);
+    }
+    .sku-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sku-badge {
+      background: rgba(236, 72, 153, 0.18);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      color: #f472b6;
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+    .garment-pill {
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .sku-counts-pills { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.76rem; }
+    .count-pill { padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.06); color: #cbd5e1; }
+    .count-pill.approved { background: rgba(16,185,129,0.18); color: #34d399; }
+    .count-pill.rejected { background: rgba(244,63,94,0.18); color: #fb7185; }
+    .count-pill.failed { background: rgba(245,158,11,0.2); color: #fbbf24; }
+
+    .sku-body {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    @media (max-width: 1100px) {
+      .sku-body { grid-template-columns: 1fr; }
+    }
+
+    /* Left Column: Original Photo + ChatGPT Web Kit */
+    .source-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .ref-pair {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+    }
+    .source-img-box {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+    }
+    .source-img-box img {
+      width: 100%; height: 100%; object-fit: contain; display: block; cursor: zoom-in;
+    }
+    .img-tag {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(2, 6, 23, 0.82);
+      color: #e2e8f0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .chatgpt-kit-box {
+      background: rgba(6, 182, 212, 0.06);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kit-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #22d3ee;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .prompt-preview {
+      width: 100%;
+      height: 76px;
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      padding: 7px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .paste-dropzone {
+      border: 2px dashed rgba(6, 182, 212, 0.45);
+      background: rgba(6, 182, 212, 0.05);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .paste-dropzone:hover, .paste-dropzone.dragover {
+      background: rgba(6, 182, 212, 0.14);
+      border-color: #22d3ee;
+    }
+    .paste-dropzone strong { display: block; font-size: 0.82rem; color: #67e8f9; margin-bottom: 3px; }
+    .paste-dropzone span { font-size: 0.73rem; color: var(--muted); }
+
+    /* Right Column: Generated Variations Grid & Checklist */
+    .variations-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .variations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .var-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .var-card.status-aprovada { border-color: rgba(16, 185, 129, 0.55); }
+    .var-card.status-rejeitada { border-color: rgba(244, 63, 94, 0.45); opacity: 0.88; }
+    .var-card.status-falha { border-color: rgba(245, 158, 11, 0.55); }
+
+    .var-header {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem;
+    }
+    .var-filename { font-family: monospace; color: #e2e8f0; font-weight: 600; }
+    .status-badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    }
+    .status-badge.pendente { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .status-badge.aprovada { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-badge.rejeitada { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+    .status-badge.falha { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+
+    .var-img-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #020617;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .var-img-wrap img {
+      width: 100%; height: 100%; object-fit: contain; cursor: zoom-in;
+    }
+
+    /* Fidelity Checklist */
+    .checklist-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .checklist-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .checklist-item {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.76rem; color: #cbd5e1;
+      margin-bottom: 4px; cursor: pointer;
+    }
+    .checklist-item input { accent-color: var(--emerald); cursor: pointer; }
+
+    .var-actions {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .var-actions .btn { flex: 1; justify-content: center; }
+
+    .reason-banner {
+      font-size: 0.76rem;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+    }
+
+    .empty-variations {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Side-by-Side Zoom Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 24px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-content {
+      width: 100%; max-width: 1360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+      max-height: 94vh;
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      overflow: auto;
+    }
+    .modal-pane {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .modal-pane h4 { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .modal-pane img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 8px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1e293b; color: #fff;
+      border: 1px solid var(--cyan);
+      padding: 12px 18px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      display: none; z-index: 10000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/avatars/agent6.jpg?v=1" alt="Leonardo Da Vinci" style="width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-accent); box-shadow: 0 4px 14px rgba(236,72,153,0.3);" />
+        <div>
+          <h1>Leonardo Da Vinci • Estúdio & Realismo (Agente 6)</h1>
+          <p>Geração assistida via ChatGPT Web / API Gemini e checkpoint obrigatório de revisão humana</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-emerald" onclick="openChatgptLogin()">🔑 Conectar Conta ChatGPT</button>
+        <a href="/painel.html" class="btn">&larr; Voltar ao Painel Principal</a>
+        <button class="btn btn-cyan" onclick="loadStatus()">🔄 Atualizar Fila</button>
+      </div>
+    </header>
+
+    <!-- Overview KPIs & Base Model Config -->
+    <section class="overview-grid">
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📊 Resumo de Qualidade e Aprovação</span>
+          <span id="modelConfigBadge" style="color: #f472b6; font-family: monospace;">Modelo: carregando...</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiSkus">0</div>
+            <div class="kpi-lbl">SKUs c/ Manifesto</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiGenerated" style="color: #38bdf8;">0</div>
+            <div class="kpi-lbl">Geradas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiPending" style="color: #fbbf24;">0</div>
+            <div class="kpi-lbl">Pendentes</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiApproved" style="color: #34d399;">0</div>
+            <div class="kpi-lbl">Aprovadas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiRejected" style="color: #fb7185;">0</div>
+            <div class="kpi-lbl">Rejeitadas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiFailed" style="color: #f97316;">0</div>
+            <div class="kpi-lbl">Falhas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>🧑 Fotos de Modelo Base (assets/modelo_base/)</span>
+          <label class="btn btn-sm btn-pink" style="cursor: pointer;">
+            + Enviar Modelo Base
+            <input type="file" id="baseModelFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;" onchange="uploadBaseModelFile(this)" />
+          </label>
+        </div>
+        <div id="baseModelsContainer" class="base-models-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Filter & Batch Runner Controls -->
+    <section class="controls-bar">
+      <div class="filter-group">
+        <input type="text" id="skuSearchInput" class="input-field" placeholder="Filtrar por SKU (ex: C01047BL)..." oninput="renderItems()" />
+        <select id="statusFilterSelect" class="input-field" onchange="renderItems()">
+          <option value="all">Todos os SKUs com fotos</option>
+          <option value="manifest">Apenas SKUs preparados / com manifesto</option>
+          <option value="pending">Com imagens pendentes de revisão</option>
+          <option value="approved">Com imagens aprovadas</option>
+          <option value="rejected">Com imagens rejeitadas / falha</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <input type="text" id="runSkusInput" class="input-field" style="width: 260px;" placeholder="SKUs p/ rodar (ex: C01047BL,C02820)" />
+        <button class="btn btn-cyan" onclick="triggerAgent6Run(true)">🧪 Rodar --dry-run</button>
+        <button class="btn btn-pink" onclick="triggerAgent6Run(false)">🚀 Preparar / Gerar SKUs</button>
+      </div>
+    </section>
+
+    <!-- Main SKU List -->
+    <main id="skuListContainer" class="sku-list"></main>
+  </div>
+
+  <!-- Zoom Side-by-Side Modal -->
+  <div id="zoomModal" class="modal-backdrop" onclick="if(event.target===this) closeZoomModal()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="zoomModalTitle">Inspeção Lado a Lado em Alta Definição</h3>
+        <button class="btn btn-sm btn-rose" onclick="closeZoomModal()">✖ Fechar (ESC)</button>
+      </div>
+      <div class="modal-compare-grid">
+        <div class="modal-pane">
+          <h4>📸 FOTO ORIGINAL DO PRODUTO</h4>
+          <img id="zoomOriginalImg" src="" alt="Original" />
+        </div>
+        <div class="modal-pane">
+          <h4>🤖 IMAGEM GERADA COM MODELO</h4>
+          <img id="zoomGeneratedImg" src="" alt="Gerada" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    let globalState = {
+      config: { hasApiKey: false, model: '', maxImagesPerRun: 20, baseModels: [] },
+      totals: {},
+      items: [],
+      activePasteSku: null
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.style.borderColor = isError ? '#f43f5e' : '#06b6d4';
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/agent6/status');
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.error || 'Erro ao carregar status do Agente 6', true);
+          return;
+        }
+        globalState.config = data.config || {};
+        globalState.totals = data.totals || {};
+        globalState.items = data.items || [];
+
+        document.getElementById('kpiSkus').textContent = globalState.totals.skusWithManifest || 0;
+        document.getElementById('kpiGenerated').textContent = globalState.totals.generated || 0;
+        document.getElementById('kpiPending').textContent = globalState.totals.pending || 0;
+        document.getElementById('kpiApproved').textContent = globalState.totals.approved || 0;
+        document.getElementById('kpiRejected').textContent = globalState.totals.rejected || 0;
+        document.getElementById('kpiFailed').textContent = globalState.totals.failed || 0;
+
+        const modelName = globalState.config.model || '(GEMINI_IMAGE_MODEL não definido)';
+        document.getElementById('modelConfigBadge').textContent =
+          `Modelo: ${modelName} | Limite/Exec: ${globalState.config.maxImagesPerRun || 20}`;
+
+        renderBaseModels();
+        renderItems();
+      } catch (e) {
+        showToast('Erro de conexão ao consultar /api/agent6/status', true);
+      }
+    }
+
+    function renderBaseModels() {
+      const container = document.getElementById('baseModelsContainer');
+      const models = globalState.config.baseModels || [];
+      if (models.length === 0) {
+        container.innerHTML = `
+          <div class="base-model-empty">
+            ⚠️ <strong>Pasta <code>assets/modelo_base/</code> vazia!</strong> Envie de 1 a 3 fotos de modelo base (autorizada ou gerada por IA) no botão acima para liberar o Agente 6.
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = models.map((m) => `
+        <div class="base-model-thumb">
+          <img src="${m.url}" alt="${escapeHtml(m.fileName)}" onclick="openZoomModal('${m.url}', '${m.url}', 'Modelo Base: ${escapeHtml(m.fileName)}')" />
+          <div>
+            <div style="font-size: 0.78rem; font-weight: 600;">${escapeHtml(m.fileName)}</div>
+            <a href="${m.url}" download="${escapeHtml(m.fileName)}" style="font-size: 0.72rem; color: #38bdf8; text-decoration: none;">📥 Baixar p/ ChatGPT</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderItems() {
+      const container = document.getElementById('skuListContainer');
+      const search = (document.getElementById('skuSearchInput').value || '').trim().toUpperCase();
+      const filter = document.getElementById('statusFilterSelect').value;
+
+      const filtered = globalState.items.filter((item) => {
+        if (search && !item.sku.toUpperCase().includes(search)) return false;
+        if (filter === 'manifest') return item.hasManifest;
+        if (filter === 'pending') return item.counts.pending > 0;
+        if (filter === 'approved') return item.counts.approved > 0;
+        if (filter === 'rejected') return item.counts.rejected > 0 || item.counts.failed > 0;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-variations">
+            <h3>Nenhum SKU encontrado para o filtro selecionado.</h3>
+          </div>
+        `;
+        return;
+      }
+
+      const firstBaseModel = (globalState.config.baseModels || [])[0] || null;
+
+      container.innerHTML = filtered.map((item) => {
+        const images = item.manifest?.images || [];
+        const isSelectedForPaste = globalState.activePasteSku === item.sku;
+
+        const variationsHtml = images.length === 0
+          ? `<div class="empty-variations">
+               <p style="font-size: 0.92rem; margin-bottom: 6px;">Nenhuma imagem gerada ainda para <strong>${escapeHtml(item.sku)}</strong>.</p>
+               <p style="font-size: 0.8rem;">Copie o prompt ao lado, gere a imagem no <strong>ChatGPT Web</strong> enviando a foto da peça + foto da modelo base, e pressione <strong>Ctrl+V</strong> no quadro ao lado!</p>
+             </div>`
+          : `<div class="variations-grid">
+               ${images.map((img) => renderVariationCard(item, img)).join('')}
+             </div>`;
+
+        return `
+          <section class="sku-card ${isSelectedForPaste ? 'active-paste' : ''}" id="sku-card-${escapeHtml(item.sku)}" onclick="setActivePasteSku('${escapeHtml(item.sku)}')">
+            <div class="sku-card-header">
+              <div class="sku-title-group">
+                <span class="sku-badge">${escapeHtml(item.sku)}</span>
+                <span class="garment-pill">👕 ${escapeHtml(item.tipoPeca)}</span>
+                <span style="font-size: 0.8rem; color: var(--muted);">Foto base: <code>${escapeHtml(item.sourcePhoto)}</code> (${escapeHtml(item.sourceDimensions)})</span>
+              </div>
+              <div class="sku-counts-pills">
+                <span class="count-pill">Geradas: <strong>${item.counts.generated}</strong></span>
+                <span class="count-pill approved">Aprovadas: <strong>${item.counts.approved}</strong></span>
+                <span class="count-pill rejected">Rejeitadas: <strong>${item.counts.rejected}</strong></span>
+                <span class="count-pill failed">Falhas: <strong>${item.counts.failed}</strong></span>
+                <button class="btn btn-sm btn-cyan" onclick="event.stopPropagation(); regenerateSku('${escapeHtml(item.sku)}')">🔄 Gerar de novo</button>
+              </div>
+            </div>
+
+            <div class="sku-body">
+              <!-- Coluna Esquerda: Foto Original + Kit ChatGPT Web -->
+              <div class="source-column">
+                <div class="ref-pair">
+                  <div class="source-img-box">
+                    <span class="img-tag">1. PEÇA ORIGINAL</span>
+                    <img src="${item.sourcePhotoUrl}" alt="${escapeHtml(item.sku)}" onclick="event.stopPropagation(); openZoomModal('${item.sourcePhotoUrl}', '${images[0]?.url || item.sourcePhotoUrl}', 'SKU ${escapeHtml(item.sku)}')" />
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div class="source-img-box" style="aspect-ratio: 1/1;">
+                      <span class="img-tag">2. MODELO</span>
+                      ${firstBaseModel
+                        ? `<img src="${firstBaseModel.url}" alt="Modelo Base" />`
+                        : `<div style="padding: 12px; font-size: 0.7rem; color: #fbbf24; text-align:center;">Sem modelo</div>`}
+                    </div>
+                    <a href="${item.sourcePhotoUrl}" download="${escapeHtml(item.sku)}_original.jpg" class="btn btn-sm" style="justify-content: center;">📥 Baixar Peça</a>
+                  </div>
+                </div>
+
+                <!-- Kit ChatGPT Web -->
+                <div class="chatgpt-kit-box">
+                  <div class="kit-title">
+                    <span>🤖 Kit Rápido — ChatGPT Web</span>
+                    <button class="btn btn-sm btn-pink" onclick="event.stopPropagation(); copyPrompt('${escapeHtml(item.sku)}')">📋 Copiar Prompt</button>
+                  </div>
+                  <textarea id="prompt-${escapeHtml(item.sku)}" class="prompt-preview" readonly>${escapeHtml(item.promptRendered)}</textarea>
+                  <div style="font-size: 0.68rem; color: var(--muted); font-family: monospace;">
+                    prompt_hash: ${escapeHtml((item.promptHash || '').slice(0, 24))}...
+                  </div>
+                </div>
+
+                <!-- Paste / Upload Dropzone -->
+                <div class="paste-dropzone"
+                     onclick="event.stopPropagation(); setActivePasteSku('${escapeHtml(item.sku)}'); document.getElementById('file-input-${escapeHtml(item.sku)}').click();"
+                     ondragover="event.preventDefault(); this.classList.add('dragover');"
+                     ondragleave="this.classList.remove('dragover');"
+                     ondrop="handleDropVariation(event, '${escapeHtml(item.sku)}')">
+                  <strong>📥 Colar Imagem do ChatGPT (Ctrl+V) ou Clicar</strong>
+                  <span>Clique neste card e pressione <code>Ctrl+V</code> para salvar como <code>${escapeHtml(item.sku)}_ai_0${Math.min(4, images.length + 1)}.png</code></span>
+                  <input type="file" id="file-input-${escapeHtml(item.sku)}" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleFileSelectVariation(this, '${escapeHtml(item.sku)}')" />
+                </div>
+              </div>
+
+              <!-- Coluna Direita: Variações Geradas e Checklist -->
+              <div class="variations-column">
+                ${variationsHtml}
+              </div>
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderVariationCard(item, img) {
+      const st = img.status || 'pendente';
+      const cardId = `${item.sku}_${img.file.replace(/[^a-zA-Z0-9]/g, '_')}`;
+      const ck = img.checklist || {};
+
+      return `
+        <div class="var-card status-${escapeHtml(st)}">
+          <div class="var-header">
+            <span class="var-filename">${escapeHtml(img.file)}</span>
+            <span class="status-badge ${escapeHtml(st)}">${escapeHtml(st)}</span>
+          </div>
+
+          ${img.existsOnDisk && img.url
+            ? `<div class="var-img-wrap">
+                 <img src="${img.url}?t=${encodeURIComponent(img.reviewed_at || img.created_at || '')}"
+                      alt="${escapeHtml(img.file)}"
+                      onclick="event.stopPropagation(); openZoomModal('${item.sourcePhotoUrl}', '${img.url}', '${escapeHtml(item.sku)} — Original vs ${escapeHtml(img.file)}')" />
+               </div>
+               <button class="btn btn-sm" onclick="event.stopPropagation(); openZoomModal('${item.sourcePhotoUrl}', '${img.url}', '${escapeHtml(item.sku)} — Original vs ${escapeHtml(img.file)}')">
+                 🔍 Ampliar Lado a Lado (Original × Gerada)
+               </button>`
+            : `<div class="var-img-wrap" style="padding: 18px; text-align: center; color: #fda4af; font-size: 0.8rem;">
+                 ⚠️ Imagem não gerada (${escapeHtml(img.reason || 'Falha na geração')})
+               </div>`
+          }
+
+          ${img.reason
+            ? `<div class="reason-banner"><strong>Motivo registrado:</strong> ${escapeHtml(img.reason)}</div>`
+            : ''}
+
+          <!-- Checklist obrigatório de fidelidade -->
+          <div class="checklist-box" onclick="event.stopPropagation()">
+            <div class="checklist-title">Checklist de Fidelidade Visual:</div>
+            <label class="checklist-item">
+              <input type="checkbox" id="ck_cor_${cardId}" ${ck.cor ? 'checked' : ''} />
+              Cor igual à peça original
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" id="ck_logo_${cardId}" ${ck.logo ? 'checked' : ''} />
+              Logo e estampa idênticos
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" id="ck_texto_${cardId}" ${ck.texto ? 'checked' : ''} />
+              Texto legível e correto
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" id="ck_caimento_${cardId}" ${ck.caimento ? 'checked' : ''} />
+              Comprimento e caimento coerentes
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" id="ck_anatomia_${cardId}" ${ck.anatomia ? 'checked' : ''} />
+              Mãos e rosto sem distorção
+            </label>
+          </div>
+
+          <div class="var-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-sm btn-emerald" onclick="submitReview('${escapeHtml(item.sku)}', '${escapeHtml(img.file)}', 'aprovada', '${cardId}')">
+              ✅ Aprovar
+            </button>
+            <button class="btn btn-sm btn-rose" onclick="submitReview('${escapeHtml(item.sku)}', '${escapeHtml(img.file)}', 'rejeitada', '${cardId}')">
+              ❌ Rejeitar
+            </button>
+            <button class="btn btn-sm btn-cyan" onclick="replaceSingleVariation('${escapeHtml(item.sku)}', '${escapeHtml(img.file)}')">
+              🔄 Substituir
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setActivePasteSku(sku) {
+      globalState.activePasteSku = sku;
+      document.querySelectorAll('.sku-card').forEach((el) => {
+        el.classList.toggle('active-paste', el.id === `sku-card-${sku}`);
+      });
+    }
+
+    function copyPrompt(sku) {
+      const textarea = document.getElementById(`prompt-${sku}`);
+      if (!textarea) return;
+      navigator.clipboard.writeText(textarea.value).then(() => {
+        setActivePasteSku(sku);
+        showToast(`📋 Prompt do SKU ${sku} copiado! Cole no ChatGPT Web junto com a foto da peça e da modelo.`);
+      });
+    }
+
+    async function uploadBaseModelFile(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch('/api/agent6/base-model-upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, base64: reader.result })
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            showToast(`✅ Modelo base salvo: ${data.fileName}`);
+            loadStatus();
+          } else {
+            showToast(data.error || 'Falha ao enviar modelo base', true);
+          }
+        } catch {
+          showToast('Erro de rede ao enviar modelo base', true);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadVariationBase64(sku, base64Data, replaceFile = null) {
+      try {
+        showToast(`⏳ Salvando variação para ${sku}...`);
+        const res = await fetch('/api/agent6/upload-variation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku, base64: base64Data, replaceFile })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast(`✅ Imagem ${data.file} salva em ai_model/ (pendente de aprovação)!`);
+          await loadStatus();
+        } else {
+          showToast(data.error || 'Erro ao salvar imagem gerada', true);
+        }
+      } catch {
+        showToast('Erro de conexão ao salvar variação', true);
+      }
+    }
+
+    function handleFileSelectVariation(inputEl, sku, replaceFile = null) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => uploadVariationBase64(sku, reader.result, replaceFile);
+      reader.readAsDataURL(file);
+      inputEl.value = '';
+    }
+
+    function handleDropVariation(event, sku) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('dragover');
+      const file = event.dataTransfer?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => uploadVariationBase64(sku, reader.result);
+      reader.readAsDataURL(file);
+    }
+
+    function replaceSingleVariation(sku, fileName) {
+      const tempInput = document.createElement('input');
+      tempInput.type = 'file';
+      tempInput.accept = 'image/png,image/jpeg,image/webp';
+      tempInput.onchange = () => handleFileSelectVariation(tempInput, sku, fileName);
+      tempInput.click();
+    }
+
+    // Listener global de Ctrl+V para colar direto do ChatGPT Web no SKU ativo
+    window.addEventListener('paste', (event) => {
+      const items = event.clipboardData?.items || [];
+      for (const clipItem of items) {
+        if (clipItem.type && clipItem.type.startsWith('image/')) {
+          const file = clipItem.getAsFile();
+          if (!file) continue;
+          const targetSku = globalState.activePasteSku || globalState.items[0]?.sku;
+          if (!targetSku) {
+            showToast('Selecione primeiro um card de SKU para colar a imagem.', true);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => uploadVariationBase64(targetSku, reader.result);
+          reader.readAsDataURL(file);
+          event.preventDefault();
+          return;
+        }
+      }
+    });
+
+    async function submitReview(sku, file, decision, cardId) {
+      const checklist = {
+        cor: Boolean(document.getElementById(`ck_cor_${cardId}`)?.checked),
+        logo: Boolean(document.getElementById(`ck_logo_${cardId}`)?.checked),
+        texto: Boolean(document.getElementById(`ck_texto_${cardId}`)?.checked),
+        caimento: Boolean(document.getElementById(`ck_caimento_${cardId}`)?.checked),
+        anatomia: Boolean(document.getElementById(`ck_anatomia_${cardId}`)?.checked),
+      };
+
+      let reason = null;
+      if (decision === 'rejeitada') {
+        const userReason = window.prompt('Informe o motivo da rejeição (opcional):', 'Fidelidade de estampa/logo insuficiente');
+        if (userReason === null) return; // Cancelou
+        reason = userReason.trim() || 'Rejeitada na revisão humana';
+      }
+
+      try {
+        const res = await fetch('/api/agent6/review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku, file, decision, reason, checklist })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast(
+            decision === 'aprovada'
+              ? `✅ ${file} APROVADA e copiada para ai_model/approved/!`
+              : `❌ ${file} marcada como REJEITADA.`
+          );
+          await loadStatus();
+        } else {
+          showToast(data.error || 'Erro ao registrar revisão', true);
+        }
+      } catch {
+        showToast('Erro de conexão ao revisar imagem', true);
+      }
+    }
+
+    async function openChatgptLogin() {
+      try {
+        const res = await fetch('/api/agent6/launch-login', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message);
+        } else {
+          showToast(data.error || 'Erro ao abrir assistente de login', true);
+        }
+      } catch {
+        showToast('Erro de conexão ao solicitar login do ChatGPT', true);
+      }
+    }
+
+    async function regenerateSku(sku) {
+      try {
+        showToast(`🤖 Disparando RPA ChatGPT Web para ${sku}...`);
+        const res = await fetch('/api/agent6/regenerate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku, variations: 2, rpa: true })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast(`🔄 Agente 6 (RPA) acionado para ${sku}!`);
+          setTimeout(loadStatus, 2500);
+        } else {
+          showToast(data.error || 'Não foi possível iniciar regeração', true);
+        }
+      } catch {
+        showToast('Erro de conexão ao acionar Agente 6', true);
+      }
+    }
+
+    async function triggerAgent6Run(dryRun) {
+      const rawSkus = (document.getElementById('runSkusInput').value || '').trim();
+      if (!rawSkus) {
+        showToast('Digite pelo menos 1 SKU no campo (ex: C01047BL,C02820)', true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/agents/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            agent: 'agent6',
+            options: { sku: rawSkus, dryRun, force: true }
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast(`🚀 Agente 6 iniciado (${dryRun ? 'DRY-RUN' : 'EXECUÇÃO'}) para: ${rawSkus}`);
+          setTimeout(loadStatus, 2500);
+        } else {
+          showToast(data.error || 'Falha ao iniciar Agente 6', true);
+        }
+      } catch {
+        showToast('Erro de conexão ao iniciar Agente 6', true);
+      }
+    }
+
+    function openZoomModal(origUrl, genUrl, title) {
+      document.getElementById('zoomModalTitle').textContent = title || 'Comparação Lado a Lado';
+      document.getElementById('zoomOriginalImg').src = origUrl;
+      document.getElementById('zoomGeneratedImg').src = genUrl;
+      document.getElementById('zoomModal').classList.add('open');
+    }
+
+    function closeZoomModal() {
+      document.getElementById('zoomModal').classList.remove('open');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeZoomModal();
+    });
+
+    loadStatus();
+  </script>
+</body>
+</html>

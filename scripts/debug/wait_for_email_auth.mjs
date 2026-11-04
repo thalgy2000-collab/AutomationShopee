@@ -1,9 +1,13 @@
-import pw from './agent3-rpa-magis5/node_modules/playwright/index.js';
+import pw from '../../agent3-rpa-magis5/node_modules/playwright/index.js';
 const { chromium } = pw;
 import path from 'node:path';
 
-const USER = '34984263630';
-const PASS = 'meli01@BRK2023';
+const USER = process.env.SHOPEE_USER;
+const PASS = process.env.SHOPEE_PASS;
+if (!USER || !PASS) {
+  console.error('❌ Erro: Defina SHOPEE_USER e SHOPEE_PASS nas variáveis de ambiente (.env) antes de executar este script.');
+  process.exit(1);
+}
 const USER_DATA_DIR = path.resolve('./browser_profile_shopee');
 
 async function waitForEmailAuth() {
@@ -51,7 +55,7 @@ async function waitForEmailAuth() {
   console.log('📸 Tela de confirmação capturada: screenshots/verify_email_waiting.png');
 
   console.log('\n⏳ O robô está ouvindo ativamente a aprovação do link (tempo limite: 10 minutos)...');
-  console.log('👉 Por favor, abra seu e-mail (m********k@gmail.com) e clique no link de autorização da Shopee.');
+  console.log('👉 Por favor, abra seu e-mail cadastrado e clique no link de autorização da Shopee.');
 
   const maxWait = 600000; // 10 minutos
   const start = Date.now();

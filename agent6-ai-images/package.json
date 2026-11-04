@@ -1,0 +1,11 @@
+{
+  "name": "agent6-ai-images",
+  "version": "1.0.0",
+  "description": "Agente 6 — Estúdio de Imagens Humanizadas com Modelo (Gemini Image API / ChatGPT Web Assistido)",
+  "type": "module",
+  "main": "src/runner.mjs",
+  "scripts": {
+    "start": "node src/runner.mjs",
+    "dry-run": "node src/runner.mjs --dry-run"
+  }
+}

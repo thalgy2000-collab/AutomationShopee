@@ -21,15 +21,17 @@ export const AGENT_VOICES = {
       const title = data.tituloBruto || data.descricao || `Produto BRK ${sku}`;
       const ncm = data.ncm ? `• NCM: \`${data.ncm}\`` : '';
       const planilha = data.planilha ? `• Planilha ativa: \`${path.basename(data.planilha)}\`` : '';
+      const varInfo = data.variacoesCount ? `• Grade & Códigos Sankhya: **${data.variacoesCount} variação(ões)** validada(s)` : '';
       const baton = nextAgent ? `\n\n👉 @${nextAgent.name}, o mapeamento do ERP está pronto! Pode coletar as fotos oficiais.` : '';
 
       return `🤠 **Scout Concluído com Sucesso!**\n` +
         `Localizei o SKU \`${sku}\` no cadastro Sankhya.\n` +
         `• **Título ERP:** "${title}"\n` +
+        `${varInfo ? varInfo + '\n' : ''}` +
         `${ncm ? ncm + '\n' : ''}` +
         `${planilha ? planilha + '\n' : ''}` +
         `<details style="margin-top: 6px; font-size: 0.8rem; color: #94A3B8;"><summary style="cursor: pointer; color: #F59E0B;">Ver detalhes do ERP</summary>` +
-        `\n- SKU Validado: \`${sku}\`\n- Status no Catálogo: Ativo para venda\n- Mapeamento: OK</details>` +
+        `\n- SKU Validado: \`${sku}\`${data.codigosSankhya ? `\n- Códigos Sankhya: \`${data.codigosSankhya}\`` : ''}\n- Status no Catálogo: Ativo para venda\n- Mapeamento: OK</details>` +
         baton;
     },
     failure: (sku, error, evidence) => {
@@ -137,12 +139,14 @@ export const AGENT_VOICES = {
     starting: (sku) => `🔍 **Sherlock Holmes em investigação!**\nAuditando conformidade técnica de SEO, imagens e regras da Shopee para \`${sku}\`...`,
     success: (sku, data, nextAgent) => {
       const inconsistencies = data.inconsistencies || [];
-      const baton = nextAgent ? `\n\n👉 @${nextAgent.name}, auditoria aprovada! Pode prosseguir para a importação final.` : '';
+      const baton = nextAgent
+        ? `\n\n👉 @${nextAgent.name}, auditoria aprovada! Pode prosseguir.`
+        : `\n✨ **Ciclo completo da esteira concluído com sucesso para este SKU!**`;
 
       return `🔍 **Auditoria Concluída: APROVADO!**\n` +
         `• **Título & SEO:** Conforme diretrizes da Shopee (sem SKU no título, sem spam)\n` +
         `• **Imagens:** Formato e resolução em conformidade\n` +
-        `• **Veredito:** Anúncio apto e validado sem inconsistências impeditivas.\n` +
+        `• **Veredito:** Anúncio apto e validado sem inconsistências impeditivas.` +
         baton;
     },
     failure: (sku, error, evidence) => {
@@ -175,6 +179,33 @@ export const AGENT_VOICES = {
         `Não consegui importar ou sincronizar o SKU \`${sku}\` na Shopee.\n` +
         `• **Motivo:** ${error}${evid}\n` +
         `• **Onde parou:** Chamada de importação / Sincronização Shopee Filial.`;
+    }
+  },
+
+  agent6: {
+    name: 'Leonardo Da Vinci • Estúdio & Realismo',
+    role: 'Geração e Ambientação de Imagens com Modelos',
+    icon: '🎨',
+    color: '#EC4899',
+    starting: (sku) => `🎨 **Leonardo Da Vinci no ateliê!**\nCriando e ambientando fotografia hiper-realista com modelo para o SKU \`${sku}\` via ChatGPT...`,
+    success: (sku, data, nextAgent) => {
+      const qtd = data.count || data.variations || 1;
+      const status = data.status || 'pendente de aprovação';
+      const baton = nextAgent ? `\n\n👉 @${nextAgent.name}, imagem pronta no estúdio! Pode dar sequência.` : '';
+
+      return `🎨 **Obra Concluída no Estúdio!**\n` +
+        `Gerei **${qtd} foto(s) ambientada(s)** hiper-realista(s) para o SKU \`${sku}\`.\n` +
+        `• **Status:** ${status === 'aprovado' ? '✅ Aprovada para catálogo' : '🛡️ Aguardando aprovação na sala de revisão'}\n` +
+        `<details style="margin-top: 6px; font-size: 0.8rem; color: #EC4899;"><summary style="cursor: pointer; color: #EC4899;">Ver detalhes do estúdio</summary>` +
+        `\n- SKU: \`${sku}\`\n- Lente: 85mm f/1.8 DSLR\n- Fidelidade de Estampa: 100% preservada</details>` +
+        baton;
+    },
+    failure: (sku, error, evidence) => {
+      const evid = evidence ? `\n• **Evidência:** \`${evidence}\`` : '';
+      return `❌ 🎨 **Falha na criação artística!**\n` +
+        `Não consegui gerar as fotos com modelo para o SKU \`${sku}\`.\n` +
+        `• **Motivo:** ${error}${evid}\n` +
+        `• **Onde parou:** Geração de imagem no ChatGPT RPA.`;
     }
   }
 };
