@@ -107,37 +107,99 @@ export function generatePipelineReport() {
   }
   uploadedSpreadsheets.sort((a, b) => b.mtime - a.mtime);
 
-  // 2. Dados do Agente 1 (Coletor de Fotos)
+  // 2. Dados do Agente 1 (Coletor de Fotos) & Leonardo Da Vinci (Estúdio & Realismo)
   let totalPhotos = 0;
   let totalPhotoFolders = 0;
+  let totalEnhancedPhotos = 0;
+  let totalEnhancedFolders = 0;
   const photoFoldersMap = new Map();
 
   if (fs.existsSync(DOWNLOADS_DIR)) {
+    const inspectLeonardoInFolder = (skuFolderPath) => {
+      let enhanced = 0;
+      let hasBackup = false;
+      try {
+        const mRoot = path.join(skuFolderPath, '.leonardo_manifest.json');
+        const m1x1 = path.join(skuFolderPath, '1x1', '.leonardo_manifest.json');
+        const mFile = fs.existsSync(mRoot) ? mRoot : (fs.existsSync(m1x1) ? m1x1 : null);
+        if (mFile) {
+          const parsed = JSON.parse(fs.readFileSync(mFile, 'utf8'));
+          const filesObj = parsed?.files || {};
+          enhanced = Object.values(filesObj).filter(v => v && v.enhanced).length;
+        }
+        hasBackup =
+          fs.existsSync(path.join(skuFolderPath, 'originals')) ||
+          fs.existsSync(path.join(skuFolderPath, '1x1', 'originals'));
+      } catch {}
+      return { enhanced, hasBackup };
+    };
+
+    const isDirEntry = (parentPath, dirent) => {
+      if (dirent.isDirectory()) return true;
+      if (dirent.isSymbolicLink()) {
+        try {
+          return fs.statSync(path.join(parentPath, dirent.name)).isDirectory();
+        } catch {
+          return false;
+        }
+      }
+      return false;
+    };
+
+    const getFolderImages = (folderPath) => {
+      try {
+        const rootImgs = fs.readdirSync(folderPath).filter(x => /\.(jpe?g|png|webp)$/i.test(x) && !x.startsWith('.'));
+        if (rootImgs.length > 0) return rootImgs;
+        const p1x1 = path.join(folderPath, '1x1');
+        if (fs.existsSync(p1x1) && fs.statSync(p1x1).isDirectory()) {
+          return fs.readdirSync(p1x1).filter(x => /\.(jpe?g|png|webp)$/i.test(x) && !x.startsWith('.'));
+        }
+      } catch {}
+      return [];
+    };
+
     const scanFolder = (dirPath, folderName) => {
+      if (folderName === 'originals' || folderName === '1x1' || folderName === '3x4' || folderName.startsWith('.')) {
+        return;
+      }
       try {
         const entries = fs.readdirSync(dirPath, { withFileTypes: true });
-        const imgs = entries.filter(e => e.isFile() && /\.(jpe?g|png|webp)$/i.test(e.name));
+        const imgs = getFolderImages(dirPath);
         if (imgs.length > 0) {
+          const leo = inspectLeonardoInFolder(dirPath);
           totalPhotoFolders++;
           totalPhotos += imgs.length;
+          if (leo.enhanced > 0) {
+            totalEnhancedFolders++;
+            totalEnhancedPhotos += leo.enhanced;
+          }
           photoFoldersMap.set(folderName.toUpperCase(), {
             folder: folderName,
             count: imgs.length,
-            sample: imgs[0].name,
+            enhancedCount: leo.enhanced,
+            hasBackup: leo.hasBackup,
+            sample: imgs[0],
             hasVariations: imgs.length > 1
           });
         }
-        // Subpastas (ex: downloads/CAX/CAX028)
+        // Subpastas de coleção (ex: downloads/CAX/CAX028), ignorando subpastas técnicas (1x1, 3x4, originals, ai_model)
         for (const e of entries) {
-          if (e.isDirectory()) {
+          if (isDirEntry(dirPath, e) && e.name !== 'originals' && e.name !== '1x1' && e.name !== '3x4' && e.name !== 'ai_model' && !e.name.startsWith('.')) {
             const subDirPath = path.join(dirPath, e.name);
-            const subImgs = fs.readdirSync(subDirPath).filter(x => /\.(jpe?g|png|webp)$/i.test(x));
+            const subImgs = getFolderImages(subDirPath);
             if (subImgs.length > 0 && !photoFoldersMap.has(e.name.toUpperCase())) {
+              const leoSub = inspectLeonardoInFolder(subDirPath);
               totalPhotoFolders++;
               totalPhotos += subImgs.length;
+              if (leoSub.enhanced > 0) {
+                totalEnhancedFolders++;
+                totalEnhancedPhotos += leoSub.enhanced;
+              }
               photoFoldersMap.set(e.name.toUpperCase(), {
                 folder: e.name,
                 count: subImgs.length,
+                enhancedCount: leoSub.enhanced,
+                hasBackup: leoSub.hasBackup,
                 sample: subImgs[0],
                 hasVariations: subImgs.length > 1
               });
@@ -149,7 +211,7 @@ export function generatePipelineReport() {
 
     const folders = fs.readdirSync(DOWNLOADS_DIR, { withFileTypes: true });
     for (const f of folders) {
-      if (f.isDirectory()) {
+      if (isDirEntry(DOWNLOADS_DIR, f) && f.name !== 'originals' && f.name !== '1x1' && f.name !== '3x4' && !f.name.startsWith('.')) {
         scanFolder(path.join(DOWNLOADS_DIR, f.name), f.name);
       }
     }
@@ -241,6 +303,7 @@ export function generatePipelineReport() {
   let batchPublishedCount = 0;
   let batchEnrichedCount = 0;
   let batchPhotosCount = 0;
+  let batchEnhancedCount = 0;
 
   if (fs.existsSync(LOTE_CSV_FILE)) {
     try {
@@ -274,6 +337,7 @@ export function generatePipelineReport() {
       for (const [parentSku, grp] of grouped.entries()) {
         const hasPhotos = photoFoldersMap.has(parentSku);
         const photosInfo = photoFoldersMap.get(parentSku) || null;
+        const isEnhanced = Boolean(photosInfo && photosInfo.enhancedCount > 0);
         const isEnriched = enrichedProductsMap.has(parentSku);
         const enrichedInfo = enrichedProductsMap.get(parentSku) || null;
         
@@ -283,12 +347,14 @@ export function generatePipelineReport() {
         const rpaProof = publishedMap.get(parentSku) || failedMap.get(parentSku) || null;
 
         if (hasPhotos) batchPhotosCount++;
+        if (isEnhanced) batchEnhancedCount++;
         if (isEnriched) batchEnrichedCount++;
         if (isPublished) batchPublishedCount++;
 
         // Determina a etapa atual do produto no Funil (0 a 4)
         // 0: Apenas no Sankhya
         // 1: Fotos Prontas
+        // 1.5: Fotos Tratadas no Estúdio (Leonardo)
         // 2: Enriquecido com IA
         // 3: Publicado no Magis5 (Completo!)
         let currentStage = '0_sankhya';
@@ -309,6 +375,10 @@ export function generatePipelineReport() {
             stageLabel = '⚡ Pronto para Publicar';
             stageColor = '#8B5CF6';
           }
+        } else if (isEnhanced) {
+          currentStage = '1b_leonardo';
+          stageLabel = '🎨 Fotos Tratadas (Estúdio)';
+          stageColor = '#EC4899';
         } else if (hasPhotos) {
           currentStage = '1_fotos';
           stageLabel = '📸 Fotos Coletadas';
@@ -322,6 +392,9 @@ export function generatePipelineReport() {
           totalVariations: grp.items.length,
           hasPhotos,
           photosCount: photosInfo?.count || 0,
+          isEnhanced,
+          enhancedPhotosCount: photosInfo?.enhancedCount || 0,
+          hasOriginalsBackup: Boolean(photosInfo?.hasBackup),
           isEnriched,
           enrichedTitleLen: enrichedInfo?.titleLen || 0,
           isPublished,
@@ -347,6 +420,7 @@ export function generatePipelineReport() {
   const completionRate = Math.round((batchPublishedCount / (totalParents || 1)) * 100);
   const enrichmentRate = Math.round((batchEnrichedCount / (totalParents || 1)) * 100);
   const photosRate = Math.round((batchPhotosCount / (totalParents || 1)) * 100);
+  const leonardoRate = Math.round((batchEnhancedCount / (totalParents || 1)) * 100);
 
   // Gargalo identificado
   let currentBottleneck = 'Operação em dia';
@@ -377,9 +451,13 @@ export function generatePipelineReport() {
       batchPublishedCount,
       batchEnrichedCount,
       batchPhotosCount,
+      batchEnhancedCount,
+      totalEnhancedPhotos,
+      totalEnhancedFolders,
       completionRate,
       enrichmentRate,
       photosRate,
+      leonardoRate,
       currentBottleneck,
       bottleneckAdvice
     },
@@ -397,6 +475,14 @@ export function generatePipelineReport() {
         totalPastas: totalPhotoFolders,
         totalFotos: totalPhotos,
         coberturaLote: `${batchPhotosCount}/${totalParents} (${photosRate}%)`
+      },
+      agent6: {
+        name: 'Leonardo Da Vinci • Estúdio & Realismo',
+        status: totalEnhancedPhotos > 0 ? 'Concluído' : 'Pronto',
+        totalPastasTratadas: totalEnhancedFolders,
+        totalFotosTratadas: totalEnhancedPhotos,
+        coberturaLote: `${batchEnhancedCount}/${totalParents} (${leonardoRate}%)`,
+        perfil: 'sharp-studio (1200x1200 MozJPEG 92%)'
       },
       agent2: {
         name: 'IA Vision & SEO',
@@ -701,6 +787,16 @@ function renderExecutiveReportHtml(data) {
 
     <div class="agent-box">
       <div class="agent-box-header">
+        <span class="agent-name">Leonardo Da Vinci: Estúdio & Realismo</span>
+        <span class="status-pill ${agentsStatus.agent6.totalFotosTratadas > 0 ? 'pill-yes' : 'pill-wait'}">${agentsStatus.agent6.status}</span>
+      </div>
+      <div class="agent-metric-row"><span>Fotos tratadas (1200x1200):</span> <strong>${agentsStatus.agent6.totalFotosTratadas}</strong></div>
+      <div class="agent-metric-row"><span>Pastas com tratamento:</span> <strong>${agentsStatus.agent6.totalPastasTratadas}</strong></div>
+      <div class="agent-metric-row"><span>Cobertura do lote:</span> <strong>${agentsStatus.agent6.coberturaLote}</strong></div>
+    </div>
+
+    <div class="agent-box">
+      <div class="agent-box-header">
         <span class="agent-name">Agente 2: IA Vision & SEO</span>
         <span class="status-pill pill-yes">OK</span>
       </div>
@@ -755,6 +851,7 @@ function renderExecutiveReportHtml(data) {
           <th>Título Comercial</th>
           <th>Variações</th>
           <th>Fotos (Ag. 1)</th>
+          <th>Estúdio (Leonardo)</th>
           <th>IA SEO (Ag. 2)</th>
           <th>Magis5 (Ag. 3)</th>
           <th>Situação Atual</th>
@@ -768,6 +865,7 @@ function renderExecutiveReportHtml(data) {
             <td style="max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${item.title}">${item.title}</td>
             <td>${item.totalVariations} tam.</td>
             <td>${item.hasPhotos ? `<span class="status-pill pill-yes">✓ ${item.photosCount} fotos</span>` : '<span class="status-pill pill-no">Pendente</span>'}</td>
+            <td>${item.isEnhanced ? `<span class="status-pill pill-yes">✨ ${item.enhancedPhotosCount} tratadas</span>` : (item.hasPhotos ? '<span class="status-pill pill-wait">Original</span>' : '<span class="status-pill pill-no">-</span>')}</td>
             <td>${item.isEnriched ? `<span class="status-pill pill-yes">✓ Pronto (${item.enrichedTitleLen}c)</span>` : '<span class="status-pill pill-no">Pendente</span>'}</td>
             <td>${item.isPublished ? '<span class="status-pill pill-yes">✓ Publicado</span>' : (item.hasFailedRPA ? '<span class="status-pill pill-no">Falhou</span>' : '<span class="status-pill pill-wait">Pendente</span>')}</td>
             <td><span class="status-pill" style="background: ${item.stageColor}22; color: ${item.stageColor}; border: 1px solid ${item.stageColor}44;">${item.stageLabel}</span></td>

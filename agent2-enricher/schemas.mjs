@@ -1014,6 +1014,18 @@ export function normalizeShopeeAttributes(data) {
     }
   }
 
+  // Preserva e normaliza tipo_estoque ("revenda" | "fabricacao") definido para o Sonic (Agente 5)
+  if (typeof data.tipo_estoque === "string" && data.tipo_estoque.trim()) {
+    const normTipo = data.tipo_estoque
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (normTipo === "fabricacao" || normTipo === "revenda") {
+      data.tipo_estoque = normTipo;
+    }
+  }
+
   return data;
 }
 

@@ -20,6 +20,7 @@ import * as chatRepo from './chat_repository.mjs';
 import * as eventBus from './event_bus.mjs';
 import { getAgentStartingMessage, getAgentSuccessMessage, getAgentFailureMessage } from './agent_voices.mjs';
 import { AGENTS_REGISTRY } from './room_orchestrator.mjs';
+import { buildAgent0ChatDelivery } from '../agent0-sankhya/src/generator.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -28,15 +29,54 @@ const RPA_DIR = path.resolve(REPO_ROOT, 'agent3-rpa-magis5');
 const PRODUTOS_DIR = path.resolve(__dirname, 'produtos');
 const DOWNLOADS_DIR = path.resolve(SCRAPER_DIR, 'downloads');
 const SCREENSHOTS_DIR = path.resolve(REPO_ROOT, 'screenshots');
+const PIPELINE_CONFIG_FILE = path.resolve(__dirname, '.pipeline_config.json');
 
 // Configurações Globais da Esteira
 export const PIPELINE_CONFIG = {
   requireApprovalBeforePublish: true, // Padrão: exige aprovação antes de publicar na Magis5/Shopee
+  enableLeonardo: true, // Padrão: ligado (Leonardo Da Vinci • Estúdio & Realismo ativo entre Peter Parker e Mago)
   SKU_REGEX: /^[A-Z0-9_-]{3,30}$/i,
   maxRpaConcurrency: 1,
   ROOM_ID: 'group_room',
   staleThresholdSec: 90 // Limite configurável (segundos) para alertar etapa sem atualização
 };
+
+// Carrega configuração persistida (se existir)
+try {
+  if (fs.existsSync(PIPELINE_CONFIG_FILE)) {
+    const savedCfg = JSON.parse(fs.readFileSync(PIPELINE_CONFIG_FILE, 'utf8'));
+    if (typeof savedCfg.enableLeonardo === 'boolean') {
+      PIPELINE_CONFIG.enableLeonardo = savedCfg.enableLeonardo;
+    }
+    if (typeof savedCfg.requireApprovalBeforePublish === 'boolean') {
+      PIPELINE_CONFIG.requireApprovalBeforePublish = savedCfg.requireApprovalBeforePublish;
+    }
+  }
+} catch {}
+
+export function getLeonardoEnabled() {
+  return PIPELINE_CONFIG.enableLeonardo !== false;
+}
+
+export function setLeonardoEnabled(enabled) {
+  PIPELINE_CONFIG.enableLeonardo = Boolean(enabled);
+  try {
+    fs.writeFileSync(
+      PIPELINE_CONFIG_FILE,
+      JSON.stringify(
+        {
+          enableLeonardo: PIPELINE_CONFIG.enableLeonardo,
+          requireApprovalBeforePublish: PIPELINE_CONFIG.requireApprovalBeforePublish,
+          updatedAt: new Date().toISOString()
+        },
+        null,
+        2
+      ),
+      'utf8'
+    );
+  } catch {}
+  return PIPELINE_CONFIG.enableLeonardo;
+}
 
 /**
  * Vocabulário Único de Status da Esteira (7 estados oficiais, sempre ícone + rótulo curto + cor)
@@ -105,12 +145,22 @@ export const PIPELINE_STATUS_VOCABULARY = {
     bg: 'rgba(234, 179, 8, 0.18)',
     border: 'rgba(234, 179, 8, 0.48)',
     description: 'Esteira pausada manualmente por você.'
+  },
+  interrupted: {
+    id: 'interrupted',
+    label: 'Interrompido pelo operador',
+    icon: '⏹️',
+    color: '#94A3B8',
+    bg: 'rgba(148, 163, 184, 0.16)',
+    border: 'rgba(148, 163, 184, 0.42)',
+    description: 'Execução encerrada manualmente pelo operador.'
   }
 };
 
 export const DEFAULT_AGENT_ACTIVITIES = {
   agent0: 'consultando código e grade no Sankhya',
   agent1: 'baixando e enquadrando fotos oficiais',
+  agent6: 'criando foto ambientada e tratando estúdio 1200x1200',
   agent2: 'gerando título SEO, descrição e atributos',
   agent3: 'preenchendo ficha técnica na Magis5',
   agent4: 'auditando título, fotos e regras Shopee',
@@ -126,6 +176,7 @@ let browserMutexOwner = null;
 
 // Mapa de checkpoints pendentes de aprovação: sku -> { resolve, reject, payload }
 const pendingPublishApprovals = new Map();
+const pendingLeonardoApprovals = new Map();
 
 /**
  * Mutex para recursos que utilizam navegador (RPA / Playwright)
@@ -380,6 +431,159 @@ export function countPhotos(sku) {
 }
 
 /**
+ * Inspeciona o status de tratamento do Leonardo Da Vinci (.leonardo_manifest.json + ai_model/ai_manifest.json) para um SKU
+ */
+export function inspectLeonardoSkuStatus(sku) {
+  if (!sku) return { enhancedCount: 0, photoCount: 0, hasBackup: false, hasAiImage: false };
+  const prefix2 = sku.slice(0, 2).toUpperCase();
+  const candidates = [
+    path.resolve(DOWNLOADS_DIR, sku),
+    path.resolve(DOWNLOADS_DIR, prefix2, sku),
+    path.resolve(DOWNLOADS_DIR, 'CALCAS', sku),
+    path.resolve(DOWNLOADS_DIR, 'CALCADOS', sku),
+  ];
+
+  // Também inclui subpastas de variação que comecem com o SKU (na raiz e na subpasta do prefixo)
+  for (const searchBase of [DOWNLOADS_DIR, path.resolve(DOWNLOADS_DIR, prefix2)]) {
+    try {
+      if (fs.existsSync(searchBase) && fs.statSync(searchBase).isDirectory()) {
+        const allDirs = fs.readdirSync(searchBase, { withFileTypes: true });
+        for (const d of allDirs) {
+          if (
+            d.isDirectory() &&
+            d.name !== 'originals' &&
+            d.name !== '1x1' &&
+            d.name !== '3x4' &&
+            d.name !== 'ai_model' &&
+            d.name.toUpperCase().startsWith(sku.toUpperCase())
+          ) {
+            const p = path.join(searchBase, d.name);
+            if (!candidates.includes(p)) candidates.push(p);
+          }
+        }
+      }
+    } catch {}
+  }
+
+  let totalPhotos = 0;
+  let totalEnhanced = 0;
+  let hasBackup = false;
+  let hasAiImage = false;
+  let aiImageFile = null;
+  let aiImageStatus = null;
+  let aiImageUrl = null;
+  let aiFailureReason = null;
+  let sourcePhotoUrl = null;
+  let originalPhotoUrl = null;
+  let studioPhotoUrl = null;
+  let tipoPeca = null;
+  let descricao = null;
+  let folderRel = sku;
+  let primaryDirPath = candidates[0];
+
+  for (const dirPath of candidates) {
+    if (!fs.existsSync(dirPath)) continue;
+    try {
+      const rootImgs = fs.readdirSync(dirPath).filter(f => /\.(jpe?g|png|webp)$/i.test(f) && !f.startsWith('.'));
+      const d1x1 = path.join(dirPath, '1x1');
+      const imgs1x1 = fs.existsSync(d1x1)
+        ? fs.readdirSync(d1x1).filter(f => /\.(jpe?g|png|webp)$/i.test(f) && !f.startsWith('.'))
+        : [];
+      const countHere = Math.max(rootImgs.length, imgs1x1.length);
+      totalPhotos += countHere;
+
+      const relHere = path.relative(DOWNLOADS_DIR, dirPath).replace(/\\/g, '/');
+      if (!studioPhotoUrl && countHere > 0) {
+        primaryDirPath = dirPath;
+        folderRel = relHere;
+        if (imgs1x1.length > 0) {
+          const first1x1 = imgs1x1.sort()[0];
+          studioPhotoUrl = `/downloads/${relHere}/1x1/${encodeURIComponent(first1x1)}`;
+          const origIn1x1 = path.join(d1x1, 'originals', first1x1);
+          const origInRoot = path.join(dirPath, 'originals', first1x1);
+          if (fs.existsSync(origIn1x1)) {
+            originalPhotoUrl = `/downloads/${relHere}/1x1/originals/${encodeURIComponent(first1x1)}`;
+          } else if (fs.existsSync(origInRoot)) {
+            originalPhotoUrl = `/downloads/${relHere}/originals/${encodeURIComponent(first1x1)}`;
+          } else {
+            originalPhotoUrl = studioPhotoUrl;
+          }
+        } else if (rootImgs.length > 0) {
+          const firstRoot = rootImgs.sort()[0];
+          studioPhotoUrl = `/downloads/${relHere}/${encodeURIComponent(firstRoot)}`;
+          const origInRoot = path.join(dirPath, 'originals', firstRoot);
+          originalPhotoUrl = fs.existsSync(origInRoot)
+            ? `/downloads/${relHere}/originals/${encodeURIComponent(firstRoot)}`
+            : studioPhotoUrl;
+        }
+        sourcePhotoUrl = studioPhotoUrl;
+      }
+
+      const manifestPath = path.join(dirPath, '.leonardo_manifest.json');
+      const manifest1x1Path = path.join(dirPath, '1x1', '.leonardo_manifest.json');
+      const activeManifestPath = fs.existsSync(manifestPath)
+        ? manifestPath
+        : (fs.existsSync(manifest1x1Path) ? manifest1x1Path : null);
+
+      if (activeManifestPath) {
+        const manifest = JSON.parse(fs.readFileSync(activeManifestPath, 'utf8'));
+        const filesMap = manifest?.files || {};
+        const enhancedHere = Object.values(filesMap).filter(e => e && e.enhanced).length;
+        totalEnhanced += enhancedHere;
+      }
+
+      if (fs.existsSync(path.join(dirPath, 'originals')) || fs.existsSync(path.join(dirPath, '1x1', 'originals'))) {
+        hasBackup = true;
+      }
+
+      // Verifica manifesto de imagem ambientada (ai_model/ai_manifest.json)
+      const aiManifestPath = path.join(dirPath, 'ai_model', 'ai_manifest.json');
+      if (!hasAiImage && fs.existsSync(aiManifestPath)) {
+        const aiManifest = JSON.parse(fs.readFileSync(aiManifestPath, 'utf8'));
+        primaryDirPath = dirPath;
+        folderRel = relHere;
+        tipoPeca = aiManifest.tipo_peca || tipoPeca;
+        descricao = aiManifest.descricao || descricao;
+        if (aiManifest.source_photo) {
+          sourcePhotoUrl = `/downloads/${relHere}/${aiManifest.source_photo}`;
+        }
+        const imagesList = Array.isArray(aiManifest.images) ? aiManifest.images : [];
+        const validImg = imagesList.find(
+          img => img.status !== 'falha' && img.file && fs.existsSync(path.join(dirPath, 'ai_model', img.file))
+        );
+        if (validImg) {
+          hasAiImage = true;
+          aiImageFile = validImg.file;
+          aiImageStatus = validImg.status || 'pendente';
+          aiImageUrl = `/downloads/${relHere}/ai_model/${encodeURIComponent(validImg.file)}`;
+        } else if (imagesList.length > 0 && imagesList[0].status === 'falha') {
+          aiFailureReason = imagesList[0].reason || 'Falha ao gerar foto ambientada';
+        }
+      }
+    } catch {}
+  }
+
+  return {
+    enhancedCount: totalEnhanced,
+    photoCount: totalPhotos,
+    hasBackup,
+    allEnhanced: totalPhotos > 0 && totalEnhanced >= totalPhotos,
+    hasAiImage,
+    aiImageFile,
+    aiImageStatus,
+    aiImageUrl,
+    aiFailureReason,
+    sourcePhotoUrl,
+    originalPhotoUrl,
+    studioPhotoUrl,
+    tipoPeca,
+    descricao,
+    folderRel,
+    dirPath: primaryDirPath,
+  };
+}
+
+/**
  * Verifica se os artefatos de um contrato já foram cumpridos para um SKU (Idempotência e Gate Estrito)
  */
 export async function checkStageContract(agentId, sku) {
@@ -436,6 +640,35 @@ export async function checkStageContract(agentId, sku) {
       return { satisfied: false, detail: 'Nenhuma foto encontrada em downloads' };
     }
 
+    case 'agent6': {
+      // Agente 6 (Leonardo Da Vinci • Estúdio & Realismo): Verifica foto ambientada (ai_model) + aprovação humana
+      if (!getLeonardoEnabled()) {
+        return { satisfied: false, skippedByConfig: true, detail: 'Pulado (Leonardo desativado na esteira)' };
+      }
+      const leoStatus = inspectLeonardoSkuStatus(sku);
+      if (leoStatus.hasAiImage && (leoStatus.aiImageStatus === 'aprovada' || leoStatus.aiImageStatus === 'rejeitada')) {
+        return {
+          satisfied: true,
+          detail: leoStatus.aiImageStatus === 'aprovada'
+            ? `Foto ambientada (${leoStatus.aiImageFile}) aprovada e ${leoStatus.enhancedCount} fotos tratadas (1200x1200)`
+            : `Foto ambientada revisada (mantidas ${leoStatus.enhancedCount} fotos de estúdio 1200x1200)`
+        };
+      }
+      if (leoStatus.hasAiImage && leoStatus.aiImageStatus === 'pendente') {
+        return {
+          satisfied: false,
+          needsApprovalOnly: true,
+          detail: `Foto ambientada (${leoStatus.aiImageFile}) pronta — aguardando sua aprovação no chat`
+        };
+      }
+      return {
+        satisfied: false,
+        detail: leoStatus.photoCount > 0
+          ? `Criando foto ambientada com modelo IA e tratando ${leoStatus.photoCount} foto(s) no Estúdio 1200x1200`
+          : 'Aguardando fotos para criação no Estúdio Leonardo'
+      };
+    }
+
     case 'agent2': {
       // Agente 2 (Mago): Verifica se ./agent2-enricher/produtos/{sku}.json existe com títulos e specs
       const jsonPath = path.resolve(PRODUTOS_DIR, `${sku}.json`);
@@ -482,15 +715,54 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
   switch (agentId) {
     case 'agent0': {
       const uploadsDir = path.resolve(REPO_ROOT, 'uploads');
-      if (fs.existsSync(uploadsDir)) {
-        const files = fs.readdirSync(uploadsDir).filter(f => f.endsWith('.xlsx') && !f.startsWith('~$'));
-        if (files.length > 0) data.planilha = files[files.length - 1];
+      let latestXlsxPath = null;
+      const activeBatchFile = path.resolve(__dirname, '.active_batch.json');
+      if (fs.existsSync(activeBatchFile)) {
+        try {
+          const ab = JSON.parse(fs.readFileSync(activeBatchFile, 'utf8'));
+          if (ab?.path && fs.existsSync(ab.path) && ab.path.toLowerCase().endsWith('.xlsx')) {
+            latestXlsxPath = ab.path;
+            data.planilha = path.basename(ab.path);
+          }
+        } catch {}
+      }
+      if (!latestXlsxPath && fs.existsSync(uploadsDir)) {
+        const files = fs
+          .readdirSync(uploadsDir)
+          .filter(f => f.endsWith('.xlsx') && !f.startsWith('~$'))
+          .sort((a, b) => {
+            try {
+              return fs.statSync(path.join(uploadsDir, a)).mtimeMs - fs.statSync(path.join(uploadsDir, b)).mtimeMs;
+            } catch {
+              return 0;
+            }
+          });
+        if (files.length > 0) {
+          data.planilha = files[files.length - 1];
+          latestXlsxPath = path.join(uploadsDir, data.planilha);
+        }
       }
       const batchRows = getActiveBatchRowsForSku(sku).filter(r => /^\d{4,7}$/.test(r.codSankhya));
       if (batchRows.length > 0) {
         data.tituloBruto = batchRows[0].tituloBruto;
         data.variacoesCount = batchRows.length;
         data.codigosSankhya = batchRows.map(r => `${r.sku}:${r.codSankhya}`).join(', ');
+      }
+      if (latestXlsxPath && fs.existsSync(latestXlsxPath)) {
+        try {
+          const delivery = buildAgent0ChatDelivery({
+            success: true,
+            file: latestXlsxPath,
+            total: data.variacoesCount || 1,
+            comCodigo: data.variacoesCount || 1,
+            semCodigo: 0,
+            naoEncontrados: [],
+          });
+          if (delivery.isSuccess && delivery.extraHtml) {
+            data.extraHtml = delivery.extraHtml;
+            data.files = delivery.files;
+          }
+        } catch {}
       }
       const mapPath = path.resolve(__dirname, 'sankhya_nossa_senhora_map.json');
       if (fs.existsSync(mapPath)) {
@@ -510,6 +782,25 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
       data.photoCount = pCount;
       data.folder = `downloads/${sku}`;
       data.resolutions = '1200x1200px (1:1 e 3:4)';
+      break;
+    }
+    case 'agent6': {
+      const leoStatus = inspectLeonardoSkuStatus(sku);
+      const count = leoStatus.enhancedCount || leoStatus.photoCount || countPhotos(sku);
+      data.found = true;
+      data.enhancedCount = count;
+      data.photoCount = count;
+      data.errorCount = 0;
+      data.dimensions = '1200x1200';
+      data.backupSaved = leoStatus.hasBackup;
+      data.hasAiImage = leoStatus.hasAiImage;
+      data.aiImageFile = leoStatus.aiImageFile;
+      data.aiImageStatus = leoStatus.aiImageStatus;
+      data.aiImageUrl = leoStatus.aiImageUrl;
+      data.sourcePhotoUrl = leoStatus.sourcePhotoUrl;
+      data.summary = leoStatus.hasAiImage
+        ? `Foto IA (${leoStatus.aiImageStatus || 'aprovada'}) + ${count} fotos 1200x1200`
+        : `${count} fotos tratadas, 0 erros`;
       break;
     }
     case 'agent2': {
@@ -721,15 +1012,16 @@ export function touchPipelineActivity(agentId, activityText = null) {
  * Loop principal de execução da esteira (SKU a SKU, Etapa a Etapa)
  */
 async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
+  const runRef = activePipelineRun;
+  if (!runRef) return;
   const orderedAgents = getOrderedAgents();
-  const totalUnits = activePipelineRun.skus.length * orderedAgents.length;
+  const totalUnits = runRef.skus.length * orderedAgents.length;
 
-  for (let skuIdx = 0; skuIdx < activePipelineRun.skus.length; skuIdx++) {
+  for (let skuIdx = 0; skuIdx < runRef.skus.length; skuIdx++) {
     if (isPipelineCancelled) {
-      activePipelineRun.status = 'cancelled';
-      activePipelineRun.stage_results.finishedAt = new Date().toISOString();
-      chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: activePipelineRun.stage_results });
-      postRoomMessage('⏹️ **A esteira foi cancelada pelo operador.**', 'esteira', 'status', { senderId: 'esteira' });
+      runRef.status = 'cancelled';
+      runRef.stage_results.finishedAt = new Date().toISOString();
+      chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
       break;
     }
 
@@ -737,9 +1029,10 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
       await sleep(1000);
       if (isPipelineCancelled) break;
     }
+    if (isPipelineCancelled) break;
 
-    const currentSku = activePipelineRun.skus[skuIdx];
-    const skuState = activePipelineRun.stage_results.skuProgress[currentSku];
+    const currentSku = runRef.skus[skuIdx];
+    const skuState = runRef.stage_results.skuProgress[currentSku];
     skuState.status = 'running';
     skuState.startedAt = new Date().toISOString();
 
@@ -751,7 +1044,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
       role: 'system',
       senderId: 'esteira',
       type: 'status',
-      content: `📦 **SKU \`${currentSku}\` • ${skuIdx + 1}/${activePipelineRun.skus.length}**`,
+      content: `📦 **SKU \`${currentSku}\` • ${skuIdx + 1}/${runRef.skus.length}**`,
       status: 'enviada',
       metadata: { isSkuDivider: true, sku: currentSku, runId, senderId: 'esteira' }
     });
@@ -764,6 +1057,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         await sleep(1000);
         if (isPipelineCancelled) break;
       }
+      if (isPipelineCancelled) break;
 
       const agent = orderedAgents[stageIdx];
       const nextAgent = stageIdx + 1 < orderedAgents.length ? orderedAgents[stageIdx + 1] : null;
@@ -833,8 +1127,49 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         }
       });
 
-      // 2. Verificação de Idempotência
+      // 2. Verificação de Idempotência e Controle Liga/Desliga (ex: Leonardo Da Vinci)
       const contract = await checkStageContract(agent.id, currentSku);
+      if (contract.skippedByConfig) {
+        const finishedIso = new Date().toISOString();
+        const durationMs = Math.max(0, Date.now() - stageStartMs);
+
+        skuState.stages[agent.id].state = 'skipped';
+        skuState.stages[agent.id].finishedAt = finishedIso;
+        skuState.stages[agent.id].durationMs = durationMs;
+        skuState.stages[agent.id].lastActivityAt = finishedIso;
+        skuState.stages[agent.id].activityText = contract.detail;
+
+        skuState.stagesCompleted.push({
+          stage: stageIdx,
+          agentId: agent.id,
+          status: 'skipped',
+          startedAt: stageStartIso,
+          finishedAt: finishedIso,
+          durationMs,
+          detail: contract.detail
+        });
+
+        chatRepo.updateMessage(stageMsgId, {
+          content: `⏭️ 🎨 **${agent.name}** desativado na esteira para \`${currentSku}\` — seguindo diretamente para o **${nextAgent ? nextAgent.name.split('•')[0].trim() : 'próximo agente'}** com as fotos originais.`,
+          status: 'respondida',
+          metadata: {
+            runId,
+            sku: currentSku,
+            stage: stageIdx,
+            senderId: agent.id,
+            isStageMessage: true,
+            isSkipped: true,
+            stageState: 'skipped',
+            startedAt: stageStartIso,
+            finishedAt: finishedIso,
+            durationMs
+          }
+        });
+
+        chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+        continue;
+      }
+
       if (contract.satisfied) {
         const finishedIso = new Date().toISOString();
         const durationMs = Math.max(0, Date.now() - stageStartMs);
@@ -871,7 +1206,10 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             stageState: 'completed',
             startedAt: stageStartIso,
             finishedAt: finishedIso,
-            durationMs
+            durationMs,
+            ...(agent.id === 'agent0' && skuIdx === 0 && realData.extraHtml
+              ? { extraHtml: realData.extraHtml, files: realData.files || [] }
+              : {})
           }
         });
 
@@ -904,7 +1242,38 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         const approved = await requestPublishApproval(runId, currentSku, agent, stageMsgId);
 
         // Limpa estado waitingUser ao receber resposta
-        activePipelineRun.stage_results.waitingUser = null;
+        runRef.stage_results.waitingUser = null;
+
+        if (isPipelineCancelled) {
+          const cancelIso = new Date().toISOString();
+          const durationMs = Math.max(0, Date.now() - stageStartMs);
+          skuState.status = 'interrupted';
+          skuState.finishedAt = cancelIso;
+          skuState.stages[agent.id].state = 'interrupted';
+          skuState.stages[agent.id].finishedAt = cancelIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = cancelIso;
+          skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
+
+          chatRepo.updateMessage(stageMsgId, {
+            content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
+            status: 'respondida',
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'interrupted',
+              startedAt: stageStartIso,
+              finishedAt: cancelIso,
+              durationMs
+            }
+          });
+          chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
+          break;
+        }
 
         if (!approved) {
           const rejIso = new Date().toISOString();
@@ -950,7 +1319,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
               durationMs
             }
           });
-          chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+          chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
           break; // Avança para o próximo SKU
         }
 
@@ -962,27 +1331,64 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
 
         updateProgressCard(progressMsgId, {
           curSku: skuIdx + 1,
-          totalSkus: activePipelineRun.skus.length,
+          totalSkus: runRef.skus.length,
           curStage: stageIdx + 1,
           totalStages: orderedAgents.length,
           skuName: currentSku,
           agent,
           nextAgent,
           stateId: 'running',
-          completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
+          completedUnits: countCompletedStageUnits(runRef, orderedAgents),
           totalUnits,
           activityText: 'Salvando anúncio aprovado na Magis5',
           startedAt: stageStartIso
         });
-        chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+        chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
       }
 
       // 4. Execução da etapa via subprocesso / motor de agentes
-      const needsBrowser = (agent.id === 'agent0' || agent.id === 'agent3');
+      const needsBrowser = (agent.id === 'agent0' || agent.id === 'agent3' || agent.id === 'agent6');
       try {
-        if (needsBrowser) await acquireBrowserMutex(agent.id, 20000);
-        const stageRes = await runAgentStage(agent.id, currentSku, serverStartAgentFn);
-        if (needsBrowser) releaseBrowserMutex(agent.id);
+        let stageRes;
+        if (agent.id === 'agent6' && contract.needsApprovalOnly) {
+          stageRes = { success: true, detail: contract.detail || 'Foto criada pelo Leonardo pronta para aprovação' };
+        } else {
+          if (needsBrowser) await acquireBrowserMutex(agent.id, 30000);
+          stageRes = await runAgentStage(agent.id, currentSku, serverStartAgentFn);
+          if (needsBrowser) releaseBrowserMutex(agent.id);
+        }
+
+        let finishedIso = new Date().toISOString();
+        let durationMs = Math.max(0, Date.now() - stageStartMs);
+
+        if (isPipelineCancelled || stageRes.cancelled) {
+          skuState.status = 'interrupted';
+          skuState.finishedAt = finishedIso;
+          skuState.stages[agent.id].state = 'interrupted';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
+
+          chatRepo.updateMessage(stageMsgId, {
+            content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
+            status: 'respondida',
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'interrupted',
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
+            }
+          });
+          chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
+          break;
+        }
 
         // Gate estrito pós-execução: verifica se o artefato real foi cumprido antes de liberar o próximo agente
         if (stageRes.success && (agent.id === 'agent0' || agent.id === 'agent1' || agent.id === 'agent2')) {
@@ -993,8 +1399,66 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           }
         }
 
-        const finishedIso = new Date().toISOString();
-        const durationMs = Math.max(0, Date.now() - stageStartMs);
+        // 4.1 CHECKPOINT DE APROVAÇÃO DO LEONARDO DA VINCI (envia a foto criada no chat e aguarda aprovação antes de seguir para o Mago)
+        if (stageRes.success && agent.id === 'agent6') {
+          const leoCheck = inspectLeonardoSkuStatus(currentSku);
+          if (leoCheck.hasAiImage || leoCheck.studioPhotoUrl) {
+            const waitIso = new Date().toISOString();
+            skuState.stages[agent.id].state = 'waiting_user';
+            skuState.stages[agent.id].lastActivityAt = waitIso;
+            skuState.stages[agent.id].activityText = 'esperando você aprovar a foto criada';
+
+            updateProgressCard(progressMsgId, {
+              curSku: skuIdx + 1,
+              totalSkus: activePipelineRun.skus.length,
+              curStage: stageIdx + 1,
+              totalStages: orderedAgents.length,
+              skuName: currentSku,
+              agent,
+              nextAgent,
+              stateId: 'waiting_user',
+              completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
+              totalUnits,
+              activityText: 'Esperando você aprovar a foto criada pelo Leonardo Da Vinci',
+              startedAt: stageStartIso
+            });
+
+            await requestLeonardoApproval(runId, currentSku, agent, stageMsgId);
+            runRef.stage_results.waitingUser = null;
+
+            finishedIso = new Date().toISOString();
+            durationMs = Math.max(0, Date.now() - stageStartMs);
+
+            if (isPipelineCancelled) {
+              skuState.status = 'interrupted';
+              skuState.finishedAt = finishedIso;
+              skuState.stages[agent.id].state = 'interrupted';
+              skuState.stages[agent.id].finishedAt = finishedIso;
+              skuState.stages[agent.id].durationMs = durationMs;
+              skuState.stages[agent.id].lastActivityAt = finishedIso;
+              skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
+
+              chatRepo.updateMessage(stageMsgId, {
+                content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
+                status: 'respondida',
+                metadata: {
+                  runId,
+                  sku: currentSku,
+                  stage: stageIdx,
+                  senderId: agent.id,
+                  isStageMessage: true,
+                  stageMsgId,
+                  stageState: 'interrupted',
+                  startedAt: stageStartIso,
+                  finishedAt: finishedIso,
+                  durationMs
+                }
+              });
+              chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
+              break;
+            }
+          }
+        }
 
         if (stageRes.success) {
           const realData = await extractRealArtifactData(agent.id, currentSku, stageRes);
@@ -1004,7 +1468,10 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           skuState.stages[agent.id].finishedAt = finishedIso;
           skuState.stages[agent.id].durationMs = durationMs;
           skuState.stages[agent.id].lastActivityAt = finishedIso;
-          skuState.stages[agent.id].activityText = 'Concluído com sucesso';
+          skuState.stages[agent.id].activityText =
+            agent.id === 'agent6' && realData.summary
+              ? realData.summary
+              : 'Concluído com sucesso';
 
           chatRepo.updateMessage(stageMsgId, {
             content: successMsg,
@@ -1018,7 +1485,10 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
               stageState: 'completed',
               startedAt: stageStartIso,
               finishedAt: finishedIso,
-              durationMs
+              durationMs,
+              ...(agent.id === 'agent0' && realData.extraHtml
+                ? { extraHtml: realData.extraHtml, files: realData.files || [] }
+                : {})
             }
           });
 
@@ -1029,7 +1499,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             startedAt: stageStartIso,
             finishedAt: finishedIso,
             durationMs,
-            detail: stageRes.detail || 'Etapa concluída com sucesso'
+            detail: (agent.id === 'agent6' && realData.summary) ? realData.summary : (stageRes.detail || 'Etapa concluída com sucesso')
           });
           eventBus.emitEvent({
             agentId: agent.id,
@@ -1040,7 +1510,40 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             title: agent.name,
             text: `${agent.name.split('•')[0].trim()}: Etapa concluída para SKU ${currentSku}`
           });
-          chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+          chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+        } else if (agent.id === 'agent6') {
+          // Fallback Seguro (Leonardo Da Vinci): Se o tratamento Sharp falhar, registra o erro na etapa mas NÃO interrompe a esteira!
+          // Mago e Wall-E seguem normalmente utilizando as fotos originais do Peter Parker.
+          const errorReason = stageRes.error || 'Falha no tratamento de estúdio';
+          const evidence = stageRes.evidence || null;
+
+          skuState.stages[agent.id].state = 'failed';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = `Erro no Estúdio — seguindo com fotos originais`;
+          skuState.stages[agent.id].errorReason = errorReason;
+
+          chatRepo.updateMessage(stageMsgId, {
+            content: getAgentFailureMessage(agent.id, currentSku, errorReason, evidence),
+            status: 'erro',
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'failed',
+              errorReason,
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
+            }
+          });
+
+          chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+          continue; // Prossegue para o Mago com as fotos originais!
         } else {
           skuFailed = true;
           skuState.status = 'failed';
@@ -1098,13 +1601,73 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             stageMsgId,
             suggestedAction: getSuggestedAction(agent.id, errorReason)
           };
-          chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+          chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
           break; // Falha no SKU: avança para o próximo
         }
       } catch (err) {
         releaseBrowserMutex(agent.id);
         const finishedIso = new Date().toISOString();
         const durationMs = Math.max(0, Date.now() - stageStartMs);
+
+        if (isPipelineCancelled || err?.isOperatorCancelled || /interrompid[oa] pelo operador/i.test(err?.message || '')) {
+          skuState.status = 'interrupted';
+          skuState.finishedAt = finishedIso;
+          skuState.stages[agent.id].state = 'interrupted';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
+
+          chatRepo.updateMessage(stageMsgId, {
+            content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
+            status: 'respondida',
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'interrupted',
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
+            }
+          });
+          chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
+          break;
+        }
+
+        if (agent.id === 'agent6') {
+          // Fallback Seguro (Leonardo Da Vinci): exceção não interrompe o SKU; segue com fotos originais
+          skuState.stages[agent.id].state = 'failed';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = `Erro (${err.message}) — seguindo com fotos originais`;
+          skuState.stages[agent.id].errorReason = err.message;
+
+          chatRepo.updateMessage(stageMsgId, {
+            content: getAgentFailureMessage(agent.id, currentSku, err.message, null),
+            status: 'erro',
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'failed',
+              errorReason: err.message,
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
+            }
+          });
+          chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+          continue;
+        }
+
         skuFailed = true;
         skuState.status = 'failed';
         skuState.finishedAt = finishedIso;
@@ -1157,15 +1720,24 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           title: agent.name,
           text: `Falhou na etapa do SKU ${currentSku}: ${err.message}`
         });
-        chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+        chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
         break; // Falha no SKU: avança para o próximo
       }
+    }
+
+    if (isPipelineCancelled) {
+      if (skuState.status !== 'completed') {
+        skuState.status = 'interrupted';
+        skuState.finishedAt = new Date().toISOString();
+      }
+      chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
+      break;
     }
 
     if (!skuFailed) {
       skuState.status = 'completed';
       skuState.finishedAt = new Date().toISOString();
-      activePipelineRun.stage_results.summary.completed++;
+      runRef.stage_results.summary.completed++;
       eventBus.emitEvent({
         agentId: 'group_room',
         type: 'sku_completed',
@@ -1174,34 +1746,45 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         text: `SKU ${currentSku} concluído com sucesso na esteira`
       });
     } else {
-      activePipelineRun.stage_results.summary.failed++;
+      runRef.stage_results.summary.failed++;
     }
-    chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+    chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
   }
 
   // Finalização da esteira
-  if (!isPipelineCancelled) {
-    activePipelineRun.status = 'completed';
+  if (isPipelineCancelled) {
+    runRef.status = 'cancelled';
+    runRef.stage_results.finishedAt = new Date().toISOString();
+    runRef.stage_results.waitingUser = null;
+    chatRepo.updatePipelineRun(runId, {
+      status: 'cancelled',
+      stage_results: runRef.stage_results
+    });
+    updateProgressCardCancelled(progressMsgId, runRef.stage_results.summary);
+    activePipelineRun = null;
+    return;
   }
-  activePipelineRun.stage_results.finishedAt = new Date().toISOString();
-  activePipelineRun.stage_results.waitingUser = null;
+
+  runRef.status = 'completed';
+  runRef.stage_results.finishedAt = new Date().toISOString();
+  runRef.stage_results.waitingUser = null;
   chatRepo.updatePipelineRun(runId, {
-    status: activePipelineRun.status,
-    stage_results: activePipelineRun.stage_results
+    status: runRef.status,
+    stage_results: runRef.stage_results
   });
 
   // Atualiza card de progresso final
-  updateProgressCardFinal(progressMsgId, activePipelineRun.stage_results.summary);
+  updateProgressCardFinal(progressMsgId, runRef.stage_results.summary);
 
   eventBus.emitEvent({
     agentId: 'group_room',
     type: 'batch_completed',
     priority: 'NORMAL',
-    text: `Lote de ${activePipelineRun?.skus?.length || 0} SKU(s) concluído (${activePipelineRun.stage_results.summary.completed} sucesso, ${activePipelineRun.stage_results.summary.failed} falha)`
+    text: `Lote de ${runRef?.skus?.length || 0} SKU(s) concluído (${runRef.stage_results.summary.completed} sucesso, ${runRef.stage_results.summary.failed} falha)`
   });
 
   // Emite relatório final detalhado na Sala dos Agentes
-  emitPipelineFinalReport(runId, activePipelineRun);
+  emitPipelineFinalReport(runId, runRef);
   activePipelineRun = null;
 }
 
@@ -1233,8 +1816,14 @@ async function runAgentStage(agentId, sku, serverStartAgentFn) {
       if (agentId === 'agent2') options.force = true;
 
       const res = await serverStartAgentFn(agentId, options);
+      if (isPipelineCancelled) {
+        return { success: false, cancelled: true, error: 'Interrompido pelo operador' };
+      }
       return { success: true, detail: `Execução do ${agentId} finalizada com sucesso`, result: res };
     } catch (e) {
+      if (e?.isOperatorCancelled || isPipelineCancelled || /interrompid[oa] pelo operador/i.test(e?.message || '')) {
+        return { success: false, cancelled: true, error: 'Interrompido pelo operador' };
+      }
       return { success: false, error: e.message, evidence: `logs/error_${agentId}_${sku}.log` };
     }
   }
@@ -1393,6 +1982,274 @@ export function resolvePublishApproval(sku, isApproved) {
 }
 
 /**
+ * Solicita aprovação da foto criada pelo Leonardo Da Vinci (Checkpoint Etapa 2)
+ */
+export function requestLeonardoApproval(runId, sku, agent = null, stageMsgId = null) {
+  return new Promise((resolve) => {
+    const approvalId = 'approval_leonardo_' + sku + '_' + Date.now();
+    const dmApprovalId = 'approval_leonardo_dm_' + sku + '_' + Date.now();
+    const waitSinceIso = new Date().toISOString();
+    const leoStatus = inspectLeonardoSkuStatus(sku);
+    const fileName = leoStatus.aiImageFile || `${sku}_ai_01.png`;
+    const createdImgUrl = leoStatus.aiImageUrl || leoStatus.studioPhotoUrl || '';
+    const refImgUrl = leoStatus.sourcePhotoUrl || leoStatus.originalPhotoUrl || createdImgUrl;
+    const isAi = Boolean(leoStatus.hasAiImage && leoStatus.aiImageUrl);
+
+    pendingLeonardoApprovals.set(sku, {
+      resolve,
+      approvalId,
+      dmApprovalId,
+      runId,
+      fileName,
+      createdImgUrl,
+      refImgUrl,
+      since: waitSinceIso
+    });
+
+    if (activePipelineRun && activePipelineRun.run_id === runId) {
+      activePipelineRun.stage_results.waitingUser = {
+        sku,
+        agentId: 'agent6',
+        agentName: agent?.name || 'Leonardo Da Vinci • Estúdio & Realismo',
+        approvalId,
+        messageId: approvalId,
+        stageMsgId,
+        since: waitSinceIso,
+        reason: 'Esperando você aprovar a foto criada pelo Leonardo Da Vinci'
+      };
+      if (activePipelineRun.stage_results.skuProgress?.[sku]?.stages?.agent6) {
+        activePipelineRun.stage_results.skuProgress[sku].stages.agent6.approvalMessageId = approvalId;
+      }
+      chatRepo.updatePipelineRun(runId, { stage_results: activePipelineRun.stage_results });
+    }
+
+    eventBus.emitEvent({
+      agentId: 'agent6',
+      type: 'approval_pending',
+      priority: 'URGENT',
+      sku,
+      messageId: approvalId,
+      title: 'Leonardo Da Vinci • Estúdio & Realismo',
+      text: `Leonardo Da Vinci: criou a foto do SKU ${sku} e aguarda sua aprovação para seguir o fluxo`
+    });
+
+    const buildCardHtml = (cardDomId) => `
+      <div class="chat-approval-card" id="${cardDomId}" data-sku="${escapeHtml(sku)}" data-file="${escapeHtml(fileName)}" style="border-left: 4px solid #EC4899; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(236, 72, 153, 0.38); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+          <div style="font-size: 0.76rem; font-weight: 800; color: #F472B6; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+            <span>✋</span> AGUARDANDO SUA APROVAÇÃO &bull; LEONARDO DA VINCI
+          </div>
+          <span class="leo-status-badge" style="font-size: 0.68rem; font-weight: 800; background: #F59E0B; color: #000; padding: 2px 8px; border-radius: 999px;">AGUARDANDO VOCÊ</span>
+        </div>
+
+        <div style="font-size: 0.85rem; color: #E2E8F0; margin-bottom: 10px; line-height: 1.45;">
+          SKU <code style="color: #38BDF8; font-weight: 700;">${escapeHtml(sku)}</code>${leoStatus.descricao ? ` &bull; <strong>${escapeHtml(leoStatus.descricao)}</strong>` : ''}
+          <div style="font-size: 0.76rem; color: #94A3B8; margin-top: 2px;">
+            Compare a peça original com a foto ${isAi ? 'ambientada criada pelo Leonardo' : 'tratada em estúdio 1200x1200'} e aprove antes de seguir para o Mago:
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+          <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 8px; text-align: center;">
+            <div style="font-size: 0.68rem; font-weight: 800; color: #94A3B8; margin-bottom: 6px; letter-spacing: 0.04em;">1. PEÇA ORIGINAL (SITE BRK)</div>
+            <a href="${escapeHtml(refImgUrl)}" target="_blank" title="Clique para abrir em tamanho real" style="display: block;">
+              <img src="${escapeHtml(refImgUrl)}" alt="Original ${escapeHtml(sku)}" style="width: 100%; height: 220px; object-fit: contain; border-radius: 8px; background: #0f172a;" />
+            </a>
+          </div>
+          <div style="background: rgba(236, 72, 153, 0.08); border: 1.5px solid rgba(236, 72, 153, 0.45); border-radius: 10px; padding: 8px; text-align: center;">
+            <div style="font-size: 0.68rem; font-weight: 800; color: #F472B6; margin-bottom: 6px; letter-spacing: 0.04em;">2. ${isAi ? 'FOTO CRIADA PELO LEONARDO (IA)' : 'FOTO TRATADA ESTÚDIO (1200x1200)'}</div>
+            <a href="${escapeHtml(createdImgUrl)}" target="_blank" title="Clique para abrir a foto criada em tamanho real" style="display: block;">
+              <img src="${escapeHtml(createdImgUrl)}" alt="Criada ${escapeHtml(sku)}" style="width: 100%; height: 220px; object-fit: contain; border-radius: 8px; background: #0f172a;" />
+            </a>
+          </div>
+        </div>
+
+        <div class="leo-approval-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer;" onclick="approvePipelineLeonardo('${escapeHtml(sku)}', '${escapeHtml(fileName)}', true, this)">
+            ✓ Aprovar Foto e Seguir Fluxo
+          </button>
+          <button class="btn-action-secondary" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5; font-weight: 700; padding: 8px 14px; font-size: 0.82rem; cursor: pointer;" onclick="approvePipelineLeonardo('${escapeHtml(sku)}', '${escapeHtml(fileName)}', false, this)">
+            ✕ Rejeitar Foto (Usar só Originais)
+          </button>
+        </div>
+      </div>
+    `;
+
+    const msgText = `🎨 **Leonardo Da Vinci:** Criei a foto ambientada do SKU \`${sku}\` (\`${fileName}\`) e tratei as fotos de estúdio em \`1200x1200\`. Aprove a foto abaixo para eu liberar o **Mago** e seguir a esteira:`;
+
+    chatRepo.saveMessage({
+      id: approvalId,
+      agentId: PIPELINE_CONFIG.ROOM_ID,
+      role: 'agent',
+      senderId: 'agent6',
+      type: 'approval',
+      content: msgText,
+      metadata: {
+        extraHtml: buildCardHtml(`card-${approvalId}`),
+        sku,
+        file: fileName,
+        runId,
+        isPipelineCheckpoint: true,
+        isLeonardoCheckpoint: true,
+        senderId: 'agent6',
+        stageState: 'waiting_user',
+        startedAt: waitSinceIso
+      },
+      status: 'enviada'
+    });
+
+    // Também salva no chat 1:1 do Leonardo Da Vinci para que o operador veja em ambos os lugares
+    try {
+      chatRepo.saveMessage({
+        id: dmApprovalId,
+        agentId: 'agent6',
+        role: 'agent',
+        senderId: 'agent6',
+        type: 'approval',
+        content: msgText,
+        metadata: {
+          extraHtml: buildCardHtml(`card-${dmApprovalId}`),
+          sku,
+          file: fileName,
+          runId,
+          isPipelineCheckpoint: true,
+          isLeonardoCheckpoint: true,
+          senderId: 'agent6',
+          stageState: 'waiting_user',
+          startedAt: waitSinceIso
+        },
+        status: 'enviada'
+      });
+    } catch (_) {}
+  });
+}
+
+/**
+ * Responde à aprovação/rejeição da foto criada pelo Leonardo Da Vinci e atualiza o manifesto em disco
+ */
+export function resolveLeonardoApproval(sku, isApproved) {
+  const safeSku = String(sku || '').trim().toUpperCase();
+  if (!safeSku) return false;
+
+  const leoStatus = inspectLeonardoSkuStatus(safeSku);
+  const decision = isApproved ? 'aprovada' : 'rejeitada';
+
+  // 1. Atualiza ai_manifest.json e pasta ai_model/approved/ no disco
+  if (leoStatus.dirPath) {
+    try {
+      const aiDir = path.join(leoStatus.dirPath, 'ai_model');
+      const aiManifestPath = path.join(aiDir, 'ai_manifest.json');
+      if (fs.existsSync(aiManifestPath)) {
+        const manifest = JSON.parse(fs.readFileSync(aiManifestPath, 'utf8'));
+        const approvedDir = path.join(aiDir, 'approved');
+        if (!fs.existsSync(approvedDir)) fs.mkdirSync(approvedDir, { recursive: true });
+
+        if (Array.isArray(manifest.images)) {
+          for (const img of manifest.images) {
+            img.status = decision;
+            img.reviewed_at = new Date().toISOString();
+            const srcFile = path.join(aiDir, img.file);
+            const dstFile = path.join(approvedDir, img.file);
+            if (isApproved && fs.existsSync(srcFile)) {
+              fs.copyFileSync(srcFile, dstFile);
+              try {
+                const prodJsonPath = path.resolve(PRODUTOS_DIR, `${safeSku}.json`);
+                if (fs.existsSync(prodJsonPath)) {
+                  const prodData = JSON.parse(fs.readFileSync(prodJsonPath, 'utf8'));
+                  if (Array.isArray(prodData.imagens) && !prodData.imagens.includes(dstFile)) {
+                    prodData.imagens.unshift(dstFile);
+                    fs.writeFileSync(prodJsonPath, JSON.stringify(prodData, null, 2), 'utf8');
+                  }
+                }
+              } catch (_) {}
+            } else if (!isApproved && fs.existsSync(dstFile)) {
+              try { fs.unlinkSync(dstFile); } catch (_) {}
+              try {
+                const prodJsonPath = path.resolve(PRODUTOS_DIR, `${safeSku}.json`);
+                if (fs.existsSync(prodJsonPath)) {
+                  const prodData = JSON.parse(fs.readFileSync(prodJsonPath, 'utf8'));
+                  if (Array.isArray(prodData.imagens)) {
+                    prodData.imagens = prodData.imagens.filter(p => !String(p).includes(img.file));
+                    fs.writeFileSync(prodJsonPath, JSON.stringify(prodData, null, 2), 'utf8');
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+        }
+        fs.writeFileSync(aiManifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+      }
+    } catch (e) {
+      console.error('[PipelineRunner] Erro ao atualizar manifesto do Leonardo:', e.message);
+    }
+  }
+
+  // 2. Se houver Promise pendente na esteira para este SKU, resolve e atualiza os cards no banco
+  const pending = pendingLeonardoApprovals.get(safeSku);
+  if (pending) {
+    pendingLeonardoApprovals.delete(safeSku);
+    eventBus.resolveEvent(pending.approvalId);
+
+    const resolvedCardHtml = `
+      <div class="chat-approval-card" style="border-left: 4px solid ${isApproved ? '#10B981' : '#EF4444'}; background: rgba(15, 23, 42, 0.92); border: 1px solid ${isApproved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'}; border-radius: 12px; padding: 12px 14px; margin-top: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; flex-wrap: wrap;">
+          <span style="font-size: 0.76rem; font-weight: 800; color: ${isApproved ? '#34D399' : '#FCA5A5'};">
+            ${isApproved ? '✅ FOTO APROVADA PELO OPERADOR' : '❌ FOTO REJEITADA (USANDO SÓ ORIGINAIS)'} &bull; SKU ${escapeHtml(safeSku)}
+          </span>
+          <span style="font-size: 0.68rem; font-weight: 800; background: ${isApproved ? '#10B981' : '#EF4444'}; color: #000; padding: 2px 8px; border-radius: 999px;">
+            ${isApproved ? 'APROVADA' : 'REJEITADA'}
+          </span>
+        </div>
+        ${pending.createdImgUrl ? `
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 6px; text-align: center;">
+              <div style="font-size: 0.66rem; color: #94A3B8; margin-bottom: 4px;">PEÇA ORIGINAL</div>
+              <a href="${escapeHtml(pending.refImgUrl)}" target="_blank"><img src="${escapeHtml(pending.refImgUrl)}" style="width: 100%; height: 150px; object-fit: contain; border-radius: 6px;" /></a>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 6px; text-align: center;">
+              <div style="font-size: 0.66rem; color: #F472B6; margin-bottom: 4px;">FOTO LEONARDO (${escapeHtml(pending.fileName)})</div>
+              <a href="${escapeHtml(pending.createdImgUrl)}" target="_blank"><img src="${escapeHtml(pending.createdImgUrl)}" style="width: 100%; height: 150px; object-fit: contain; border-radius: 6px;" /></a>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    for (const msgId of [pending.approvalId, pending.dmApprovalId]) {
+      if (!msgId) continue;
+      try {
+        chatRepo.updateApproval(msgId, {
+          decision: isApproved ? 'aprovado' : 'rejeitado',
+          metadata: { decidedSku: safeSku, approved: isApproved }
+        });
+        chatRepo.updateMessage(msgId, {
+          content: isApproved
+            ? `🎨 **Leonardo Da Vinci:** Foto \`${pending.fileName}\` do SKU \`${safeSku}\` **aprovada**! Liberando o Mago para seguir a esteira.`
+            : `🎨 **Leonardo Da Vinci:** Foto \`${pending.fileName}\` do SKU \`${safeSku}\` **rejeitada**. Seguindo a esteira apenas com as fotos originais de estúdio.`,
+          status: 'respondida',
+          metadata: {
+            sku: safeSku,
+            file: pending.fileName,
+            runId: pending.runId,
+            isPipelineCheckpoint: true,
+            isLeonardoCheckpoint: true,
+            senderId: 'agent6',
+            stageState: 'completed',
+            approved: Boolean(isApproved),
+            extraHtml: resolvedCardHtml
+          }
+        });
+      } catch (_) {}
+    }
+
+    pending.resolve(Boolean(isApproved));
+    return true;
+  }
+
+  return true;
+}
+
+/**
  * Atualiza o card de progresso in-place (sem spam)
  */
 function updateProgressCard(msgId, opts) {
@@ -1416,6 +2273,32 @@ function updateProgressCardFinal(msgId, summary) {
         </div>
         <span style="font-size: 0.78rem; color: #CBD5E1; font-weight: 600;">
           ${summary.completed} concluído(s)${failedCount > 0 ? ` • <span style="color:#FCA5A5;">${failedCount} falho(s)</span>` : ''} de ${summary.total} SKU(s)
+        </span>
+      </div>
+      <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
+        <div style="width: 100%; height: 100%; background: ${voc.color}; border-radius: 3px;"></div>
+      </div>
+    </div>
+  `;
+  chatRepo.updateMessage(msgId, { content: html, status: 'respondida' });
+}
+
+function updateProgressCardCancelled(msgId, summary = {}) {
+  const voc = PIPELINE_STATUS_VOCABULARY.interrupted;
+  const completedCount = summary.completed || 0;
+  const totalCount = summary.total || 0;
+  const html = `
+    <div class="pipeline-progress-card" data-state="interrupted" style="background: rgba(15, 23, 42, 0.88); border: 1px solid ${voc.border}; border-left: 4px solid ${voc.color}; border-radius: 10px; padding: 12px 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="pipeline-vocab-badge" style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: ${voc.bg}; color: ${voc.color}; border: 1px solid ${voc.border};">
+            <span>${voc.icon}</span>
+            <span>${voc.label}</span>
+          </span>
+          <span style="font-weight: 700; color: #F8FAFC; font-size: 0.88rem;">Atividade Encerrada</span>
+        </div>
+        <span style="font-size: 0.78rem; color: #CBD5E1; font-weight: 600;">
+          ${completedCount} concluído(s) de ${totalCount} SKU(s) antes da interrupção
         </span>
       </div>
       <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
@@ -1464,8 +2347,11 @@ function renderProgressBar(opts) {
 
   const agentLabel = agent ? `${agent.avatarIcon || '🤖'} ${agent.name}` : 'Agente';
   const nextLabel = nextAgent ? `${nextAgent.avatarIcon || ''} ${nextAgent.name.split('•')[0].trim()}` : 'Conclusão do SKU';
+  const waitingLabel = agent?.id === 'agent6'
+    ? 'Esperando você aprovar a foto criada pelo Leonardo no card abaixo'
+    : 'Esperando você aprovar a publicação no card abaixo';
   const humanActivity = isWaitingUser
-    ? 'Esperando você aprovar a publicação no card abaixo'
+    ? waitingLabel
     : (isPaused ? 'Esteira pausada por você — envie "retomar" para continuar' : (activityText || DEFAULT_AGENT_ACTIVITIES[agent?.id] || 'Processando etapa atual'));
 
   const startClock = startedAt ? new Date(startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -1491,7 +2377,7 @@ function renderProgressBar(opts) {
 
       ${isWaitingUser ? `
         <div style="background: rgba(245, 158, 11, 0.14); border: 1px dashed rgba(245, 158, 11, 0.55); border-radius: 7px; padding: 7px 10px; margin-bottom: 8px; font-size: 0.8rem; color: #FDE68A; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span>✋ <strong>Ação necessária:</strong> Esperando você aprovar a publicação deste SKU.</span>
+          <span>✋ <strong>Ação necessária:</strong> ${escapeHtml(waitingLabel)}.</span>
           <span style="font-size: 0.72rem; color: #FBBF24; font-weight: 700;">${pct}% concluído</span>
         </div>
       ` : `
@@ -1659,24 +2545,148 @@ export function resumePipeline() {
   return true;
 }
 
-export function cancelPipeline() {
+export function hasPendingApprovals() {
+  return pendingPublishApprovals.size > 0 || pendingLeonardoApprovals.size > 0;
+}
+
+export function cancelPipeline(opts = {}) {
   isPipelineCancelled = true;
   isPipelinePaused = false;
+  releaseBrowserMutex();
+
+  // Resolve e invalida todas as aprovações pendentes do Leonardo ("Aguardando você")
+  for (const [sku, pending] of pendingLeonardoApprovals.entries()) {
+    pendingLeonardoApprovals.delete(sku);
+    try {
+      eventBus.resolveEvent(pending.approvalId);
+      for (const msgId of [pending.approvalId, pending.dmApprovalId]) {
+        if (!msgId) continue;
+        chatRepo.updateApproval(msgId, {
+          decision: 'cancelado',
+          metadata: { decidedSku: sku, approved: false, cancelledByOperator: true }
+        });
+        chatRepo.updateMessage(msgId, {
+          content: `⏹️ **Checkpoint de aprovação da foto encerrado pelo operador** para o SKU \`${sku}\`.`,
+          status: 'respondida',
+          metadata: {
+            sku,
+            runId: pending.runId,
+            isPipelineCheckpoint: true,
+            isLeonardoCheckpoint: true,
+            senderId: 'agent6',
+            stageState: 'interrupted',
+            cancelledByOperator: true,
+            extraHtml: `
+              <div class="chat-approval-card" style="border-left: 4px solid #94A3B8; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 10px 12px; margin-top: 6px; color: #CBD5E1; font-size: 0.82rem;">
+                ⏹️ <strong>Interrompido pelo operador</strong> — O checkpoint de aprovação da foto do SKU <code>${escapeHtml(sku)}</code> foi cancelado.
+              </div>
+            `
+          }
+        });
+      }
+    } catch (_) {}
+    try {
+      pending.resolve(false);
+    } catch (_) {}
+  }
+
+  // Resolve e invalida todas as aprovações pendentes ("Aguardando você")
+  for (const [sku, pending] of pendingPublishApprovals.entries()) {
+    pendingPublishApprovals.delete(sku);
+    try {
+      eventBus.resolveEvent(pending.approvalId);
+      chatRepo.updateApproval(pending.approvalId, {
+        decision: 'cancelado',
+        metadata: { decidedSku: sku, approved: false, cancelledByOperator: true }
+      });
+      chatRepo.updateMessage(pending.approvalId, {
+        content: `⏹️ **Checkpoint de publicação encerrado pelo operador** para o SKU \`${sku}\`.`,
+        status: 'respondida',
+        metadata: {
+          sku,
+          runId: pending.runId,
+          isPipelineCheckpoint: true,
+          senderId: 'agent3',
+          stageState: 'interrupted',
+          cancelledByOperator: true,
+          extraHtml: `
+            <div class="chat-approval-card" style="border-left: 4px solid #94A3B8; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 10px 12px; margin-top: 6px; color: #CBD5E1; font-size: 0.82rem;">
+              ⏹️ <strong>Interrompido pelo operador</strong> — O checkpoint de publicação do SKU <code>${escapeHtml(sku)}</code> foi cancelado.
+            </div>
+          `
+        }
+      });
+    } catch (_) {}
+    try {
+      pending.resolve(false);
+    } catch (_) {}
+  }
+
   if (activePipelineRun) {
+    const nowIso = new Date().toISOString();
     activePipelineRun.status = 'cancelled';
-    activePipelineRun.stage_results.finishedAt = new Date().toISOString();
+    activePipelineRun.stage_results.finishedAt = nowIso;
     activePipelineRun.stage_results.waitingUser = null;
+
+    const orderedAgents = getOrderedAgents();
+    for (const s of (activePipelineRun.skus || [])) {
+      const sp = activePipelineRun.stage_results?.skuProgress?.[s];
+      if (!sp) continue;
+      if (sp.status === 'running') {
+        sp.status = 'interrupted';
+        sp.finishedAt = nowIso;
+      }
+      if (sp.stages) {
+        for (const ag of orderedAgents) {
+          const cell = sp.stages[ag.id];
+          if (cell && (cell.state === 'running' || cell.state === 'paused' || cell.state === 'waiting_user')) {
+            cell.state = 'interrupted';
+            cell.finishedAt = nowIso;
+            cell.lastActivityAt = nowIso;
+            cell.activityText = 'Interrompido pelo operador';
+            if (cell.messageId) {
+              try {
+                chatRepo.updateMessage(cell.messageId, {
+                  content: `⏹️ **${ag.name}:** Atividade interrompida pelo operador para o SKU \`${s}\`.`,
+                  status: 'respondida',
+                  metadata: {
+                    runId: activePipelineRun.run_id,
+                    sku: s,
+                    senderId: ag.id,
+                    isStageMessage: true,
+                    stageState: 'interrupted',
+                    finishedAt: nowIso
+                  }
+                });
+              } catch (_) {}
+            }
+          }
+        }
+      }
+    }
+
+    try {
+      updateProgressCardCancelled(`pipeline_progress_${activePipelineRun.run_id}`, activePipelineRun.stage_results.summary);
+    } catch (_) {}
+
     chatRepo.updatePipelineRun(activePipelineRun.run_id, {
       status: 'cancelled',
       stage_results: activePipelineRun.stage_results
     });
   }
-  postRoomMessage('⏹️ **Esteira cancelada pelo operador.**', 'esteira', 'status', { senderId: 'esteira' });
+
+  if (!opts.silent) {
+    postRoomMessage('⏹️ **Atividade interrompida pelo operador.**', 'esteira', 'status', { senderId: 'esteira' });
+  }
   return true;
 }
 
 export function isPipelineRunning() {
-  return Boolean(activePipelineRun && (activePipelineRun.status === 'running' || activePipelineRun.status === 'paused'));
+  return Boolean(
+    (activePipelineRun && (activePipelineRun.status === 'running' || activePipelineRun.status === 'paused')) ||
+    pendingPublishApprovals.size > 0 ||
+    pendingLeonardoApprovals.size > 0
+  );
 }
 
 export function getActiveRun() {
@@ -1750,6 +2760,9 @@ function normalizeRunRecord(rawRun, orderedAgents, telemetry = null) {
         } else if (status === 'paused' && sIdx === currentSkuIndex && agIdx === currentStage) {
           st = 'paused';
           actText = 'Pausado pelo operador';
+        } else if (status === 'cancelled' && sIdx === currentSkuIndex && agIdx === currentStage) {
+          st = 'interrupted';
+          actText = 'Interrompido pelo operador';
         }
 
         sp.stages[ag.id] = {
@@ -1765,6 +2778,35 @@ function normalizeRunRecord(rawRun, orderedAgents, telemetry = null) {
           errorReason: errReason
         };
       });
+    }
+
+    // Garante que runs antigos do SQLite que não possuíam agent6 na esteira (ou tinham "Processo separado") reflitam o estado real do Estúdio Sharp
+    if (!sp.stages.agent6 || sp.stages.agent6.activityText === 'Processo separado (Chat 1:1)') {
+      const leo = inspectLeonardoSkuStatus(sku);
+      const leoIdx = orderedAgents.findIndex(a => a.id === 'agent6');
+      let leoState = 'waiting';
+      let leoText = 'Pronto para tratar fotos (Sharp 1200x1200)';
+      if (!getLeonardoEnabled()) {
+        leoState = 'skipped';
+        leoText = 'Pulado (Leonardo desativado na esteira)';
+      } else if (leo.enhancedCount > 0) {
+        leoState = 'completed';
+        leoText = `${leo.enhancedCount} fotos tratadas, 0 erros`;
+      }
+      sp.stages.agent6 = {
+        agentId: 'agent6',
+        stageIndex: leoIdx >= 0 ? leoIdx : 2,
+        state: leoState,
+        startedAt: startedAt,
+        finishedAt: finishedAt || updatedAt,
+        durationMs: 0,
+        lastActivityAt: updatedAt,
+        activityText: leoText,
+        messageId: `pipeline_stage_${runId}_${sku}_agent6`,
+        errorReason: null,
+        silentSeconds: 0,
+        isStale: false
+      };
     }
 
     // Garante estado determinístico para agentes fora da esteira automática (ex: agent5 • Processo separado)
@@ -1889,6 +2931,8 @@ export function getPipelineSnapshot(telemetry = null) {
           lastActionText = `Concluiu SKU ${curSku}`;
         } else if (state === 'failed') {
           lastActionText = `Falhou em ${curSku}: ${stageCell.errorReason || 'erro'}`;
+        } else if (state === 'interrupted') {
+          lastActionText = `Interrompido pelo operador (${curSku})`;
         } else if (state === 'running') {
           lastActionText = `${activityText} (${curSku})`;
         } else if (state === 'waiting_user') {
@@ -1902,20 +2946,52 @@ export function getPipelineSnapshot(telemetry = null) {
       since = telemetry.startTime ? new Date(telemetry.startTime).toISOString() : new Date().toISOString();
       activityText = [telemetry.currentStep, telemetry.stepDetail].filter(Boolean).join(' • ') || DEFAULT_AGENT_ACTIVITIES[ag.id];
       lastActionText = activityText;
-    } else if (sourceRun && sourceRun.skus?.length > 0) {
+    } else {
       // Procura a última participação deste agente no último lote
-      for (let i = sourceRun.skus.length - 1; i >= 0; i--) {
-        const s = sourceRun.skus[i];
-        const cell = sourceRun.skuProgress?.[s]?.stages?.[ag.id];
-        if (cell && cell.state !== 'waiting') {
-          state = cell.state;
-          sku = s;
-          since = cell.finishedAt || cell.startedAt || sourceRun.updatedAt;
-          activityText = cell.activityText || '';
-          messageId = cell.messageId;
-          lastActionText = `${PIPELINE_STATUS_VOCABULARY[cell.state]?.label || cell.state} para SKU ${s}`;
-          break;
+      if (sourceRun && sourceRun.skus?.length > 0) {
+        for (let i = sourceRun.skus.length - 1; i >= 0; i--) {
+          const s = sourceRun.skus[i];
+          const cell = sourceRun.skuProgress?.[s]?.stages?.[ag.id];
+          if (cell && cell.state !== 'waiting') {
+            state = cell.state;
+            sku = s;
+            since = cell.finishedAt || cell.startedAt || sourceRun.updatedAt;
+            activityText = cell.activityText || '';
+            messageId = cell.messageId;
+            lastActionText = cell.activityText || `${PIPELINE_STATUS_VOCABULARY[cell.state]?.label || cell.state} para SKU ${s}`;
+            break;
+          }
         }
+      }
+
+      // Se houver telemetria recente de execução manual/direta para este agente (ex: Leonardo Da Vinci), prioriza se for mais recente ou se estava waiting
+      const hist = telemetry?.history?.[ag.id];
+      if (hist && hist.lastRun) {
+        const histMs = Date.parse(hist.lastRun) || 0;
+        const sinceMs = since ? (Date.parse(since) || 0) : 0;
+        if (state === 'waiting' || histMs >= sinceMs) {
+          if (hist.status === 'done') {
+            state = 'completed';
+          } else if (hist.status === 'error') {
+            state = 'failed';
+          } else if (hist.status === 'interrupted') {
+            state = 'interrupted';
+          } else if (hist.status === 'running') {
+            state = 'running';
+          }
+          since = hist.lastRun;
+          if (hist.lastAction) {
+            activityText = hist.lastAction;
+            lastActionText = hist.lastAction;
+          }
+        }
+      }
+
+      // Se for o Leonardo Da Vinci (agent6) e estiver desligado na esteira (e não estiver rodando agora), exibe Pulado
+      if (ag.id === 'agent6' && !getLeonardoEnabled() && state !== 'running') {
+        state = 'skipped';
+        activityText = 'Desativado na esteira (usando fotos originais)';
+        lastActionText = activityText;
       }
     }
 
@@ -1951,6 +3027,7 @@ export function getPipelineSnapshot(telemetry = null) {
     success: true,
     isRunning: Boolean(currentRun && (currentRun.status === 'running' || currentRun.status === 'paused')),
     isPaused: Boolean(currentRun && currentRun.status === 'paused'),
+    enableLeonardo: getLeonardoEnabled(),
     staleThresholdSec: PIPELINE_CONFIG.staleThresholdSec,
     pendingApprovalsCount,
     orderedAgents: allRegistryAgents.map(a => ({

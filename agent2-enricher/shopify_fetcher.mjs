@@ -17,6 +17,15 @@ export const SHOPIFY_DOMAINS = [
 
 const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
+function slugifyShopifyHandle(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 /**
  * Busca produto por SKU ou termo nos 3 sites da BRK
  */
@@ -39,19 +48,65 @@ export async function fetchProductFromAnyStore(sku) {
       if (products.length === 0) continue;
 
       // Encontrou o produto na loja atual! Busca detalhes completos via handle
-      const handle = products[0].handle;
-      const productRes = await fetch(`${store.url}/products/${handle}.js`, {
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(6000),
-      });
+      const cand = products[0];
+      const handle = cand.handle;
+      try {
+        const productRes = await fetch(`${store.url}/products/${handle}.js`, {
+          headers: { "User-Agent": USER_AGENT },
+          signal: AbortSignal.timeout(6000),
+        });
 
-      if (!productRes.ok) continue;
+        if (productRes.ok) {
+          const product = await productRes.json();
+          if (product) {
+            product._sourceName = store.name;
+            product._sourceDomain = store.url;
+            return product;
+          }
+        }
+      } catch {}
 
-      const product = await productRes.json();
-      if (product) {
-        product._sourceName = store.name;
-        product._sourceDomain = store.url;
-        return product;
+      // Fallback via coleções quando /products/{handle}.js retorna HTTP 429 (Cloudflare/Shopify)
+      const slugs = (Array.isArray(cand.tags) ? cand.tags : [])
+        .map(slugifyShopifyHandle)
+        .filter(Boolean);
+      if (cand.type) {
+        const ts = slugifyShopifyHandle(cand.type);
+        if (ts && !slugs.includes(ts)) slugs.push(ts);
+      }
+
+      for (const slug of slugs) {
+        try {
+          const colRes = await fetch(`${store.url}/collections/${slug}/products.json?limit=250`, {
+            headers: { "User-Agent": USER_AGENT },
+            signal: AbortSignal.timeout(8000),
+          });
+          if (!colRes.ok) continue;
+          const colData = await colRes.json();
+          const found = (colData?.products || []).find((p) => p.handle === handle || (cand.id && p.id === cand.id));
+          if (found) {
+            return {
+              ...found,
+              images: (found.images || []).map((img) => (typeof img === "string" ? img : img?.src || "")).filter(Boolean),
+              _sourceName: store.name,
+              _sourceDomain: store.url,
+            };
+          }
+        } catch {}
+      }
+
+      // Fallback final com os dados do suggest.json
+      if (cand.image || cand.featured_image?.url) {
+        return {
+          id: cand.id,
+          title: cand.title,
+          handle: cand.handle,
+          body_html: cand.body || "",
+          images: [cand.image || cand.featured_image?.url],
+          variants: [{ sku: cleanSku, price: cand.price, compare_at_price: cand.compare_at_price_max }],
+          _sourceName: store.name,
+          _sourceDomain: store.url,
+        };
       }
     } catch (err) {
       // Continua para o próximo site se der erro ou timeout

@@ -176,3 +176,7 @@ export function resolveEvent(messageIdOrEventId) {
 export function getEventsSince(sinceSeq = 0, limit = 50) {
   return chatRepo.getAgentEvents({ sinceSeq, limit });
 }
+
+export function getLatestEventSeq() {
+  return chatRepo.getLatestEventSeq();
+}

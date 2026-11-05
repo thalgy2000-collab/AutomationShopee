@@ -454,6 +454,15 @@ export function resolveAgentEvent(messageIdOrEventId) {
 }
 
 /**
+ * Retorna o maior seq atual na tabela agent_events para sincronizar clientes recém-abertos
+ */
+export function getLatestEventSeq() {
+  const db = getDatabase();
+  const row = db.prepare('SELECT COALESCE(MAX(seq), 0) AS maxSeq FROM agent_events').get();
+  return row ? Number(row.maxSeq) : 0;
+}
+
+/**
  * Busca eventos a partir de um seq ou timestamp para reconexão confiável e polling delta
  */
 export function getAgentEvents({ sinceSeq = 0, limit = 50, sinceTime = null, unresolvedOnly = false } = {}) {

@@ -193,29 +193,51 @@ export async function fetchSingleProductPrice(sku) {
       const products = data?.resources?.results?.products || [];
       if (products.length === 0) continue;
 
-      const handle = products[0].handle;
-      const productRes = await fetch(`${domain}/products/${handle}.js`, { signal: AbortSignal.timeout(6000) });
-      if (!productRes.ok) continue;
+      const cand = products[0];
+      const handle = cand.handle;
+      let p = null;
+      try {
+        const productRes = await fetch(`${domain}/products/${handle}.js`, { signal: AbortSignal.timeout(6000) });
+        if (productRes.ok) {
+          p = await productRes.json();
+        }
+      } catch {}
 
-      const p = await productRes.json();
-      if (!p || !p.variants || p.variants.length === 0) continue;
+      if (p && p.variants && p.variants.length > 0) {
+        // Procura match de variante ou usa a primeira
+        const matchedVariant = p.variants.find((v) => (v.sku || "").toUpperCase().trim() === clean) || p.variants[0];
+        const price = (parseFloat(matchedVariant.price) || 0) / (matchedVariant.price > 1000 && !String(matchedVariant.price).includes(".") ? 100 : 1);
+        const compareAt = matchedVariant.compare_at_price
+          ? (parseFloat(matchedVariant.compare_at_price) || 0) / (matchedVariant.compare_at_price > 1000 && !String(matchedVariant.compare_at_price).includes(".") ? 100 : 1)
+          : 0;
 
-      // Procura match de variante ou usa a primeira
-      const matchedVariant = p.variants.find((v) => (v.sku || "").toUpperCase().trim() === clean) || p.variants[0];
-      const price = (parseFloat(matchedVariant.price) || 0) / (matchedVariant.price > 1000 && !String(matchedVariant.price).includes(".") ? 100 : 1);
-      const compareAt = matchedVariant.compare_at_price
-        ? (parseFloat(matchedVariant.compare_at_price) || 0) / (matchedVariant.compare_at_price > 1000 && !String(matchedVariant.compare_at_price).includes(".") ? 100 : 1)
-        : 0;
+        const hasPromo = compareAt > price && compareAt > 0;
+        return {
+          preco_sem_promocao: hasPromo ? compareAt : price,
+          preco_com_promocao: hasPromo ? price : null,
+          preco_atual: price,
+          em_promocao: hasPromo,
+          desconto_percentual: hasPromo ? Math.round(((compareAt - price) / compareAt) * 100) : 0,
+          origem: domain,
+        };
+      }
 
-      const hasPromo = compareAt > price && compareAt > 0;
-      return {
-        preco_sem_promocao: hasPromo ? compareAt : price,
-        preco_com_promocao: hasPromo ? price : null,
-        preco_atual: price,
-        em_promocao: hasPromo,
-        desconto_percentual: hasPromo ? Math.round(((compareAt - price) / compareAt) * 100) : 0,
-        origem: domain,
-      };
+      // Fallback direto do suggest.json quando /products/{handle}.js retorna HTTP 429 (Cloudflare/Shopify)
+      if (cand.price) {
+        const price = parseFloat(cand.price) || 0;
+        const compareAt = parseFloat(cand.compare_at_price_max || cand.compare_at_price_min || "0") || 0;
+        if (price > 0) {
+          const hasPromo = compareAt > price && compareAt > 0;
+          return {
+            preco_sem_promocao: hasPromo ? compareAt : price,
+            preco_com_promocao: hasPromo ? price : null,
+            preco_atual: price,
+            em_promocao: hasPromo,
+            desconto_percentual: hasPromo ? Math.round(((compareAt - price) / compareAt) * 100) : 0,
+            origem: domain,
+          };
+        }
+      }
     } catch {
       // Ignora erro e tenta próximo domínio
     }

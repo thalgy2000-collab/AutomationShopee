@@ -97,24 +97,41 @@ export function findLocalPhotos(sku) {
   for (const dir of candidates) {
     if (existsSync(dir)) {
       try {
+        // Prioridade 1: Fotos 1x1 tratadas pelo Leonardo Da Vinci (Estúdio Sharp 1200x1200)
+        const dir1x1 = join(dir, '1x1');
+        const hasLeonardo = existsSync(join(dir, '.leonardo_manifest.json')) || existsSync(join(dir1x1, '.leonardo_manifest.json'));
+        if (hasLeonardo && existsSync(dir1x1)) {
+          const files1x1 = readdirSync(dir1x1).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
+          if (files1x1.length > 0) {
+            return files1x1.sort().map(f => join(dir1x1, f));
+          }
+        }
+        // Prioridade 2: Raiz da pasta do SKU (tratada ou original)
         let files = readdirSync(dir).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
         if (files.length > 0) {
           return files.sort().map(f => join(dir, f));
         }
-        // Subpasta 1x1 preferencial da Shopee
-        const dir1x1 = join(dir, '1x1');
+        // Prioridade 3: Subpasta 1x1 padrão
         if (existsSync(dir1x1)) {
           files = readdirSync(dir1x1).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
           if (files.length > 0) {
             return files.sort().map(f => join(dir1x1, f));
           }
         }
-        // Subpasta 3x4
+        // Prioridade 4: Subpasta 3x4
         const dir3x4 = join(dir, '3x4');
         if (existsSync(dir3x4)) {
           files = readdirSync(dir3x4).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
           if (files.length > 0) {
             return files.sort().map(f => join(dir3x4, f));
+          }
+        }
+        // Prioridade 5: Fallback para backup originals/
+        const dirOriginals = join(dir, 'originals');
+        if (existsSync(dirOriginals)) {
+          files = readdirSync(dirOriginals).filter(f => f.match(/\.(jpg|jpeg|png|webp)$/i));
+          if (files.length > 0) {
+            return files.sort().map(f => join(dirOriginals, f));
           }
         }
       } catch (_) {}

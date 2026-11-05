@@ -23,6 +23,10 @@ import {
   renderModelPrompt as renderAgent6Prompt,
 } from '../agent6-ai-images/src/runner.mjs';
 import {
+  ensureCompanionFilesFromXlsx,
+  buildAgent0ChatDelivery,
+} from '../agent0-sankhya/src/generator.mjs';
+import {
   ValidationError,
   isPathContained,
   resolveContainedPath,
@@ -477,7 +481,7 @@ const agentTelemetry = {
     agent3: { lastRun: null, status: 'idle', lastAction: '11 produtos publicados na Shopee via Magis5', count: 11, lastSku: 'C02821I', lastScreenshot: null },
     agent4: { lastRun: null, status: 'idle', lastAction: 'Catálogo de regras ativo e diagnóstico pronto', count: 0 },
     agent5: { lastRun: null, status: 'idle', lastAction: 'Pronto para importar anúncios da Shopee na Magis5', count: 0, lastChannel: 'filial' },
-    agent6: { lastRun: null, status: 'idle', lastAction: 'Pronto para compor imagens de modelo com ambientação e realismo', count: 0 }
+    agent6: { lastRun: null, status: 'idle', lastAction: 'Pronto para tratar fotos no Estúdio Sharp (1200x1200 JPG)', count: 0 }
   }
 };
 
@@ -515,10 +519,291 @@ function addLog(message, stream = 'stdout') {
   }
 }
 
-function stopCurrentAgent() {
+let activeInProcessAbortController = null;
+const pendingEstrutura1Approvals = new Set();
+const pendingSonicApprovals = new Map();
+const cancelledApprovalIds = new Set();
+
+function lookupSonicProductEntry(skuOrId) {
+  const query = String(skuOrId || '').trim().toUpperCase();
+  if (!query || !fs.existsSync(PRODUTOS_DIR)) return null;
+
+  const directPath = path.join(PRODUTOS_DIR, `${query}.json`);
+  if (fs.existsSync(directPath)) {
+    try {
+      const data = JSON.parse(fs.readFileSync(directPath, 'utf-8'));
+      const rawTipo = String(data.tipo_estoque || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return {
+        sku: String(data.sku || query).trim().toUpperCase(),
+        title: data.titulo_shopee || data.modelo || query,
+        shopeeAdId: data.shopee_product_id ? String(data.shopee_product_id).trim() : null,
+        variationsCount: Array.isArray(data.variacoes) && data.variacoes.length > 0 ? data.variacoes.length : 1,
+        savedTipoEstoque: (rawTipo === 'revenda' || rawTipo === 'fabricacao') ? rawTipo : null,
+        filePath: directPath,
+        data
+      };
+    } catch {}
+  }
+
+  try {
+    const files = fs.readdirSync(PRODUTOS_DIR).filter(f => f.endsWith('.json'));
+    for (const f of files) {
+      const fp = path.join(PRODUTOS_DIR, f);
+      try {
+        const data = JSON.parse(fs.readFileSync(fp, 'utf-8'));
+        const pSku = String(data.sku || f.replace(/\.json$/i, '')).trim().toUpperCase();
+        const pShopeeId = String(data.shopee_product_id || '').trim().toUpperCase();
+        const pSankhya = String(data.cod_sankhya || '').trim().toUpperCase();
+        const varMatch = Array.isArray(data.variacoes) && data.variacoes.some(v => {
+          const vc = String(v.cod_sankhya || v.sku_sankhya || v.sku || '').trim().toUpperCase();
+          return vc && vc === query;
+        });
+        if (pSku === query || pShopeeId === query || pSankhya === query || varMatch) {
+          const rawTipo = String(data.tipo_estoque || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          return {
+            sku: pSku,
+            title: data.titulo_shopee || data.modelo || pSku,
+            shopeeAdId: data.shopee_product_id ? String(data.shopee_product_id).trim() : null,
+            variationsCount: Array.isArray(data.variacoes) && data.variacoes.length > 0 ? data.variacoes.length : 1,
+            savedTipoEstoque: (rawTipo === 'revenda' || rawTipo === 'fabricacao') ? rawTipo : null,
+            filePath: fp,
+            data
+          };
+        }
+      } catch {}
+    }
+  } catch {}
+  return null;
+}
+
+function saveSonicTipoEstoqueToJson(skuOrId, tipoEstoque) {
+  const entry = lookupSonicProductEntry(skuOrId);
+  if (!entry || !entry.filePath || !fs.existsSync(entry.filePath)) return false;
+  try {
+    const data = JSON.parse(fs.readFileSync(entry.filePath, 'utf-8'));
+    data.tipo_estoque = tipoEstoque;
+    data.sonic_updated_at = new Date().toISOString();
+    fs.writeFileSync(entry.filePath, JSON.stringify(data, null, 2), 'utf-8');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function buildSonicStockQuestionCardHtml(approvalId, items = [], reusedSkus = []) {
+  const total = items.length;
+  const batchBarHtml = total > 1 ? `
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;">
+      <span style="font-size: 0.76rem; font-weight: 700; color: #93C5FD;">⚡ Atalhos de lote (${total} SKUs):</span>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="sonic-batch-btn" data-batch-choice="revenda" onclick="sonicSelectAllStockType('${approvalId}', 'revenda')" style="background: rgba(14, 165, 233, 0.2); border: 1px solid rgba(56, 189, 248, 0.45); color: #E0F2FE; font-weight: 700; font-size: 0.76rem; padding: 5px 10px; border-radius: 6px; cursor: pointer;">
+          📦 Tudo revenda
+        </button>
+        <button type="button" class="sonic-batch-btn" data-batch-choice="fabricacao" onclick="sonicSelectAllStockType('${approvalId}', 'fabricacao')" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.45); color: #FEF3C7; font-weight: 700; font-size: 0.76rem; padding: 5px 10px; border-radius: 6px; cursor: pointer;">
+          🏭 Tudo fabricação
+        </button>
+      </div>
+    </div>
+  ` : '';
+
+  const rowsHtml = items.map((it) => {
+    const skuSafe = escapeHtml(String(it.sku || 'SKU'));
+    const shortTitle = escapeHtml(String(it.title || it.sku || '').slice(0, 58));
+    const adIdBadge = it.shopeeAdId
+      ? `<span style="font-size: 0.68rem; color: #93C5FD; background: rgba(59, 130, 246, 0.14); padding: 1px 6px; border-radius: 4px; font-family: monospace;">ID: ${escapeHtml(String(it.shopeeAdId))}</span>`
+      : '';
+    const varBadge = Number(it.variationsCount) > 1
+      ? `<span style="font-size: 0.68rem; color: #94A3B8; margin-left: 4px;">(${Number(it.variationsCount)} variações)</span>`
+      : '';
+    return `
+      <div class="sonic-sku-row" data-sonic-sku="${skuSafe}" data-sonic-choice="" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 8px; padding: 9px 11px; margin-bottom: 7px;">
+        <div style="flex: 1; min-width: 170px;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <code style="color: #38BDF8; font-weight: 800; font-size: 0.84rem; background: rgba(56, 189, 248, 0.12); padding: 2px 7px; border-radius: 5px;">${skuSafe}</code>
+            ${adIdBadge}
+            ${varBadge}
+            <span class="sonic-row-choice-pill" style="display: none; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;"></span>
+          </div>
+          <div style="font-size: 0.78rem; color: #CBD5E1; margin-top: 3px; line-height: 1.35;">${shortTitle}</div>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button type="button" class="sonic-choice-btn" data-sku="${skuSafe}" data-choice="revenda" onclick="sonicSetSkuStockType('${approvalId}', '${skuSafe}', 'revenda', this)" style="background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.4); color: #7DD3FC; font-weight: 700; font-size: 0.78rem; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s;">
+            Revenda
+          </button>
+          <button type="button" class="sonic-choice-btn" data-sku="${skuSafe}" data-choice="fabricacao" onclick="sonicSetSkuStockType('${approvalId}', '${skuSafe}', 'fabricacao', this)" style="background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(251, 191, 36, 0.4); color: #FDE68A; font-weight: 700; font-size: 0.78rem; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s;">
+            Fabricação
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const reusedBannerHtml = reusedSkus.length > 0 ? `
+    <div style="font-size: 0.75rem; color: #A7F3D0; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 6px; padding: 6px 9px; margin-bottom: 8px;">
+      ♻️ Reaproveitado automaticamente do histórico: ${reusedSkus.map(r => `<code>${escapeHtml(r.sku)}</code> (${r.tipo_estoque === 'fabricacao' ? 'Fabricação' : 'Revenda'})`).join(', ')}
+    </div>
+  ` : '';
+
+  return `
+    <div class="chat-approval-card sonic-stock-card" id="card-${approvalId}" data-approval-id="${approvalId}" data-total="${total}" style="border-left: 4px solid #F59E0B; background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(245, 158, 11, 0.42); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.38);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+        <div style="font-size: 0.75rem; font-weight: 800; color: #FBBF24; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+          <span>✋</span> AGUARDANDO VOCÊ &bull; SONIC (IMPORTADOR SHOPEE)
+        </div>
+        <span class="sonic-status-badge" style="font-size: 0.68rem; font-weight: 800; background: #F59E0B; color: #000; padding: 2px 8px; border-radius: 999px;">AGUARDANDO VOCÊ</span>
+      </div>
+
+      <div style="font-size: 0.94rem; font-weight: 800; color: #F8FAFC; margin-bottom: 6px;">
+        Estes produtos são de revenda ou fabricação?
+      </div>
+
+      <div style="font-size: 0.76rem; color: #94A3B8; background: rgba(0,0,0,0.28); border-radius: 7px; padding: 7px 10px; margin-bottom: 10px; line-height: 1.45;">
+        <div>• <strong style="color: #7DD3FC;">Revenda:</strong> Depósito = <code>sankhya - ESTOQUE REVENDA</code> &bull; Vendido de forma diversa = <code>Não</code></div>
+        <div>• <strong style="color: #FDE68A;">Fabricação:</strong> Depósito = <code>sankhya - FABRICACAO</code> &bull; Vendido de forma diversa = <code>Sim</code></div>
+      </div>
+
+      ${reusedBannerHtml}
+      ${batchBarHtml}
+
+      <div class="sonic-sku-list" style="max-height: 280px; overflow-y: auto; padding-right: 2px;">
+        ${rowsHtml}
+      </div>
+
+      <div class="sonic-card-footer" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.18);">
+        <span class="sonic-progress-text" id="sonic-prog-${approvalId}" style="font-size: 0.78rem; color: #FBBF24; font-weight: 700;">
+          Respondidos: 0 de ${total} SKU(s)
+        </span>
+        <button type="button" class="sonic-confirm-btn" id="sonic-confirm-${approvalId}" disabled onclick="sonicSubmitStockType('${approvalId}', this)" style="background: #10B981; border: 1px solid #059669; color: #fff; font-weight: 800; font-size: 0.82rem; padding: 8px 16px; border-radius: 7px; opacity: 0.45; cursor: not-allowed; transition: all 0.15s;">
+          ✅ Confirmar e Importar no Magis5
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function createSonicStockTypeApproval({ items = [], reusedSkus = [], options = {} }) {
+  const approvalId = `approval_sonic_stock_${Date.now()}`;
+  const roomApprovalId = `room_${approvalId}`;
+  const extraHtml = buildSonicStockQuestionCardHtml(approvalId, items, reusedSkus);
+  const skuListStr = items.map(i => i.sku).join(', ');
+  const nowIso = new Date().toISOString();
+
+  pendingSonicApprovals.set(approvalId, {
+    approvalId,
+    roomApprovalId,
+    items,
+    reusedSkus,
+    options,
+    createdAt: nowIso
+  });
+
+  currentAgent = 'agent5';
+  agentStatus = 'waiting_user';
+  agentTelemetry.currentAgent = 'agent5';
+  agentTelemetry.status = 'waiting_user';
+  agentTelemetry.currentSku = items[0]?.sku || options.sku || null;
+  agentTelemetry.currentStep = 'Aguardando você';
+  agentTelemetry.stepDetail = `Estes produtos são de revenda ou fabricação? (${skuListStr})`;
+  if (!agentTelemetry.history.agent5) agentTelemetry.history.agent5 = {};
+  agentTelemetry.history.agent5.status = 'waiting_user';
+  agentTelemetry.history.agent5.lastRun = nowIso;
+  agentTelemetry.history.agent5.lastAction = `Aguardando escolha Revenda/Fabricação (${skuListStr})`;
+
+  const msgContent = `✋ **Sonic reportando:** Antes de importar no Magis5, preciso confirmar o tipo de estoque de **${items.length} produto(s)** (\`${skuListStr}\`). Estes produtos são de **revenda** ou **fabricação**?`;
+
+  try {
+    chatRepo.saveMessage({
+      id: approvalId,
+      agentId: 'agent5',
+      role: 'agent',
+      senderId: 'agent5',
+      type: 'approval',
+      content: msgContent,
+      metadata: {
+        extraHtml,
+        approvalState: 'pendente',
+        isPipelineCheckpoint: true,
+        isSonicStockCheckpoint: true,
+        approvalId,
+        items,
+        reusedSkus,
+        sku: items[0]?.sku || null,
+        senderId: 'agent5',
+        stageState: 'waiting_user',
+        startedAt: nowIso
+      },
+      status: 'respondida'
+    });
+
+    chatRepo.saveMessage({
+      id: roomApprovalId,
+      agentId: 'group_room',
+      role: 'agent',
+      senderId: 'agent5',
+      type: 'approval',
+      content: msgContent,
+      metadata: {
+        extraHtml,
+        approvalState: 'pendente',
+        isPipelineCheckpoint: true,
+        isSonicStockCheckpoint: true,
+        approvalId,
+        items,
+        reusedSkus,
+        sku: items[0]?.sku || null,
+        senderId: 'agent5',
+        stageState: 'waiting_user',
+        startedAt: nowIso
+      },
+      status: 'respondida'
+    });
+  } catch (err) {
+    console.warn('Erro ao salvar card de pergunta do Sonic no SQLite:', err.message);
+  }
+
+  eventBus.emitEvent({
+    agentId: 'agent5',
+    type: 'approval_pending',
+    priority: 'URGENT',
+    sku: items[0]?.sku || null,
+    messageId: approvalId,
+    title: 'Sonic • Importador Shopee',
+    text: `Sonic aguardando você: Estes produtos (${skuListStr}) são de revenda ou fabricação?`
+  });
+
+  addLog(`✋ [SONIC AGUARDANDO VOCÊ] Pergunta enviada no chat para ${items.length} SKU(s): ${skuListStr}`);
+  return { approvalId, roomApprovalId, items };
+}
+
+function startInProcessTask() {
+  if (activeInProcessAbortController && !activeInProcessAbortController.signal.aborted) {
+    try {
+      activeInProcessAbortController.abort(new Error('Nova tarefa iniciada'));
+    } catch {}
+  }
+  activeInProcessAbortController = new AbortController();
+  return activeInProcessAbortController.signal;
+}
+
+function isPidAlive(pid) {
+  if (!pid || !Number.isInteger(Number(pid))) return false;
+  try {
+    process.kill(Number(pid), 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function stopCurrentAgent(options = {}) {
+  const killedPids = [];
+  const cancelledTasks = [];
+
   if (currentProcess) {
-    const pid = currentProcess.pid;
-    const targetAgent = currentAgent;
+    const childRef = currentProcess;
+    childRef.__stoppedByOperator = true;
+    const pid = childRef.pid;
+    const targetAgent = currentAgent || agentTelemetry.currentAgent || 'agent';
     addLog(`⚠️ Solicitada interrupção imediata da atividade do ${targetAgent} (PID: ${pid})...`, 'stderr');
 
     // No Windows, encerra toda a árvore de subprocessos (Node, Playwright, Chromium, etc) sem shell
@@ -529,23 +814,173 @@ function stopCurrentAgent() {
     }
 
     try {
-      currentProcess.kill('SIGKILL');
+      childRef.kill('SIGKILL');
     } catch (e) {
       // Processo já pode ter sido encerrado pelo taskkill
     }
 
+    if (pid && !isPidAlive(pid)) {
+      killedPids.push(Number(pid));
+    } else if (pid) {
+      killedPids.push(Number(pid));
+    }
+
     currentProcess = null;
-    releaseAgentLock();
-    agentStatus = 'idle';
-    agentTelemetry.status = 'idle';
-    agentTelemetry.currentAgent = null;
-    agentTelemetry.currentStep = 'Atividade interrompida';
-    agentTelemetry.stepDetail = 'O robô foi encerrado no meio da tarefa pelo usuário.';
     currentAgent = null;
-    addLog(`🛑 Atividade do ${targetAgent} encerrada com sucesso. Recursos liberados.`, 'stdout');
-    return true;
+    releaseAgentLock();
+
+    const nowIso = new Date().toISOString();
+    if (agentTelemetry.startTime) {
+      agentTelemetry.elapsedSeconds = Math.round((Date.now() - agentTelemetry.startTime) / 1000);
+    }
+    agentStatus = 'interrupted';
+    agentTelemetry.status = 'interrupted';
+    agentTelemetry.currentAgent = targetAgent;
+    agentTelemetry.currentStep = 'Interrompido pelo operador';
+    agentTelemetry.stepDetail = 'Atividade encerrada manualmente pelo operador.';
+
+    if (agentTelemetry.history[targetAgent]) {
+      agentTelemetry.history[targetAgent].status = 'interrupted';
+      agentTelemetry.history[targetAgent].lastRun = nowIso;
+      agentTelemetry.history[targetAgent].lastAction = 'Interrompido pelo operador';
+    }
+
+    try {
+      recordExecution({
+        agentId: targetAgent,
+        status: 'interrupted',
+        summary: `Interrompido pelo operador (${agentTelemetry.currentSku ? 'SKU ' + agentTelemetry.currentSku : 'Manual'})`,
+        durationSeconds: agentTelemetry.elapsedSeconds || 0,
+        skus: agentTelemetry.currentSku ? [agentTelemetry.currentSku] : [],
+        details: ['Execução interrompida manualmente pelo operador.']
+      });
+    } catch {}
+
+    cancelledTasks.push(`agent:${targetAgent}`);
+    addLog(`🛑 Atividade do ${targetAgent} (PID ${pid}) interrompida pelo operador. Recursos liberados.`, 'stdout');
   }
-  return false;
+
+  // Cancela tarefas em processo (ex: preparação de Código ALL, geração em memória)
+  if (activeInProcessAbortController && !activeInProcessAbortController.signal.aborted) {
+    try {
+      activeInProcessAbortController.abort(new Error('Interrompido pelo operador'));
+    } catch {}
+    activeInProcessAbortController = null;
+    cancelledTasks.push('in_process_task');
+    if (agentTelemetry.status === 'running') {
+      agentStatus = 'interrupted';
+      agentTelemetry.status = 'interrupted';
+      agentTelemetry.currentStep = 'Interrompido pelo operador';
+      agentTelemetry.stepDetail = 'Tarefa em processo interrompida pelo operador.';
+    }
+  }
+
+  // Cancela esteira em lote ou checkpoints pendentes ("Aguardando você")
+  if (pipelineRunner.isPipelineRunning() || pipelineRunner.hasPendingApprovals()) {
+    pipelineRunner.cancelPipeline({ silent: Boolean(options.silentPipelineMessage) });
+    cancelledTasks.push('pipeline');
+  }
+
+  // Cancela cards pendentes de "Aguardando você" fora do loop principal (ex: confirmação de títulos Código ALL ou escolha de estrutura)
+  if (pendingEstrutura1Approvals.size > 0) {
+    for (const appId of Array.from(pendingEstrutura1Approvals)) {
+      pendingEstrutura1Approvals.delete(appId);
+      cancelledApprovalIds.add(appId);
+      try {
+        eventBus.resolveEvent(appId);
+        chatRepo.updateApproval(appId, {
+          decision: 'cancelado',
+          metadata: { cancelledByOperator: true }
+        });
+        chatRepo.updateMessage(appId, {
+          status: 'respondida',
+          metadata: {
+            stageState: 'interrupted',
+            cancelledByOperator: true,
+            extraHtml: `
+              <div class="chat-approval-card" style="border-left: 4px solid #94A3B8; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 10px 12px; margin-top: 6px; color: #CBD5E1; font-size: 0.82rem;">
+                ⏹️ <strong>Interrompido pelo operador</strong> — Esta etapa "Aguardando você" foi encerrada manualmente.
+              </div>
+            `
+          }
+        });
+      } catch {}
+    }
+    cancelledTasks.push('waiting_user_card');
+  }
+
+  // Cancela cards pendentes do Sonic ("Aguardando você" - Revenda vs. Fabricação)
+  if (pendingSonicApprovals.size > 0 || (agentStatus === 'waiting_user' && currentAgent === 'agent5')) {
+    const nowIso = new Date().toISOString();
+    for (const [appId, pending] of Array.from(pendingSonicApprovals.entries())) {
+      pendingSonicApprovals.delete(appId);
+      cancelledApprovalIds.add(appId);
+      if (pending.roomApprovalId) cancelledApprovalIds.add(pending.roomApprovalId);
+
+      const interruptedHtml = `
+        <div class="chat-approval-card" style="border-left: 4px solid #94A3B8; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 10px 12px; margin-top: 6px; color: #CBD5E1; font-size: 0.82rem;">
+          ⏹️ <strong>Interrompido pelo operador</strong> — A pergunta de tipo de estoque (Revenda / Fabricação) foi encerrada manualmente. Nenhuma importação foi realizada.
+        </div>
+      `;
+
+      try {
+        eventBus.resolveEvent(appId);
+        for (const msgId of [appId, pending.roomApprovalId].filter(Boolean)) {
+          chatRepo.updateApproval(msgId, {
+            decision: 'cancelado',
+            metadata: { cancelledByOperator: true }
+          });
+          chatRepo.updateMessage(msgId, {
+            status: 'respondida',
+            metadata: {
+              stageState: 'interrupted',
+              cancelledByOperator: true,
+              extraHtml: interruptedHtml
+            }
+          });
+        }
+      } catch {}
+    }
+
+    currentAgent = null;
+    agentStatus = 'interrupted';
+    agentTelemetry.status = 'interrupted';
+    agentTelemetry.currentAgent = 'agent5';
+    agentTelemetry.currentStep = 'Interrompido pelo operador';
+    agentTelemetry.stepDetail = 'Espera de escolha (Revenda / Fabricação) cancelada manualmente.';
+    if (agentTelemetry.history.agent5) {
+      agentTelemetry.history.agent5.status = 'interrupted';
+      agentTelemetry.history.agent5.lastRun = nowIso;
+      agentTelemetry.history.agent5.lastAction = 'Interrompido pelo operador (Aguardando você cancelado)';
+    }
+    cancelledTasks.push('sonic_waiting_user');
+    addLog(`🛑 [SONIC] Etapa "Aguardando você" (Revenda vs. Fabricação) cancelada pelo operador. Fila liberada.`, 'stdout');
+  }
+
+  // Limpa solicitações de preço D1 pendentes
+  if (pendingPriceRequests.size > 0) {
+    pendingPriceRequests.clear();
+    cancelledTasks.push('price_requests');
+  }
+
+  // Reseta estado da Sala dos Agentes se estava em discussão
+  try {
+    const roomState = chatRepo.getRoomState('group_room');
+    if (roomState && (roomState.status === 'discussing' || roomState.status === 'paused')) {
+      chatRepo.updateRoomState('group_room', { status: 'idle', currentRound: 0 });
+      cancelledTasks.push('room_discussion');
+    }
+  } catch {}
+
+  pipelineRunner.releaseBrowserMutex();
+  releaseAgentLock();
+
+  const stopped = killedPids.length > 0 || cancelledTasks.length > 0;
+  return {
+    stopped,
+    killedPids,
+    cancelledTasks
+  };
 }
 
 async function waitForAgentAvailable(timeoutMs = 4000) {
@@ -560,9 +995,10 @@ async function waitForAgentAvailable(timeoutMs = 4000) {
   return false;
 }
 
-async function startAgent(agentId, rawOptions = {}) {
+async function startAgent(rawAgentId, rawOptions = {}) {
   // Validação estrita de entrada (lança ValidationError 400 sem ecoar o valor inválido)
-  const options = validateAgentOptions(agentId, rawOptions, UPLOADS_DIR);
+  const options = validateAgentOptions(rawAgentId, rawOptions, UPLOADS_DIR);
+  const agentId = (rawAgentId === 'agent1b' || rawAgentId === 'leonardo') ? 'agent6' : rawAgentId;
 
   // Garantia contra execução em ambiente Vercel / AWS Lambda
   const isVercelServerless = Boolean(
@@ -803,6 +1239,15 @@ async function startAgent(agentId, rawOptions = {}) {
       }
     }
   } else if (agentId === 'agent0') {
+    agentTelemetry.agent0Result = null;
+    agentTelemetry.agent0Options = {
+      action: options.action || null,
+      collection: options.collection || null,
+      filterFull: options.filterFull || 'all',
+      skus: Array.isArray(options.skus) && options.skus.length > 0
+        ? options.skus
+        : (options.sku ? String(options.sku).split(/[\s,;]+/).filter(Boolean) : []),
+    };
     cwd = SANKHYA_DIR;
     args = ['src/runner.mjs'];
     if (options.action === 'login') {
@@ -838,33 +1283,183 @@ async function startAgent(agentId, rawOptions = {}) {
     cwd = path.resolve(__dirname, '../agent4-diagnostician');
     args = ['pipeline_reporter.mjs'];
   } else if (agentId === 'agent6') {
-    cwd = AGENT6_DIR;
-    args = ['src/runner.mjs'];
-    if (options.skus && Array.isArray(options.skus) && options.skus.length > 0) {
-      args.push('--skus', options.skus.join(','));
-    } else if (options.sku) {
-      args.push('--skus', options.sku);
-    }
-    if (options.dryRun) {
-      args.push('--dry-run');
-    }
-    if (options.force) {
-      args.push('--force');
-    }
-    if (options.variations) {
-      args.push('--variations', String(options.variations));
-    }
-    if (options.maxImages) {
-      args.push('--max-images', String(options.maxImages));
-    }
-    if (options.rpa) {
+    agentTelemetry.agent6Result = null;
+    agentTelemetry.agent6AiResult = null;
+    const hasTargetSkus = Boolean(options.sku || (Array.isArray(options.skus) && options.skus.length > 0));
+    if (options.action === 'restore' || options.restore) {
+      cwd = SCRAPER_DIR;
+      args = ['restore_original_images.mjs'];
+      if (options.skus && Array.isArray(options.skus) && options.skus.length > 0) {
+        args.push('--sku', options.skus.join(','));
+      } else if (options.sku) {
+        args.push('--sku', options.sku);
+      }
+      agentTelemetry.currentStep = 'Restaurando Fotos Originais';
+      agentTelemetry.stepDetail = 'Copiando fotos intactas do backup local originals/...';
+      addLog(`🔄 [LEONARDO DA VINCI] Restaurando imagens originais${options.sku ? ` | SKU(s): ${options.sku}` : ' (todos os SKUs)'}...`);
+    } else if (options.rpa || options.mode === 'chatgpt-rpa' || (hasTargetSkus && !options.onlySharp)) {
+      cwd = AGENT6_DIR;
+      args = ['src/runner.mjs'];
+      if (options.skus && Array.isArray(options.skus) && options.skus.length > 0) {
+        args.push('--skus', options.skus.join(','));
+      } else if (options.sku) {
+        args.push('--skus', options.sku);
+      }
+      if (options.dryRun) {
+        args.push('--dry-run');
+      }
+      if (options.force) {
+        args.push('--force');
+      }
+      args.push('--variations', String(options.variations || 1));
+      if (options.maxImages) {
+        args.push('--max-images', String(options.maxImages));
+      }
       args.push('--rpa');
+      if (options.headless) {
+        args.push('--headless');
+      }
+      agentTelemetry.currentStep = 'Estúdio & Foto Ambientada IA';
+      agentTelemetry.stepDetail = `Tratando fotos 1200x1200 e criando foto ambientada para ${options.sku || (options.skus || []).join(', ')}...`;
+      addLog(`🎨 [LEONARDO DA VINCI] Estúdio Sharp + Foto Ambientada IA (ChatGPT Web)${options.sku ? ` | SKU(s): ${options.sku}` : ''}...`);
+    } else {
+      cwd = SCRAPER_DIR;
+      args = ['enhance_all.mjs'];
+      if (options.skus && Array.isArray(options.skus) && options.skus.length > 0) {
+        args.push('--sku', options.skus.join(','));
+      } else if (options.sku) {
+        args.push('--sku', options.sku);
+      } else if (!options.all && fs.existsSync(CSV_PATH)) {
+        args.push('--input', CSV_PATH);
+      }
+      if (options.limit) {
+        args.push('--limit', String(options.limit));
+      }
+      if (options.profile) {
+        args.push('--profile', options.profile);
+      }
+      if (options.force) {
+        args.push('--force');
+      }
+      agentTelemetry.currentStep = 'Estúdio Sharp (1200x1200)';
+      agentTelemetry.stepDetail = `Aplicando nitidez, contraste e MozJPEG 92%${options.sku ? ` em ${options.sku}` : ''}...`;
+      addLog(`🎨 [LEONARDO DA VINCI] Estúdio & Realismo (Sharp 1200x1200)${options.sku ? ` | SKU(s): ${options.sku}` : ''}${options.limit ? ` | Limite: ${options.limit}` : ''}...`);
     }
-    if (options.headless) {
-      args.push('--headless');
-    }
-    addLog(`🎨 [LEONARDO DA VINCI] Estúdio & Realismo (Agente 6)${options.dryRun ? ' (DRY-RUN)' : ''}${options.rpa ? ' (RPA ChatGPT Web)' : ''}${options.sku ? ` | SKU(s): ${options.sku}` : ''}...`);
   } else if (agentId === 'agent5' || agentId === 'agent-import') {
+    agentTelemetry.agent5NeedStockType = null;
+    agentTelemetry.agent5ConfirmedAds = [];
+    agentTelemetry.agent5Result = null;
+
+    const isPureSync = Boolean(
+      options.sync &&
+      !options.import &&
+      !options.all &&
+      !options.single &&
+      !options.ids &&
+      !options.sku &&
+      !options.skus &&
+      !options.lastAgent3
+    );
+
+    if (!isPureSync) {
+      if (!options.stockTypes) options.stockTypes = {};
+      const candidateTokens = [];
+
+      if (Array.isArray(options.skus) && options.skus.length > 0) {
+        candidateTokens.push(...options.skus.map(s => String(s).trim().toUpperCase()).filter(Boolean));
+      } else if (options.sku) {
+        candidateTokens.push(
+          ...String(options.sku)
+            .split(/[,;\s]+/)
+            .map(s => s.trim().toUpperCase())
+            .filter(Boolean)
+        );
+      } else if (options.lastAgent3) {
+        const lastSkuAg3 = agentTelemetry.history?.agent3?.lastSku || null;
+        if (lastSkuAg3) candidateTokens.push(String(lastSkuAg3).trim().toUpperCase());
+      } else if (options.ids || options.single) {
+        const rawIds = String(options.ids || options.single || '')
+          .split(/[,;\s]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        for (const adId of rawIds) {
+          const hit = lookupSonicProductEntry(adId);
+          if (hit) candidateTokens.push(hit.sku);
+        }
+      }
+
+      const pendingItems = [];
+      const reusedSkus = [];
+
+      for (const token of Array.from(new Set(candidateTokens))) {
+        const entry = lookupSonicProductEntry(token);
+        const canonicalSku = entry ? entry.sku : token;
+        const explicitDecision =
+          options.stockTypes[canonicalSku] ||
+          options.stockTypes[token] ||
+          (entry?.shopeeAdId ? options.stockTypes[String(entry.shopeeAdId).toUpperCase()] : null) ||
+          options.stockTypes['*'] ||
+          options.stockTypes['ALL'] ||
+          null;
+
+        if (explicitDecision) {
+          options.stockTypes[canonicalSku] = explicitDecision;
+          continue;
+        }
+
+        if (!options.forceAsk && entry?.savedTipoEstoque) {
+          options.stockTypes[canonicalSku] = entry.savedTipoEstoque;
+          reusedSkus.push({
+            sku: canonicalSku,
+            tipo_estoque: entry.savedTipoEstoque,
+            title: entry.title || canonicalSku
+          });
+          continue;
+        }
+
+        pendingItems.push({
+          sku: canonicalSku,
+          title: entry?.title || canonicalSku,
+          shopeeAdId: entry?.shopeeAdId || null,
+          variationsCount: entry?.variationsCount || 1
+        });
+      }
+
+      if (pendingItems.length > 0) {
+        const approval = createSonicStockTypeApproval({
+          items: pendingItems,
+          reusedSkus,
+          options
+        });
+        return {
+          status: 'waiting_user',
+          agent: 'agent5',
+          approvalId: approval.approvalId,
+          items: pendingItems,
+          options
+        };
+      }
+
+      if (reusedSkus.length > 0) {
+        const reuseSummary = reusedSkus
+          .map(r => `\`${r.sku}\` (${r.tipo_estoque === 'fabricacao' ? 'Fabricação' : 'Revenda'})`)
+          .join(', ');
+        addLog(`♻️ [SONIC CACHE] Reaproveitando tipo_estoque salvo para: ${reuseSummary}`);
+        try {
+          const reuseMsg = `♻️ **Sonic reportando:** Reaproveitando o tipo de estoque salvo anteriormente para ${reuseSummary} sem perguntar novamente.`;
+          chatRepo.saveMessage({
+            id: `ag5_reuse_${Date.now()}`,
+            agentId: 'agent5',
+            role: 'agent',
+            senderId: 'agent5',
+            type: 'status',
+            content: reuseMsg,
+            status: 'respondida'
+          });
+        } catch {}
+      }
+    }
+
     cwd = IMPORT_DIR;
     args = ['src/runner.mjs'];
     if (options.channel) {
@@ -895,6 +1490,15 @@ async function startAgent(agentId, rawOptions = {}) {
     }
     if (options.lastAgent3) {
       args.push('--last-agent3');
+    }
+    if (options.stockTypes && Object.keys(options.stockTypes).length > 0) {
+      args.push('--stock-types', JSON.stringify(options.stockTypes));
+    }
+    if (options.forceAsk) {
+      args.push('--force-ask');
+    }
+    if (options.skipDownload) {
+      args.push('--skip-download');
     }
     addLog(`📦 [AGENTE 5] Importador Shopee Magis5 (${options.channel || 'filial'})${options.ids ? ` | IDs: ${options.ids}` : options.single ? ` | ID: ${options.single}` : ''}${options.sku ? ` | SKU: ${options.sku}` : ''}${options.lastAgent3 ? ' | Último SKU do Agente 3' : ''}...`);
   } else if (agentId === 'sync-report') {
@@ -1108,6 +1712,102 @@ async function startAgent(agentId, rawOptions = {}) {
         } catch (e) {
           console.warn('Erro ao interpretar AGENT2_RESULT:', e.message);
         }
+      } else if (line.startsWith('LEONARDO_RESULT ')) {
+        try {
+          const resJson = JSON.parse(line.replace('LEONARDO_RESULT ', '').trim());
+          agentTelemetry.agent6Result = resJson;
+          agentTelemetry.currentStep = 'Estúdio Concluído';
+          agentTelemetry.stepDetail = resJson.summary || `${resJson.totalPhotos || 0} fotos tratadas, ${resJson.errors || 0} erros`;
+        } catch (e) {
+          console.warn('Erro ao interpretar LEONARDO_RESULT:', e.message);
+        }
+      } else if (line.startsWith('LEONARDO_AI_RESULT ')) {
+        try {
+          const resJson = JSON.parse(line.replace('LEONARDO_AI_RESULT ', '').trim());
+          agentTelemetry.agent6AiResult = resJson;
+          agentTelemetry.currentStep = 'Foto Ambientada Criada';
+          agentTelemetry.stepDetail = resJson.summary || `${resJson.totalGenerated || 0} foto(s) IA criada(s)`;
+        } catch (e) {
+          console.warn('Erro ao interpretar LEONARDO_AI_RESULT:', e.message);
+        }
+      } else if (line.startsWith('LEONARDO_RESTORE_RESULT ')) {
+        try {
+          const resJson = JSON.parse(line.replace('LEONARDO_RESTORE_RESULT ', '').trim());
+          agentTelemetry.agent6Result = { ...resJson, isRestore: true };
+          agentTelemetry.currentStep = 'Originais Restaurados';
+          agentTelemetry.stepDetail = resJson.summary || `${resJson.restoredFiles || 0} fotos originais restauradas`;
+        } catch (e) {
+          console.warn('Erro ao interpretar LEONARDO_RESTORE_RESULT:', e.message);
+        }
+      } else if (agentId === 'agent6' && (line.includes('✨') || line.includes('⏭️') || line.includes('🔄'))) {
+        agentTelemetry.currentStep = line.includes('🔄') ? 'Restaurando Originais' : 'Estúdio Sharp (1200x1200)';
+        agentTelemetry.stepDetail = line.replace(/^[✨⏭️🔄\s]+/, '').trim();
+      } else if (line.startsWith('SONIC_NEED_STOCK_TYPE ')) {
+        try {
+          const needJson = JSON.parse(line.replace('SONIC_NEED_STOCK_TYPE ', '').trim());
+          agentTelemetry.agent5NeedStockType = needJson;
+          agentTelemetry.currentStep = 'Aguardando você';
+          agentTelemetry.stepDetail = 'Estes produtos são de revenda ou fabricação?';
+        } catch (e) {
+          console.warn('Erro ao interpretar SONIC_NEED_STOCK_TYPE:', e.message);
+        }
+      } else if (line.startsWith('SONIC_IMPORT_CONFIRMED ')) {
+        try {
+          const confJson = JSON.parse(line.replace('SONIC_IMPORT_CONFIRMED ', '').trim());
+          if (!Array.isArray(agentTelemetry.agent5ConfirmedAds)) {
+            agentTelemetry.agent5ConfirmedAds = [];
+          }
+          agentTelemetry.agent5ConfirmedAds.push(confJson);
+          agentTelemetry.currentSku = confJson.sku || agentTelemetry.currentSku;
+          agentTelemetry.currentStep = 'Depósito e Estoque Verificados';
+          agentTelemetry.stepDetail = confJson.message;
+
+          const confirmMsg = `✅ **Sonic reportando:** \`${confJson.message}\``;
+          const msgId = `ag5_conf_${confJson.sku || 'item'}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          chatRepo.saveMessage({
+            id: msgId,
+            agentId: 'agent5',
+            role: 'agent',
+            senderId: 'agent5',
+            type: 'status',
+            content: confirmMsg,
+            metadata: {
+              senderId: 'agent5',
+              sku: confJson.sku,
+              tipo_estoque: confJson.tipo_estoque,
+              deposito: confJson.deposito,
+              vendido_forma_diversa: confJson.vendido_forma_diversa,
+              stageState: 'completed'
+            },
+            status: 'respondida'
+          });
+          chatRepo.saveMessage({
+            id: `room_${msgId}`,
+            agentId: 'group_room',
+            role: 'agent',
+            senderId: 'agent5',
+            type: 'status',
+            content: confirmMsg,
+            metadata: {
+              senderId: 'agent5',
+              sku: confJson.sku,
+              tipo_estoque: confJson.tipo_estoque,
+              deposito: confJson.deposito,
+              vendido_forma_diversa: confJson.vendido_forma_diversa,
+              stageState: 'completed'
+            },
+            status: 'respondida'
+          });
+        } catch (e) {
+          console.warn('Erro ao interpretar SONIC_IMPORT_CONFIRMED:', e.message);
+        }
+      } else if (line.startsWith('SONIC_RESULT ')) {
+        try {
+          const resJson = JSON.parse(line.replace('SONIC_RESULT ', '').trim());
+          agentTelemetry.agent5Result = resJson;
+        } catch (e) {
+          console.warn('Erro ao interpretar SONIC_RESULT:', e.message);
+        }
       } else if (line.includes('Planilha gerada com sucesso') || line.includes('planilha_sankhya_') || (line.includes('.xlsx') && line.includes('uploads'))) {
         agentTelemetry.currentStep = 'Concluído';
         agentTelemetry.stepDetail = 'Planilha .xlsx gerada e vinculada a todos os agentes';
@@ -1167,6 +1867,36 @@ async function startAgent(agentId, rawOptions = {}) {
 
   child.on('close', (code) => {
     releaseAgentLock();
+    if (child.__stoppedByOperator) {
+      if (currentProcess === child) {
+        currentProcess = null;
+        currentAgent = null;
+      }
+      addLog(`🛑 ${agentId.toUpperCase()} encerrado após interrupção do operador (código: ${code}).`, 'stdout');
+      return;
+    }
+
+    // Se o Sonic (agent5) pausou aguardando definição de Revenda vs. Fabricação para itens da fila/Shopee ID
+    if (agentId === 'agent5' && (code === 4 || agentTelemetry.agent5NeedStockType)) {
+      currentProcess = null;
+      const need = agentTelemetry.agent5NeedStockType || {};
+      const itemsToAsk = Array.isArray(need.items) && need.items.length > 0
+        ? need.items
+        : [{ sku: options.sku || options.single || 'ANUNCIO', title: options.sku || options.single || 'Anúncio Magis5', variationsCount: 1 }];
+      createSonicStockTypeApproval({
+        items: itemsToAsk,
+        options: {
+          ...options,
+          channel: need.channel || options.channel || 'filial',
+          ids: Array.isArray(need.targetAdIds) && need.targetAdIds.length > 0 ? need.targetAdIds.join(',') : options.ids,
+          sku: need.explicitSku || options.sku,
+          dryRun: Boolean(need.dryRun ?? options.dryRun),
+          skipDownload: true
+        }
+      });
+      return;
+    }
+
     addLog(`AGENT_FINISHED ${JSON.stringify({ agentId, code })}`);
     addLog(`🏁 ${agentId.toUpperCase()} finalizou com código de saída: ${code}`, (code === 0 || (agentId === 'agent1' && code === 2)) ? 'stdout' : 'stderr');
 
@@ -1186,7 +1916,19 @@ async function startAgent(agentId, rawOptions = {}) {
     }
 
     let summaryText = '';
-    if (code === 0) {
+    if (agentId === 'agent6' && agentTelemetry.agent6Result) {
+      const r6 = agentTelemetry.agent6Result;
+      summaryText = r6.summary || `${r6.totalPhotos ?? r6.processed ?? r6.restoredFiles ?? 0} fotos tratadas, ${r6.errors || 0} erros`;
+      const addedCount = Number(r6.totalPhotos ?? r6.processed ?? r6.restoredFiles ?? 0);
+      if (addedCount > 0 && agentTelemetry.history.agent6) {
+        agentTelemetry.history.agent6.count = (agentTelemetry.history.agent6.count || 0) + addedCount;
+      }
+    } else if (agentId === 'agent5' && code === 0 && Array.isArray(agentTelemetry.agent5ConfirmedAds) && agentTelemetry.agent5ConfirmedAds.length > 0) {
+      summaryText = agentTelemetry.agent5ConfirmedAds.map(c => c.message).join(' | ');
+      if (agentTelemetry.history.agent5) {
+        agentTelemetry.history.agent5.count = (agentTelemetry.history.agent5.count || 0) + agentTelemetry.agent5ConfirmedAds.length;
+      }
+    } else if (code === 0) {
       summaryText = `Execução concluída com sucesso (${agentTelemetry.currentSku ? 'SKU ' + agentTelemetry.currentSku : 'Concluído'})`;
     } else if (isAgent1Partial) {
       const res = agentTelemetry.agent1Result;
@@ -1252,23 +1994,62 @@ async function startAgent(agentId, rawOptions = {}) {
     // Salva no histórico persistente do agente
     try {
       let executionFiles = [];
-      if (agentId === 'agent0') {
-        const candidateFile = agentTelemetry.agent0Result?.file || (activeSpreadsheetPath && activeSpreadsheetPath.endsWith('.xlsx') ? activeSpreadsheetPath : null);
-        if (candidateFile && fs.existsSync(candidateFile)) {
-          const normUploads = path.normalize(UPLOADS_DIR);
-          const normCandidate = path.normalize(candidateFile);
-          if (normCandidate.startsWith(normUploads)) {
-            try {
-              const st = fs.statSync(candidateFile);
-              const bname = path.basename(candidateFile);
-              executionFiles.push({
-                name: bname,
-                path: candidateFile,
-                size: st.size,
-                downloadUrl: `/uploads/${encodeURIComponent(bname)}`
-              });
-            } catch {}
+      let ag0Delivery = null;
+      if (agentId === 'agent0' && options.action !== 'login') {
+        const rawRes = agentTelemetry.agent0Result || {
+          success: code === 0,
+          file: code === 0 ? activeSpreadsheetPath : null,
+          error: code !== 0 ? (agentTelemetry.lastError || `Execução finalizou com código ${code}`) : null,
+        };
+        ag0Delivery = buildAgent0ChatDelivery(rawRes, agentTelemetry.agent0Options || options);
+        if (ag0Delivery.text) {
+          summaryText = ag0Delivery.text;
+          if (agentTelemetry.history.agent0) {
+            agentTelemetry.history.agent0.lastAction = summaryText;
           }
+        }
+        if (Array.isArray(ag0Delivery.files) && ag0Delivery.files.length > 0) {
+          executionFiles = ag0Delivery.files.map((f) => ({
+            name: f.name,
+            path: f.path,
+            size: f.size,
+            type: f.type,
+            downloadUrl: f.downloadUrl,
+          }));
+        }
+
+        // Persiste a mensagem única do Indiana Jones no SQLite (histórico do chat)
+        try {
+          const msgPayload = {
+            id: ag0Delivery.msgKey,
+            agentId: 'agent0',
+            role: 'agent',
+            senderId: 'agent0',
+            type: ag0Delivery.isSuccess ? 'text' : 'error',
+            content: ag0Delivery.text,
+            metadata: {
+              senderId: 'agent0',
+              extraHtml: ag0Delivery.extraHtml || '',
+              files: ag0Delivery.files || [],
+              baseName: ag0Delivery.baseName || null,
+              metrics: ag0Delivery.metrics || null,
+              collection: ag0Delivery.collection || null,
+              filterFull: ag0Delivery.filterFull || null,
+              stageState: ag0Delivery.isSuccess ? 'completed' : 'failed',
+            },
+            status: ag0Delivery.isSuccess ? 'respondida' : 'erro',
+          };
+          chatRepo.saveMessage(msgPayload);
+
+          if (!options.fromPipeline) {
+            chatRepo.saveMessage({
+              ...msgPayload,
+              id: `room_${ag0Delivery.msgKey}`,
+              agentId: 'group_room',
+            });
+          }
+        } catch (chatErr) {
+          console.warn('Erro ao salvar mensagem do Agente 0 no SQLite:', chatErr.message);
         }
       }
 
@@ -1277,9 +2058,14 @@ async function startAgent(agentId, rawOptions = {}) {
         status: code === 0 ? 'success' : 'error',
         summary: summaryText,
         durationSeconds: agentTelemetry.elapsedSeconds || 0,
-        skus: agentTelemetry.currentSku ? [agentTelemetry.currentSku] : [],
+        skus: (agentId === 'agent5' && Array.isArray(agentTelemetry.agent5ConfirmedAds) && agentTelemetry.agent5ConfirmedAds.length > 0)
+          ? agentTelemetry.agent5ConfirmedAds.map(c => c.sku)
+          : (agentTelemetry.currentSku ? [agentTelemetry.currentSku] : []),
         files: executionFiles,
         details: [
+          ...(agentId === 'agent5' && Array.isArray(agentTelemetry.agent5ConfirmedAds)
+            ? agentTelemetry.agent5ConfirmedAds.map(c => c.message)
+            : []),
           agentTelemetry.stepDetail || summaryText,
           agentTelemetry.progress && agentTelemetry.progress.total > 0
             ? `Progresso: ${agentTelemetry.progress.current}/${agentTelemetry.progress.total}`
@@ -1287,7 +2073,10 @@ async function startAgent(agentId, rawOptions = {}) {
         ].filter(Boolean),
         metadata: {
           exitCode: code,
-          model: agentTelemetry.currentModel
+          model: agentTelemetry.currentModel,
+          ...(agentId === 'agent5' && Array.isArray(agentTelemetry.agent5ConfirmedAds) && agentTelemetry.agent5ConfirmedAds.length > 0
+            ? { confirmedAds: agentTelemetry.agent5ConfirmedAds }
+            : {})
         }
       });
 
@@ -1332,6 +2121,91 @@ async function startAgent(agentId, rawOptions = {}) {
           });
         } catch (_) {}
       }
+
+      if (!options.fromPipeline && agentId === 'agent6') {
+        const finishedSku = agentTelemetry.currentSku || options.sku || (Array.isArray(options.skus) && options.skus[0]) || 'Lote Ativo';
+        const r6 = agentTelemetry.agent6Result || {};
+        const leoStatus = finishedSku !== 'Lote Ativo' ? pipelineRunner.inspectLeonardoSkuStatus(finishedSku) : null;
+
+        if (code === 0 && !r6.isRestore && leoStatus && (leoStatus.hasAiImage || leoStatus.studioPhotoUrl)) {
+          const fileName = leoStatus.aiImageFile || `${finishedSku}_ai_01.png`;
+          const createdImgUrl = leoStatus.aiImageUrl || leoStatus.studioPhotoUrl || '';
+          const refImgUrl = leoStatus.sourcePhotoUrl || leoStatus.originalPhotoUrl || createdImgUrl;
+          const isAi = Boolean(leoStatus.hasAiImage && leoStatus.aiImageUrl);
+          const cardId = `card_ag6_dm_${finishedSku}_${Date.now()}`;
+          const extraHtml = `
+            <div class="chat-approval-card" id="${cardId}" data-sku="${finishedSku}" data-file="${fileName}" style="border-left: 4px solid #EC4899; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(236, 72, 153, 0.38); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                <div style="font-size: 0.76rem; font-weight: 800; color: #F472B6; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+                  <span>✋</span> AGUARDANDO SUA APROVAÇÃO &bull; LEONARDO DA VINCI
+                </div>
+                <span class="leo-status-badge" style="font-size: 0.68rem; font-weight: 800; background: #F59E0B; color: #000; padding: 2px 8px; border-radius: 999px;">AGUARDANDO VOCÊ</span>
+              </div>
+              <div style="font-size: 0.85rem; color: #E2E8F0; margin-bottom: 10px;">
+                SKU <code style="color: #38BDF8; font-weight: 700;">${finishedSku}</code>${leoStatus.descricao ? ` &bull; <strong>${leoStatus.descricao}</strong>` : ''}
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 8px; text-align: center;">
+                  <div style="font-size: 0.68rem; font-weight: 800; color: #94A3B8; margin-bottom: 6px;">1. PEÇA ORIGINAL (SITE BRK)</div>
+                  <a href="${refImgUrl}" target="_blank" style="display: block;">
+                    <img src="${refImgUrl}" alt="Original ${finishedSku}" style="width: 100%; height: 220px; object-fit: contain; border-radius: 8px; background: #0f172a;" />
+                  </a>
+                </div>
+                <div style="background: rgba(236, 72, 153, 0.08); border: 1.5px solid rgba(236, 72, 153, 0.45); border-radius: 10px; padding: 8px; text-align: center;">
+                  <div style="font-size: 0.68rem; font-weight: 800; color: #F472B6; margin-bottom: 6px;">2. ${isAi ? 'FOTO CRIADA PELO LEONARDO (IA)' : 'FOTO TRATADA ESTÚDIO (1200x1200)'}</div>
+                  <a href="${createdImgUrl}" target="_blank" style="display: block;">
+                    <img src="${createdImgUrl}" alt="Criada ${finishedSku}" style="width: 100%; height: 220px; object-fit: contain; border-radius: 8px; background: #0f172a;" />
+                  </a>
+                </div>
+              </div>
+              <div class="leo-approval-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer;" onclick="approvePipelineLeonardo('${finishedSku}', '${fileName}', true, this)">
+                  ✓ Aprovar Foto
+                </button>
+                <button class="btn-action-secondary" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5; font-weight: 700; padding: 8px 14px; font-size: 0.82rem; cursor: pointer;" onclick="approvePipelineLeonardo('${finishedSku}', '${fileName}', false, this)">
+                  ✕ Rejeitar Foto
+                </button>
+              </div>
+            </div>
+          `;
+          try {
+            chatRepo.saveMessage({
+              id: `ag6_done_${Date.now()}`,
+              agentId: 'agent6',
+              role: 'agent',
+              senderId: 'agent6',
+              type: 'approval',
+              content: `🎨 **Leonardo Da Vinci:** Criei a foto do SKU \`${finishedSku}\` (\`${fileName}\`) e tratei as fotos de estúdio em \`1200x1200\`. Aprove ou rejeite abaixo:`,
+              metadata: {
+                extraHtml,
+                sku: finishedSku,
+                file: fileName,
+                isLeonardoCheckpoint: true,
+                senderId: 'agent6',
+                stageState: 'waiting_user'
+              },
+              status: 'enviada'
+            });
+          } catch (_) {}
+        } else {
+          const doneMsg = code === 0
+            ? (r6.isRestore
+                ? `🔄 **Leonardo Da Vinci:** Restauração concluída! **${r6.summary || summaryText}** a partir do backup \`originals/\`.`
+                : `🎨 **Leonardo Da Vinci:** Tratamento de Estúdio Sharp (1200x1200 JPG MozJPEG 92%) concluído para **\`${finishedSku}\`** — **${r6.summary || summaryText}**.`)
+            : `⚠️ **Leonardo Da Vinci:** O tratamento para **\`${finishedSku}\`** encerrou com erro (${agentTelemetry.lastError || summaryText}). As fotos originais permanecem preservadas.`;
+          try {
+            chatRepo.saveMessage({
+              id: `ag6_done_${Date.now()}`,
+              agentId: 'agent6',
+              role: 'agent',
+              senderId: 'agent6',
+              type: code === 0 ? 'status' : 'error',
+              content: doneMsg,
+              status: 'respondida'
+            });
+          } catch (_) {}
+        }
+      }
     } catch (e) {
       console.error('Erro ao registrar histórico de execução:', e.message);
     }
@@ -1341,6 +2215,13 @@ async function startAgent(agentId, rawOptions = {}) {
   });
 
   child.on('error', (err) => {
+    if (child.__stoppedByOperator) {
+      if (currentProcess === child) {
+        currentProcess = null;
+        currentAgent = null;
+      }
+      return;
+    }
     addLog(`❌ Falha ao iniciar processo: ${err.message}`, 'stderr');
     agentStatus = 'error';
     agentTelemetry.status = 'error';
@@ -1353,6 +2234,12 @@ async function startAgent(agentId, rawOptions = {}) {
   if (options.fromPipeline || options.waitForCompletion) {
     return new Promise((resolve, reject) => {
       child.on('close', (code) => {
+        if (child.__stoppedByOperator) {
+          const cancelErr = new Error('Interrompido pelo operador');
+          cancelErr.isOperatorCancelled = true;
+          reject(cancelErr);
+          return;
+        }
         if (code === 0) {
           resolve({ success: true, agentId, code, telemetry: agentTelemetry });
         } else {
@@ -1361,6 +2248,12 @@ async function startAgent(agentId, rawOptions = {}) {
         }
       });
       child.on('error', (err) => {
+        if (child.__stoppedByOperator) {
+          const cancelErr = new Error('Interrompido pelo operador');
+          cancelErr.isOperatorCancelled = true;
+          reject(cancelErr);
+          return;
+        }
         reject(err);
       });
     });
@@ -1931,15 +2824,30 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && urlPath === '/api/events/poll') {
     if (!authenticateRequest(req, res)) return;
     try {
-      const sinceParam = parsedUrl.searchParams.get('since') || '0';
-      const sinceSeq = parseInt(sinceParam, 10) || 0;
+      const sinceParam = parsedUrl.searchParams.get('since');
+      const maxSeq = eventBus.getLatestEventSeq();
+      // Quando since=-1 ou init=1, sincroniza apenas o cursor atual sem reenviar histórico antigo
+      if (sinceParam === '-1' || parsedUrl.searchParams.get('init') === '1') {
+        const summary = chatRepo.getConversationsSummary();
+        return sendJson(200, {
+          success: true,
+          events: [],
+          lastSeq: maxSeq,
+          maxSeq,
+          conversations: summary,
+          summary,
+          serverTime: new Date().toISOString()
+        });
+      }
+      const sinceSeq = parseInt(sinceParam || '0', 10) || 0;
       const events = eventBus.getEventsSince(sinceSeq, 50);
       const summary = chatRepo.getConversationsSummary();
-      const lastSeq = events.length > 0 ? events[events.length - 1].seq : sinceSeq;
+      const lastSeq = events.length > 0 ? events[events.length - 1].seq : Math.max(sinceSeq, maxSeq);
       return sendJson(200, {
         success: true,
         events,
         lastSeq,
+        maxSeq,
         conversations: summary,
         summary,
         serverTime: new Date().toISOString()
@@ -2209,7 +3117,14 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const payload = JSON.parse(body || '{}');
-        const { parentSku, modelos, nomesModelos, tamanhos, preco, titulo, genero, autoPublish } = payload;
+        const { parentSku, modelos, nomesModelos, tamanhos, preco, titulo, genero, autoPublish, approvalId } = payload;
+
+        if (approvalId && cancelledApprovalIds.has(approvalId)) {
+          return sendJson(409, { error: 'Este card de Código ALL foi interrompido pelo operador.', cancelled: true });
+        }
+        if (approvalId) {
+          pendingEstrutura1Approvals.delete(approvalId);
+        }
         
         if (!parentSku || typeof parentSku !== 'string' || !parentSku.trim()) {
           return sendJson(400, { error: 'O SKU Pai mestre é obrigatório para preencher o campo Dados Gerais do Magis5.' });
@@ -2325,11 +3240,16 @@ const server = http.createServer(async (req, res) => {
   }
 
 
-  // 6. API: Parar Agente
+  // 6. API: Parar Agente e Esteira
   if (req.method === 'POST' && urlPath === '/api/agents/stop') {
     if (!authenticateRequest(req, res)) return;
-    const stopped = stopCurrentAgent();
-    return sendJson(200, { success: true, stopped });
+    const stopResult = stopCurrentAgent();
+    return sendJson(200, {
+      success: true,
+      stopped: stopResult.stopped,
+      killedPids: stopResult.killedPids,
+      cancelledTasks: stopResult.cancelledTasks
+    });
   }
 
   // 6b. API: Histórico de Ações por Agente
@@ -2548,8 +3468,11 @@ const server = http.createServer(async (req, res) => {
               return sendJson(200, { success: true, isCommand: true, command: 'retomar' });
             }
             if (intent.command === 'cancelar') {
-              pipelineRunner.cancelPipeline();
-              return sendJson(200, { success: true, isCommand: true, command: 'cancelar' });
+              const stopRes = stopCurrentAgent();
+              if (!stopRes.cancelledTasks.includes('pipeline')) {
+                pipelineRunner.cancelPipeline();
+              }
+              return sendJson(200, { success: true, isCommand: true, command: 'cancelar', ...stopRes });
             }
             if (intent.command === 'retomar_falhos') {
               const retryRes = await pipelineRunner.retryFailedSkus((ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
@@ -2564,6 +3487,7 @@ const server = http.createServer(async (req, res) => {
               // Quando há 2 ou mais SKUs, pergunta qual estrutura o operador deseja usar!
               const skusListStr = skus.join(', ');
               const decisionId = 'structure_prompt_' + Date.now();
+              pendingEstrutura1Approvals.add(decisionId);
               const skusJson = JSON.stringify(skus).replace(/"/g, '&quot;');
               
               const promptCardHtml = `
@@ -2734,6 +3658,10 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (decisionId) {
+          if (cancelledApprovalIds.has(decisionId)) {
+            return sendJson(409, { error: 'Esta decisão de lote foi interrompida pelo operador.', cancelled: true });
+          }
+          pendingEstrutura1Approvals.delete(decisionId);
           try {
             const label = choice === 'estrutura1'
               ? '✓ Código ALL (1 Anúncio Campeão com Variações) selecionado pelo operador'
@@ -2769,18 +3697,48 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (choice === 'estrutura1') {
+          const abortSignal = startInProcessTask();
           const isBandana = skus.some(s => /^T\d+/i.test(s));
           const effectiveParentSku = parentSku || (isBandana ? `BANDANA_BRK_${skus[0]}_${skus[skus.length - 1]}` : `${skus[0]}_M${skus.length}`);
           const { generateMultiModelProduct, findLocalPhotos, loadSankhyaCodeMap } = await import('./multi_model_generator.mjs');
 
           const buildAndEmitEstrutura1Card = async () => {
+            if (abortSignal.aborted) {
+              const cancelErr = new Error('Interrompido pelo operador');
+              cancelErr.isOperatorCancelled = true;
+              throw cancelErr;
+            }
+            if (pipelineRunner.getLeonardoEnabled()) {
+              const unenhanced = skus.filter(s => {
+                const st = pipelineRunner.inspectLeonardoSkuStatus(s);
+                return st.photoCount > 0 && !st.isEnhanced;
+              });
+              if (unenhanced.length > 0) {
+                try {
+                  await startAgent('agent6', { sku: unenhanced.join(','), fromPipeline: true });
+                } catch (e6) {
+                  if (e6?.isOperatorCancelled || abortSignal.aborted) throw e6;
+                }
+              }
+            }
+            if (abortSignal.aborted) {
+              const cancelErr = new Error('Interrompido pelo operador');
+              cancelErr.isOperatorCancelled = true;
+              throw cancelErr;
+            }
             const prod = await generateMultiModelProduct({
               parentSku: effectiveParentSku,
               modelos: skus,
               preco: isBandana ? 34.90 : null
             });
+            if (abortSignal.aborted) {
+              const cancelErr = new Error('Interrompido pelo operador');
+              cancelErr.isOperatorCancelled = true;
+              throw cancelErr;
+            }
 
             const approvalId = 'approval_publish_' + effectiveParentSku + '_' + Date.now();
+            pendingEstrutura1Approvals.add(approvalId);
             const varInputsHtml = (prod.modelos_info || []).map((mInfo, idx) => `
               <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                 <span style="min-width: 78px; font-family: var(--font-mono, monospace); font-size: 0.78rem; font-weight: 700; color: #38BDF8; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); padding: 4px 8px; border-radius: 5px; text-align: center;">
@@ -2889,12 +3847,25 @@ const server = http.createServer(async (req, res) => {
           };
 
           const sankhyaMap = loadSankhyaCodeMap();
-          const missingSankhyaSkus = skus.filter(s => !sankhyaMap[String(s).trim().toUpperCase()]);
+          const hasSankhyaEntry = (rawSku) => {
+            const u = String(rawSku).trim().toUpperCase();
+            const base = u.replace(/_FULL$/i, '');
+            return Boolean(
+              sankhyaMap[u] ||
+              sankhyaMap[base] ||
+              sankhyaMap[`${base}_FULL`] ||
+              sankhyaMap[`${base}M`] ||
+              sankhyaMap[`${base}P`] ||
+              sankhyaMap[`${base}G`]
+            );
+          };
+          const missingSankhyaSkus = skus.filter(s => !hasSankhyaEntry(s));
           const missingPhotoSkus = skus.filter(s => findLocalPhotos(s).length === 0);
           if (missingSankhyaSkus.length > 0 || missingPhotoSkus.length > 0) {
             const needPrepSkus = Array.from(new Set([...missingSankhyaSkus, ...missingPhotoSkus]));
+            const prepMsgId = 'est1_prep_' + Date.now();
             chatRepo.saveMessage({
-              id: 'est1_prep_' + Date.now(),
+              id: prepMsgId,
               agentId: 'group_room',
               role: 'agent',
               senderId: 'agent1',
@@ -2906,18 +3877,41 @@ const server = http.createServer(async (req, res) => {
 
             (async () => {
               try {
+                if (abortSignal.aborted) return;
                 if (missingSankhyaSkus.length > 0) {
                   try {
                     await startAgent('agent0', { sku: missingSankhyaSkus.join(','), fromPipeline: true });
-                  } catch (_) {}
+                  } catch (e0) {
+                    if (e0?.isOperatorCancelled || abortSignal.aborted) throw e0;
+                  }
                 }
+                if (abortSignal.aborted) return;
                 if (missingPhotoSkus.length > 0) {
                   try {
                     await startAgent('agent1', { sku: missingPhotoSkus.join(','), fromPipeline: true });
-                  } catch (_) {}
+                  } catch (e1) {
+                    if (e1?.isOperatorCancelled || abortSignal.aborted) throw e1;
+                  }
                 }
+                if (abortSignal.aborted) return;
+                if (pipelineRunner.getLeonardoEnabled()) {
+                  try {
+                    await startAgent('agent6', { sku: skus.join(','), fromPipeline: true });
+                  } catch (e6) {
+                    if (e6?.isOperatorCancelled || abortSignal.aborted) throw e6;
+                  }
+                }
+                if (abortSignal.aborted) return;
                 await buildAndEmitEstrutura1Card();
               } catch (bgErr) {
+                if (bgErr?.isOperatorCancelled || abortSignal.aborted || /interrompid[oa] pelo operador/i.test(bgErr?.message || '')) {
+                  chatRepo.updateMessage(prepMsgId, {
+                    content: `⏹️ **Preparação do Código ALL (\`${effectiveParentSku}\`) interrompida pelo operador.**`,
+                    status: 'respondida',
+                    metadata: { senderId: 'agent1', stageState: 'interrupted' }
+                  });
+                  return;
+                }
                 chatRepo.saveMessage({
                   id: 'est1_err_' + Date.now(),
                   agentId: 'group_room',
@@ -2938,7 +3932,34 @@ const server = http.createServer(async (req, res) => {
           return sendJson(200, { success: true, choice: 'estrutura1', product: prod, approvalId });
         }
       } catch (e) {
+        if (e?.isOperatorCancelled || /interrompid[oa] pelo operador/i.test(e?.message || '')) {
+          return sendJson(409, { error: 'Interrompido pelo operador', cancelled: true });
+        }
         return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Controle Liga/Desliga do Leonardo Da Vinci na esteira (padrão: ligado)
+  if (urlPath === '/api/pipeline/toggle-leonardo' && (req.method === 'POST' || req.method === 'GET')) {
+    if (!authenticateRequest(req, res)) return;
+    if (req.method === 'GET') {
+      return sendJson(200, { success: true, enableLeonardo: pipelineRunner.getLeonardoEnabled() });
+    }
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const nextVal = payload.enabled !== undefined
+          ? Boolean(payload.enabled)
+          : !pipelineRunner.getLeonardoEnabled();
+        const updated = pipelineRunner.setLeonardoEnabled(nextVal);
+        addLog(`🎨 [ESTEIRA] Leonardo Da Vinci • Estúdio & Realismo ${updated ? 'ATIVADO' : 'DESATIVADO'} na esteira.`);
+        return sendJson(200, { success: true, enableLeonardo: updated });
+      } catch (e) {
+        return sendJson(400, { error: e.message });
       }
     });
     return;
@@ -2962,8 +3983,11 @@ const server = http.createServer(async (req, res) => {
           return sendJson(200, { success: true, command: 'retomar' });
         }
         if (cmd === 'cancelar') {
-          pipelineRunner.cancelPipeline();
-          return sendJson(200, { success: true, command: 'cancelar' });
+          const stopRes = stopCurrentAgent();
+          if (!stopRes.cancelledTasks.includes('pipeline')) {
+            pipelineRunner.cancelPipeline();
+          }
+          return sendJson(200, { success: true, command: 'cancelar', ...stopRes });
         }
         if (cmd === 'retomar_falhos') {
           const resRetry = await pipelineRunner.retryFailedSkus((ag, opts) => startAgent(ag, { ...opts, fromPipeline: true }));
@@ -2990,6 +4014,163 @@ const server = http.createServer(async (req, res) => {
         const safeSku = validateSku(sku);
         const resolved = pipelineRunner.resolvePublishApproval(safeSku, Boolean(approved));
         return sendJson(200, { success: true, resolved, sku: safeSku, approved: Boolean(approved) });
+      } catch (e) {
+        if (e instanceof ValidationError || e?.statusCode === 400) {
+          return sendJson(400, { error: e.message });
+        }
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Checkpoint de aprovação da foto criada pelo Leonardo Da Vinci (Etapa 2)
+  if (req.method === 'POST' && urlPath === '/api/pipeline/approve-leonardo') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { sku, approved } = payload;
+        if (!sku) return sendJson(400, { error: 'SKU é obrigatório' });
+        const safeSku = validateSku(sku);
+        const resolved = pipelineRunner.resolveLeonardoApproval(safeSku, Boolean(approved));
+        return sendJson(200, { success: true, resolved, sku: safeSku, approved: Boolean(approved) });
+      } catch (e) {
+        if (e instanceof ValidationError || e?.statusCode === 400) {
+          return sendJson(400, { error: e.message });
+        }
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  // Checkpoint do Sonic (Agente 5): Confirmação de Revenda vs. Fabricação antes de importar no Magis5
+  if (req.method === 'POST' && urlPath === '/api/agent5/confirm-stock-type') {
+    if (!authenticateRequest(req, res)) return;
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const approvalId = String(payload.approvalId || '').trim();
+        const rawDecisions = payload.decisions && typeof payload.decisions === 'object' ? payload.decisions : {};
+
+        if (!approvalId) {
+          return sendJson(400, { error: 'Campo "approvalId" é obrigatório.' });
+        }
+
+        if (cancelledApprovalIds.has(approvalId)) {
+          return sendJson(409, { error: 'Este checkpoint já foi interrompido pelo operador.', cancelled: true });
+        }
+
+        const pending = pendingSonicApprovals.get(approvalId);
+        if (!pending) {
+          return sendJson(404, { error: 'Checkpoint do Sonic não encontrado ou já respondido.' });
+        }
+
+        // Normaliza decisões recebidas
+        const cleanDecisions = {};
+        for (const [k, v] of Object.entries(rawDecisions)) {
+          const cleanKey = String(k || '').trim().toUpperCase();
+          const cleanVal = String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (cleanKey && (cleanVal === 'revenda' || cleanVal === 'fabricacao')) {
+            cleanDecisions[cleanKey] = cleanVal;
+          }
+        }
+
+        // Garante que TODOS os SKUs do lote têm resposta válida antes de liberar a importação
+        const missingSkus = [];
+        for (const item of (pending.items || [])) {
+          const skuKey = String(item.sku || '').trim().toUpperCase();
+          const choice = cleanDecisions[skuKey] || cleanDecisions['*'] || cleanDecisions['ALL'];
+          if (choice !== 'revenda' && choice !== 'fabricacao') {
+            missingSkus.push(skuKey);
+          } else {
+            cleanDecisions[skuKey] = choice;
+            if (item.shopeeAdId) {
+              cleanDecisions[String(item.shopeeAdId).trim().toUpperCase()] = choice;
+            }
+          }
+        }
+
+        if (missingSkus.length > 0) {
+          return sendJson(400, {
+            error: `Responda todos os SKUs do lote antes de importar. Pendentes: ${missingSkus.join(', ')}`,
+            missingSkus
+          });
+        }
+
+        // Persiste imediatamente tipo_estoque em agent2-enricher/produtos/<sku>.json
+        for (const item of (pending.items || [])) {
+          const skuKey = String(item.sku || '').trim().toUpperCase();
+          const choice = cleanDecisions[skuKey];
+          if (choice) {
+            saveSonicTipoEstoqueToJson(skuKey, choice);
+          }
+        }
+
+        pendingSonicApprovals.delete(approvalId);
+        eventBus.resolveEvent(approvalId);
+
+        const summaryBadges = (pending.items || []).map(it => {
+          const skuKey = String(it.sku || '').trim().toUpperCase();
+          const ch = cleanDecisions[skuKey];
+          const isFab = ch === 'fabricacao';
+          return `<span style="display:inline-flex;align-items:center;gap:4px;background:${isFab ? 'rgba(245,158,11,0.18)' : 'rgba(56,189,248,0.18)'};border:1px solid ${isFab ? 'rgba(251,191,36,0.45)' : 'rgba(56,189,248,0.45)'};color:${isFab ? '#FDE68A' : '#7DD3FC'};padding:3px 8px;border-radius:6px;font-size:0.76rem;font-weight:700;"><code>${escapeHtml(skuKey)}</code>: ${isFab ? '🏭 Fabricação (Depósito FABRICACAO · Diversa: Sim)' : '📦 Revenda (Depósito ESTOQUE REVENDA · Diversa: Não)'}</span>`;
+        }).join(' ');
+
+        const completedCardHtml = `
+          <div class="chat-approval-card" id="card-${approvalId}" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 10px; padding: 12px 14px; margin-top: 8px;">
+            <div style="font-size: 0.82rem; color: #10B981; font-weight: 800; margin-bottom: 6px;">
+              ✓ Tipo de estoque confirmado pelo operador — Sonic preenchendo Magis5...
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              ${summaryBadges}
+            </div>
+          </div>
+        `;
+
+        try {
+          for (const msgId of [approvalId, pending.roomApprovalId].filter(Boolean)) {
+            chatRepo.updateApproval(msgId, {
+              decision: 'aprovado',
+              metadata: { decisions: cleanDecisions }
+            });
+            chatRepo.updateMessage(msgId, {
+              status: 'respondida',
+              metadata: {
+                stageState: 'completed',
+                decisions: cleanDecisions,
+                decidedAt: new Date().toISOString(),
+                extraHtml: completedCardHtml
+              }
+            });
+          }
+        } catch {}
+
+        const mergedStockTypes = {
+          ...(pending.options?.stockTypes || {}),
+          ...cleanDecisions
+        };
+
+        const resumeOptions = {
+          ...(pending.options || {}),
+          stockTypes: mergedStockTypes,
+          forceAsk: false
+        };
+
+        currentAgent = null;
+        agentStatus = 'idle';
+        const startRes = await startAgent('agent5', resumeOptions);
+        return sendJson(200, {
+          success: true,
+          approvalId,
+          decisions: cleanDecisions,
+          agentResult: startRes
+        });
       } catch (e) {
         if (e instanceof ValidationError || e?.statusCode === 400) {
           return sendJson(400, { error: e.message });
@@ -3284,12 +4465,25 @@ const server = http.createServer(async (req, res) => {
             }
           }
         }
-        // 2. Pastas em downloads que já tenham ai_model/ai_manifest.json
+        // 2. Pastas em downloads (raiz e prefixos de 2 letras) que já tenham ai_model/ai_manifest.json
         if (fs.existsSync(downloadsRoot)) {
           for (const d of fs.readdirSync(downloadsRoot)) {
             if (!/^[A-Za-z0-9_-]{1,40}$/.test(d)) continue;
-            const mPath = path.join(downloadsRoot, d, 'ai_model', 'ai_manifest.json');
-            if (fs.existsSync(mPath)) candidateSkus.add(d);
+            const fullD = path.join(downloadsRoot, d);
+            const mPath = path.join(fullD, 'ai_model', 'ai_manifest.json');
+            if (fs.existsSync(mPath)) {
+              candidateSkus.add(d);
+            } else if (d.length === 2) {
+              try {
+                if (fs.statSync(fullD).isDirectory()) {
+                  for (const sub of fs.readdirSync(fullD)) {
+                    if (!/^[A-Za-z0-9_-]{1,40}$/.test(sub)) continue;
+                    const subMPath = path.join(fullD, sub, 'ai_model', 'ai_manifest.json');
+                    if (fs.existsSync(subMPath)) candidateSkus.add(sub);
+                  }
+                }
+              } catch {}
+            }
           }
         }
       }
@@ -3390,6 +4584,7 @@ const server = http.createServer(async (req, res) => {
           sourcePhotoUrl,
           baseModelPhoto: manifest?.base_model_photo || (baseModels[0]?.relPath || null),
           hasManifest: Boolean(manifest),
+          images: enrichedImages,
           manifest: manifest
             ? {
                 ...manifest,
@@ -3725,6 +4920,11 @@ const server = http.createServer(async (req, res) => {
 
         manifest.updated_at = new Date().toISOString();
         atomicWriteFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+
+        // Se a esteira estiver aguardando aprovação do Leonardo para este SKU, libera imediatamente
+        try {
+          pipelineRunner.resolveLeonardoApproval(sku, decision === 'aprovada');
+        } catch {}
 
         return sendJson(200, {
           success: true,
@@ -4402,6 +5602,19 @@ const server = http.createServer(async (req, res) => {
       if (fs.existsSync(inUploads) && fs.statSync(inUploads).isFile()) {
         targetFile = inUploads;
         fileName = path.basename(inUploads);
+      } else {
+        // Caso o usuário peça .csv ou .txt de uma planilha .xlsx existente que ainda não tinha companion gerado
+        const reqExt = path.extname(inUploads).toLowerCase();
+        if (reqExt === '.csv' || reqExt === '.txt') {
+          const xlsxTwin = inUploads.slice(0, -reqExt.length) + '.xlsx';
+          if (isPathContained(UPLOADS_DIR, xlsxTwin, false) && fs.existsSync(xlsxTwin)) {
+            ensureCompanionFilesFromXlsx(xlsxTwin);
+            if (fs.existsSync(inUploads) && fs.statSync(inUploads).isFile()) {
+              targetFile = inUploads;
+              fileName = path.basename(inUploads);
+            }
+          }
+        }
       }
     }
 
@@ -4410,22 +5623,38 @@ const server = http.createServer(async (req, res) => {
         isPathContained(UPLOADS_DIR, targetFile, false) ||
         isPathContained(SCRAPER_DIR, targetFile, false);
       const ext = path.extname(targetFile).toLowerCase();
-      if (!isAllowedLocation || !['.csv', '.xls', '.xlsx'].includes(ext)) {
+      if (!isAllowedLocation || !['.csv', '.txt', '.xls', '.xlsx'].includes(ext)) {
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('Acesso negado.');
         return;
       }
 
-      const contentType = ext === '.csv' ? 'text/csv; charset=utf-8' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      const contentTypeMap = {
+        '.csv': 'text/csv; charset=utf-8',
+        '.txt': 'text/plain; charset=utf-8',
+        '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        '.xls': 'application/vnd.ms-excel',
+      };
+      const contentType = contentTypeMap[ext] || 'application/octet-stream';
+      const asciiFallback = fileName
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\x20-\x7E]/g, '_')
+        .replace(/["\\]/g, '_');
+      const encodedUtf8Name = encodeURIComponent(fileName)
+        .replace(/['()]/g, escape)
+        .replace(/\*/g, '%2A');
+
       res.writeHead(200, {
         'Content-Type': contentType,
-        'Content-Disposition': `attachment; filename="${fileName}"`,
+        'Content-Disposition': `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedUtf8Name}`,
+        'Cache-Control': 'no-cache',
       });
       fs.createReadStream(targetFile).pipe(res);
       return;
     } else {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Arquivo não encontrado para download.');
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Arquivo não encontrado' }));
       return;
     }
   }

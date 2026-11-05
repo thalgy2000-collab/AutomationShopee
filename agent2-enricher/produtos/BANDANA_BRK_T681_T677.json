@@ -128,7 +128,7 @@
     },
     {
       "sku": "T676",
-      "cod_sankhya": "T676",
+      "cod_sankhya": "90768",
       "parent_sku": "BANDANA_BRK_T681_T677",
       "nome": "CrazySmile",
       "modelo": "T676",
@@ -146,7 +146,7 @@
     },
     {
       "sku": "T682",
-      "cod_sankhya": "T682",
+      "cod_sankhya": "90774",
       "parent_sku": "BANDANA_BRK_T681_T677",
       "nome": "Old Man",
       "modelo": "T682",
@@ -164,7 +164,7 @@
     },
     {
       "sku": "T675",
-      "cod_sankhya": "T675",
+      "cod_sankhya": "90767",
       "parent_sku": "BANDANA_BRK_T681_T677",
       "nome": "Diam Smile",
       "modelo": "T675",
@@ -182,7 +182,7 @@
     },
     {
       "sku": "T677",
-      "cod_sankhya": "T677",
+      "cod_sankhya": "90769",
       "parent_sku": "BANDANA_BRK_T681_T677",
       "nome": "DudeTongue",
       "modelo": "T677",
@@ -218,5 +218,7 @@
     "peso_kg": 0.25
   },
   "seo_score": 95,
-  "data_criacao": "2026-11-04T17:25:20.223Z"
+  "data_criacao": "2026-11-05T13:02:42.430Z",
+  "is_published": true,
+  "status": "publicado"
 }

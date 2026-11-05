@@ -1,5 +1,5 @@
 import { SankhyaClient, getCatalogVariations } from "./sankhya_client.mjs";
-import { generateSpreadsheet } from "./generator.mjs";
+import { generateSpreadsheet, generateCompanionFiles } from "./generator.mjs";
 import XLSX from "xlsx";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -104,6 +104,15 @@ export async function runAgent0(options = {}) {
   console.log("═══════════════════════════════════════════════════════════\n");
 
   const client = new SankhyaClient({ headless: options.headless });
+
+  const handleStopSignal = async () => {
+    try {
+      await client.close();
+    } catch {}
+    process.exit(130);
+  };
+  process.once("SIGINT", handleStopSignal);
+  process.once("SIGTERM", handleStopSignal);
 
   try {
     await client.init();
@@ -221,22 +230,30 @@ export async function runAgent0(options = {}) {
     }
 
     if (uniqueItems.length === 0) {
-      const errMsg = `Nenhum produto com Código Sankhya válido foi localizado para: ${(options.skus || []).join(', ') || options.collection || 'consulta'}.`;
+      const targetDesc = options.collection
+        ? `${options.collection.trim().toUpperCase()}${options.filterFull && options.filterFull !== 'all' ? ` com filtro ${options.filterFull.toUpperCase()}` : ''}`
+        : ((options.skus || []).join(', ') || 'a consulta');
+      const errMsg = `Nenhum produto encontrado para ${targetDesc}.`;
       console.error(`❌ Error: ${errMsg}`);
       await client.close();
       const emptyResult = {
         success: false,
         file: null,
+        csvFile: null,
+        txtFile: null,
         total: 0,
         comCodigo: 0,
         semCodigo: 0,
         naoEncontrados,
+        collection: options.collection ? options.collection.trim().toUpperCase() : null,
+        filterFull: options.filterFull || "all",
+        skus: options.skus || [],
         error: errMsg
       };
       console.log(`AGENT0_RESULT ${JSON.stringify(emptyResult)}`);
       return emptyResult;
     }
-    console.log("📑 Gerando planilha Excel (.xlsx)...");
+    console.log("📑 Gerando planilha Excel (.xlsx), CSV e TXT...");
 
     const uploadsDir = resolve(import.meta.dirname, "../../uploads");
     
@@ -252,6 +269,7 @@ export async function runAgent0(options = {}) {
     const defaultOutput = resolve(uploadsDir, `${filePrefix}_${Date.now()}.xlsx`);
     const outputPath = options.output || defaultOutput;
     const generatedFile = generateSpreadsheet(uniqueItems, outputPath);
+    const companion = generateCompanionFiles(uniqueItems, generatedFile);
 
     // Validação pós-geração: reabre o .xlsx e audita cabeçalho e contagens
     let totalLinhas = 0;
@@ -285,7 +303,12 @@ export async function runAgent0(options = {}) {
     }
 
     console.log(`\n✅ Planilha gerada e validada:`);
-    console.log(`   📂 Arquivo: ${generatedFile}`);
+    console.log(`   📂 Arquivo XLSX: ${generatedFile}`);
+    if (companion.csvPath) console.log(`   📂 Arquivo CSV:  ${companion.csvPath}`);
+    if (companion.txtPath) console.log(`   📂 Arquivo TXT:  ${companion.txtPath}`);
+    if (companion.warnings.length > 0) {
+      console.warn(`   ⚠️ Avisos na geração complementar: ${companion.warnings.join(' | ')}`);
+    }
     console.log(`   📊 Total de linhas: ${totalLinhas} | Com Código Sankhya: ${comCodigo} | Sem código: ${semCodigo}`);
 
     await client.close();
@@ -302,6 +325,18 @@ export async function runAgent0(options = {}) {
     const resultPayload = {
       success: isSuccess,
       file: generatedFile,
+      csvFile: companion.csvPath,
+      txtFile: companion.txtPath,
+      baseName: companion.baseName,
+      sizes: {
+        xlsx: companion.xlsxSize,
+        csv: companion.csvSize,
+        txt: companion.txtSize
+      },
+      warnings: companion.warnings,
+      collection: options.collection ? options.collection.trim().toUpperCase() : null,
+      filterFull: options.filterFull || "all",
+      skus: options.skus || [],
       total: totalLinhas,
       comCodigo,
       semCodigo,

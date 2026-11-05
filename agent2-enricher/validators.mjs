@@ -21,6 +21,8 @@ const FILTER_FULL_ENUM = new Set(['all', 'full', 'standard']);
 const ALLOWED_AGENTS = new Set([
   'agent0',
   'agent1',
+  'agent1b',
+  'leonardo',
   'agent2',
   'agent3',
   'agent4',
@@ -215,6 +217,20 @@ export function validateAgentOptions(agentId, rawOptions = {}, uploadsDir) {
     sanitized.action = rawOptions.action.trim();
   }
 
+  if (rawOptions.profile !== undefined && rawOptions.profile !== null && rawOptions.profile !== '') {
+    if (typeof rawOptions.profile !== 'string' || !SAFE_ACTION_REGEX.test(rawOptions.profile.trim())) {
+      throw new ValidationError('Parâmetro profile inválido.');
+    }
+    sanitized.profile = rawOptions.profile.trim();
+  }
+
+  if (rawOptions.mode !== undefined && rawOptions.mode !== null && rawOptions.mode !== '') {
+    if (typeof rawOptions.mode !== 'string' || !SAFE_ACTION_REGEX.test(rawOptions.mode.trim())) {
+      throw new ValidationError('Parâmetro mode inválido.');
+    }
+    sanitized.mode = rawOptions.mode.trim();
+  }
+
   if (rawOptions.model !== undefined && rawOptions.model !== null && rawOptions.model !== '') {
     if (typeof rawOptions.model !== 'string' || !SAFE_MODEL_REGEX.test(rawOptions.model.trim())) {
       throw new ValidationError('Modelo inválido.');
@@ -238,7 +254,39 @@ export function validateAgentOptions(agentId, rawOptions = {}, uploadsDir) {
   }
 
   if (rawOptions.single !== undefined && rawOptions.single !== null && rawOptions.single !== '') {
-    sanitized.single = validateSku(rawOptions.single);
+    if (typeof rawOptions.single === 'string' && rawOptions.single.includes(',')) {
+      if (!SAFE_ID_LIST_REGEX.test(rawOptions.single.trim())) {
+        throw new ValidationError('Parâmetro single inválido.');
+      }
+      sanitized.single = rawOptions.single.trim();
+    } else {
+      sanitized.single = validateSku(rawOptions.single);
+    }
+  }
+
+  if (rawOptions.stockTypes !== undefined && rawOptions.stockTypes !== null) {
+    if (typeof rawOptions.stockTypes !== 'object' || Array.isArray(rawOptions.stockTypes)) {
+      throw new ValidationError('Parâmetro stockTypes inválido.');
+    }
+    const cleanStockTypes = {};
+    for (const [k, v] of Object.entries(rawOptions.stockTypes)) {
+      const cleanKey = String(k || '').trim().toUpperCase();
+      const cleanVal = String(v || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      if (
+        cleanKey &&
+        (cleanKey === '*' || cleanKey === 'ALL' || SKU_REGEX.test(cleanKey)) &&
+        (cleanVal === 'revenda' || cleanVal === 'fabricacao')
+      ) {
+        cleanStockTypes[cleanKey] = cleanVal;
+      } else {
+        throw new ValidationError('Valor inválido em stockTypes (use "revenda" ou "fabricacao").');
+      }
+    }
+    sanitized.stockTypes = cleanStockTypes;
   }
 
   // Flags booleanas
@@ -257,6 +305,9 @@ export function validateAgentOptions(agentId, rawOptions = {}, uploadsDir) {
     'import',
     'all',
     'lastAgent3',
+    'restore',
+    'forceAsk',
+    'skipDownload',
   ]) {
     if (rawOptions[flag] !== undefined) {
       sanitized[flag] = Boolean(rawOptions[flag]);

@@ -1,20 +1,24 @@
 {
-  "generatedAt": "2026-11-04T15:49:43.783Z",
-  "generatedAtBr": "04/11/2026, 12:49:43",
+  "generatedAt": "2026-11-05T17:43:58.126Z",
+  "generatedAtBr": "05/11/2026, 14:43:58",
   "activeBatch": {
     "name": "Nenhuma planilha ativa",
     "path": null,
-    "totalRows": 1,
-    "uniqueParents": 1
+    "totalRows": 12,
+    "uniqueParents": 6
   },
   "summary": {
-    "totalParents": 1,
-    "batchPublishedCount": 1,
+    "totalParents": 6,
+    "batchPublishedCount": 6,
     "batchEnrichedCount": 1,
-    "batchPhotosCount": 0,
+    "batchPhotosCount": 6,
+    "batchEnhancedCount": 6,
+    "totalEnhancedPhotos": 477,
+    "totalEnhancedFolders": 94,
     "completionRate": 100,
-    "enrichmentRate": 100,
-    "photosRate": 0,
+    "enrichmentRate": 17,
+    "photosRate": 100,
+    "leonardoRate": 100,
     "currentBottleneck": "Operação em dia",
     "bottleneckAdvice": "A esteira está fluindo normalmente."
   },
@@ -22,38 +26,82 @@
     "agent0": {
       "name": "Sankhya Scout",
       "status": "Aguardando",
-      "totalPlanilhas": 138,
+      "totalPlanilhas": 145,
       "planilhaAtiva": "Nenhuma planilha ativa",
-      "skusNoLote": 1
+      "skusNoLote": 12
     },
     "agent1": {
       "name": "Coletor de Fotos",
       "status": "Concluído",
-      "totalPastas": 979,
-      "totalFotos": 5831,
-      "coberturaLote": "0/1 (0%)"
+      "totalPastas": 1312,
+      "totalFotos": 7524,
+      "coberturaLote": "6/6 (100%)"
+    },
+    "agent6": {
+      "name": "Leonardo Da Vinci • Estúdio & Realismo",
+      "status": "Concluído",
+      "totalPastasTratadas": 94,
+      "totalFotosTratadas": 477,
+      "coberturaLote": "6/6 (100%)",
+      "perfil": "sharp-studio (1200x1200 MozJPEG 92%)"
     },
     "agent2": {
       "name": "IA Vision & SEO",
       "status": "Ativo",
-      "totalEnriquecidos": 409,
-      "coberturaLote": "1/1 (100%)",
-      "titulosMais60Carac": 311,
+      "totalEnriquecidos": 419,
+      "coberturaLote": "1/6 (17%)",
+      "titulosMais60Carac": 319,
       "modelosUsados": {
-        "gemini-2.5-flash": 407,
+        "gemini-2.5-flash": 417,
         "groq/qwen/qwen3.8-27b": 2
       }
     },
     "agent3": {
       "name": "Magis5 RPA",
       "status": "Ativo",
-      "publicadosSucesso": 168,
-      "publicadosNoLote": "1/1 (100%)",
-      "falhasDetectadas": 75,
-      "totalComprovantes": 836
+      "publicadosSucesso": 171,
+      "publicadosNoLote": "6/6 (100%)",
+      "falhasDetectadas": 76,
+      "totalComprovantes": 840
     }
   },
   "recentEvidences": [
+    {
+      "name": "draft-C01990BL-1793900628662.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "C01990BL",
+      "time": "2026-11-05T17:43:57.781Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01990BL-1793900628662.png",
+      "url": "/screenshots/draft-C01990BL-1793900628662.png"
+    },
+    {
+      "name": "draft-BANDANA_BRK_T681_T677-1793883848361.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "BANDANA_BRK_T681_T677",
+      "time": "2026-11-05T13:04:18.251Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-BANDANA_BRK_T681_T677-1793883848361.png",
+      "url": "/screenshots/draft-BANDANA_BRK_T681_T677-1793883848361.png"
+    },
+    {
+      "name": "draft-BANDANA_BRK_T679_T683-1793881766676.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "BANDANA_BRK_T679_T683",
+      "time": "2026-11-05T12:29:35.688Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-BANDANA_BRK_T679_T683-1793881766676.png",
+      "url": "/screenshots/draft-BANDANA_BRK_T679_T683-1793881766676.png"
+    },
+    {
+      "name": "erro-BANDANA_BRK_T681_T677-1793813183446.png",
+      "isSuccess": false,
+      "isError": true,
+      "sku": "BANDANA_BRK_T681_T677",
+      "time": "2026-11-04T17:26:23.920Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\erro-BANDANA_BRK_T681_T677-1793813183446.png",
+      "url": "/screenshots/erro-BANDANA_BRK_T681_T677-1793813183446.png"
+    },
     {
       "name": "draft-T674-1793807377583.png",
       "isSuccess": true,
@@ -125,65 +173,127 @@
       "time": "2026-10-30T19:14:41.627Z",
       "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793387681148.png",
       "url": "/screenshots/dryrun-C02406-1793387681148.png"
-    },
-    {
-      "name": "dryrun-C02406-1793387501911.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T19:11:42.638Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793387501911.png",
-      "url": "/screenshots/dryrun-C02406-1793387501911.png"
-    },
-    {
-      "name": "dryrun-C02406-1793384435746.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T18:20:36.714Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793384435746.png",
-      "url": "/screenshots/dryrun-C02406-1793384435746.png"
-    },
-    {
-      "name": "dryrun-C02406-1793382947897.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T17:55:48.236Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793382947897.png",
-      "url": "/screenshots/dryrun-C02406-1793382947897.png"
-    },
-    {
-      "name": "dryrun-C02406-1793382814001.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T17:53:34.556Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793382814001.png",
-      "url": "/screenshots/dryrun-C02406-1793382814001.png"
     }
   ],
   "funnel": [
     {
-      "parentSku": "T674",
-      "title": "Bandana Tubeneck Brk Smoking Monkey Preta Protecao Uv50",
+      "parentSku": "C01990BL",
+      "title": "Camisa Feminina Agro Brk Medicina Veterinaria Manga Longa Uv50+",
       "collection": "Planilha",
-      "totalVariations": 1,
-      "hasPhotos": false,
-      "photosCount": 0,
+      "totalVariations": 7,
+      "hasPhotos": true,
+      "photosCount": 5,
+      "isEnhanced": true,
+      "enhancedPhotosCount": 5,
+      "hasOriginalsBackup": true,
       "isEnriched": true,
-      "enrichedTitleLen": 55,
+      "enrichedTitleLen": 63,
       "isPublished": true,
       "hasFailedRPA": false,
       "currentStage": "3_publicado",
       "stageLabel": "✓ Publicado Magis5",
       "stageColor": "#10B981",
       "rpaProof": {
-        "name": "draft-T674-1793807377583.png",
-        "url": "/screenshots/draft-T674-1793807377583.png",
+        "name": "draft-C01990BL-1793900628662.png",
+        "url": "/screenshots/draft-C01990BL-1793900628662.png",
         "isSuccess": true,
-        "time": "2026-11-04T15:49:43.337Z"
+        "time": "2026-11-05T17:43:57.781Z"
       }
+    },
+    {
+      "parentSku": "C01990BLG_OUT",
+      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:G",
+      "collection": "Planilha",
+      "totalVariations": 1,
+      "hasPhotos": true,
+      "photosCount": 5,
+      "isEnhanced": true,
+      "enhancedPhotosCount": 5,
+      "hasOriginalsBackup": true,
+      "isEnriched": false,
+      "enrichedTitleLen": 0,
+      "isPublished": true,
+      "hasFailedRPA": false,
+      "currentStage": "3_publicado",
+      "stageLabel": "✓ Publicado Magis5",
+      "stageColor": "#10B981",
+      "rpaProof": null
+    },
+    {
+      "parentSku": "C01990BLG2_OUT",
+      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:G2",
+      "collection": "Planilha",
+      "totalVariations": 1,
+      "hasPhotos": true,
+      "photosCount": 5,
+      "isEnhanced": true,
+      "enhancedPhotosCount": 5,
+      "hasOriginalsBackup": true,
+      "isEnriched": false,
+      "enrichedTitleLen": 0,
+      "isPublished": true,
+      "hasFailedRPA": false,
+      "currentStage": "3_publicado",
+      "stageLabel": "✓ Publicado Magis5",
+      "stageColor": "#10B981",
+      "rpaProof": null
+    },
+    {
+      "parentSku": "C01990BLM_OUT",
+      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:M",
+      "collection": "Planilha",
+      "totalVariations": 1,
+      "hasPhotos": true,
+      "photosCount": 5,
+      "isEnhanced": true,
+      "enhancedPhotosCount": 5,
+      "hasOriginalsBackup": true,
+      "isEnriched": false,
+      "enrichedTitleLen": 0,
+      "isPublished": true,
+      "hasFailedRPA": false,
+      "currentStage": "3_publicado",
+      "stageLabel": "✓ Publicado Magis5",
+      "stageColor": "#10B981",
+      "rpaProof": null
+    },
+    {
+      "parentSku": "C01990BLP_OUT",
+      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:P",
+      "collection": "Planilha",
+      "totalVariations": 1,
+      "hasPhotos": true,
+      "photosCount": 5,
+      "isEnhanced": true,
+      "enhancedPhotosCount": 5,
+      "hasOriginalsBackup": true,
+      "isEnriched": false,
+      "enrichedTitleLen": 0,
+      "isPublished": true,
+      "hasFailedRPA": false,
+      "currentStage": "3_publicado",
+      "stageLabel": "✓ Publicado Magis5",
+      "stageColor": "#10B981",
+      "rpaProof": null
+    },
+    {
+      "parentSku": "C01990BLPP_OUT",
+      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:PP",
+      "collection": "Planilha",
+      "totalVariations": 1,
+      "hasPhotos": true,
+      "photosCount": 5,
+      "isEnhanced": true,
+      "enhancedPhotosCount": 5,
+      "hasOriginalsBackup": true,
+      "isEnriched": false,
+      "enrichedTitleLen": 0,
+      "isPublished": true,
+      "hasFailedRPA": false,
+      "currentStage": "3_publicado",
+      "stageLabel": "✓ Publicado Magis5",
+      "stageColor": "#10B981",
+      "rpaProof": null
     }
   ]
 }

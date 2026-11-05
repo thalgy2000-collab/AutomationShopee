@@ -368,157 +368,297 @@ function buildHtml(products) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Relatório de Validação — Agente 2 | BRK Fishing</title>
+  <title>Relatório de Validação — Agente 2 | BRK</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" type="image/png" href="/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <style>
     :root {
-      --bg-primary: #0f1117;
-      --bg-card: #1a1d27;
-      --bg-card-hover: #1f2233;
-      --bg-section: #141620;
-      --text-primary: #e8eaed;
-      --text-secondary: #9aa0a6;
-      --text-muted: #6b7280;
-      --accent-blue: #4f8cff;
-      --accent-green: #34d399;
-      --accent-red: #f87171;
-      --accent-amber: #fbbf24;
-      --accent-purple: #a78bfa;
-      --border: #2d3140;
-      --border-light: #3d4250;
-      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-      --radius: 12px;
-      --radius-sm: 8px;
-      --transition: all 0.2s ease;
+      --brand: #EE4D2D;
+      --brand-hover: #D73211;
+      --brand-soft: #FFF3F0;
+      --bg-page: #F5F5F5;
+      --bg-primary: #F5F5F5;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FAFAFA;
+      --bg-section: #FAFAFA;
+      --text-primary: #222222;
+      --text-secondary: #757575;
+      --text-disabled: #BBBBBB;
+      --text-muted: #757575;
+      --success: #26AA99;
+      --success-soft: #E8F7F4;
+      --warning: #FF9F00;
+      --warning-soft: #FFF6E5;
+      --error: #D0011B;
+      --error-soft: #FFEFEF;
+      --info: #2673DD;
+      --info-soft: #EDF4FF;
+      --accent-blue: #2673DD;
+      --accent-green: #26AA99;
+      --accent-red: #D0011B;
+      --accent-amber: #FF9F00;
+      --accent-purple: #757575;
+      --border: #EAEAEA;
+      --border-light: #E0E0E0;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --radius: 4px;
+      --radius-sm: 2px;
+      --transition: all 0.15s ease;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg-primary);
+      font-family: 'Roboto', 'Helvetica Neue', Arial, 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
       color: var(--text-primary);
-      line-height: 1.6;
+      line-height: 1.5;
       min-height: 100vh;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ── Header ───────────────────────────────────────── */
+    /* ── Header (Shopee Seller Center Top Bar) ────────── */
     .header {
-      background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+      background: var(--bg-card);
+      border-top: 3px solid var(--brand);
       border-bottom: 1px solid var(--border);
-      padding: 2rem 2rem 1.5rem;
+      padding: 12px 24px;
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
     }
 
     .header-content {
       max-width: 1400px;
       margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 0.5rem;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
     }
 
     .header-meta {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* ── Stats Bar ────────────────────────────────────── */
-    .stats-bar {
+    .header-meta-count {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .header-actions {
       display: flex;
-      gap: 1rem;
-      margin-top: 1rem;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .header-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 13px;
+      transition: var(--transition);
+    }
+
+    .header-nav-link:hover {
+      border-color: #CCCCCC;
+      color: var(--text-primary);
+      background: var(--bg-section);
+    }
+
+    /* ── Stats Strip (Seller Center KPI Cards) ────────── */
+    .stats-section {
+      max-width: 1400px;
+      margin: 16px auto 12px;
+      padding: 0 24px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
     }
 
     .stat {
-      background: var(--bg-section);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 1.2rem;
+      border-top: 2px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 16px;
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.9rem;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 400;
     }
 
     .stat-number {
-      font-weight: 700;
-      font-size: 1.1rem;
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1.2;
+      color: var(--text-primary);
     }
 
-    .stat--total .stat-number { color: var(--accent-blue); }
-    .stat--published .stat-number { color: #10b981; }
-    .stat--rejected .stat-number { color: var(--accent-red); }
-    .stat--pending .stat-number { color: var(--accent-amber); }
-    .stat--seo .stat-number { color: var(--accent-green); }
-    .stat--promo .stat-number { color: #f87171; }
+    .stat--total { border-top-color: var(--brand); }
+    .stat--total .stat-number { color: var(--text-primary); }
+    .stat--published { border-top-color: var(--success); }
+    .stat--published .stat-number { color: var(--success); }
+    .stat--pending { border-top-color: var(--warning); }
+    .stat--pending .stat-number { color: var(--warning); }
+    .stat--promo { border-top-color: var(--brand); }
+    .stat--promo .stat-number { color: var(--brand); }
+    .stat--edited { border-top-color: var(--info); }
+    .stat--edited .stat-number { color: var(--info); }
+    .stat--seo { border-top-color: #CCCCCC; }
+    .stat--seo .stat-number { color: var(--text-primary); }
 
-    /* ── Toolbar ──────────────────────────────────────── */
-    .toolbar {
+    /* ── Toolbar / Filter Tabs & Search ───────────────── */
+    .toolbar-wrap {
       max-width: 1400px;
-      margin: 1.5rem auto;
-      padding: 0 2rem;
+      margin: 0 auto 12px;
+      padding: 0 24px;
+    }
+
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
       display: flex;
-      gap: 1rem;
+      gap: 10px;
       align-items: center;
       flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 380px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-secondary);
+      pointer-events: none;
     }
 
     .search-box {
-      flex: 1;
-      min-width: 250px;
+      width: 100%;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.7rem 1rem;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 7px 12px 7px 32px;
       color: var(--text-primary);
-      font-size: 0.9rem;
+      font-size: 13px;
       outline: none;
       transition: var(--transition);
     }
 
     .search-box:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.15);
+      border-color: var(--brand);
+    }
+
+    .search-box::placeholder { color: var(--text-disabled); }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .filter-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.7rem 1.2rem;
-      color: var(--text-secondary);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      color: #555555;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      font-size: 0.85rem;
       transition: var(--transition);
+      line-height: 1.4;
     }
 
-    .filter-btn:hover, .filter-btn.active {
-      background: var(--accent-blue);
-      color: white;
-      border-color: var(--accent-blue);
+    .filter-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
     }
 
-    /* ── Product Cards ────────────────────────────────── */
+    .filter-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .filter-btn[data-filter="expand"] {
+      margin-left: auto;
+      background: var(--bg-section);
+      color: var(--text-secondary);
+      border-color: var(--border-light);
+    }
+
+    .filter-btn[data-filter="expand"]:hover {
+      color: var(--text-primary);
+      border-color: #BBBBBB;
+      background: #EFEFEF;
+    }
+
+    /* ── Product Cards List ───────────────────────────── */
     .cards-container {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 0 2rem 3rem;
+      padding: 0 24px 48px;
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 8px;
     }
 
     .product-card {
@@ -526,345 +666,618 @@ function buildHtml(products) {
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      transition: var(--transition);
+      transition: border-color 0.15s ease;
       box-shadow: var(--shadow);
+      content-visibility: auto;
+      contain-intrinsic-size: 0 76px;
     }
 
     .product-card:hover {
-      border-color: var(--border-light);
-      background: var(--bg-card-hover);
+      border-color: #D5D5D5;
     }
 
-    .product-card.published { border-left: 4px solid #10b981; }
-    .product-card.approved { border-left: 4px solid var(--accent-green); }
-    .product-card.rejected { border-left: 4px solid var(--accent-red); }
+    .product-card.open {
+      content-visibility: visible;
+      border-color: #CCCCCC;
+    }
 
-    /* ── Card Header ──────────────────────────────────── */
+    .product-card.approved { border-left: 3px solid var(--success); }
+    .product-card.rejected { border-left: 3px solid var(--error); opacity: 0.72; }
+    .product-card.published { border-left: 3px solid var(--success); }
+    .product-card.edited { border-left: 3px solid var(--brand); }
+
+    /* ── Card Header (Collapsed Seller Center Row) ────── */
     .card-header {
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid var(--border);
       cursor: pointer;
-    }
-
-    .card-header:hover { background: rgba(79, 140, 255, 0.05); }
-
-    .card-chevron {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-right: 0.6rem;
-      transition: transform 0.2s ease;
-      display: inline-block;
       user-select: none;
+      gap: 14px;
+      min-height: 76px;
+      background: var(--bg-card);
     }
 
-    .product-card.open .card-chevron {
-      transform: rotate(180deg);
-      color: var(--accent-blue);
+    .card-header:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .card-header-main {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .card-thumb-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #FFFFFF;
+      display: block;
+    }
+
+    .card-thumb-placeholder {
+      color: var(--text-disabled);
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .card-id-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 168px;
+      max-width: 200px;
+      flex-shrink: 0;
     }
 
     .card-sku {
-      font-family: 'Cascadia Code', 'Fira Code', monospace;
-      font-size: 0.9rem;
-      color: var(--accent-purple);
+      font-family: 'Roboto Mono', 'Consolas', monospace;
       font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-submeta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-title-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .card-titulo-preview {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-left: 1rem;
-      flex: 1;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
+    }
+
+    .card-title-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .card-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .card-actions {
       display: flex;
-      gap: 0.5rem;
+      gap: 6px;
+      align-items: center;
       flex-shrink: 0;
     }
 
+    .card-chevron {
+      color: var(--text-secondary);
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
+
+    .product-card.open .card-chevron {
+      transform: rotate(180deg);
+      color: var(--brand);
+    }
+
+    /* ── Action Buttons ───────────────────────────────── */
     .btn-approve, .btn-reject {
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
       transition: var(--transition);
     }
 
-    .btn-approve {
-      background: rgba(52, 211, 153, 0.15);
-      color: var(--accent-green);
+    .btn-approve:hover, .btn-approve.active {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 600;
     }
-    .btn-approve:hover { background: rgba(52, 211, 153, 0.3); }
-    .btn-approve.active { background: var(--accent-green); color: #000; }
 
-    .btn-reject {
-      background: rgba(248, 113, 113, 0.15);
-      color: var(--accent-red);
+    .btn-reject:hover, .btn-reject.active {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
     }
-    .btn-reject:hover { background: rgba(248, 113, 113, 0.3); }
-    .btn-reject.active { background: var(--accent-red); color: #000; }
 
-    /* ── Card Body ────────────────────────────────────── */
+    .btn-status-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .btn-status-toggle.is-published {
+      background: var(--success-soft);
+      border-color: #BCE8E2;
+      color: var(--success);
+    }
+
+    .btn-status-toggle.is-published:hover {
+      border-color: var(--success);
+    }
+
+    .btn-status-toggle.is-pending {
+      background: var(--warning-soft);
+      border-color: #FFE2B3;
+      color: var(--warning);
+    }
+
+    .btn-status-toggle.is-pending:hover {
+      border-color: var(--warning);
+    }
+
+    .btn-save-card {
+      background: var(--brand);
+      border: 1px solid var(--brand);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: none;
+    }
+
+    .btn-save-card.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .btn-save-card:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    .btn-save-card.saved {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .btn-download-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      border-radius: var(--radius);
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-download-card:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .btn-export-all {
+      background: var(--bg-card);
+      border: 1px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-export-all:hover {
+      background: var(--brand-soft);
+    }
+
+    .btn-export-batch {
+      background: var(--brand);
+      border: 1px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-export-batch:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    /* ── Card Body (Expanded 2-Column Layout) ─────────── */
     .card-body {
       display: none;
-      padding: 1.5rem;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
     }
 
-    .card-body.open { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; }
+    .card-body.open {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
 
     /* ── Image Gallery ────────────────────────────────── */
     .gallery {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 10px;
+    }
+
+    .gallery-main {
+      width: 100%;
+      aspect-ratio: 1;
+      background: #FFFFFF;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
     }
 
     .gallery-main img {
       width: 100%;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      aspect-ratio: 1;
-      object-fit: cover;
+      height: 100%;
+      object-fit: contain;
     }
 
     .gallery-thumbs {
       display: flex;
-      gap: 0.5rem;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
     }
 
     .gallery-thumbs img {
-      width: 60px;
-      height: 60px;
-      border-radius: 6px;
-      border: 2px solid transparent;
+      width: 52px;
+      height: 52px;
       object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
       cursor: pointer;
+      opacity: 0.75;
       transition: var(--transition);
+      background: #FFFFFF;
     }
 
     .gallery-thumbs img:hover,
     .gallery-thumbs img.active {
-      border-color: var(--accent-blue);
+      opacity: 1;
+      border: 2px solid var(--brand);
     }
 
-    /* ── Product Details ──────────────────────────────── */
-    .details { display: flex; flex-direction: column; gap: 1rem; }
+    /* ── Product Details Sections ─────────────────────── */
+    .details {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
 
     .detail-section {
       background: var(--bg-section);
-      border-radius: var(--radius-sm);
-      padding: 1rem 1.2rem;
+      border-radius: var(--radius);
+      padding: 14px 16px;
       border: 1px solid var(--border);
     }
 
     .detail-label {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 12px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 0.4rem;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .detail-value {
-      font-size: 0.95rem;
       color: var(--text-primary);
-    }
-
-    .detail-value.title-original {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      text-decoration: line-through;
-      text-decoration-color: rgba(255,255,255,0.2);
+      font-size: 14px;
+      word-break: break-word;
     }
 
     .detail-value.title-seo {
-      color: var(--accent-green);
+      font-size: 15px;
       font-weight: 600;
-      font-size: 1rem;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      padding: 8px 12px;
+      border-radius: var(--radius);
     }
 
-    .detail-value .char-count {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-left: 0.5rem;
+    .detail-value.title-original {
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-top: 6px;
     }
 
+    .char-counter {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .char-counter.over-limit {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    /* ── Badges (Discreet Seller Center Tags) ─────────── */
     .badge {
-      display: inline-block;
-      background: rgba(79, 140, 255, 0.15);
-      color: var(--accent-blue);
-      padding: 0.2rem 0.6rem;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      margin-right: 0.3rem;
-      margin-bottom: 0.3rem;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
     }
 
-    .badge--published { background: rgba(16, 185, 129, 0.18); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 700; }
-    .badge--llama { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); font-weight: 700; }
-    .badge--blue { background: rgba(79, 140, 255, 0.18); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.35); }
-    .badge--green { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); }
-    .badge--purple { background: rgba(167, 139, 250, 0.15); color: var(--accent-purple); }
-    .badge--amber { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); }
-    .badge--red { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); }
+    .badge--published,
+    .badge--green {
+      background: var(--success-soft);
+      color: var(--success);
+    }
 
-    /* ── Alternative Titles (A/B Testing) ────────────── */
+    .badge--pending,
+    .badge--amber {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge--red,
+    .badge--promo {
+      background: var(--error-soft);
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .badge--blue {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .badge--neutral,
+    .badge--purple,
+    .badge--llama {
+      background: #F0F0F0;
+      color: var(--text-secondary);
+    }
+
+    /* ── Alternative Titles (A/B Testing) ─────────────── */
     .alt-titles {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
+      gap: 6px;
+      margin-top: 4px;
     }
 
     .alt-title-item {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.03);
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 0.9rem;
-      gap: 0.8rem;
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .alt-title-item:hover {
+      border-color: #CCCCCC;
     }
 
     .alt-title-text {
-      font-size: 0.85rem;
-      color: var(--text-primary);
       flex: 1;
-      font-weight: 500;
+      font-weight: 400;
     }
 
     .btn-use-alt {
-      background: rgba(79, 140, 255, 0.15);
-      color: var(--accent-blue);
-      border: 1px solid rgba(79, 140, 255, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 0.3rem 0.7rem;
-      font-size: 0.75rem;
-      font-weight: 600;
+      background: #FFFFFF;
+      border: 1px solid var(--brand);
+      color: var(--brand);
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      transition: var(--transition);
       white-space: nowrap;
+      transition: var(--transition);
     }
 
     .btn-use-alt:hover {
-      background: var(--accent-blue);
-      color: white;
+      background: var(--brand-soft);
     }
 
-    /* ── Price Badge & Section ────────────────────────── */
+    /* ── Price Badges & Section ───────────────────────── */
     .card-price-badge {
       display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.6rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.8rem;
+      align-items: baseline;
+      gap: 6px;
+      padding: 2px 0;
+      font-size: 13px;
       flex-shrink: 0;
-      white-space: nowrap;
     }
+
     .card-price-badge .price-old {
       text-decoration: line-through;
-      color: var(--text-muted);
-      font-size: 0.75rem;
+      color: #999999;
+      font-size: 12px;
     }
+
     .card-price-badge .price-current {
-      color: var(--accent-green);
-      font-weight: 700;
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 14px;
     }
+
     .card-price-badge .price-regular {
       color: var(--text-primary);
       font-weight: 600;
-    }
-    .badge--promo {
-      background: rgba(248, 113, 113, 0.15);
-      color: var(--accent-red);
-      border: 1px solid rgba(248, 113, 113, 0.3);
-      font-weight: 700;
-      font-size: 0.72rem;
-      padding: 0.1rem 0.4rem;
-      border-radius: 4px;
-    }
-    .price-section-box {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.8rem 1rem;
-    }
-    .price-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 0.8rem;
-      margin-top: 0.4rem;
-    }
-    .price-box {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      background: var(--bg-section);
-      padding: 0.6rem 0.8rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    .price-box-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-    .price-val {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-    .price-val.promo-highlight {
-      color: var(--accent-green);
+      font-size: 14px;
     }
 
-    /* ── SEO Checklist & Score ────────────────────────── */
+    .price-section-box {
+      background: var(--bg-section);
+      border: 1px solid var(--border);
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .price-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .price-box-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .price-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .price-val.promo-highlight {
+      color: var(--brand);
+    }
+
+    /* ── SEO Audit Checklist (Compact Inline Strip) ───── */
     .seo-checklist {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.6rem;
-      margin-top: 0.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
     }
 
     .seo-check-item {
       display: flex;
       align-items: flex-start;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.02);
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 0.8rem;
-      font-size: 0.8rem;
+      font-size: 12px;
     }
 
-    .seo-check-item.passed { border-left: 3px solid var(--accent-green); }
-    .seo-check-item.failed { border-left: 3px solid var(--accent-amber); }
+    .seo-check-item.passed {
+      border-left: 3px solid var(--success);
+    }
+
+    .seo-check-item.failed {
+      border-left: 3px solid var(--warning);
+    }
 
     .seo-check-icon {
-      font-size: 0.9rem;
-      line-height: 1;
-      margin-top: 0.1rem;
+      font-size: 13px;
+      line-height: 1.2;
+      flex-shrink: 0;
+      font-weight: 700;
     }
+
+    .seo-check-item.passed .seo-check-icon { color: var(--success); }
+    .seo-check-item.failed .seo-check-icon { color: var(--warning); }
 
     .seo-check-content {
       display: flex;
       flex-direction: column;
-      gap: 0.15rem;
+      gap: 2px;
     }
 
     .seo-check-title {
@@ -873,330 +1286,218 @@ function buildHtml(products) {
     }
 
     .seo-check-desc {
-      color: var(--text-muted);
-      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 11px;
     }
 
+    /* ── Attributes Grid ──────────────────────────────── */
     .attrs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
     }
 
     .attr-item {
       display: flex;
       flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      padding: 6px 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
-    .attr-key {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .attr-val {
-      font-size: 0.9rem;
-      color: var(--text-primary);
-    }
+    .attr-key { color: var(--text-secondary); font-size: 11px; }
+    .attr-val { color: var(--text-primary); font-weight: 500; }
 
     /* ── Editable Fields ──────────────────────────────── */
     .editable {
-      outline: none;
-      border-bottom: 1px dashed rgba(79, 140, 255, 0.3);
-      padding: 2px 4px;
-      border-radius: 4px;
-      transition: var(--transition);
       cursor: text;
-      min-height: 1.2em;
+      border-radius: var(--radius-sm);
+      padding: 3px 6px;
+      margin: -3px -6px;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      outline: none;
     }
 
     .editable:hover {
-      background: rgba(79, 140, 255, 0.08);
-      border-bottom-color: var(--accent-blue);
+      border-color: #CCCCCC;
+      background: #FFFFFF;
     }
 
     .editable:focus {
-      background: rgba(79, 140, 255, 0.12);
-      border-bottom: 2px solid var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(79, 140, 255, 0.1);
+      border-color: var(--brand);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(238, 77, 45, 0.12);
     }
 
     .editable.modified {
-      border-bottom: 2px solid var(--accent-amber);
-      position: relative;
-    }
-
-    .editable.modified::after {
-      content: '✏️';
-      position: absolute;
-      top: -8px;
-      right: -6px;
-      font-size: 0.65rem;
+      border-color: var(--brand);
+      background: var(--brand-soft);
     }
 
     .edit-hint {
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      font-style: italic;
-      margin-left: 0.5rem;
+      font-size: 11px;
+      color: var(--text-disabled);
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
     }
 
+    /* ── Editable Keyword Tags ────────────────────────── */
     .editable-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.3rem;
+      gap: 6px;
       align-items: center;
     }
 
     .editable-tag {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: 4px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 2px 8px;
+    }
+
+    .editable-tag .badge {
+      background: transparent;
+      color: var(--text-primary);
+      padding: 0;
+      font-weight: 400;
     }
 
     .editable-tag .remove-tag {
       cursor: pointer;
-      font-size: 0.7rem;
-      opacity: 0.5;
-      transition: var(--transition);
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1;
+      padding-left: 2px;
     }
 
-    .editable-tag .remove-tag:hover {
-      opacity: 1;
-      color: var(--accent-red);
-    }
+    .editable-tag .remove-tag:hover { color: var(--error); }
 
     .add-tag-btn {
-      background: rgba(79, 140, 255, 0.15);
-      color: var(--accent-blue);
-      border: 1px dashed rgba(79, 140, 255, 0.4);
-      border-radius: 20px;
-      padding: 0.15rem 0.6rem;
-      font-size: 0.8rem;
+      background: #FFFFFF;
+      border: 1px dashed var(--brand);
+      border-radius: var(--radius-sm);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
       cursor: pointer;
       transition: var(--transition);
     }
 
     .add-tag-btn:hover {
-      background: rgba(79, 140, 255, 0.3);
+      background: var(--brand-soft);
     }
 
-    .btn-save-card {
-      background: rgba(79, 140, 255, 0.15);
-      color: var(--accent-blue);
-      border: 1px solid rgba(79, 140, 255, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 0.4rem 0.8rem;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: var(--transition);
-      display: none;
+    .desc-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
     }
-
-    .btn-save-card:hover {
-      background: var(--accent-blue);
-      color: white;
-    }
-
-    .btn-save-card.visible { display: inline-flex; }
-
-    .btn-save-card.saved {
-      background: rgba(52, 211, 153, 0.2);
-      color: var(--accent-green);
-      border-color: var(--accent-green);
-    }
-
-    .btn-download-card {
-      background: rgba(52, 211, 153, 0.12);
-      color: var(--accent-green);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 0.4rem 0.8rem;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: var(--transition);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .btn-download-card:hover {
-      background: var(--accent-green);
-      color: #0f1117;
-    }
-
-    .btn-export-all {
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      color: white;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 0.7rem 1.3rem;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 700;
-      transition: var(--transition);
-      letter-spacing: 0.02em;
-    }
-
-    .btn-export-batch {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: white;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 0.7rem 1.3rem;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 700;
-      transition: var(--transition);
-      letter-spacing: 0.02em;
-    }
-
-    .btn-export-all:hover, .btn-export-batch:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    .btn-export-all:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
-    }
-
-    /* ── Status Toggle Button ──────────────────────────── */
-    .btn-status-toggle {
-      border-radius: var(--radius-sm);
-      padding: 0.45rem 0.9rem;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 700;
-      transition: var(--transition);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      border: 1px solid transparent;
-      user-select: none;
-    }
-
-    .btn-status-toggle.is-published {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border-color: #10b981;
-    }
-
-    .btn-status-toggle.is-published:hover {
-      background: rgba(239, 68, 68, 0.18);
-      color: #f87171;
-      border-color: #ef4444;
-    }
-
-    .btn-status-toggle.is-published:hover::after {
-      content: ' ➔ Mudar p/ Pendente';
-      font-size: 0.72rem;
-      font-weight: 500;
-      opacity: 0.9;
-    }
-
-    .btn-status-toggle.is-pending {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fbbf24;
-      border-color: #f59e0b;
-    }
-
-    .btn-status-toggle.is-pending:hover {
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-      border-color: #10b981;
-    }
-
-    .btn-status-toggle.is-pending:hover::after {
-      content: ' ➔ Mudar p/ Publicado';
-      font-size: 0.72rem;
-      font-weight: 500;
-      opacity: 0.9;
-    }
-
-    .char-counter {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 0.3rem;
-    }
-
-    .char-counter.over-limit { color: var(--accent-red); font-weight: 600; }
 
     /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .stats-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     @media (max-width: 768px) {
       .card-body.open {
         grid-template-columns: 1fr;
       }
-      .toolbar { padding: 0 1rem; }
-      .cards-container { padding: 0 1rem 2rem; }
-      .header { padding: 1.5rem 1rem 1rem; }
+      .stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats-section, .toolbar-wrap, .cards-container { padding-left: 12px; padding-right: 12px; }
+      .header { padding: 12px; }
     }
-
-    /* ── Animations ───────────────────────────────────── */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .product-card { animation: fadeIn 0.3s ease forwards; }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="header-content">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-        <div>
-          <h1>🎣 Relatório de Validação — Agente 2</h1>
-          <div class="header-meta">BRK Fishing × Shopee | Gerado em ${now} | ${totalProducts} produtos</div>
-        </div>
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <a href="/roadmap.html" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); border-radius: 8px; color: #34d399; text-decoration: none; font-weight: 700; font-size: 0.9rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(16, 185, 129, 0.35)'" onmouseout="this.style.background='rgba(16, 185, 129, 0.2)'">
-            <span>🗺️ Roadmap Shopee</span>
-          </a>
-          <a href="/painel.html" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(79, 140, 255, 0.15); border: 1px solid rgba(79, 140, 255, 0.3); border-radius: 8px; color: #60a5fa; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
-            <span>📊 Painel Principal</span>
-          </a>
+      <div class="header-left">
+        <h1>Relatório de Validação</h1>
+        <div class="header-meta">
+          <span>Agente 2 · BRK</span>
+          <span>·</span>
+          <span class="header-meta-count">${totalProducts} anúncios</span>
+          <span>·</span>
+          <span>Atualizado em ${now}</span>
         </div>
       </div>
-      <div class="stats-bar">
-        <div class="stat stat--total">
-          <span>📦 Total:</span>
-          <span class="stat-number" id="stat-total">${totalProducts}</span>
-        </div>
-        <div class="stat stat--published">
-          <span>🚀 Publicados:</span>
-          <span class="stat-number" id="stat-published">${totalPublished}</span>
-        </div>
-        <div class="stat stat--pending">
-          <span>⏳ À Publicar:</span>
-          <span class="stat-number" id="stat-pending">${totalPending}</span>
-        </div>
-        <div class="stat stat--seo">
-          <span>🎯 Média SEO:</span>
-          <span class="stat-number" id="stat-avg-seo">${avgSeo}/100</span>
-        </div>
-        <div class="stat stat--promo">
-          <span>🔥 Promoções:</span>
-          <span class="stat-number" id="stat-promo">${totalPromo}</span>
-        </div>
+      <div class="header-actions">
+        <a href="/painel.html" target="_blank" class="header-nav-link">Painel Principal</a>
+        <a href="/roadmap.html" target="_blank" class="header-nav-link">Roadmap</a>
+        <button class="btn-export-all" onclick="exportAllJsons()" title="Baixa cada JSON individualmente">Exportar JSONs</button>
+        <button class="btn-export-batch" onclick="exportBatchJson()" title="Baixa um único arquivo consolidado com todos os produtos">Exportar lote</button>
       </div>
     </div>
   </div>
 
-  <div class="toolbar">
-    <input type="text" class="search-box" id="searchBox"
-           placeholder="🔍 Buscar por SKU, Sankhya, título, marca...">
-    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Todos (${totalProducts})</button>
-    <button class="filter-btn" data-filter="published" onclick="setFilter('published')">🚀 Publicados (${totalPublished})</button>
-    <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">⏳ À Publicar (${totalPending})</button>
-    <button class="filter-btn" data-filter="promo" onclick="setFilter('promo')">🔥 Promoções (${totalPromo})</button>
-    <button class="filter-btn" data-filter="edited" onclick="setFilter('edited')">✏️ Editados</button>
-    <button class="filter-btn" data-filter="expand" onclick="toggleAll()">Expandir Todos</button>
-    <button class="btn-export-all" onclick="exportAllJsons()" title="Baixa cada JSON individualmente">💾 Baixar Todos (.json)</button>
-    <button class="btn-export-batch" onclick="exportBatchJson()" title="Baixa um único arquivo consolidado com todos os produtos">📦 Baixar Lote (JSON Único)</button>
+  <div class="stats-section">
+    <div class="stats-bar">
+      <div class="stat stat--total">
+        <span class="stat-label">Total de anúncios</span>
+        <span class="stat-number" id="stat-total">${totalProducts}</span>
+      </div>
+      <div class="stat stat--published">
+        <span class="stat-label">Publicados</span>
+        <span class="stat-number" id="stat-published">${totalPublished}</span>
+      </div>
+      <div class="stat stat--pending">
+        <span class="stat-label">À publicar</span>
+        <span class="stat-number" id="stat-pending">${totalPending}</span>
+      </div>
+      <div class="stat stat--promo">
+        <span class="stat-label">Promoções</span>
+        <span class="stat-number" id="stat-promo">${totalPromo}</span>
+      </div>
+      <div class="stat stat--edited">
+        <span class="stat-label">Editados</span>
+        <span class="stat-number" id="stat-edited">0</span>
+      </div>
+      <div class="stat stat--seo">
+        <span class="stat-label">Média SEO</span>
+        <span class="stat-number" id="stat-avg-seo">${avgSeo}/100</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="filter-tabs">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Todos (${totalProducts})</button>
+        <button class="filter-btn" data-filter="published" onclick="setFilter('published')">Publicados (${totalPublished})</button>
+        <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">À publicar (${totalPending})</button>
+        <button class="filter-btn" data-filter="promo" onclick="setFilter('promo')">Promoções (${totalPromo})</button>
+        <button class="filter-btn" data-filter="edited" onclick="setFilter('edited')">Editados (0)</button>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="9" cy="9" r="6"></circle>
+          <path d="M13.5 13.5L17 17" stroke-linecap="round"></path>
+        </svg>
+        <input type="text" class="search-box" id="searchBox"
+               placeholder="Buscar por SKU, código Sankhya, título ou marca...">
+      </div>
+      <button class="filter-btn" data-filter="expand" onclick="toggleAll()">Expandir todos</button>
+    </div>
   </div>
 
   <div class="cards-container" id="cardsContainer">
@@ -1204,6 +1505,18 @@ function buildHtml(products) {
   </div>
 
   <script>
+    // Hidrata imagem principal e primeira thumb a partir da miniatura do header (evita duplicar base64 no HTML)
+    document.querySelectorAll('.product-card').forEach((card, idx) => {
+      const cardThumb = document.getElementById('card-thumb-' + idx);
+      if (!cardThumb) return;
+      const src = cardThumb.getAttribute('src');
+      if (!src) return;
+      const mainImg = document.getElementById('main-img-' + idx);
+      if (mainImg && !mainImg.getAttribute('src')) mainImg.src = src;
+      const thumb0 = document.getElementById('thumb-' + idx + '-0');
+      if (thumb0 && !thumb0.getAttribute('src')) thumb0.src = src;
+    });
+
     // Estado persistido no localStorage
     const STATE_KEY = 'agente2_validation_state';
 
@@ -1223,6 +1536,8 @@ function buildHtml(products) {
       const sku = card.dataset.sku;
       if (state[sku] === 'approved') {
         card.classList.add('approved');
+        const appBtn = card.querySelector('.btn-approve');
+        if (appBtn) appBtn.classList.add('active');
       } else if (state[sku] === 'rejected') {
         card.classList.add('rejected');
         const rejBtn = card.querySelector('.btn-reject');
@@ -1273,7 +1588,7 @@ function buildHtml(products) {
       if (card) {
         card.classList.add('edited');
         const saveBtn = card.querySelector('.btn-save-card');
-        if (saveBtn) { saveBtn.classList.add('visible'); saveBtn.classList.remove('saved'); saveBtn.textContent = '💾 Salvar'; }
+        if (saveBtn) { saveBtn.classList.add('visible'); saveBtn.classList.remove('saved'); saveBtn.textContent = 'Salvar'; }
       }
 
       // Update char counter for title
@@ -1282,7 +1597,7 @@ function buildHtml(products) {
         const counter = document.getElementById('charcount-' + sku);
         if (counter) {
           const len = val.length;
-          counter.textContent = len + '/120 chars';
+          counter.textContent = len + '/120 caracteres';
           counter.classList.toggle('over-limit', len > 120);
         }
         // Update header preview
@@ -1291,6 +1606,7 @@ function buildHtml(products) {
           if (preview) preview.textContent = val;
         }
       }
+      updateStats();
     }
 
     // Called when promotional or regular price is edited
@@ -1305,7 +1621,7 @@ function buildHtml(products) {
       if (card) {
         card.classList.add('edited');
         const saveBtn = card.querySelector('.btn-save-card');
-        if (saveBtn) { saveBtn.classList.add('visible'); saveBtn.classList.remove('saved'); saveBtn.textContent = '💾 Salvar'; }
+        if (saveBtn) { saveBtn.classList.add('visible'); saveBtn.classList.remove('saved'); saveBtn.textContent = 'Salvar'; }
 
         const semPromoEl = card.querySelector('[data-field="preco_sem_promocao"]');
         const comPromoEl = card.querySelector('[data-field="preco_com_promocao"]');
@@ -1324,13 +1640,13 @@ function buildHtml(products) {
         const statusEl = document.getElementById('promo-status-' + sku);
         if (statusEl) {
           statusEl.innerHTML = isPromo
-            ? '<span class="badge badge--promo" style="font-size:0.75rem; margin:0;">🔥 Em Promoção</span>'
-            : '<span class="badge badge--green" style="font-size:0.75rem; margin:0;">Preço Regular</span>';
+            ? '<span class="badge badge--promo">Em promoção</span>'
+            : '<span class="badge badge--neutral">Preço regular</span>';
         }
         const discEl = document.getElementById('promo-discount-' + sku);
         if (discEl) {
-          discEl.style.color = isPromo ? 'var(--accent-red)' : 'var(--text-muted)';
-          discEl.textContent = isPromo ? discount + '% OFF (R$ ' + (semPromo - comPromo).toFixed(2).replace('.', ',') + ')' : 'Nenhum';
+          discEl.style.color = isPromo ? 'var(--error)' : 'var(--text-secondary)';
+          discEl.textContent = isPromo ? '-' + discount + '% (R$ ' + (semPromo - comPromo).toFixed(2).replace('.', ',') + ')' : 'Sem desconto';
         }
 
         const headerBadge = card.querySelector('.card-price-badge');
@@ -1342,6 +1658,7 @@ function buildHtml(products) {
           }
         }
       }
+      updateStats();
     }
 
     // Restore saved edits on load
@@ -1369,14 +1686,14 @@ function buildHtml(products) {
                 const span = document.createElement('span');
                 span.className = 'editable-tag';
                 const badge = document.createElement('span');
-                badge.className = 'badge badge--green modified';
+                badge.className = 'badge modified';
                 badge.setAttribute('data-keyword', '');
                 badge.contentEditable = 'true';
                 badge.textContent = k;
                 badge.oninput = () => onFieldEdit(sku, 'palavras_chave', badge);
                 const rm = document.createElement('span');
                 rm.className = 'remove-tag';
-                rm.textContent = '✕';
+                rm.textContent = '×';
                 rm.onclick = () => { span.remove(); onFieldEdit(sku, 'palavras_chave', null); };
                 span.appendChild(badge);
                 span.appendChild(rm);
@@ -1394,25 +1711,28 @@ function buildHtml(products) {
               if (preview) preview.textContent = val;
               const counter = document.getElementById('charcount-' + sku);
               if (counter) {
-                counter.textContent = val.length + '/120 chars';
+                counter.textContent = val.length + '/120 caracteres';
                 counter.classList.toggle('over-limit', val.length > 120);
               }
             }
           }
         }
         const saveBtn = card.querySelector('.btn-save-card');
-        if (saveBtn) { saveBtn.classList.add('visible'); saveBtn.textContent = '✅ Salvo'; saveBtn.classList.add('saved'); }
+        if (saveBtn) { saveBtn.classList.add('visible'); saveBtn.textContent = 'Salvo'; saveBtn.classList.add('saved'); }
       }
     }
     restoreEdits();
 
     // Save card edits confirmation
     function saveCard(sku, event) {
-      event.stopPropagation();
-      const btn = event.target;
-      btn.textContent = '✅ Salvo';
-      btn.classList.add('saved');
+      if (event) event.stopPropagation();
+      const btn = event ? event.target : document.querySelector('[data-sku="' + sku + '"] .btn-save-card');
+      if (btn) {
+        btn.textContent = 'Salvo';
+        btn.classList.add('saved');
+      }
       saveEdits();
+      updateStats();
     }
 
     // Helper: download blob
@@ -1510,12 +1830,12 @@ function buildHtml(products) {
         onFieldEdit(sku, 'titulo_shopee', titleField);
       }
 
-      btn.textContent = '✅ Aplicado!';
-      btn.style.background = 'rgba(52, 211, 153, 0.25)';
-      btn.style.borderColor = 'var(--accent-green)';
-      btn.style.color = 'var(--accent-green)';
+      btn.textContent = 'Aplicado';
+      btn.style.background = 'var(--success-soft)';
+      btn.style.borderColor = 'var(--success)';
+      btn.style.color = 'var(--success)';
       setTimeout(() => {
-        btn.textContent = 'Usar Este';
+        btn.textContent = 'Usar este';
         btn.style.background = '';
         btn.style.borderColor = '';
         btn.style.color = '';
@@ -1542,7 +1862,7 @@ function buildHtml(products) {
           count++;
         }
       });
-      alert('✅ ' + count + ' arquivos JSON exportados! Mova os arquivos baixados para a pasta agent2-enricher/produtos/ para substituir os originais.');
+      alert(count + ' arquivos JSON exportados. Mova os arquivos baixados para a pasta agent2-enricher/produtos/ para atualizar os originais.');
     }
 
     // Export batch JSON (all products consolidated)
@@ -1555,7 +1875,7 @@ function buildHtml(products) {
         if (data) all.push(data);
       });
       downloadBlob(JSON.stringify(all, null, 2), 'produtos_consolidados.json');
-      alert('✅ Arquivo "produtos_consolidados.json" com ' + all.length + ' produtos exportado com sucesso!');
+      alert('Arquivo "produtos_consolidados.json" com ' + all.length + ' produtos exportado com sucesso.');
     }
 
     // Add keyword
@@ -1569,14 +1889,14 @@ function buildHtml(products) {
       const span = document.createElement('span');
       span.className = 'editable-tag';
       const badge = document.createElement('span');
-      badge.className = 'badge badge--green modified';
+      badge.className = 'badge modified';
       badge.setAttribute('data-keyword', '');
       badge.contentEditable = 'true';
       badge.textContent = val.trim();
       badge.oninput = () => onFieldEdit(sku, 'palavras_chave', badge);
       const rm = document.createElement('span');
       rm.className = 'remove-tag';
-      rm.textContent = '✕';
+      rm.textContent = '×';
       rm.onclick = () => { span.remove(); onFieldEdit(sku, 'palavras_chave', null); };
       span.appendChild(badge);
       span.appendChild(rm);
@@ -1594,17 +1914,20 @@ function buildHtml(products) {
 
     // Approve/Reject
     function approve(sku, event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       const card = document.querySelector('[data-sku="' + sku + '"]');
+      if (!card) return;
       const wasApproved = card.classList.contains('approved');
 
       card.classList.remove('approved', 'rejected');
-      card.querySelector('.btn-approve').classList.remove('active');
-      card.querySelector('.btn-reject').classList.remove('active');
+      const appBtn = card.querySelector('.btn-approve');
+      if (appBtn) appBtn.classList.remove('active');
+      const rejBtn = card.querySelector('.btn-reject');
+      if (rejBtn) rejBtn.classList.remove('active');
 
       if (!wasApproved) {
         card.classList.add('approved');
-        card.querySelector('.btn-approve').classList.add('active');
+        if (appBtn) appBtn.classList.add('active');
         state[sku] = 'approved';
       } else {
         delete state[sku];
@@ -1615,7 +1938,7 @@ function buildHtml(products) {
     }
 
     function reject(sku, event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       const card = document.querySelector('[data-sku="' + sku + '"]');
       if (!card) return;
       const wasRejected = card.classList.contains('rejected');
@@ -1638,7 +1961,7 @@ function buildHtml(products) {
       updateStats();
     }
 
-    // ── Status Manual (Publicado / À Publicar) ───────────
+    // ── Status Manual (Publicado / À publicar) ───────────
     const STATUS_KEY = 'agente2_status_overrides';
 
     function loadStatusOverrides() {
@@ -1666,13 +1989,14 @@ function buildHtml(products) {
           btn.classList.toggle('is-published', isPub);
           btn.classList.toggle('is-pending', !isPub);
           const txt = btn.querySelector('.status-text');
-          if (txt) txt.textContent = isPub ? '🚀 Publicado' : '⏳ À Publicar';
-          else btn.textContent = isPub ? '🚀 Publicado' : '⏳ À Publicar';
+          if (txt) txt.textContent = isPub ? 'Publicado' : 'À publicar';
+          else btn.textContent = isPub ? 'Publicado' : 'À publicar';
         }
 
         const badge = document.getElementById('status-badge-' + skuSafe);
         if (badge) {
-          badge.style.display = isPub ? '' : 'none';
+          badge.className = 'badge ' + (isPub ? 'badge--published' : 'badge--pending');
+          badge.textContent = isPub ? 'Publicado' : 'À publicar';
         }
       }
     }
@@ -1697,14 +2021,15 @@ function buildHtml(products) {
         btn.classList.toggle('is-published', nextIsPub);
         btn.classList.toggle('is-pending', !nextIsPub);
         const txt = btn.querySelector('.status-text');
-        if (txt) txt.textContent = nextIsPub ? '🚀 Publicado' : '⏳ À Publicar';
-        else btn.textContent = nextIsPub ? '🚀 Publicado' : '⏳ À Publicar';
+        if (txt) txt.textContent = nextIsPub ? 'Publicado' : 'À publicar';
+        else btn.textContent = nextIsPub ? 'Publicado' : 'À publicar';
       }
 
-      // 3. Atualiza badge no título
+      // 3. Atualiza badge no cabeçalho do card
       const badge = document.getElementById('status-badge-' + skuSafe);
       if (badge) {
-        badge.style.display = nextIsPub ? '' : 'none';
+        badge.className = 'badge ' + (nextIsPub ? 'badge--published' : 'badge--pending');
+        badge.textContent = nextIsPub ? 'Publicado' : 'À publicar';
       }
 
       // 4. Persiste no localStorage
@@ -1712,7 +2037,7 @@ function buildHtml(products) {
       overrides[sku] = nextStatus;
       saveStatusOverrides(overrides);
 
-      // 5. Envia para o servidor local (atualiza lote_d1fae5.csv e produtos/{sku}.json)
+      // 5. Envia para o servidor local (atualiza CSV e produtos/{sku}.json)
       try {
         fetch('/api/status', {
           method: 'POST',
@@ -1720,7 +2045,7 @@ function buildHtml(products) {
           body: JSON.stringify({ sku, status: nextStatus })
         }).then(res => res.json()).then(data => {
           if (data && data.success) {
-            console.log('✅ Status sincronizado no CSV e JSON para ' + sku + ': ' + nextStatus);
+            console.log('Status sincronizado no CSV e JSON para ' + sku + ': ' + nextStatus);
           }
         }).catch(err => {
           console.warn('Aviso: servidor local offline ou sem rota /api/status', err);
@@ -1735,16 +2060,22 @@ function buildHtml(products) {
     // Stats update
     function updateStats() {
       const cards = document.querySelectorAll('.product-card');
-      let published = 0, pending = 0, rejected = 0;
+      let published = 0, pending = 0, rejected = 0, promo = 0, editedCount = 0;
       cards.forEach(c => {
         if (c.dataset.published === 'true') published++;
         else pending++;
         if (c.classList.contains('rejected')) rejected++;
+        if (c.dataset.promo === 'true') promo++;
+        if (c.classList.contains('edited')) editedCount++;
       });
       const pubEl = document.getElementById('stat-published');
       if (pubEl) pubEl.textContent = published;
       const pendEl = document.getElementById('stat-pending');
       if (pendEl) pendEl.textContent = pending;
+      const promoEl = document.getElementById('stat-promo');
+      if (promoEl) promoEl.textContent = promo;
+      const editEl = document.getElementById('stat-edited');
+      if (editEl) editEl.textContent = editedCount;
       const rejEl = document.getElementById('stat-rejected');
       if (rejEl) rejEl.textContent = rejected;
 
@@ -1752,9 +2083,13 @@ function buildHtml(products) {
       const totalBtn = document.querySelector('.filter-btn[data-filter="all"]');
       if (totalBtn) totalBtn.textContent = 'Todos (' + cards.length + ')';
       const pubBtn = document.querySelector('.filter-btn[data-filter="published"]');
-      if (pubBtn) pubBtn.textContent = '🚀 Publicados (' + published + ')';
+      if (pubBtn) pubBtn.textContent = 'Publicados (' + published + ')';
       const pendBtn = document.querySelector('.filter-btn[data-filter="pending"]');
-      if (pendBtn) pendBtn.textContent = '⏳ À Publicar (' + pending + ')';
+      if (pendBtn) pendBtn.textContent = 'À publicar (' + pending + ')';
+      const promoBtn = document.querySelector('.filter-btn[data-filter="promo"]');
+      if (promoBtn) promoBtn.textContent = 'Promoções (' + promo + ')';
+      const editBtn = document.querySelector('.filter-btn[data-filter="edited"]');
+      if (editBtn) editBtn.textContent = 'Editados (' + editedCount + ')';
     }
 
     // Filter & Search unificados
@@ -1830,7 +2165,7 @@ function buildHtml(products) {
         }
       });
       const btn = document.querySelector('[data-filter="expand"]');
-      if (btn) btn.textContent = allExpanded ? 'Recolher Todos' : 'Expandir Todos';
+      if (btn) btn.textContent = allExpanded ? 'Recolher todos' : 'Expandir todos';
     }
 
     // Gallery thumbnail click
@@ -1880,19 +2215,19 @@ function buildProductCard(product, idx) {
   let priceHeaderBadge = '';
   if (precoSemPromo !== null) {
     if (emPromocao && precoComPromo !== null) {
-      priceHeaderBadge = `<div class="card-price-badge" title="Preço Shopify: De ${fmtMoeda(precoSemPromo)} por ${fmtMoeda(precoComPromo)}"><span class="price-old">${fmtMoeda(precoSemPromo)}</span><span class="price-current">${fmtMoeda(precoComPromo)}</span><span class="badge badge--promo">-${descontoPercentual}%</span></div>`;
+      priceHeaderBadge = `<div class="card-price-badge" title="Preço promocional: De ${fmtMoeda(precoSemPromo)} por ${fmtMoeda(precoComPromo)}"><span class="price-old">${fmtMoeda(precoSemPromo)}</span><span class="price-current">${fmtMoeda(precoComPromo)}</span><span class="badge badge--promo">-${descontoPercentual}%</span></div>`;
     } else {
-      priceHeaderBadge = `<div class="card-price-badge" title="Preço Regular Shopify"><span class="price-regular">${fmtMoeda(precoSemPromo)}</span></div>`;
+      priceHeaderBadge = `<div class="card-price-badge" title="Preço regular"><span class="price-regular">${fmtMoeda(precoSemPromo)}</span></div>`;
     }
   }
 
-  // Imagens
+  // Imagens (images[0] fica em #card-thumb-idx e hidrata #main-img-idx e #thumb-idx-0 via JS para não triplicar base64)
   const images = product._images || [];
   const mainImage = images[0] || "";
   const thumbsHtml = images
     .map(
       (img, i) =>
-        `<img id="thumb-${idx}-${i}" src="${img}" alt="Imagem ${i + 1}"
+        `<img id="thumb-${idx}-${i}" ${i === 0 ? "" : `src="${img}"`} alt="Foto ${i + 1}" loading="lazy" decoding="async"
               class="${i === 0 ? "active" : ""}"
               onclick="selectThumb(${idx}, ${i})">`
     )
@@ -1936,214 +2271,245 @@ function buildProductCard(product, idx) {
   const varHtml = isParentGroup
     ? variacoes.map((v) => {
         const nome = v.nome || (v.valor ? `${v.tipo ? v.tipo + ': ' : ''}${v.valor}` : (typeof v === 'string' ? v : ''));
-        const skuTag = v.sku ? `<span style="font-size:0.75rem; opacity:0.8; margin-left:4px;">(${escHtml(v.sku)})</span>` : '';
+        const skuTag = v.sku ? `<span style="font-size:11px; color:var(--text-secondary); margin-left:4px;">(${escHtml(v.sku)})</span>` : '';
         const vSankhya = v.cod_sankhya ? escHtml(String(v.cod_sankhya)) : '';
-        const sankhyaTag = vSankhya ? `<span style="font-size:0.72rem; color:#93c5fd; font-weight:600; margin-left:5px; background:rgba(79,140,255,0.2); padding:1px 6px; border-radius:4px;" title="Cód. Sankhya: ${vSankhya}">🏷️ ${vSankhya}</span>` : '';
+        const sankhyaTag = vSankhya ? `<span style="font-size:11px; color:var(--info); font-weight:500; margin-left:5px;">Sankhya #${vSankhya}</span>` : '';
         const vHasPromo = v.em_promocao && v.preco_com_promocao;
         const vPriceNum = v.preco_com_promocao ?? v.preco_sem_promocao;
         const vPriceTag = vPriceNum !== null && vPriceNum !== undefined
-          ? `<span style="font-size:0.75rem; color:${vHasPromo ? 'var(--accent-green)' : 'var(--text-secondary)'}; font-weight:600; margin-left:5px;">${fmtMoeda(vPriceNum)}</span>`
+          ? `<span style="font-size:12px; color:${vHasPromo ? 'var(--brand)' : 'var(--text-primary)'}; font-weight:600; margin-left:6px;">${fmtMoeda(vPriceNum)}</span>`
           : '';
-        return `<span class="badge badge--purple">${escHtml(nome)}${skuTag}${sankhyaTag}${vPriceTag}</span>`;
+        return `<span class="badge badge--neutral" style="border:1px solid var(--border);">${escHtml(nome)}${skuTag}${sankhyaTag}${vPriceTag}</span>`;
       }).join(" ")
-    : '<span style="color: var(--text-muted); font-size: 0.85rem;">Sem variações (Produto Simples)</span>';
+    : '<span style="color: var(--text-secondary); font-size: 13px;">Sem variações (Produto simples)</span>';
 
   // Palavras-chave — editáveis e removíveis
   const keywords = product.palavras_chave || [];
   const kwHtml = keywords.map((k) =>
-    `<span class="editable-tag"><span class="badge badge--green" data-keyword contenteditable="true"
-      oninput="onFieldEdit('${sku}', 'palavras_chave', this)">${escHtml(k)}</span><span class="remove-tag" onclick="removeKw(this, '${sku}')">✕</span></span>`
+    `<span class="editable-tag"><span class="badge" data-keyword contenteditable="true"
+      oninput="onFieldEdit('${sku}', 'palavras_chave', this)">${escHtml(k)}</span><span class="remove-tag" onclick="removeKw(this, '${sku}')">×</span></span>`
   ).join("");
 
   // Medidas
   const medidas = product.medidas || {};
-  const medidasHtml = `${medidas.altura_cm || 0}×${medidas.largura_cm || 0}×${medidas.comprimento_cm || 0} cm | ${medidas.peso_kg || 0} kg`;
+  const medidasHtml = `${medidas.altura_cm || 0} × ${medidas.largura_cm || 0} × ${medidas.comprimento_cm || 0} cm · ${medidas.peso_kg || 0} kg`;
   const medidasJson = JSON.stringify(medidas).replace(/"/g, '&quot;');
 
   // Imagens JSON para export
   const imagensJson = JSON.stringify(product.imagens || []).replace(/"/g, '&quot;');
 
-  // SEO Score e Auditoria
+  // SEO Score e Auditoria (discreto se >= 70, destaque vermelho se < 70)
   const seoScore = typeof product.seo_score === "number" ? product.seo_score : 85;
   const seoChecklist = Array.isArray(product.seo_checklist) ? product.seo_checklist : [];
-  const seoBadgeClass = seoScore >= 85 ? "badge--green" : (seoScore >= 70 ? "badge--amber" : "badge--red");
+  const seoBadgeClass = seoScore < 70 ? "badge--red" : "badge--neutral";
 
-  const checklistHtml = seoChecklist.map((c) => `
+  const checklistHtml = seoChecklist.map((c) => {
+    const cleanReason = escHtml(String(c.reason || "")).replace(/✅/g, "✓").replace(/❌|⚠️/g, "!");
+    return `
     <div class="seo-check-item ${c.passed ? "passed" : "failed"}">
-      <span class="seo-check-icon">${c.passed ? "✅" : "⚠️"}</span>
+      <span class="seo-check-icon">${c.passed ? "✓" : "!"}</span>
       <div class="seo-check-content">
-        <span class="seo-check-title">${escHtml(c.item)} (${c.score}/${c.maxScore} pts)</span>
-        <span class="seo-check-desc">${escHtml(c.reason)}</span>
+        <span class="seo-check-title">${escHtml(c.item)} (${c.score}/${c.maxScore})</span>
+        <span class="seo-check-desc">${cleanReason}</span>
       </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 
   // Títulos alternativos (A/B testing)
   const titulosAlternativos = Array.isArray(product.titulos_alternativos) ? product.titulos_alternativos : [];
   const altTitlesHtml = titulosAlternativos.map((t) => `
     <div class="alt-title-item">
       <span class="alt-title-text">${escHtml(t)}</span>
-      <button class="btn-use-alt" onclick="useAltTitle('${sku}', this)">Usar Este</button>
+      <button class="btn-use-alt" onclick="useAltTitle('${sku}', this)">Usar este</button>
     </div>
   `).join("");
 
+  const submetaParts = [];
+  if (codSankhya) submetaParts.push(`Sankhya #${codSankhya}`);
+  if (isParentGroup) submetaParts.push(`${variacoes.length} ${variacoes.length === 1 ? "variação" : "variações"}`);
+  const submetaText = submetaParts.length > 0 ? submetaParts.join(" · ") : "Produto simples";
+
   return `
-    <div class="product-card ${isPublished ? 'published' : ''}" data-sku="${sku}" data-published="${isPublished ? 'true' : 'false'}" data-cod-sankhya="${codSankhya}" data-promo="${emPromocao ? 'true' : 'false'}" data-preco="${JSON.stringify(preco || {}).replace(/"/g, '&quot;')}" data-variacoes="${variacoesJson}" data-medidas="${medidasJson}" data-imagens="${imagensJson}" data-titulos-alternativos="${JSON.stringify(titulosAlternativos).replace(/"/g, '&quot;')}" data-seo-score="${seoScore}" data-seo-checklist="${JSON.stringify(seoChecklist).replace(/"/g, '&quot;')}" style="animation-delay: ${idx * 0.05}s">
+    <div class="product-card ${isPublished ? 'published' : ''}" data-sku="${sku}" data-published="${isPublished ? 'true' : 'false'}" data-cod-sankhya="${codSankhya}" data-promo="${emPromocao ? 'true' : 'false'}" data-preco="${JSON.stringify(preco || {}).replace(/"/g, '&quot;')}" data-variacoes="${variacoesJson}" data-medidas="${medidasJson}" data-imagens="${imagensJson}" data-titulos-alternativos="${JSON.stringify(titulosAlternativos).replace(/"/g, '&quot;')}" data-seo-score="${seoScore}" data-seo-checklist="${JSON.stringify(seoChecklist).replace(/"/g, '&quot;')}">
       <div class="card-header" onclick="toggleCard(${idx})">
-        <div style="display: flex; align-items: center; min-width: 0; flex: 1; margin-right: 1rem; gap: 0.5rem;">
-          <span class="card-chevron" id="chevron-${idx}">▼</span>
-          <span class="card-sku">${sku}</span>
-          <span class="badge badge--published" id="status-badge-${skuSafe}" style="${isPublished ? '' : 'display:none;'} margin:0; font-size:0.75rem; flex-shrink:0;" title="${product.shopee_product_id ? `Anúncio ativo na Shopee (ID: ${product.shopee_product_id})` : 'Anúncio publicado na Magis5 (Cor #83E28E)'}">🚀 ${product.shopee_product_id ? `Ativo na Shopee` : 'Publicado'}</span>
-          ${product.ia_etiqueta ? `<span class="badge badge--llama" style="margin:0; font-size:0.75rem; flex-shrink:0;" title="Gerado via Groq LLaMA para comparação">${escHtml(product.ia_etiqueta)}</span>` : ""}
-          ${codSankhya ? `<span class="badge badge--blue" style="margin:0; font-size:0.75rem; flex-shrink:0; font-weight:600;" title="Código Sankhya (ERP)">🏷️ Sankhya: ${codSankhya}</span>` : ""}
-          ${isParentGroup ? `<span class="badge badge--purple" style="margin:0; font-size:0.75rem; flex-shrink:0;">🎨 ${variacoes.length} Variações</span>` : ""}
-          <span class="badge ${seoBadgeClass}" style="margin:0; font-size:0.75rem; flex-shrink:0;">🎯 ${seoScore}/100</span>
+        <div class="card-header-main">
+          <div class="card-thumb-wrap">
+            ${mainImage
+              ? `<img class="card-thumb" id="card-thumb-${idx}" src="${mainImage}" alt="${sku}" loading="lazy" decoding="async">`
+              : `<span class="card-thumb-placeholder">Sem<br>foto</span>`}
+          </div>
+          <div class="card-id-col">
+            <span class="card-sku" title="${sku}">${sku}</span>
+            <span class="card-submeta" title="${submetaText}">${submetaText}</span>
+          </div>
+          <div class="card-title-col">
+            <span class="card-titulo-preview">${tituloShopee}</span>
+          </div>
+        </div>
+        <div class="card-meta-right">
           ${priceHeaderBadge}
-          <span class="card-titulo-preview">${tituloShopee}</span>
+          <span class="badge ${isPublished ? 'badge--published' : 'badge--pending'}" id="status-badge-${skuSafe}" style="display:none;">${isPublished ? 'Publicado' : 'À publicar'}</span>
+          <span class="badge ${seoBadgeClass}" title="Pontuação de qualidade SEO">SEO ${seoScore}</span>
         </div>
         <div class="card-actions" onclick="event.stopPropagation()">
-          <button class="btn-save-card" onclick="saveCard('${sku}', event)" title="Confirmar alterações">💾 Salvar</button>
-          <button class="btn-download-card" onclick="exportSingleJson('${sku}', event)" title="Baixar JSON deste produto corrigido">📥 Baixar JSON</button>
-          <button class="btn-status-toggle ${isPublished ? 'is-published' : 'is-pending'}" id="status-btn-${skuSafe}" onclick="toggleStatus('${sku}', event)" title="Clique para alternar status entre Publicado e À Publicar">
-            <span class="status-text">${isPublished ? '🚀 Publicado' : '⏳ À Publicar'}</span>
+          <button class="btn-save-card" onclick="saveCard('${sku}', event)" title="Salvar alterações">Salvar</button>
+          <button class="btn-status-toggle ${isPublished ? 'is-published' : 'is-pending'}" id="status-btn-${skuSafe}" onclick="toggleStatus('${sku}', event)" title="Alternar entre Publicado e À publicar">
+            <span class="status-text">${isPublished ? 'Publicado' : 'À publicar'}</span>
           </button>
-          <button class="btn-reject" onclick="reject('${sku}', event)">❌ Rejeitar</button>
+          <button class="btn-approve" onclick="approve('${sku}', event)" title="Aprovar anúncio">Aprovar</button>
+          <button class="btn-reject" onclick="reject('${sku}', event)" title="Rejeitar anúncio">Rejeitar</button>
+          <button class="btn-download-card" onclick="exportSingleJson('${sku}', event)" title="Baixar JSON deste produto">JSON</button>
         </div>
+        <span class="card-chevron" id="chevron-${idx}">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
       </div>
       <div class="card-body" id="body-${idx}">
         ${images.length > 0 ? `
         <div class="gallery">
           <div class="gallery-main">
-            <img id="main-img-${idx}" src="${mainImage}" alt="${sku}">
+            <img id="main-img-${idx}" alt="${sku}" loading="lazy" decoding="async">
           </div>
           ${images.length > 1 ? `<div class="gallery-thumbs" id="thumbs-${idx}">${thumbsHtml}</div>` : ""}
-        </div>` : `<div class="gallery" style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,0.02); border:1px dashed var(--border); border-radius:var(--radius-sm); padding:2rem 1rem; color:var(--text-muted); text-align:center; min-height:180px;">
-          <div style="font-size:2rem; margin-bottom:0.4rem; opacity:0.6;">📦</div>
-          <div style="font-size:0.85rem; font-weight:700; color:var(--text-primary);">${sku}</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Foto Original no ERP Sankhya / Shopee</div>
+        </div>` : `<div class="gallery" style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--bg-section); border:1px dashed var(--border-light); border-radius:var(--radius); padding:32px 16px; color:var(--text-secondary); text-align:center; min-height:220px;">
+          <div style="font-size:13px; font-weight:600; color:var(--text-primary);">${sku}</div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Foto no ERP Sankhya / Shopee</div>
         </div>`}
 
         <div class="details">
           <div class="detail-section">
-            <div class="detail-label">Título Original (Fornecedor)</div>
-            <div class="detail-value title-original">${tituloOriginal}</div>
-          </div>
-
-          <div class="detail-section">
-            <div class="detail-label">Título SEO (Shopee) <span class="edit-hint">clique para editar</span></div>
+            <div class="detail-label">
+              <span>Título Principal (Shopee)</span>
+              <span class="edit-hint">Clique no título para editar</span>
+            </div>
             <div class="detail-value title-seo editable" contenteditable="true" data-field="titulo_shopee"
                  oninput="onFieldEdit('${sku}', 'titulo_shopee', this)">${tituloShopee}</div>
-            <div class="char-counter" id="charcount-${sku}">${charCount}/120 chars</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:12px; flex-wrap:wrap;">
+              <div class="detail-value title-original" style="margin-top:0;">Original fornecedor: ${tituloOriginal}</div>
+              <div class="char-counter" id="charcount-${sku}" style="margin-top:0;">${charCount}/120 caracteres</div>
+            </div>
           </div>
 
           ${titulosAlternativos.length > 0 ? `
           <div class="detail-section">
-            <div class="detail-label">🎯 Títulos Alternativos (Testes A/B) <span class="edit-hint">clique em "Usar Este" para testar no anúncio</span></div>
+            <div class="detail-label">
+              <span>Títulos Alternativos (Sugestões IA)</span>
+              <span class="edit-hint">Clique em "Usar este" para aplicar</span>
+            </div>
             <div class="alt-titles">
               ${altTitlesHtml}
             </div>
           </div>` : ''}
 
           <div class="detail-section price-section-box">
-            <div class="detail-label" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>💰 Preços Shopify (Normal &amp; Promocional)</span>
-              <span class="edit-hint">campos editáveis</span>
+            <div class="detail-label">
+              <span>Preços e Promoção</span>
+              <span class="edit-hint">Valores editáveis</span>
             </div>
             <div class="price-grid">
               <div class="price-box">
-                <span class="price-box-label">Preço Sem Promoção (De)</span>
+                <span class="price-box-label">Preço sem promoção (De)</span>
                 <div class="detail-value editable price-val" contenteditable="true" data-field="preco_sem_promocao"
                      oninput="onPriceEdit('${sku}', 'preco_sem_promocao', this)">
                   ${fmtMoeda(precoSemPromo)}
                 </div>
               </div>
               <div class="price-box">
-                <span class="price-box-label">Preço Com Promoção (Por)</span>
+                <span class="price-box-label">Preço com promoção (Por)</span>
                 <div class="detail-value editable price-val ${emPromocao ? 'promo-highlight' : ''}" contenteditable="true" data-field="preco_com_promocao"
                      oninput="onPriceEdit('${sku}', 'preco_com_promocao', this)">
                   ${precoComPromo !== null ? fmtMoeda(precoComPromo) : 'Sem promoção'}
                 </div>
               </div>
               <div class="price-box">
-                <span class="price-box-label">Status Promocional</span>
+                <span class="price-box-label">Status promocional</span>
                 <div class="detail-value" id="promo-status-${sku}">
                   ${emPromocao 
-                    ? `<span class="badge badge--promo" style="font-size:0.75rem; margin:0;">🔥 Em Promoção</span>` 
-                    : `<span class="badge badge--green" style="font-size:0.75rem; margin:0;">Preço Regular</span>`}
+                    ? `<span class="badge badge--promo">Em promoção</span>` 
+                    : `<span class="badge badge--neutral">Preço regular</span>`}
                 </div>
               </div>
               <div class="price-box">
-                <span class="price-box-label">Desconto</span>
-                <div class="detail-value" id="promo-discount-${sku}" style="font-weight: 700; color: ${emPromocao ? 'var(--accent-red)' : 'var(--text-muted)'};">
-                  ${emPromocao ? `${descontoPercentual}% OFF (${fmtMoeda(precoSemPromo - precoComPromo)})` : 'Nenhum'}
+                <span class="price-box-label">Desconto aplicado</span>
+                <div class="detail-value" id="promo-discount-${sku}" style="font-weight: 600; color: ${emPromocao ? 'var(--error)' : 'var(--text-secondary)'};">
+                  ${emPromocao ? `-${descontoPercentual}% (${fmtMoeda(precoSemPromo - precoComPromo)})` : 'Sem desconto'}
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="detail-section" style="display:grid; grid-template-columns: auto 1fr 1fr 1.5fr; gap: 0.75rem; align-items: start;">
+          <div class="detail-section" style="display:grid; grid-template-columns: auto 1fr 1fr 1.5fr; gap: 12px; align-items: start;">
             <div>
-              <div class="detail-label">Cód. Sankhya (ERP)</div>
-              <div class="detail-value" style="display:flex; align-items:center; min-height:36px;">
-                <span class="badge badge--blue" style="font-size:0.85rem; font-weight:700; margin:0; padding:4px 10px;">🏷️ ${codSankhya || 'N/A'}</span>
+              <div class="detail-label"><span>Cód. Sankhya</span></div>
+              <div class="detail-value" style="font-weight:600; color:var(--text-primary); padding-top:2px;">
+                ${codSankhya ? `#${codSankhya}` : 'N/A'}
               </div>
             </div>
             <div>
-              <div class="detail-label">Marca <span class="edit-hint">editável</span></div>
+              <div class="detail-label"><span>Marca</span> <span class="edit-hint">editável</span></div>
               <div class="detail-value editable" contenteditable="true" data-field="marca"
                    oninput="onFieldEdit('${sku}', 'marca', this)">${marca}</div>
             </div>
             <div>
-              <div class="detail-label">Modelo <span class="edit-hint">editável</span></div>
+              <div class="detail-label"><span>Modelo</span> <span class="edit-hint">editável</span></div>
               <div class="detail-value editable" contenteditable="true" data-field="modelo"
                    oninput="onFieldEdit('${sku}', 'modelo', this)">${modelo}</div>
             </div>
             <div>
-              <div class="detail-label">Categoria <span class="edit-hint">editável</span></div>
+              <div class="detail-label"><span>Categoria sugerida</span> <span class="edit-hint">editável</span></div>
               <div class="detail-value editable" contenteditable="true" data-field="categoria_sugerida"
-                   style="font-size:0.85rem"
+                   style="font-size:13px;"
                    oninput="onFieldEdit('${sku}', 'categoria_sugerida', this)">${categoria}</div>
             </div>
           </div>
 
           <div class="detail-section">
-            <div class="detail-label">Descrição <span class="edit-hint">clique para editar</span></div>
-            <div class="detail-value editable" contenteditable="true" data-field="descricao"
-                 style="font-size:0.85rem; line-height:1.6; white-space: pre-wrap;"
+            <div class="detail-label">
+              <span>Descrição do Anúncio</span>
+              <span class="edit-hint">Clique para editar</span>
+            </div>
+            <div class="detail-value editable desc-box" contenteditable="true" data-field="descricao"
                  oninput="onFieldEdit('${sku}', 'descricao', this)">${descricao}</div>
           </div>
 
           <div class="detail-section">
-            <div class="detail-label">Atributos <span class="edit-hint">editáveis</span></div>
-            <div class="attrs-grid">${attrsHtml || '<span style="color: var(--text-muted)">Nenhum</span>'}</div>
-          </div>
-
-          <div class="detail-section">
-            <div class="detail-label" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>🏆 Checklist de Qualidade SEO</span>
-              <span class="badge ${seoBadgeClass}" style="margin:0; font-size:0.8rem;">Score: ${seoScore}/100</span>
+            <div class="detail-label">
+              <span>Ficha Técnica / Atributos</span>
+              <span class="edit-hint">Clique no valor para editar</span>
             </div>
-            <div class="seo-checklist">
-              ${checklistHtml}
-            </div>
+            <div class="attrs-grid">${attrsHtml || '<span style="color: var(--text-secondary)">Nenhum atributo informado</span>'}</div>
           </div>
 
-          <div class="detail-section">
-            <div class="detail-label">Variações ${isParentGroup ? `(${variacoes.length} opções com sufixos)` : ""}</div>
-            <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">${varHtml}</div>
-          </div>
-
-          <div class="detail-section" style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="detail-section" style="display:grid; grid-template-columns: 1.3fr 1fr; gap: 16px;">
             <div>
-              <div class="detail-label">Palavras-chave <span class="edit-hint">editáveis</span></div>
+              <div class="detail-label">
+                <span>Palavras-chave</span>
+                <span class="edit-hint">Editáveis</span>
+              </div>
               <div class="editable-tags kw-container-${skuSafe}">
-                ${kwHtml || '<span style="color: var(--text-muted)">Nenhuma</span>'}
+                ${kwHtml || '<span style="color: var(--text-secondary)">Nenhuma</span>'}
                 <button class="add-tag-btn" onclick="addKeyword('${sku}')">+ Adicionar</button>
               </div>
             </div>
             <div>
-              <div class="detail-label">Medidas (Embalagem)</div>
-              <div class="detail-value"><span class="badge badge--amber">${medidasHtml}</span></div>
+              <div class="detail-label"><span>Variações e Embalagem</span></div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">${varHtml}</div>
+                <div style="font-size:12px; color:var(--text-secondary);">Medidas: <strong style="color:var(--text-primary); font-weight:500;">${medidasHtml}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-label">
+              <span>Checklist de Qualidade SEO</span>
+              <span class="badge ${seoBadgeClass}">Pontuação: ${seoScore}/100</span>
+            </div>
+            <div class="seo-checklist">
+              ${checklistHtml}
             </div>
           </div>
         </div>

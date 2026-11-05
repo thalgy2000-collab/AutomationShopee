@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from '../agent2-enricher/node_modules/csv-parse/dist/esm/sync.js';
 import { stringify } from '../agent2-enricher/node_modules/csv-stringify/dist/esm/sync.js';
-import { classifyErrorAndProposeSolution, resolveCorrectShopeeCategory } from './rules.mjs';
+import { classifyErrorAndProposeSolution, resolveCorrectShopeeCategory, validateProductStockAndWarehouse } from './rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -88,10 +88,15 @@ export async function runDiagnostics() {
   const diagnostics = [];
   const processedSkus = new Set();
 
-  // Analisa todos os SKUs que tiveram erros explícitos
+  // Analisa todos os SKUs que tiveram erros explícitos ou inconsistência de depósito/estoque (Sonic)
+  const stockInconsistentSkus = Object.values(productsMap)
+    .filter(p => Boolean(validateProductStockAndWarehouse(p)))
+    .map(p => p.sku);
+
   const candidatesForAudit = new Set([
     ...Object.keys(knownErrorsMap),
-    ...allScreenshots.filter(s => s.isError).map(s => s.sku)
+    ...allScreenshots.filter(s => s.isError).map(s => s.sku),
+    ...stockInconsistentSkus
   ]);
 
   for (const sku of candidatesForAudit) {
@@ -101,7 +106,8 @@ export async function runDiagnostics() {
     const product = productsMap[sku] || { sku, titulo_shopee: sku };
     const csvRow = csvMap[sku] || {};
     const latestShot = skuScreenshotMap[sku];
-    const rawError = knownErrorsMap[sku] || (latestShot?.isError ? "Falha na validação do formulário da Magis5" : "Rejeição detectada");
+    const stockErr = validateProductStockAndWarehouse(product);
+    const rawError = stockErr || knownErrorsMap[sku] || (latestShot?.isError ? "Falha na validação do formulário da Magis5" : "Rejeição detectada");
 
     // Aplica o classificador de causas e propostas
     const classification = classifyErrorAndProposeSolution(rawError, product);
@@ -155,6 +161,7 @@ export async function runDiagnostics() {
       skuDuplicado: diagnostics.filter(d => d.classificacao.codigo === 'SKU_DUPLICADO').length,
       limiteFotos: diagnostics.filter(d => d.classificacao.codigo === 'LIMITE_FOTOS_VARIACAO').length,
       eanOuSankhya: diagnostics.filter(d => d.classificacao.codigo === 'EAN_OU_SANKHYA_INVALIDO').length,
+      depositoInconsistente: diagnostics.filter(d => d.classificacao.codigo === 'DEPOSITO_OU_ESTOQUE_INCONSISTENTE').length,
       outros: diagnostics.filter(d => d.classificacao.codigo === 'VALIDACAO_FORMULARIO').length,
     },
     timestamp: new Date().toISOString(),

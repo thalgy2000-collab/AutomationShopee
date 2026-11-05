@@ -184,28 +184,33 @@ export const AGENT_VOICES = {
 
   agent6: {
     name: 'Leonardo Da Vinci • Estúdio & Realismo',
-    role: 'Geração e Ambientação de Imagens com Modelos',
+    role: 'Foto Ambientada IA & Estúdio Fotográfico Sharp (1200x1200)',
     icon: '🎨',
     color: '#EC4899',
-    starting: (sku) => `🎨 **Leonardo Da Vinci no ateliê!**\nCriando e ambientando fotografia hiper-realista com modelo para o SKU \`${sku}\` via ChatGPT...`,
-    success: (sku, data, nextAgent) => {
-      const qtd = data.count || data.variations || 1;
-      const status = data.status || 'pendente de aprovação';
-      const baton = nextAgent ? `\n\n👉 @${nextAgent.name}, imagem pronta no estúdio! Pode dar sequência.` : '';
+    starting: (sku) =>
+      `🎨 **Leonardo Da Vinci no Estúdio!**\n` +
+      `Criando foto ambientada com modelo e tratando as fotos de estúdio (1200x1200 MozJPEG 92%) para o SKU \`${sku}\`...`,
+    success: (sku, data = {}, nextAgent) => {
+      const qtd = data.enhancedCount || data.photoCount || data.count || data.variations || 0;
+      const errCount = data.errorCount || 0;
+      const dims = data.dimensions || '1200x1200';
+      const aiLine = data.hasAiImage
+        ? `\n• **Foto Ambientada IA:** \`${data.aiImageFile || `${sku}_ai_01.png`}\` (${data.aiImageStatus === 'rejeitada' ? 'rejeitada pelo operador — usando só originais' : 'aprovada pelo operador ✅'})`
+        : '';
+      const baton = nextAgent ? `\n\n👉 @${nextAgent.name}, fotos prontas no estúdio! Pode iniciar a análise de visão e SEO.` : '';
 
-      return `🎨 **Obra Concluída no Estúdio!**\n` +
-        `Gerei **${qtd} foto(s) ambientada(s)** hiper-realista(s) para o SKU \`${sku}\`.\n` +
-        `• **Status:** ${status === 'aprovado' ? '✅ Aprovada para catálogo' : '🛡️ Aguardando aprovação na sala de revisão'}\n` +
-        `<details style="margin-top: 6px; font-size: 0.8rem; color: #EC4899;"><summary style="cursor: pointer; color: #EC4899;">Ver detalhes do estúdio</summary>` +
-        `\n- SKU: \`${sku}\`\n- Lente: 85mm f/1.8 DSLR\n- Fidelidade de Estampa: 100% preservada</details>` +
+      return `🎨 **Estúdio & Realismo Concluído!**\n` +
+        `**${qtd} fotos tratadas, ${errCount} erros** para o SKU \`${sku}\`.` +
+        aiLine +
+        `\n• **Formato Shopee:** JPG \`${dims}\` (1:1 MozJPEG 92%)` +
         baton;
     },
     failure: (sku, error, evidence) => {
       const evid = evidence ? `\n• **Evidência:** \`${evidence}\`` : '';
-      return `❌ 🎨 **Falha na criação artística!**\n` +
-        `Não consegui gerar as fotos com modelo para o SKU \`${sku}\`.\n` +
+      return `⚠️ 🎨 **Aviso no Estúdio Fotográfico (${sku})**\n` +
+        `Não foi possível concluir a geração/tratamento para o SKU \`${sku}\`.\n` +
         `• **Motivo:** ${error}${evid}\n` +
-        `• **Onde parou:** Geração de imagem no ChatGPT RPA.`;
+        `• **Fallback Seguro:** A esteira seguirá normalmente para o Mago e Wall-E utilizando as fotos originais!`;
     }
   }
 };

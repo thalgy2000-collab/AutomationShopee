@@ -291,7 +291,13 @@ async function getVariationImages(sku, parentSku = null, variationName = null) {
   try {
     const entries = await readdir(DOWNLOADS_DIR, { withFileTypes: true });
     for (const entry of entries) {
-      if (entry.isDirectory()) {
+      if (
+        entry.isDirectory() &&
+        entry.name !== "originals" &&
+        entry.name !== "1x1" &&
+        entry.name !== "3x4" &&
+        !entry.name.startsWith(".")
+      ) {
         searchRoots.push(join(DOWNLOADS_DIR, entry.name));
       }
     }
@@ -353,17 +359,55 @@ async function getVariationImages(sku, parentSku = null, variationName = null) {
 
     if (targetDir) {
       try {
-        // Prioriza a subpasta 1x1 se existir
+        const hasLeonardo =
+          existsSync(join(targetDir, ".leonardo_manifest.json")) ||
+          existsSync(join(targetDir, "1x1", ".leonardo_manifest.json"));
+
+        // Coleta fotos ambientadas IA aprovadas pelo operador em ai_model/approved/ (na variação ou na pasta do SKU pai)
+        const approvedAiFiles = [];
+        for (const candBase of [targetDir, pSku ? join(root, pSku) : null].filter(Boolean)) {
+          const dirApproved = join(candBase, "ai_model", "approved");
+          if (existsSync(dirApproved)) {
+            try {
+              const afs = (await readdir(dirApproved))
+                .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+                .sort()
+                .map((f) => join(dirApproved, f));
+              for (const af of afs) {
+                if (!approvedAiFiles.includes(af)) approvedAiFiles.push(af);
+              }
+            } catch {}
+          }
+        }
+
+        // 1. Prioriza a subpasta 1x1 (fotos tratadas 1200x1200 pelo Leonardo quando disponíveis, ou 1x1 originais)
         const dir1x1 = join(targetDir, "1x1");
         if (existsSync(dir1x1)) {
           const files1x1 = (await readdir(dir1x1))
             .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
             .sort()
             .map((f) => join(dir1x1, f));
-          if (files1x1.length > 0) return files1x1;
+          if (files1x1.length > 0) {
+            if (hasLeonardo || approvedAiFiles.length > 0) {
+              console.log(`   🎨 [Mago ← Leonardo] Lendo ${files1x1.length} foto(s) 1200x1200${approvedAiFiles.length > 0 ? ` + ${approvedAiFiles.length} foto(s) IA aprovada(s)` : ''} (${sku})`);
+            }
+            return [...approvedAiFiles, ...files1x1];
+          }
         }
 
-        // Fallback: subpasta 3x4 se existir
+        // 2. Raiz da pasta do SKU (fotos tratadas pelo Leonardo ou originais)
+        const files = (await readdir(targetDir))
+          .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
+          .sort()
+          .map((f) => join(targetDir, f));
+        if (files.length > 0) {
+          if (hasLeonardo || approvedAiFiles.length > 0) {
+            console.log(`   🎨 [Mago ← Leonardo] Lendo ${files.length} foto(s) tratada(s)${approvedAiFiles.length > 0 ? ` + ${approvedAiFiles.length} foto(s) IA aprovada(s)` : ''} (${sku})`);
+          }
+          return [...approvedAiFiles, ...files];
+        }
+
+        // 3. Fallback: subpasta 3x4 se existir
         const dir3x4 = join(targetDir, "3x4");
         if (existsSync(dir3x4)) {
           const files3x4 = (await readdir(dir3x4))
@@ -373,11 +417,15 @@ async function getVariationImages(sku, parentSku = null, variationName = null) {
           if (files3x4.length > 0) return files3x4;
         }
 
-        const files = (await readdir(targetDir))
-          .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
-          .sort()
-          .map((f) => join(targetDir, f));
-        if (files.length > 0) return files;
+        // 4. Fallback seguro: pasta originals/ caso os arquivos principais não estejam na raiz
+        const dirOriginals = join(targetDir, "originals");
+        if (existsSync(dirOriginals)) {
+          const filesOrig = (await readdir(dirOriginals))
+            .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
+            .sort()
+            .map((f) => join(dirOriginals, f));
+          if (filesOrig.length > 0) return filesOrig;
+        }
       } catch {}
     }
   }

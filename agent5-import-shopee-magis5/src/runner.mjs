@@ -4,9 +4,10 @@ import {
   navigateToImportPage,
   syncChannelAds,
   filterChannelAds,
-  sanitizeAndPrepareItems,
+  selectTargetAdGroups,
+  resolveBatchStockDecisions,
+  applyStockTypeAndVerify,
   executeImport,
-  importSingleAd,
   importMultipleAds,
 } from "./importer.mjs";
 import { findShopeeAdId, getLastAgent3Sku } from "./shopee_resolver.mjs";
@@ -25,6 +26,9 @@ function parseArgs() {
     ids: null,
     sku: null,
     lastAgent3: false,
+    stockTypes: {},
+    forceAsk: false,
+    skipDownload: false,
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -51,11 +55,29 @@ function parseArgs() {
       options.sku = args[++i].trim();
     } else if (arg === "--last-agent3" || arg === "--last" || arg === "--latest") {
       options.lastAgent3 = true;
+    } else if (arg === "--stock-types" && args[i + 1]) {
+      try {
+        options.stockTypes = JSON.parse(args[++i]);
+      } catch {
+        options.stockTypes = {};
+      }
+    } else if (arg === "--force-ask") {
+      options.forceAsk = true;
+    } else if (arg === "--skip-download") {
+      options.skipDownload = true;
     }
   }
 
   // Se nenhuma ação for especificada, e não for single/ids/sku/lastAgent3, faz o filtro e importação
-  if (!options.sync && !options.import && !options.all && !options.single && !options.ids && !options.sku && !options.lastAgent3) {
+  if (
+    !options.sync &&
+    !options.import &&
+    !options.all &&
+    !options.single &&
+    !options.ids &&
+    !options.sku &&
+    !options.lastAgent3
+  ) {
     options.import = true;
   }
 
@@ -72,13 +94,14 @@ async function main() {
   console.log(`🖥️  Modo: ${opts.headed ? "Visível (Headed)" : "Headless"}`);
   console.log(`🛡️  Dry-Run: ${opts.dryRun ? "ATIVADO (Modo seguro)" : "DESATIVADO (Produção)"}`);
 
-  // Trata busca automática de ID por SKU ou último do Agente 3
   let targetAdIds = [];
   if (opts.ids) {
-    targetAdIds = opts.ids.split(/[\s,;\n\r]+/).map(s => s.trim()).filter(Boolean);
+    targetAdIds = opts.ids.split(/[\s,;\n\r]+/).map((s) => s.trim()).filter(Boolean);
   } else if (opts.single) {
-    targetAdIds = opts.single.split(/[\s,;\n\r]+/).map(s => s.trim()).filter(Boolean);
+    targetAdIds = opts.single.split(/[\s,;\n\r]+/).map((s) => s.trim()).filter(Boolean);
   }
+
+  let resolvedTargetSku = opts.sku ? opts.sku.toUpperCase() : null;
 
   if (targetAdIds.length === 0 && (opts.sku || opts.lastAgent3)) {
     let targetSku = opts.sku;
@@ -90,15 +113,16 @@ async function main() {
       }
       console.log(`🎯 Último produto do Agente 3 localizado: SKU ${targetSku}`);
     }
+    resolvedTargetSku = String(targetSku).trim().toUpperCase();
 
-    console.log(`🌐 Buscando ID do anúncio na Shopee para o SKU: ${targetSku}...`);
-    const resolveResult = await findShopeeAdId(targetSku, { headed: opts.headed });
+    console.log(`🌐 Buscando ID do anúncio na Shopee para o SKU: ${resolvedTargetSku}...`);
+    const resolveResult = await findShopeeAdId(resolvedTargetSku, { headed: opts.headed });
 
     if (resolveResult.success && resolveResult.adId) {
       targetAdIds = [resolveResult.adId];
       console.log(`\n🎉 ID do anúncio obtido com sucesso: ${resolveResult.adId} (Origem: ${resolveResult.source})`);
     } else {
-      throw new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${targetSku}`);
+      throw new Error(resolveResult.error || `Não foi possível obter o ID do anúncio para o SKU ${resolvedTargetSku}`);
     }
   }
 
@@ -115,13 +139,22 @@ async function main() {
 
     // 1. Caso de importação de anúncio(s) específico(s) (por ID direto, lista de IDs ou descoberto via SKU)
     if (targetAdIds.length > 0) {
-      if (targetAdIds.length === 1) {
-        console.log(`🎯 Iniciando fluxo de importação do anúncio específico ID: ${targetAdIds[0]}`);
-        await importSingleAd(page, opts.channel, targetAdIds[0]);
-      } else {
-        console.log(`🎯 Iniciando fluxo de importação para lista de ${targetAdIds.length} anúncios: ${targetAdIds.join(', ')}`);
-        await importMultipleAds(page, opts.channel, targetAdIds);
+      console.log(`🎯 Iniciando fluxo de importação para ${targetAdIds.length} anúncio(s): ${targetAdIds.join(", ")}`);
+      const res = await importMultipleAds(page, opts.channel, targetAdIds, {
+        stockTypesMap: opts.stockTypes,
+        forceAsk: opts.forceAsk,
+        dryRun: opts.dryRun,
+        explicitSku: resolvedTargetSku,
+        skipDownload: opts.skipDownload,
+      });
+
+      if (res.status === "waiting_user") {
+        console.log("⏳ Aguardando definição do operador (Revenda vs. Fabricação) na Sala dos Agentes...");
+        process.exitCode = 4;
+        return;
       }
+
+      console.log(`SONIC_RESULT ${JSON.stringify({ success: true, confirmedAds: res.confirmedAds || [], dryRun: opts.dryRun })}`);
       console.log("\n🎉 Processo de importação específica concluído com sucesso!");
       return;
     }
@@ -129,6 +162,10 @@ async function main() {
     // 2. Sincronização prévia (se solicitado ou flag --all)
     if (opts.sync || opts.all) {
       await syncChannelAds(page, opts.channel);
+      if (!opts.import && !opts.all) {
+        console.log("\n🎉 Sincronização concluída com êxito!");
+        return;
+      }
       console.log("⏳ Aguardando 10 segundos para a Magis5 registrar a sincronização...");
       await page.waitForTimeout(10000);
       await navigateToImportPage(page);
@@ -137,16 +174,43 @@ async function main() {
     // 3. Efetivação da Importação em lote
     if (opts.import || opts.all) {
       const report = await filterChannelAds(page, opts.channel);
+      const targetGroups = selectTargetAdGroups(report, {
+        targetSkus: resolvedTargetSku ? [resolvedTargetSku] : [],
+      });
 
-      if (report.totalCount === 0 && report.visibleCount === 0) {
-        console.log("\nℹ️ Nenhum anúncio pendente para importação foi encontrado para este canal.");
+      if (targetGroups.length === 0) {
+        console.log("\nℹ️ Nenhum anúncio pendente com SKU preenchido foi encontrado para importação neste canal.");
         console.log("💡 Dica: Execute com '--sync' para buscar novos anúncios da Shopee primeiro:");
         console.log(`   node src/runner.mjs --channel ${opts.channel} --sync`);
         return;
       }
 
-      await sanitizeAndPrepareItems(page);
-      await executeImport(page, { dryRun: opts.dryRun });
+      const decisionState = resolveBatchStockDecisions(targetGroups, {
+        stockTypesMap: opts.stockTypes,
+        forceAsk: opts.forceAsk,
+      });
+
+      if (!decisionState.allResolved) {
+        const payload = {
+          channel: opts.channel,
+          targetAdIds: targetGroups.map((g) => g.shopeeAdId).filter(Boolean),
+          explicitSku: resolvedTargetSku || null,
+          dryRun: Boolean(opts.dryRun),
+          items: decisionState.pendingGroups,
+        };
+        console.log(`SONIC_NEED_STOCK_TYPE ${JSON.stringify(payload)}`);
+        console.log("⏳ Aguardando definição do operador (Revenda vs. Fabricação) na Sala dos Agentes...");
+        process.exitCode = 4;
+        return;
+      }
+
+      const { confirmedAds, verifiedCardIds } = await applyStockTypeAndVerify(
+        page,
+        targetGroups,
+        decisionState.resolved
+      );
+      await executeImport(page, { dryRun: opts.dryRun, verifiedCardIds });
+      console.log(`SONIC_RESULT ${JSON.stringify({ success: true, confirmedAds, dryRun: opts.dryRun })}`);
     }
 
     console.log("\n🎉 Processo concluído com êxito!");

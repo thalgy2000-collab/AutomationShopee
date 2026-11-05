@@ -34,6 +34,54 @@ export function resolveCorrectShopeeCategory(product) {
 
 
 /**
+ * Audita a consistência entre tipo_estoque, Depósito e "Vendido de forma diversa" (Sonic / Magis5).
+ * Retorna null se consistente ou uma string descrevendo a inconsistência encontrada.
+ */
+export function validateProductStockAndWarehouse(product = {}) {
+  const tipo = String(product.tipo_estoque || "").trim().toLowerCase();
+  const dep = String(product.deposito_magis5 || "").trim();
+  const divRaw = product.vendido_forma_diversa;
+  const divNorm = String(divRaw ?? "").trim().toLowerCase();
+
+  const hasImportAuditFields =
+    Boolean(tipo) ||
+    product.deposito_magis5 !== undefined ||
+    product.vendido_forma_diversa !== undefined;
+
+  if (!hasImportAuditFields) return null;
+
+  if (dep && /selecione/i.test(dep)) {
+    return `Depósito inválido no Magis5 ("${dep}"): anúncio não pode ficar com "Selecione...".`;
+  }
+  if (product.deposito_magis5 !== undefined && !dep) {
+    return `Depósito vazio no Magis5: anúncio precisa ter "sankhya - ESTOQUE REVENDA" ou "sankhya - FABRICACAO".`;
+  }
+  if (/outlet/i.test(dep)) {
+    return `Depósito proibido selecionado ("${dep}"): nunca selecionar "sankhya - OUTLET".`;
+  }
+
+  if (tipo === "fabricacao") {
+    const isSim = divRaw === true || divNorm === "sim" || divNorm === "true";
+    if (divRaw !== undefined && !isSim) {
+      return `Combinação incoerente de estoque: tipo_estoque="fabricacao" com "Vendido de forma diversa"="${divRaw}" (esperado: Sim).`;
+    }
+    if (dep && !/fabricacao|fabricaç[aã]o/i.test(dep)) {
+      return `Combinação incoerente de estoque: tipo_estoque="fabricacao" com Depósito="${dep}" (esperado: sankhya - FABRICACAO).`;
+    }
+  } else if (tipo === "revenda") {
+    const isNao = divRaw === false || divNorm === "não" || divNorm === "nao" || divNorm === "false";
+    if (divRaw !== undefined && !isNao) {
+      return `Combinação incoerente de estoque: tipo_estoque="revenda" com "Vendido de forma diversa"="${divRaw}" (esperado: Não).`;
+    }
+    if (dep && !/revenda/i.test(dep)) {
+      return `Combinação incoerente de estoque: tipo_estoque="revenda" com Depósito="${dep}" (esperado: sankhya - ESTOQUE REVENDA).`;
+    }
+  }
+
+  return null;
+}
+
+/**
  * Classifica o erro capturado e gera uma proposta de solução estruturada.
  *
  * @param {string} rawError - Mensagem de erro capturada da tela ou log
@@ -42,6 +90,40 @@ export function resolveCorrectShopeeCategory(product) {
  */
 export function classifyErrorAndProposeSolution(rawError, product = {}) {
   const err = (rawError || "").toLowerCase();
+  const stockIssue = validateProductStockAndWarehouse(product);
+
+  // 0. Alerta de Depósito "Selecione..." ou Combinação Incoerente (Revenda x Fabricação no Sonic/Magis5)
+  if (
+    stockIssue ||
+    err.includes("depósito") ||
+    err.includes("deposito") ||
+    err.includes("vendido de forma diversa") ||
+    err.includes("combinação incoerente de estoque") ||
+    err.includes("selecione...")
+  ) {
+    const detail = stockIssue || rawError;
+    const expectedRule =
+      product.tipo_estoque === "fabricacao"
+        ? 'Depósito = "sankhya - FABRICACAO" e Vendido de forma diversa = "Sim"'
+        : product.tipo_estoque === "revenda"
+        ? 'Depósito = "sankhya - ESTOQUE REVENDA" e Vendido de forma diversa = "Não"'
+        : 'Definir tipo_estoque ("revenda" ou "fabricacao") e reimportar no Sonic';
+    return {
+      codigo: "DEPOSITO_OU_ESTOQUE_INCONSISTENTE",
+      tipo: "Depósito / Tipo de Estoque Incoerente",
+      gravidade: "ALTA",
+      badgeClass: "badge-danger",
+      icone: "🏭",
+      diagnostico: `Inconsistência detectada nos parâmetros de estoque/importação do Magis5 para o SKU "${product.sku || ""}": ${detail}`,
+      proposta: {
+        acao: "Corrigir Depósito e 'Vendido de forma diversa' no Magis5 via Sonic",
+        regra_esperada: expectedRule,
+        explicacao: `Garantir que ${expectedRule}, nunca deixando o depósito em "Selecione..." nem selecionando "sankhya - OUTLET".`,
+        autoFixAvailable: true,
+        fixType: "FIX_STOCK_WAREHOUSE",
+      },
+    };
+  }
 
   // 1. Erro de Categoria Incompleta / Incompatível
   if (err.includes("finalize a seleção de categorias") || err.includes("categoria") || err.includes("subcategoria")) {

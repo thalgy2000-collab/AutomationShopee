@@ -118,14 +118,14 @@ export const AGENTS_REGISTRY = {
     id: 'agent6',
     order: 1.5,
     afterAgent: 'agent1',
-    inPipeline: false,
+    inPipeline: true,
     name: 'Leonardo Da Vinci • Estúdio & Realismo',
-    role: 'Geração de fotos com modelo, ambientação de cena e fidelidade anatômica',
+    role: 'Tratamento fotográfico de estúdio (Sharp 1200x1200 MozJPEG), nitidez e realismo visual',
     color: '#EC4899',
     badgeClass: 'pill-pink',
     avatarIcon: '🎨',
-    description: 'Mestre da estética, proporção e realismo visual: gera variações de catálogo com modelo vestindo a peça original (com ambientação e poses contextuais) e organiza o checkpoint de revisão humana.',
-    tools: ['generateModelImages', 'reviewModelImages']
+    description: 'Mestre da estética, nitidez e realismo visual na esteira: trata as fotos baixadas pelo Peter Parker (1200x1200 1:1 JPG MozJPEG 92%, nitidez adaptativa, iluminação e contraste de estúdio com backup seguro em originals/) antes do Mago e do Wall-E.',
+    tools: ['enhanceImages', 'restoreOriginalImages', 'generateModelImages', 'reviewModelImages']
   }
 };
 
@@ -191,7 +191,8 @@ export function extractMentions(text) {
     agent2: ['@agent2', '@enriquecedor', '@ia', '@gemini', '@copy'],
     agent3: ['@agent3', '@rpa', '@magis5', '@publisher', '@publicador'],
     agent4: ['@agent4', '@diagnosticador', '@auditor', '@diagnostico'],
-    agent5: ['@agent5', '@sonic', '@importador', '@shopee']
+    agent5: ['@agent5', '@sonic', '@importador', '@shopee'],
+    agent6: ['@agent6', '@agent1b', '@leonardo', '@davinci', '@estudio', '@realismo', '@sharp']
   };
 
   for (const [agId, patterns] of Object.entries(mentionMap)) {
