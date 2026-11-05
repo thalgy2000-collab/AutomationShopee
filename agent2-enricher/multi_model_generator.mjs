@@ -68,7 +68,7 @@ export const DEFAULT_SIZES = ["PP", "P", "M", "G", "GG", "G1", "G2"];
 /**
  * Encontra fotos de um SKU no diretório local de downloads
  */
-function findLocalPhotos(sku) {
+export function findLocalPhotos(sku) {
   const clean = sku.trim();
   const prefix2 = clean.substring(0, 2);
   const candidates = [

@@ -1035,31 +1035,34 @@ function enforceMax60Title(t) {
       }
     }
 
-    // Clica em "+ Adicionar atributo" para abrir a 2ª linha
-    const addAttrBtn = page.locator('a:has-text("Adicionar atributo"), button:has-text("Adicionar atributo")').first();
-    if (await addAttrBtn.isVisible().catch(() => false)) {
-      console.log('  • Clicando em "+ Adicionar atributo"...');
-      await addAttrBtn.click();
-      await page.waitForTimeout(600);
-    }
-
-    // 2º Atributo: Tamanho (PP ao G2)
+    // 2º Atributo (apenas se o produto possuir 2 atributos, ex: Modelo + Tamanho; Bandanas têm apenas 1 atributo: Modelo)
     const secondAttr = attrConfigs[1];
-    const attrInput1 = page.locator('input#attribute, input[placeholder*="Cor, Tamanho"]').nth(1);
-    if (await attrInput1.isVisible().catch(() => false)) {
-      await attrInput1.fill(secondAttr.nome || 'Tamanho');
-      console.log(`  • 2º Atributo definido como: "${secondAttr.nome || 'Tamanho'}"`);
-      await page.waitForTimeout(300);
-    }
+    const hasSecondAttr = Boolean(secondAttr && Array.isArray(secondAttr.valores) && secondAttr.valores.length > 0);
+    if (hasSecondAttr) {
+      // Clica em "+ Adicionar atributo" para abrir a 2ª linha
+      const addAttrBtn = page.locator('a:has-text("Adicionar atributo"), button:has-text("Adicionar atributo")').first();
+      if (await addAttrBtn.isVisible().catch(() => false)) {
+        console.log('  • Clicando em "+ Adicionar atributo"...');
+        await addAttrBtn.click();
+        await page.waitForTimeout(600);
+      }
 
-    const tagifyInput1 = page.locator('.tagify__input').nth(1);
-    if (await tagifyInput1.isVisible().catch(() => false)) {
-      for (const val of secondAttr.valores) {
-        console.log(`    - Inserindo tamanho: "${val}"`);
-        await tagifyInput1.click();
-        await page.keyboard.type(val);
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(200);
+      const attrInput1 = page.locator('input#attribute, input[placeholder*="Cor, Tamanho"]').nth(1);
+      if (await attrInput1.isVisible().catch(() => false)) {
+        await attrInput1.fill(secondAttr.nome || 'Tamanho');
+        console.log(`  • 2º Atributo definido como: "${secondAttr.nome || 'Tamanho'}"`);
+        await page.waitForTimeout(300);
+      }
+
+      const tagifyInput1 = page.locator('.tagify__input').nth(1);
+      if (await tagifyInput1.isVisible().catch(() => false)) {
+        for (const val of secondAttr.valores) {
+          console.log(`    - Inserindo tamanho: "${val}"`);
+          await tagifyInput1.click();
+          await page.keyboard.type(val);
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(200);
+        }
       }
     }
 
@@ -1073,8 +1076,12 @@ function enforceMax60Title(t) {
         ? String(v.cod_sankhya).trim()
         : (sankhyaMap[vSku] || (product.cod_sankhya && /^\d+$/.test(String(product.cod_sankhya).trim()) ? String(product.cod_sankhya).trim() : ''));
 
+      const defaultVarName = hasSecondAttr
+        ? `${v.modelo_nome || v.modelo} - ${v.tamanho}`
+        : `${v.modelo_nome || v.modelo || vSku}`;
+
       return {
-        nome: String(v.nome || `${v.modelo_nome || v.modelo} - ${v.tamanho}`).trim(),
+        nome: String(v.nome || defaultVarName).trim(),
         sku: vSku,
         cod_sankhya: resolvedSankhya || vSku,
         preco: v.preco_sem_promocao ?? product.preco_sem_promocao ?? product.preco?.preco_sem_promocao ?? v.preco_atual ?? 0,

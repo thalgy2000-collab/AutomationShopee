@@ -9063,15 +9063,17 @@ function initNotificationSystem() {
       const val = textarea.value.trim();
       if (!val) return;
 
-      // Exibe mensagem do usuário
-      appendUserMessage(val);
+      const msgId = window.crypto?.randomUUID ? crypto.randomUUID() : 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+
+      // Exibe mensagem do usuário (na Sala dos Agentes a persistência ocorre no /api/room/discuss com o mesmo msgId)
+      appendUserMessage(val, null, { id: msgId, persist: currentAgent !== 'group_room' });
       textarea.value = '';
       textarea.style.height = 'auto';
 
       // Se for a Sala dos Agentes, dispara a orquestração compartilhada
       if (currentAgent === 'group_room') {
         chatRepository.saveDraft('group_room', '');
-        sendRoomDiscussionPrompt(val);
+        sendRoomDiscussionPrompt(val, msgId);
         return;
       }
 
@@ -10706,6 +10708,10 @@ function initNotificationSystem() {
     }
 
     function publishEstrutura1Now(parentSku) {
+      const card = document.querySelector(`[id^="card-approval_publish_${parentSku}"]`);
+      if (card) {
+        card.innerHTML = `<div style="font-size: 0.84rem; color: #10B981; font-weight: 700;">✓ Publicação da Estrutura 1 (${escapeHtml(parentSku)}) autorizada! Wall-E iniciando automação no Magis5...</div>`;
+      }
       switchAgent('agent3', false);
       appendUserMessage(`Publicar no Magis5: SKU Pai ${parentSku}`);
       appendBotMessage(
@@ -13295,7 +13301,7 @@ function initNotificationSystem() {
       }
     }
 
-    async function sendRoomDiscussionPrompt(userText) {
+    async function sendRoomDiscussionPrompt(userText, msgId = null) {
       const typingInd = document.getElementById('wa-typing-indicator');
       const typingText = document.getElementById('wa-typing-text');
       if (typingInd) {
@@ -13313,6 +13319,7 @@ function initNotificationSystem() {
           body: JSON.stringify({
             roomId: 'group_room',
             userMessage: {
+              id: msgId || undefined,
               content: userText,
               createdAt: new Date().toISOString()
             }
@@ -13335,6 +13342,7 @@ function initNotificationSystem() {
               });
             });
           }
+          await syncRoomMessagesInPlace();
           await updateRoomHeaderState();
           await syncChatSummary();
         } else {
@@ -13518,6 +13526,10 @@ function initNotificationSystem() {
     // ─────────────────────────────────────────────────────────────────────────
     
     async function chooseEstrutura1ForBatch(skus, decisionId) {
+      const card = document.getElementById('card-' + decisionId) || document.getElementById('decision-card-' + decisionId);
+      if (card) {
+        card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">⏳ Estrutura 1 selecionada! Unificando modelos em 1 anúncio campeão...</div>';
+      }
       try {
         const res = await fetch('/api/pipeline/structure-choice', {
           method: 'POST',
@@ -13527,10 +13539,10 @@ function initNotificationSystem() {
         const data = await res.json();
         if (data.success) {
           showToast('✓ Estrutura 1 ativada! Unificando em 1 anúncio com variações...');
-          const card = document.getElementById('decision-card-' + decisionId);
           if (card) {
-            card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">✓ Estrutura 1 selecionada! Gerando anúncio campeão com os modelos...</div>';
+            card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">✓ Estrutura 1 (1 Anúncio Campeão com Variações) selecionada pelo operador</div>';
           }
+          await syncRoomMessagesInPlace();
         } else {
           showToast('Erro: ' + (data.error || 'Falha ao acionar Estrutura 1'), true);
         }
@@ -13540,6 +13552,10 @@ function initNotificationSystem() {
     }
 
     async function chooseSeparatedForBatch(skus, decisionId) {
+      const card = document.getElementById('card-' + decisionId) || document.getElementById('decision-card-' + decisionId);
+      if (card) {
+        card.innerHTML = '<div style="font-size: 0.85rem; color: #38BDF8; font-weight: 700;">⏳ Anúncios separados selecionados! Iniciando esteira sequencial...</div>';
+      }
       try {
         const res = await fetch('/api/pipeline/structure-choice', {
           method: 'POST',
@@ -13549,10 +13565,10 @@ function initNotificationSystem() {
         const data = await res.json();
         if (data.success) {
           showToast('✓ Anúncios separados selecionados! Iniciando esteira sequencial...');
-          const card = document.getElementById('decision-card-' + decisionId);
           if (card) {
-            card.innerHTML = '<div style="font-size: 0.85rem; color: #38BDF8; font-weight: 700;">✓ Anúncios individuais selecionados. Esteira iniciando SKU a SKU...</div>';
+            card.innerHTML = '<div style="font-size: 0.85rem; color: #38BDF8; font-weight: 700;">✓ Anúncios Separados (Individual por SKU) selecionados pelo operador</div>';
           }
+          await syncRoomMessagesInPlace();
         } else {
           showToast('Erro: ' + (data.error || 'Falha ao acionar esteira'), true);
         }

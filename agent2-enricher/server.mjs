@@ -570,14 +570,18 @@ async function startAgent(agentId, rawOptions = {}) {
     existingLock = isAgentLocked();
     if (currentProcess || existingLock) {
       const runningId = currentAgent || existingLock?.agentId || 'agente';
-      throw new Error(`Um agente já está em execução (${runningId}). Aguarde a finalização ou interrompa antes.`);
+      const busyErr = new Error(`Um agente já está em execução (${runningId}). Aguarde a finalização ou interrompa antes.`);
+      busyErr.statusCode = 409;
+      throw busyErr;
     }
   }
 
   // Se a esteira estiver em andamento na Sala dos Agentes e o agente solicitado concorrer por navegador (RPA / Playwright)
   if (!options.fromPipeline && pipelineRunner.isPipelineRunning()) {
     if (pipelineRunner.isBrowserResourceLocked() && (agentId === 'agent3' || agentId === 'agent5' || (agentId === 'agent0' && options.action === 'login'))) {
-      throw new Error(`O robô do ${agentId.toUpperCase()} está atualmente ocupado executando uma etapa da esteira na Sala dos Agentes. Aguarde a finalização da esteira para executar individualmente.`);
+      const busyErr = new Error(`O robô do ${agentId.toUpperCase()} está atualmente ocupado executando uma etapa da esteira na Sala dos Agentes. Aguarde a finalização da esteira para executar individualmente.`);
+      busyErr.statusCode = 409;
+      throw busyErr;
     }
   }
 
@@ -1320,7 +1324,7 @@ async function startAgent(agentId, rawOptions = {}) {
     });
   }
 
-  return { success: true, agentId, cmd: `${cmd} ${safeArgs.join(' ')}` };
+  return { success: true, agentId, cmd: `${cmd} ${cleanArgs.join(' ')}` };
 }
 
 function getPipelineStats() {
@@ -2100,6 +2104,9 @@ const server = http.createServer(async (req, res) => {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
         }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -2683,6 +2690,32 @@ const server = http.createServer(async (req, res) => {
           return sendJson(400, { error: 'Lista de SKUs obrigatória' });
         }
 
+        if (decisionId) {
+          try {
+            const label = choice === 'estrutura1'
+              ? '✓ Estrutura 1 (1 Anúncio Campeão com Variações) selecionada pelo operador'
+              : '✓ Anúncios Separados (Individual por SKU) selecionados pelo operador';
+            const color = choice === 'estrutura1' ? '#10B981' : '#38BDF8';
+            chatRepo.saveMessage({
+              id: decisionId,
+              agentId: 'group_room',
+              role: 'agent',
+              senderId: 'agent2',
+              type: 'approval',
+              content: `✋ **Mago reportando:** Identifiquei **${skus.length} SKUs** no seu lote (\`${skus.join(', ')}\`). Formato definido pelo operador.`,
+              metadata: {
+                extraHtml: `<div class="chat-approval-card" id="card-${decisionId}" style="border-left: 4px solid ${color}; background: rgba(15, 23, 42, 0.7); border-radius: 8px; padding: 10px 14px; margin-top: 8px;"><div style="font-size: 0.84rem; color: ${color}; font-weight: 700;">${label}</div></div>`,
+                isStructureDecision: true,
+                skus,
+                senderId: 'agent2',
+                stageState: 'completed',
+                decidedAt: new Date().toISOString()
+              },
+              status: 'respondida'
+            });
+          } catch (_) {}
+        }
+
         if (choice === 'individual') {
           const startRes = await pipelineRunner.startPipelineRun(
             skus,
@@ -2695,72 +2728,116 @@ const server = http.createServer(async (req, res) => {
         if (choice === 'estrutura1') {
           const isBandana = skus.some(s => /^T\d+/i.test(s));
           const effectiveParentSku = parentSku || (isBandana ? `BANDANA_BRK_${skus[0]}_${skus[skus.length - 1]}` : `${skus[0]}_M${skus.length}`);
-          const { generateMultiModelProduct } = await import('./multi_model_generator.mjs');
-          
-          const prod = await generateMultiModelProduct({
-            parentSku: effectiveParentSku,
-            modelos: skus,
-            preco: isBandana ? 34.90 : null
-          });
+          const { generateMultiModelProduct, findLocalPhotos } = await import('./multi_model_generator.mjs');
 
-          const approvalId = 'approval_publish_' + effectiveParentSku + '_' + Date.now();
-          const cardHtml = `
-            <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="false" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
-                <div style="font-size: 0.76rem; font-weight: 800; color: #34D399; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
-                  <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5) &bull; ESTRUTURA 1
+          const buildAndEmitEstrutura1Card = async () => {
+            const prod = await generateMultiModelProduct({
+              parentSku: effectiveParentSku,
+              modelos: skus,
+              preco: isBandana ? 34.90 : null
+            });
+
+            const approvalId = 'approval_publish_' + effectiveParentSku + '_' + Date.now();
+            const cardHtml = `
+              <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="false" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                  <div style="font-size: 0.76rem; font-weight: 800; color: #34D399; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+                    <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5) &bull; ESTRUTURA 1
+                  </div>
+                  <span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">${prod.total_variacoes} MODELOS UNIFICADOS</span>
                 </div>
-                <span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">${prod.total_variacoes} MODELOS UNIFICADOS</span>
-              </div>
 
-              <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
-                ${escapeHtml(prod.titulo_shopee)}
-              </div>
+                <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
+                  ${escapeHtml(prod.titulo_shopee)}
+                </div>
 
-              <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
-                <div><strong>SKU Pai:</strong> <code style="color: #38BDF8;">${escapeHtml(effectiveParentSku)}</code></div>
-                <div><strong>Preço:</strong> R$ ${(prod.preco.preco_sem_promocao || 34.90).toFixed(2).replace('.', ',')}</div>
-                <div style="grid-column: span 2;"><strong>Categoria:</strong> ${escapeHtml(prod.categoria_sugerida)}</div>
-                <div><strong>Fotos:</strong> ${prod.imagens.length} fotos oficiais</div>
-                <div><strong>Modelos:</strong> ${prod.modelos_inclusos.length} estampas</div>
-              </div>
+                <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
+                  <div><strong>SKU Pai:</strong> <code style="color: #38BDF8;">${escapeHtml(effectiveParentSku)}</code></div>
+                  <div><strong>Preço:</strong> R$ ${(prod.preco.preco_sem_promocao || 34.90).toFixed(2).replace('.', ',')}</div>
+                  <div style="grid-column: span 2;"><strong>Categoria:</strong> ${escapeHtml(prod.categoria_sugerida)}</div>
+                  <div><strong>Fotos:</strong> ${prod.imagens.length} fotos oficiais</div>
+                  <div><strong>Modelos:</strong> ${prod.modelos_inclusos.length} estampas</div>
+                </div>
 
-              <div style="display: flex; gap: 8px;">
-                <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer; border-radius: 6px;" onclick="publishEstrutura1Now('${escapeHtml(effectiveParentSku)}')">
-                  ✓ Aprovar e Publicar na Magis5 (Estrutura 1)
-                </button>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer; border-radius: 6px;" onclick="publishEstrutura1Now('${escapeHtml(effectiveParentSku)}')">
+                    ✓ Aprovar e Publicar na Magis5 (Estrutura 1)
+                  </button>
+                </div>
               </div>
-            </div>
-          `;
+            `;
 
-          chatRepo.saveMessage({
-            id: approvalId,
-            agentId: 'group_room',
-            role: 'agent',
-            senderId: 'agent3',
-            type: 'approval',
-            content: `🤖 **Wall-E reportando:** Unifiquei os **${skus.length} SKUs** em um único anúncio de **Estrutura 1** (\`${effectiveParentSku}\`). Confira a ficha e aprove para publicar no Magis5:`,
-            metadata: {
-              extraHtml: cardHtml,
-              sku: effectiveParentSku,
-              isPipelineCheckpoint: true,
+            chatRepo.saveMessage({
+              id: approvalId,
+              agentId: 'group_room',
+              role: 'agent',
               senderId: 'agent3',
-              stageState: 'waiting_user',
-              startedAt: new Date().toISOString()
-            },
-            status: 'enviada'
-          });
+              type: 'approval',
+              content: `🤖 **Wall-E reportando:** Unifiquei os **${skus.length} SKUs** em um único anúncio de **Estrutura 1** (\`${effectiveParentSku}\`). Confira a ficha e aprove para publicar no Magis5:`,
+              metadata: {
+                extraHtml: cardHtml,
+                sku: effectiveParentSku,
+                isPipelineCheckpoint: true,
+                senderId: 'agent3',
+                stageState: 'waiting_user',
+                startedAt: new Date().toISOString()
+              },
+              status: 'enviada'
+            });
 
-          eventBus.emitEvent({
-            agentId: 'agent3',
-            type: 'approval_pending',
-            priority: 'URGENT',
-            sku: effectiveParentSku,
-            messageId: approvalId,
-            title: 'Wall-E • RPA Magis5',
-            text: `Wall-E: anúncio unificado ${effectiveParentSku} pronto para publicar, aprove`
-          });
+            eventBus.emitEvent({
+              agentId: 'agent3',
+              type: 'approval_pending',
+              priority: 'URGENT',
+              sku: effectiveParentSku,
+              messageId: approvalId,
+              title: 'Wall-E • RPA Magis5',
+              text: `Wall-E: anúncio unificado ${effectiveParentSku} pronto para publicar, aprove`
+            });
 
+            return { prod, approvalId };
+          };
+
+          const missingPhotoSkus = skus.filter(s => findLocalPhotos(s).length === 0);
+          if (missingPhotoSkus.length > 0) {
+            chatRepo.saveMessage({
+              id: 'est1_prep_' + Date.now(),
+              agentId: 'group_room',
+              role: 'agent',
+              senderId: 'agent1',
+              type: 'status',
+              content: `📸 **Coletor reportando:** Identifiquei que **${missingPhotoSkus.length} SKU(s)** (\`${missingPhotoSkus.join(', ')}\`) ainda não têm fotos baixadas. Coletando códigos Sankhya e fotos oficiais antes de montar a **Estrutura 1**...`,
+              metadata: { senderId: 'agent1', stageState: 'running' },
+              status: 'enviada'
+            });
+
+            (async () => {
+              try {
+                try {
+                  await startAgent('agent0', { sku: missingPhotoSkus.join(','), fromPipeline: true });
+                } catch (_) {}
+                try {
+                  await startAgent('agent1', { sku: missingPhotoSkus.join(','), fromPipeline: true });
+                } catch (_) {}
+                await buildAndEmitEstrutura1Card();
+              } catch (bgErr) {
+                chatRepo.saveMessage({
+                  id: 'est1_err_' + Date.now(),
+                  agentId: 'group_room',
+                  role: 'agent',
+                  senderId: 'agent2',
+                  type: 'error',
+                  content: `❌ **Falha ao gerar Estrutura 1 (${effectiveParentSku}):** ${bgErr.message}`,
+                  metadata: { senderId: 'agent2', stageState: 'failed' },
+                  status: 'enviada'
+                });
+              }
+            })();
+
+            return sendJson(200, { success: true, choice: 'estrutura1', collectingPhotosFirst: true, missingPhotoSkus, parentSku: effectiveParentSku });
+          }
+
+          const { prod, approvalId } = await buildAndEmitEstrutura1Card();
           return sendJson(200, { success: true, choice: 'estrutura1', product: prod, approvalId });
         }
       } catch (e) {
@@ -2961,6 +3038,9 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
+        }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
         }
         return sendJson(500, { error: err.message });
       }
@@ -3711,6 +3791,9 @@ const server = http.createServer(async (req, res) => {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
         }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -3789,6 +3872,9 @@ const server = http.createServer(async (req, res) => {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
         }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
+        }
         return sendJson(500, { error: err.message });
       }
     });
@@ -3829,6 +3915,9 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
+        }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
         }
         return sendJson(500, { error: err.message });
       }
@@ -3884,6 +3973,9 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
+        }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
         }
         return sendJson(500, { error: err.message });
       }
@@ -4002,6 +4094,9 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         if (err instanceof ValidationError || err?.statusCode === 400) {
           return sendJson(400, { error: err.message });
+        }
+        if (err?.statusCode === 409) {
+          return sendJson(409, { error: err.message });
         }
         return sendJson(500, { error: err.message });
       }

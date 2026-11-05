@@ -667,10 +667,14 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
   });
 
   // Executa o motor em background de forma assíncrona
-  executePipelineLoop(runId, progressMsgId, serverStartAgentFn).catch(err => {
-    console.error('[PipelineRunner] Erro fatal no loop da esteira:', err);
-    postRoomMessage(`❌ **Falha inesperada no motor da esteira:** ${err.message}`, 'esteira', 'error', { senderId: 'esteira' });
-  });
+  executePipelineLoop(runId, progressMsgId, serverStartAgentFn)
+    .catch(err => {
+      console.error('[PipelineRunner] Erro fatal no loop da esteira:', err);
+      postRoomMessage(`❌ **Falha inesperada no motor da esteira:** ${err.message}`, 'esteira', 'error', { senderId: 'esteira' });
+    })
+    .finally(() => {
+      activePipelineRun = null;
+    });
 
   return { success: true, runId, total: valid.length, ignored: invalid.length };
 }
@@ -1193,7 +1197,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
     agentId: 'group_room',
     type: 'batch_completed',
     priority: 'NORMAL',
-    text: `Lote de ${skus.length} SKU(s) concluído (${activePipelineRun.stage_results.summary.completed} sucesso, ${activePipelineRun.stage_results.summary.failed} falha)`
+    text: `Lote de ${activePipelineRun?.skus?.length || 0} SKU(s) concluído (${activePipelineRun.stage_results.summary.completed} sucesso, ${activePipelineRun.stage_results.summary.failed} falha)`
   });
 
   // Emite relatório final detalhado na Sala dos Agentes
