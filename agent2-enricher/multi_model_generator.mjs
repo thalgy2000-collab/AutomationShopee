@@ -276,6 +276,7 @@ export async function generateMultiModelProduct(params) {
   const {
     parentSku,
     modelos,
+    nomesModelos = null,
     tamanhos = DEFAULT_SIZES,
     preco: customPrice = null,
     titulo: customTitle = "",
@@ -296,6 +297,12 @@ export async function generateMultiModelProduct(params) {
   const modelosInfo = [];
   for (const m of modelos) {
     const info = await resolveModelCommercialName(m);
+    if (nomesModelos && typeof nomesModelos === "object") {
+      const customVarName = String(nomesModelos[info.sku] || nomesModelos[m] || "").trim();
+      if (customVarName) {
+        info.nome = customVarName.slice(0, 20);
+      }
+    }
     const photos = findLocalPhotos(info.sku);
     info.foto = photos[0] || "";
     info.fotos = photos;

@@ -10434,6 +10434,23 @@ function initNotificationSystem() {
             <div id="est1-recent-badges-${formId}" style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.75rem;"></div>
           </div>
 
+          <!-- Título do SKU / Anúncio na Shopee -->
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #34d399; margin-bottom: 4px;">
+              ✨ QUAL SERÁ O TÍTULO DO SKU / ANÚNCIO NA SHOPEE? (ATÉ 60 CARACTERES):
+            </label>
+            <input type="text" id="est1-title-${formId}" maxlength="60" placeholder="Ex: Bandana Tubeneck Com Proteção Solar UV50+ Várias Estampas BRK"
+              style="width: 100%; background: rgba(0,0,0,0.55); border: 1px solid rgba(16,185,129,0.45); color: #fff; padding: 9px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: 600;">
+          </div>
+
+          <!-- Títulos individuais de cada variação -->
+          <div style="margin-bottom: 12px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px;">
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #a78bfa; margin-bottom: 8px;">
+              🎨 QUAL SERÁ O TÍTULO DE CADA VARIAÇÃO NO MAGIS5? (ATÉ 20 CARACTERES):
+            </label>
+            <div id="est1-var-names-${formId}" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+
           <!-- Tamanhos Input -->
           <div style="margin-bottom: 12px;">
             <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #9ca3af; margin-bottom: 4px;">
@@ -10476,18 +10493,53 @@ function initNotificationSystem() {
 
       appendBotMessage(
         'agent2',
-        `🧩 **Configuração do Código ALL (Múltiplos Modelos com Grade de Tamanhos):**\n\nDefina o SKU Pai mestre e os modelos desejados abaixo. O Agente 2 criará o anúncio com SEO completo sem SKUs no título, e o Agente 3 enviará para o Magis5.`,
+        `🧩 **Configuração do Código ALL:**\n\nInforme abaixo **qual será o Título do SKU (Anúncio)** e **qual será o Título de cada Variação** antes de enviar para o Magis5:`,
         extraHtml
       );
+      setTimeout(() => {
+        autoGenerateParentSku(formId);
+        updateEstrutura1Preview(formId);
+      }, 50);
     }
 
     function updateEstrutura1Preview(formId) {
       const modelsInput = document.getElementById(`est1-models-${formId}`);
       const sizesInput = document.getElementById(`est1-sizes-${formId}`);
       const countEl = document.getElementById(`est1-count-${formId}`);
+      const varContainer = document.getElementById(`est1-var-names-${formId}`);
+      const titleInput = document.getElementById(`est1-title-${formId}`);
       if (!modelsInput || !sizesInput || !countEl) return;
 
-      const mList = modelsInput.value.split(/[,;\s]+/).map(m => m.trim()).filter(Boolean);
+      const mList = modelsInput.value.split(/[,;\s]+/).map(m => m.trim().toUpperCase()).filter(Boolean);
+      const isBandana = mList.some(m => /^T\d+/i.test(m));
+      if (isBandana && sizesInput.value.includes('PP')) {
+        sizesInput.value = 'Único';
+      }
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = isBandana
+          ? 'Bandana Tubeneck Com Proteção Solar UV50+ Várias Estampas BRK'
+          : (mList.some(m => m.includes('BL'))
+            ? 'Camisa Baby Look Feminina Proteção Solar UV50+ Térmica BRK'
+            : 'Camisa Manga Longa Masculina Proteção Solar UV50+ Térmica BRK');
+      }
+
+      if (varContainer) {
+        const existingValues = {};
+        varContainer.querySelectorAll('input[data-sku]').forEach(inp => {
+          existingValues[inp.dataset.sku] = inp.value;
+        });
+        varContainer.innerHTML = mList.map((sku, i) => {
+          const val = existingValues[sku] !== undefined ? existingValues[sku] : `Modelo ${i + 1}`;
+          return `
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="min-width: 78px; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: #38BDF8; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); padding: 5px 8px; border-radius: 5px; text-align: center;">${escapeHtml(sku)}</span>
+              <input type="text" class="est1-var-name-input" data-sku="${escapeHtml(sku)}" value="${escapeHtml(val)}" maxlength="20" placeholder="Digite o título da variação para ${escapeHtml(sku)}..."
+                style="flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 0.84rem; font-weight: 600;">
+            </div>
+          `;
+        }).join('');
+      }
+
       const sList = sizesInput.value.split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
       const total = mList.length * sList.length;
 
@@ -10522,6 +10574,8 @@ function initNotificationSystem() {
       const modelsInput = document.getElementById(`est1-models-${formId}`);
       const sizesInput = document.getElementById(`est1-sizes-${formId}`);
       const priceInput = document.getElementById(`est1-price-${formId}`);
+      const titleInput = document.getElementById(`est1-title-${formId}`);
+      const varContainer = document.getElementById(`est1-var-names-${formId}`);
 
       if (!parentInput || !modelsInput || !sizesInput) return;
 
@@ -10529,9 +10583,23 @@ function initNotificationSystem() {
       const modelos = modelsInput.value.split(/[,;\s]+/).map(m => m.trim().toUpperCase()).filter(Boolean);
       const tamanhos = sizesInput.value.split(/[,;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
       const preco = parseFloat(priceInput ? priceInput.value : '139.90') || 139.90;
+      const titulo = titleInput ? titleInput.value.trim() : '';
+      const nomesModelos = {};
+      if (varContainer) {
+        varContainer.querySelectorAll('input[data-sku]').forEach(inp => {
+          const s = inp.dataset.sku;
+          const v = inp.value.trim();
+          if (s && v) nomesModelos[s] = v;
+        });
+      }
 
       if (!parentSku) {
         showToast('Informe o SKU Pai mestre para o campo Dados Gerais.', true);
+        return;
+      }
+      if (!titulo) {
+        showToast('Informe qual será o Título do SKU / Anúncio antes de prosseguir.', true);
+        if (titleInput) titleInput.focus();
         return;
       }
       if (modelos.length === 0) {
@@ -10550,7 +10618,7 @@ function initNotificationSystem() {
       }
 
       showToast(`Gerando anúncio com ${totalVars} variações...`);
-      appendUserMessage(`Gerar Código ALL: SKU Pai ${parentSku} com ${totalVars} variações (${modelos.join(', ')})`);
+      appendUserMessage(`Gerar Código ALL: SKU Pai ${parentSku} | Título: "${titulo}" | Variações: ${Object.entries(nomesModelos).map(([k,v]) => `${k}=${v}`).join(', ')}`);
 
       executionOwnerAgent = 'agent2';
       isAgentRunning = true;
@@ -10561,10 +10629,12 @@ function initNotificationSystem() {
       try {
         const res = await fetch('/api/agents/create-multi-model', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...getPanelAuthHeaders() },
           body: JSON.stringify({
             parentSku,
             modelos,
+            nomesModelos,
+            titulo,
             tamanhos,
             preco
           })
@@ -13572,6 +13642,71 @@ function initNotificationSystem() {
     // Integração da Esteira na Sala dos Agentes (Pipeline & Checkpoints)
     // ─────────────────────────────────────────────────────────────────────────
     
+    async function confirmCodigoAllAndPublish(approvalId, skus, defaultPrice = 34.90) {
+      const parentInput = document.getElementById(`all-parent-${approvalId}`);
+      const titleInput = document.getElementById(`all-title-${approvalId}`);
+      const varInputs = document.querySelectorAll(`.all-var-input-${approvalId}`);
+
+      const parentSku = (parentInput ? parentInput.value.trim().toUpperCase() : '') || `ALL_${skus[0]}_${skus[skus.length - 1]}`;
+      const titulo = titleInput ? titleInput.value.trim() : '';
+
+      if (!titulo) {
+        showToast('Por favor, informe qual será o Título do SKU / Anúncio antes de publicar.', true);
+        if (titleInput) titleInput.focus();
+        return;
+      }
+
+      const nomesModelos = {};
+      for (const inp of varInputs) {
+        const s = inp.dataset.sku;
+        const val = inp.value.trim();
+        if (!val) {
+          showToast(`Informe o título da variação para o SKU ${s}.`, true);
+          inp.focus();
+          return;
+        }
+        nomesModelos[s] = val;
+      }
+
+      const card = document.getElementById(`card-${approvalId}`);
+      if (card) {
+        const varSummary = Object.entries(nomesModelos).map(([k, v]) => `<code>${escapeHtml(k)}</code>: <strong>${escapeHtml(v)}</strong>`).join(' &bull; ');
+        card.innerHTML = `
+          <div style="font-size: 0.84rem; color: #10B981; font-weight: 700; margin-bottom: 6px;">
+            ✓ Títulos do Código ALL confirmados! Salvando ficha e iniciando Wall-E no Magis5...
+          </div>
+          <div style="font-size: 0.8rem; color: #E2E8F0; background: rgba(0,0,0,0.3); padding: 8px 10px; border-radius: 6px; line-height: 1.45;">
+            <div><strong>SKU Pai:</strong> <code style="color: #38BDF8;">${escapeHtml(parentSku)}</code></div>
+            <div><strong>Título do Anúncio:</strong> ${escapeHtml(titulo)}</div>
+            <div style="margin-top: 4px;"><strong>Variações:</strong> ${varSummary}</div>
+          </div>
+        `;
+      }
+
+      try {
+        const res = await fetch('/api/agents/create-multi-model', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getPanelAuthHeaders() },
+          body: JSON.stringify({
+            parentSku,
+            modelos: skus,
+            nomesModelos,
+            titulo,
+            preco: defaultPrice
+          })
+        });
+        const data = await res.json();
+        if (data.error) {
+          showToast('Erro ao salvar títulos do Código ALL: ' + data.error, true);
+          return;
+        }
+        showToast('✓ Títulos salvos! Iniciando Wall-E para publicar no Magis5...');
+        publishEstrutura1Now(parentSku);
+      } catch (err) {
+        showToast('Erro ao confirmar Código ALL: ' + err.message, true);
+      }
+    }
+
     async function chooseEstrutura1ForBatch(skus, decisionId) {
       const card = document.getElementById('card-' + decisionId) || document.getElementById('decision-card-' + decisionId);
       if (card) {

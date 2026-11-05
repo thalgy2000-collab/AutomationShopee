@@ -2201,7 +2201,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 5c. API: Gerar Anúncio Multi-Modelo (Estrutura 1 com SKU Pai e Grade de Tamanhos)
+  // 5c. API: Gerar Anúncio Multi-Modelo (Código ALL com SKU Pai, Título do SKU e Títulos das Variações)
   if (req.method === 'POST' && urlPath === '/api/agents/create-multi-model') {
     if (!authenticateRequest(req, res)) return;
     let body = '';
@@ -2209,7 +2209,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const payload = JSON.parse(body || '{}');
-        const { parentSku, modelos, tamanhos, preco, titulo, genero, autoPublish } = payload;
+        const { parentSku, modelos, nomesModelos, tamanhos, preco, titulo, genero, autoPublish } = payload;
         
         if (!parentSku || typeof parentSku !== 'string' || !parentSku.trim()) {
           return sendJson(400, { error: 'O SKU Pai mestre é obrigatório para preencher o campo Dados Gerais do Magis5.' });
@@ -2232,8 +2232,9 @@ const server = http.createServer(async (req, res) => {
 
         const { generateMultiModelProduct } = await import('./multi_model_generator.mjs');
         const product = await generateMultiModelProduct({
-          parentSku,
-          modelos,
+          parentSku: safeParentSku,
+          modelos: safeModelos,
+          nomesModelos: (nomesModelos && typeof nomesModelos === 'object') ? nomesModelos : null,
           tamanhos,
           preco: preco ? Number(preco) : null,
           titulo: titulo || '',
@@ -2780,30 +2781,77 @@ const server = http.createServer(async (req, res) => {
             });
 
             const approvalId = 'approval_publish_' + effectiveParentSku + '_' + Date.now();
+            const varInputsHtml = (prod.modelos_info || []).map((mInfo, idx) => `
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="min-width: 78px; font-family: var(--font-mono, monospace); font-size: 0.78rem; font-weight: 700; color: #38BDF8; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); padding: 4px 8px; border-radius: 5px; text-align: center;">
+                  ${escapeHtml(mInfo.sku)}
+                </span>
+                <input
+                  type="text"
+                  class="all-var-input-${approvalId}"
+                  data-sku="${escapeHtml(mInfo.sku)}"
+                  value="${escapeHtml(mInfo.nome)}"
+                  maxlength="20"
+                  placeholder="Título da variação ${idx + 1} (ex: ${escapeHtml(mInfo.nome)})"
+                  style="flex: 1; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.2); color: #F8FAFC; padding: 6px 10px; border-radius: 6px; font-size: 0.83rem; font-weight: 600;"
+                />
+              </div>
+            `).join('');
+
+            const skusJsonAttr = JSON.stringify(skus).replace(/"/g, '&quot;');
+            const defaultPrice = (prod.preco.preco_sem_promocao || (isBandana ? 34.90 : 139.90));
+
             const cardHtml = `
-              <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="false" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+              <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="false" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
                   <div style="font-size: 0.76rem; font-weight: 800; color: #34D399; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
-                    <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5) &bull; CÓDIGO ALL
+                    <span>✋</span> DEFINA O TÍTULO DO SKU E DAS VARIAÇÕES &bull; CÓDIGO ALL
                   </div>
-                  <span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">${prod.total_variacoes} MODELOS UNIFICADOS</span>
+                  <span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">${prod.total_variacoes} VARIAÇÕES</span>
                 </div>
 
-                <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
-                  ${escapeHtml(prod.titulo_shopee)}
+                <div style="margin-bottom: 10px;">
+                  <label style="display: block; font-size: 0.74rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">
+                    🏷️ Código / SKU Pai no Magis5:
+                  </label>
+                  <input
+                    type="text"
+                    id="all-parent-${approvalId}"
+                    value="${escapeHtml(effectiveParentSku)}"
+                    style="width: 100%; background: rgba(0,0,0,0.45); border: 1px solid rgba(56,189,248,0.35); color: #38BDF8; padding: 7px 10px; border-radius: 6px; font-family: var(--font-mono, monospace); font-size: 0.85rem; font-weight: 700;"
+                  />
                 </div>
 
-                <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
-                  <div><strong>SKU Pai:</strong> <code style="color: #38BDF8;">${escapeHtml(effectiveParentSku)}</code></div>
-                  <div><strong>Preço:</strong> R$ ${(prod.preco.preco_sem_promocao || 34.90).toFixed(2).replace('.', ',')}</div>
-                  <div style="grid-column: span 2;"><strong>Categoria:</strong> ${escapeHtml(prod.categoria_sugerida)}</div>
-                  <div><strong>Fotos:</strong> ${prod.imagens.length} fotos oficiais</div>
-                  <div><strong>Modelos:</strong> ${prod.modelos_inclusos.length} estampas</div>
+                <div style="margin-bottom: 12px;">
+                  <label style="display: block; font-size: 0.74rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">
+                    ✨ Qual será o Título do SKU / Anúncio na Shopee? (até 60 caracteres):
+                  </label>
+                  <input
+                    type="text"
+                    id="all-title-${approvalId}"
+                    value="${escapeHtml(prod.titulo_shopee)}"
+                    maxlength="60"
+                    placeholder="Digite o título principal do anúncio..."
+                    style="width: 100%; background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.45); color: #F8FAFC; padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; font-weight: 700;"
+                  />
+                </div>
+
+                <div style="margin-bottom: 12px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                  <label style="display: block; font-size: 0.74rem; font-weight: 700; color: #A78BFA; text-transform: uppercase; margin-bottom: 8px;">
+                    🎨 Qual será o Título de cada Variação no Magis5? (até 20 caracteres):
+                  </label>
+                  ${varInputsHtml}
+                </div>
+
+                <div style="font-size: 0.78rem; color: #94A3B8; margin-bottom: 12px; display: flex; gap: 12px; flex-wrap: wrap;">
+                  <span><strong>Preço:</strong> R$ ${defaultPrice.toFixed(2).replace('.', ',')}</span>
+                  <span><strong>Fotos:</strong> ${prod.imagens.length} fotos oficiais</span>
+                  <span><strong>Categoria:</strong> ${escapeHtml(prod.categoria_sugerida)}</span>
                 </div>
 
                 <div style="display: flex; gap: 8px;">
-                  <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer; border-radius: 6px;" onclick="publishEstrutura1Now('${escapeHtml(effectiveParentSku)}')">
-                    ✓ Aprovar e Publicar na Magis5 (Código ALL)
+                  <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 9px 16px; font-size: 0.84rem; flex: 1; cursor: pointer; border-radius: 6px;" onclick="confirmCodigoAllAndPublish('${approvalId}', ${skusJsonAttr}, ${defaultPrice})">
+                    ✓ Confirmar Títulos e Publicar na Magis5 (Código ALL)
                   </button>
                 </div>
               </div>
@@ -2813,14 +2861,14 @@ const server = http.createServer(async (req, res) => {
               id: approvalId,
               agentId: 'group_room',
               role: 'agent',
-              senderId: 'agent3',
+              senderId: 'agent2',
               type: 'approval',
-              content: `🤖 **Wall-E reportando:** Unifiquei os **${skus.length} SKUs** em um único anúncio **Código ALL** (\`${effectiveParentSku}\`). Confira a ficha e aprove para publicar no Magis5:`,
+              content: `✋ **Mago & Wall-E reportando:** Antes de preencher o **Código ALL** no Magis5, confirme ou edite abaixo **qual será o Título do SKU (Anúncio)** e **qual será o Título de cada Variação**:`,
               metadata: {
                 extraHtml: cardHtml,
                 sku: effectiveParentSku,
                 isPipelineCheckpoint: true,
-                senderId: 'agent3',
+                senderId: 'agent2',
                 stageState: 'waiting_user',
                 startedAt: new Date().toISOString()
               },
@@ -2828,13 +2876,13 @@ const server = http.createServer(async (req, res) => {
             });
 
             eventBus.emitEvent({
-              agentId: 'agent3',
+              agentId: 'agent2',
               type: 'approval_pending',
               priority: 'URGENT',
               sku: effectiveParentSku,
               messageId: approvalId,
-              title: 'Wall-E • RPA Magis5',
-              text: `Wall-E: anúncio unificado ${effectiveParentSku} pronto para publicar, aprove`
+              title: 'Mago • Código ALL',
+              text: `Mago: defina o título do SKU e os títulos das variações antes de enviar ao Magis5`
             });
 
             return { prod, approvalId };
