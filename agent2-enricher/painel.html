@@ -10902,6 +10902,13 @@ function initNotificationSystem() {
           fetch('/api/agents/logs')
         ]);
 
+        if (statsRes.status === 401 || logsRes.status === 401) {
+          if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            await fetch('/api/login-local', { method: 'POST' });
+          }
+          return;
+        }
+
         const statsData = await statsRes.json();
         const logsData = await logsRes.json();
 

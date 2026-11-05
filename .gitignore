@@ -74,4 +74,6 @@ desktop.ini
 **/data/*.db
 agent2-enricher/.thumb_cache/
 agent2-enricher/.quota_limits.json
+.panel_token
+**/.panel_token
 query_runs.mjs

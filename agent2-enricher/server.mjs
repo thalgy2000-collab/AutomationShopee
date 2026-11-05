@@ -64,10 +64,23 @@ for (const envCandidate of [path.join(REPO_ROOT, '.env'), path.join(__dirname, '
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const HOST = (process.env.HOST && process.env.HOST.trim()) ? process.env.HOST.trim() : '127.0.0.1';
+const PERSISTED_TOKEN_FILE = path.join(__dirname, '.panel_token');
+let resolvedPanelToken = (process.env.PANEL_TOKEN && process.env.PANEL_TOKEN.trim()) ? process.env.PANEL_TOKEN.trim() : '';
+if (!resolvedPanelToken) {
+  try {
+    if (fs.existsSync(PERSISTED_TOKEN_FILE)) {
+      resolvedPanelToken = fs.readFileSync(PERSISTED_TOKEN_FILE, 'utf8').trim();
+    }
+  } catch {}
+  if (!resolvedPanelToken) {
+    resolvedPanelToken = crypto.randomBytes(24).toString('hex');
+    try {
+      fs.writeFileSync(PERSISTED_TOKEN_FILE, resolvedPanelToken, 'utf8');
+    } catch {}
+  }
+}
 const IS_GENERATED_TOKEN = !process.env.PANEL_TOKEN || !process.env.PANEL_TOKEN.trim();
-const PANEL_TOKEN = IS_GENERATED_TOKEN
-  ? crypto.randomBytes(24).toString('hex')
-  : process.env.PANEL_TOKEN.trim();
+const PANEL_TOKEN = resolvedPanelToken;
 const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN && process.env.ALLOWED_ORIGIN.trim())
   ? process.env.ALLOWED_ORIGIN.trim()
   : '';
@@ -1290,6 +1303,35 @@ async function startAgent(agentId, rawOptions = {}) {
           ? `${agName.split('•')[0].trim()}: tarefa finalizada com sucesso`
           : `${agName.split('•')[0].trim()}: falha na execução (código ${code})`
       });
+
+      // Persiste mensagem de conclusão diretamente no SQLite quando disparado fora da esteira (ex: Código ALL / execução direta)
+      if (!options.fromPipeline && agentId === 'agent3') {
+        const finishedSku = agentTelemetry.currentSku || options.sku || 'Lote';
+        const doneMsg = code === 0
+          ? `✅ **Wall-E reportando:** Publicação do anúncio **\`${finishedSku}\`** concluída com sucesso no Magis5! (${agentTelemetry.stepDetail || summaryText})`
+          : `❌ **Wall-E reportando:** A publicação do anúncio **\`${finishedSku}\`** encerrou com falha (${agentTelemetry.lastError || agentTelemetry.stepDetail || `código ${code}`}).`;
+        try {
+          chatRepo.saveMessage({
+            id: `ag3_done_${finishedSku}_${Date.now()}`,
+            agentId: 'agent3',
+            role: 'agent',
+            senderId: 'agent3',
+            type: code === 0 ? 'status' : 'error',
+            content: doneMsg,
+            status: 'respondida'
+          });
+          chatRepo.saveMessage({
+            id: `room_ag3_done_${finishedSku}_${Date.now()}`,
+            agentId: 'group_room',
+            role: 'agent',
+            senderId: 'agent3',
+            type: code === 0 ? 'status' : 'error',
+            content: doneMsg,
+            metadata: { senderId: 'agent3', sku: finishedSku, stageState: code === 0 ? 'completed' : 'failed' },
+            status: 'respondida'
+          });
+        } catch (_) {}
+      }
     } catch (e) {
       console.error('Erro ao registrar histórico de execução:', e.message);
     }
@@ -2728,7 +2770,7 @@ const server = http.createServer(async (req, res) => {
         if (choice === 'estrutura1') {
           const isBandana = skus.some(s => /^T\d+/i.test(s));
           const effectiveParentSku = parentSku || (isBandana ? `BANDANA_BRK_${skus[0]}_${skus[skus.length - 1]}` : `${skus[0]}_M${skus.length}`);
-          const { generateMultiModelProduct, findLocalPhotos } = await import('./multi_model_generator.mjs');
+          const { generateMultiModelProduct, findLocalPhotos, loadSankhyaCodeMap } = await import('./multi_model_generator.mjs');
 
           const buildAndEmitEstrutura1Card = async () => {
             const prod = await generateMultiModelProduct({
@@ -2798,27 +2840,34 @@ const server = http.createServer(async (req, res) => {
             return { prod, approvalId };
           };
 
+          const sankhyaMap = loadSankhyaCodeMap();
+          const missingSankhyaSkus = skus.filter(s => !sankhyaMap[String(s).trim().toUpperCase()]);
           const missingPhotoSkus = skus.filter(s => findLocalPhotos(s).length === 0);
-          if (missingPhotoSkus.length > 0) {
+          if (missingSankhyaSkus.length > 0 || missingPhotoSkus.length > 0) {
+            const needPrepSkus = Array.from(new Set([...missingSankhyaSkus, ...missingPhotoSkus]));
             chatRepo.saveMessage({
               id: 'est1_prep_' + Date.now(),
               agentId: 'group_room',
               role: 'agent',
               senderId: 'agent1',
               type: 'status',
-              content: `📸 **Coletor reportando:** Identifiquei que **${missingPhotoSkus.length} SKU(s)** (\`${missingPhotoSkus.join(', ')}\`) ainda não têm fotos baixadas. Coletando códigos Sankhya e fotos oficiais antes de montar o **Código ALL**...`,
+              content: `📸 **Coletor reportando:** Identifiquei que **${needPrepSkus.length} SKU(s)** (\`${needPrepSkus.join(', ')}\`) ainda precisam de código Sankhya ou fotos oficiais. Coletando antes de montar o **Código ALL**...`,
               metadata: { senderId: 'agent1', stageState: 'running' },
               status: 'enviada'
             });
 
             (async () => {
               try {
-                try {
-                  await startAgent('agent0', { sku: missingPhotoSkus.join(','), fromPipeline: true });
-                } catch (_) {}
-                try {
-                  await startAgent('agent1', { sku: missingPhotoSkus.join(','), fromPipeline: true });
-                } catch (_) {}
+                if (missingSankhyaSkus.length > 0) {
+                  try {
+                    await startAgent('agent0', { sku: missingSankhyaSkus.join(','), fromPipeline: true });
+                  } catch (_) {}
+                }
+                if (missingPhotoSkus.length > 0) {
+                  try {
+                    await startAgent('agent1', { sku: missingPhotoSkus.join(','), fromPipeline: true });
+                  } catch (_) {}
+                }
                 await buildAndEmitEstrutura1Card();
               } catch (bgErr) {
                 chatRepo.saveMessage({
@@ -2834,7 +2883,7 @@ const server = http.createServer(async (req, res) => {
               }
             })();
 
-            return sendJson(200, { success: true, choice: 'estrutura1', collectingPhotosFirst: true, missingPhotoSkus, parentSku: effectiveParentSku });
+            return sendJson(200, { success: true, choice: 'estrutura1', collectingPhotosFirst: true, missingPhotoSkus: needPrepSkus, parentSku: effectiveParentSku });
           }
 
           const { prod, approvalId } = await buildAndEmitEstrutura1Card();
