@@ -2181,10 +2181,10 @@ const server = http.createServer(async (req, res) => {
         agentTelemetry.currentAgent = 'agent2';
         agentTelemetry.status = 'running';
         agentTelemetry.currentSku = parentSku;
-        agentTelemetry.currentStep = 'Criando Estrutura 1';
+        agentTelemetry.currentStep = 'Criando Código ALL';
         agentTelemetry.stepDetail = `Processando modelos: ${modelos.join(', ')}`;
         agentTelemetry.startTime = Date.now();
-        addLog(`🧩 [AGENTE 2] Iniciando geração da Estrutura 1 para SKU Pai: ${parentSku}`);
+        addLog(`🧩 [AGENTE 2] Iniciando geração do Código ALL para SKU Pai: ${parentSku}`);
         addLog(`   • Modelos selecionados (${modelos.length}): ${modelos.join(', ')}`);
         addLog(`   • Grade de tamanhos: ${(tamanhos || ['PP','P','M','G','GG','G1','G2']).join(', ')}`);
 
@@ -2198,11 +2198,11 @@ const server = http.createServer(async (req, res) => {
           genero: genero || null
         });
 
-        addLog(`✅ [AGENTE 2] Estrutura 1 criada com sucesso: SKU Pai "${product.sku}" com ${product.total_variacoes} variações`);
+        addLog(`✅ [AGENTE 2] Código ALL criado com sucesso: SKU Pai "${product.sku}" com ${product.total_variacoes} variações`);
         addLog(`   • Título Shopee: ${product.titulo_shopee}`);
         addLog(`   • Arquivo salvo em: produtos/${product.sku}.json`);
         agentTelemetry.status = 'done';
-        agentTelemetry.currentStep = 'Estrutura 1 Pronta';
+        agentTelemetry.currentStep = 'Código ALL Pronto';
         agentTelemetry.stepDetail = `${product.total_variacoes} variações salvas`;
 
         // Registra histórico
@@ -2210,8 +2210,8 @@ const server = http.createServer(async (req, res) => {
           recordExecution({
             agentId: 'agent2',
             agentName: 'Agente 2 — IA Vision & SEO',
-            actionName: 'Criação Multi-Modelo (Estrutura 1)',
-            summary: `Estrutura 1 gerada com sucesso: SKU Pai "${product.sku}" com ${product.total_variacoes} variações (${modelos.join(', ')})`,
+            actionName: 'Criação Multi-Modelo (Código ALL)',
+            summary: `Código ALL gerado com sucesso: SKU Pai "${product.sku}" com ${product.total_variacoes} variações (${modelos.join(', ')})`,
             itemsProcessed: product.total_variacoes,
             status: 'success',
             details: { parentSku: product.sku, modelos, variacoes: product.total_variacoes }
@@ -2220,7 +2220,7 @@ const server = http.createServer(async (req, res) => {
 
         return sendJson(200, { success: true, product });
       } catch (err) {
-        addLog(`❌ [AGENTE 2 ERROR] Erro na Estrutura 1: ${err.message}`, 'stderr');
+        addLog(`❌ [AGENTE 2 ERROR] Erro no Código ALL: ${err.message}`, 'stderr');
         agentTelemetry.status = 'error';
         console.error('Erro ao gerar multi-modelo:', err);
         return sendJson(500, { error: err.message });
@@ -2539,14 +2539,14 @@ const server = http.createServer(async (req, res) => {
                   <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
                     <div><strong>Códigos identificados:</strong> <code style="color: #38BDF8;">${escapeHtml(skusListStr)}</code></div>
                     <div style="margin-top: 6px; color: #94A3B8; font-size: 0.78rem;">
-                      • <strong>Estrutura 1 (Recomendado):</strong> Unifica todos os modelos em 1 único anúncio campeão com as estampas como variações.<br/>
+                      • <strong>Código ALL (Recomendado):</strong> Unifica todos os modelos em 1 único anúncio campeão com as estampas como variações.<br/>
                       • <strong>Anúncios Separados:</strong> Cadastra cada SKU individualmente em anúncios separados na Shopee.
                     </div>
                   </div>
 
                   <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <button class="btn-action-primary" style="background: #8B5CF6; border-color: #7C3AED; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="chooseEstrutura1ForBatch(${skusJson}, '${decisionId}')">
-                      🧩 Estrutura 1 (1 Anúncio Campeão com Variações)
+                      🧩 Código ALL (1 Anúncio Campeão com Variações)
                     </button>
                     <button class="btn-action-secondary" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #E2E8F0; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="chooseSeparatedForBatch(${skusJson}, '${decisionId}')">
                       📦 Anúncios Separados (Individual por SKU)
@@ -2693,7 +2693,7 @@ const server = http.createServer(async (req, res) => {
         if (decisionId) {
           try {
             const label = choice === 'estrutura1'
-              ? '✓ Estrutura 1 (1 Anúncio Campeão com Variações) selecionada pelo operador'
+              ? '✓ Código ALL (1 Anúncio Campeão com Variações) selecionado pelo operador'
               : '✓ Anúncios Separados (Individual por SKU) selecionados pelo operador';
             const color = choice === 'estrutura1' ? '#10B981' : '#38BDF8';
             chatRepo.saveMessage({
@@ -2742,7 +2742,7 @@ const server = http.createServer(async (req, res) => {
               <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="false" style="border-left: 4px solid #10B981; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
                   <div style="font-size: 0.76rem; font-weight: 800; color: #34D399; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
-                    <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5) &bull; ESTRUTURA 1
+                    <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5) &bull; CÓDIGO ALL
                   </div>
                   <span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">${prod.total_variacoes} MODELOS UNIFICADOS</span>
                 </div>
@@ -2761,7 +2761,7 @@ const server = http.createServer(async (req, res) => {
 
                 <div style="display: flex; gap: 8px;">
                   <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer; border-radius: 6px;" onclick="publishEstrutura1Now('${escapeHtml(effectiveParentSku)}')">
-                    ✓ Aprovar e Publicar na Magis5 (Estrutura 1)
+                    ✓ Aprovar e Publicar na Magis5 (Código ALL)
                   </button>
                 </div>
               </div>
@@ -2773,7 +2773,7 @@ const server = http.createServer(async (req, res) => {
               role: 'agent',
               senderId: 'agent3',
               type: 'approval',
-              content: `🤖 **Wall-E reportando:** Unifiquei os **${skus.length} SKUs** em um único anúncio de **Estrutura 1** (\`${effectiveParentSku}\`). Confira a ficha e aprove para publicar no Magis5:`,
+              content: `🤖 **Wall-E reportando:** Unifiquei os **${skus.length} SKUs** em um único anúncio **Código ALL** (\`${effectiveParentSku}\`). Confira a ficha e aprove para publicar no Magis5:`,
               metadata: {
                 extraHtml: cardHtml,
                 sku: effectiveParentSku,
@@ -2806,7 +2806,7 @@ const server = http.createServer(async (req, res) => {
               role: 'agent',
               senderId: 'agent1',
               type: 'status',
-              content: `📸 **Coletor reportando:** Identifiquei que **${missingPhotoSkus.length} SKU(s)** (\`${missingPhotoSkus.join(', ')}\`) ainda não têm fotos baixadas. Coletando códigos Sankhya e fotos oficiais antes de montar a **Estrutura 1**...`,
+              content: `📸 **Coletor reportando:** Identifiquei que **${missingPhotoSkus.length} SKU(s)** (\`${missingPhotoSkus.join(', ')}\`) ainda não têm fotos baixadas. Coletando códigos Sankhya e fotos oficiais antes de montar o **Código ALL**...`,
               metadata: { senderId: 'agent1', stageState: 'running' },
               status: 'enviada'
             });
@@ -2827,7 +2827,7 @@ const server = http.createServer(async (req, res) => {
                   role: 'agent',
                   senderId: 'agent2',
                   type: 'error',
-                  content: `❌ **Falha ao gerar Estrutura 1 (${effectiveParentSku}):** ${bgErr.message}`,
+                  content: `❌ **Falha ao gerar Código ALL (${effectiveParentSku}):** ${bgErr.message}`,
                   metadata: { senderId: 'agent2', stageState: 'failed' },
                   status: 'enviada'
                 });

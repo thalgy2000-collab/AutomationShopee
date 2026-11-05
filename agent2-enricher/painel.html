@@ -6928,14 +6928,14 @@
             <!-- 3. Multi-Modelos e Lote Completo -->
             <div class="agent-msg-section-box">
               <div class="agent-msg-section-header">
-                <span>3. ESTRUTURA 1 & LOTE COMPLETO:</span>
+                <span>3. CÓDIGO ALL & LOTE COMPLETO:</span>
               </div>
               <div class="agent-msg-btn-group">
                 <button class="agent-msg-btn btn-est1" onclick="quickEstrutura1Recent()" title="Puxa os últimos códigos e fotos baixados pelo Peter Parker para gerar anúncio pai Magis5">
-                  <span>Estrutura 1 (Fotos Recentes)</span>
+                  <span>Código ALL (Fotos Recentes)</span>
                 </button>
                 <button class="agent-msg-btn btn-est1" onclick="quickEstrutura1(['ADV256BL', 'ADV257BL', 'ADV341BL'])" title="Cria anúncio pai agrupando os 3 modelos de baby look">
-                  <span>Estrutura 1 (3 Modelos)</span>
+                  <span>Código ALL (3 Modelos)</span>
                 </button>
                 <button class="agent-msg-btn btn-accent" onclick="quickEnrichAll()" title="Executar enriquecimento em lote de todos os produtos com IA Vision">
                   <span>ENRIQUECER LOTE COMPLETO</span>
@@ -6993,7 +6993,7 @@
                   <span>🚀 Publicar 10 Produtos</span>
                 </button>
                 <button class="agent-msg-btn btn-est1" onclick="executeChipAction('promptPublishEstrutura1')" title="Publicar anúncio multi-modelo criado pelo Mago">
-                  <span>🧩 Publicar Estrutura 1</span>
+                  <span>🧩 Publicar Código ALL</span>
                 </button>
                 <button class="agent-msg-btn" onclick="executeChipAction('runAgent3Headed')" title="Abre o navegador visível na tela para acompanhar o robô">
                   <span>👁️ Navegador Visível</span>
@@ -8938,12 +8938,12 @@ function initNotificationSystem() {
     };
 
     window.quickEstrutura1Recent = function() {
-      appendUserMessage('Criar Estrutura 1 com Fotos do Agente 1');
+      appendUserMessage('Criar Código ALL com Fotos do Agente 1');
       openEstrutura1Recent();
     };
 
     window.quickEstrutura1 = function(models) {
-      appendUserMessage(`Criar Estrutura 1 (${Array.isArray(models) ? models.join(', ') : models})`);
+      appendUserMessage(`Criar Código ALL (${Array.isArray(models) ? models.join(', ') : models})`);
       openEstrutura1(models);
     };
 
@@ -9132,10 +9132,10 @@ function initNotificationSystem() {
           return;
         }
 
-        // Detecção de Estrutura 1 (multi-modelos separados por ; ou comando de estrutura 1)
-        const isEstrutura1 = /estrutura\s*1/i.test(raw) || raw.includes(';');
+        // Detecção de Código ALL / Estrutura 1 (multi-modelos separados por ; ou comando de código all / estrutura 1)
+        const isEstrutura1 = /c[oó]digo\s*all|estrutura\s*1/i.test(raw) || raw.includes(';');
         if (isEstrutura1) {
-          const models = raw.replace(/estrutura\s*1/gi, '')
+          const models = raw.replace(/c[oó]digo\s*all|estrutura\s*1/gi, '')
             .split(/[,;\s]+/)
             .map(s => s.trim().toUpperCase())
             .filter(s => s.length >= 3 && /^[A-Z0-9_-]+$/.test(s));
@@ -10394,7 +10394,7 @@ function initNotificationSystem() {
         <div class="chat-action-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98)); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 12px; padding: 16px; margin-top: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
           <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 12px;">
             <span style="font-weight: 700; color: #38bdf8; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
-              🧩 CRIAÇÃO DE ANÚNCIO MULTI-MODELO (ESTRUTURA 1)
+              🧩 CRIAÇÃO DE ANÚNCIO MULTI-MODELO (CÓDIGO ALL)
             </span>
             <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
               Shopee &bull; Magis5
@@ -10465,7 +10465,7 @@ function initNotificationSystem() {
           <!-- Botões de Ação -->
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn-action-primary" id="btn-submit-est1-${formId}" style="flex: 1; background: #0284c7; border-color: #0369a1; padding: 10px 16px; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600;" onclick="submitEstrutura1Form('${formId}', false)">
-              <span>⚡</span> Gerar Anúncio Estrutura 1
+              <span>⚡</span> Gerar Anúncio Código ALL
             </button>
             <button class="btn-action-primary" id="btn-submit-est1-pub-${formId}" style="flex: 1; background: #10B981; border-color: #059669; padding: 10px 16px; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600;" onclick="submitEstrutura1Form('${formId}', true)">
               <span>🚀</span> Gerar &amp; Publicar no Magis5
@@ -10476,7 +10476,7 @@ function initNotificationSystem() {
 
       appendBotMessage(
         'agent2',
-        `🧩 **Configuração da Estrutura 1 (Múltiplos Modelos com Grade de Tamanhos):**\n\nDefina o SKU Pai mestre e os modelos desejados abaixo. O Agente 2 criará o anúncio com SEO completo sem SKUs no título, e o Agente 3 enviará para o Magis5.`,
+        `🧩 **Configuração do Código ALL (Múltiplos Modelos com Grade de Tamanhos):**\n\nDefina o SKU Pai mestre e os modelos desejados abaixo. O Agente 2 criará o anúncio com SEO completo sem SKUs no título, e o Agente 3 enviará para o Magis5.`,
         extraHtml
       );
     }
@@ -10550,7 +10550,7 @@ function initNotificationSystem() {
       }
 
       showToast(`Gerando anúncio com ${totalVars} variações...`);
-      appendUserMessage(`Gerar Estrutura 1: SKU Pai ${parentSku} com ${totalVars} variações (${modelos.join(', ')})`);
+      appendUserMessage(`Gerar Código ALL: SKU Pai ${parentSku} com ${totalVars} variações (${modelos.join(', ')})`);
 
       executionOwnerAgent = 'agent2';
       isAgentRunning = true;
@@ -10577,18 +10577,18 @@ function initNotificationSystem() {
 
         if (data.error) {
           showToast(`Erro: ${data.error}`, true);
-          appendBotMessage('agent2', `❌ **Erro ao gerar Estrutura 1:** ${data.error}`);
+          appendBotMessage('agent2', `❌ **Erro ao gerar Código ALL:** ${data.error}`);
           return;
         }
 
         const prod = data.product;
-        showToast('🎉 Anúncio Estrutura 1 gerado com sucesso!');
+        showToast('🎉 Anúncio Código ALL gerado com sucesso!');
 
         const resultHtml = `
           <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95)); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 16px; margin-top: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 12px;">
               <span style="font-weight: 700; color: #34d399; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
-                ✅ ANÚNCIO ESTRUTURA 1 PRONTO &bull; <code>${prod.sku}</code>
+                ✅ ANÚNCIO CÓDIGO ALL PRONTO &bull; <code>${prod.sku}</code>
               </span>
               <span style="background: #0284c7; color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
                 ${prod.total_variacoes} Variações
@@ -10626,7 +10626,7 @@ function initNotificationSystem() {
 
         appendBotMessage(
           'agent2',
-          `🎉 **Produto Estrutura 1 gerado com sucesso!**\n\nArquivo gravado em \`produtos/${prod.sku}.json\`. O SKU Pai **\`${prod.sku}\`** está pronto para ser enviado ao Magis5.`,
+          `🎉 **Produto Código ALL gerado com sucesso!**\n\nArquivo gravado em \`produtos/${prod.sku}.json\`. O SKU Pai **\`${prod.sku}\`** está pronto para ser enviado ao Magis5.`,
           resultHtml
         );
 
@@ -10641,7 +10641,7 @@ function initNotificationSystem() {
 
     function promptPublishEstrutura1() {
       switchAgent('agent3', false);
-      const sku = prompt('Digite o SKU Pai da Estrutura 1 para publicar no Magis5 (ex: ADV256_257_341BL):', 'ADV256_257_341BL');
+      const sku = prompt('Digite o SKU Pai do Código ALL para publicar no Magis5 (ex: ADV256_257_341BL):', 'ADV256_257_341BL');
       if (sku && sku.trim()) {
         publishEstrutura1Now(sku.trim().toUpperCase());
       }
@@ -10730,13 +10730,13 @@ function initNotificationSystem() {
           <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
             <div><strong>Códigos identificados:</strong> <code style="color: #38BDF8;">${escapeHtml(skusListStr)}</code></div>
             <div style="margin-top: 6px; color: #94A3B8; font-size: 0.78rem;">
-              • <strong>Estrutura 1 (Recomendado):</strong> Unifica todos os ${skus.length} modelos em 1 único anúncio campeão com variações.<br/>
+              • <strong>Código ALL (Recomendado):</strong> Unifica todos os ${skus.length} modelos em 1 único anúncio campeão com variações.<br/>
               • <strong>Anúncios Separados:</strong> Enriquece cada SKU individualmente em anúncios separados.
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn-action-primary" style="background: #8B5CF6; border-color: #7C3AED; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="openEstrutura1(${skusJson})">
-              🧩 Estrutura 1 (Agrupar em 1 Anúncio)
+              🧩 Código ALL (Agrupar em 1 Anúncio)
             </button>
             <button class="btn-action-secondary" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #E2E8F0; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="startAgent2Manual('${skus.join(',')}')">
               📦 Anúncios Separados (Individual por SKU)
@@ -10750,7 +10750,7 @@ function initNotificationSystem() {
     function publishEstrutura1Now(parentSku) {
       const card = document.querySelector(`[id^="card-approval_publish_${parentSku}"]`);
       if (card) {
-        card.innerHTML = `<div style="font-size: 0.84rem; color: #10B981; font-weight: 700;">✓ Publicação da Estrutura 1 (${escapeHtml(parentSku)}) autorizada! Wall-E iniciando automação no Magis5...</div>`;
+        card.innerHTML = `<div style="font-size: 0.84rem; color: #10B981; font-weight: 700;">✓ Publicação do Código ALL (${escapeHtml(parentSku)}) autorizada! Wall-E iniciando automação no Magis5...</div>`;
       }
       switchAgent('agent3', false);
       appendUserMessage(`Publicar no Magis5: SKU Pai ${parentSku}`);
@@ -10771,16 +10771,16 @@ function initNotificationSystem() {
       });
     }
 
-    // Fluxo da Esteira: Escolha do Usuário entre Estrutura 1 ou Anúncios Separados
+    // Fluxo da Esteira: Escolha do Usuário entre Código ALL ou Anúncios Separados
     async function chooseEstrutura1Workflow() {
       if (lastActiveApprovalMsgId) {
-        chatRepository.updateApproval(lastActiveApprovalMsgId, { decision: 'Estrutura 1 (Unificado)', decidedAt: new Date().toISOString() });
+        chatRepository.updateApproval(lastActiveApprovalMsgId, { decision: 'Código ALL (Unificado)', decidedAt: new Date().toISOString() });
       }
       switchAgent('agent2', false);
-      appendUserMessage('Opção selecionada: Estrutura 1 (Agrupar modelos em um único anúncio)');
+      appendUserMessage('Opção selecionada: Código ALL (Agrupar modelos em um único anúncio)');
       appendBotMessage(
         'agent2',
-        '🧩 **Carregando os modelos baixados pelo Agente 1 para a Estrutura 1...**\n\n' +
+        '🧩 **Carregando os modelos baixados pelo Agente 1 para o Código ALL...**\n\n' +
         'O formulário abaixo já puxou as fotos prontas. Defina o SKU Pai mestre e clique em **Gerar & Publicar no Magis5** para a esteira prosseguir automaticamente!'
       );
       await openEstrutura1Recent();
@@ -11335,18 +11335,18 @@ function initNotificationSystem() {
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
-              <!-- Opção A: Estrutura 1 (Agrupados no mesmo anúncio) -->
+              <!-- Opção A: Código ALL (Agrupados no mesmo anúncio) -->
               <div style="background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.35); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                   <div style="font-weight: 700; color: #38bdf8; font-size: 0.85rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                    <span>🧩</span> ESTRUTURA 1 (UNIFICADO)
+                    <span>🧩</span> CÓDIGO ALL (UNIFICADO)
                   </div>
                   <div style="font-size: 0.78rem; color: #94a3b8; line-height: 1.35; margin-bottom: 10px;">
                     Cria <strong>1 único anúncio campeão</strong> com um SKU Pai mestre, agrupando todos os modelos como variações com grade de tamanhos (PP ao G2).
                   </div>
                 </div>
                 <button class="btn-action-primary" style="background: #0284c7; border-color: #0369a1; padding: 8px 12px; font-size: 0.82rem; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" onclick="chooseEstrutura1Workflow()">
-                  <span>🧩</span> Agrupar na Estrutura 1
+                  <span>🧩</span> Agrupar no Código ALL
                 </button>
               </div>
 
@@ -11371,8 +11371,8 @@ function initNotificationSystem() {
 
         // Se esteira contínua estiver ligada, avisa com som/notificação e pausa para aguardar a escolha do usuário
         if (isContinuousPipelineEnabled) {
-          triggerAgentNotification('agent1', true, 'A esteira concluiu as fotos e aguarda sua decisão: Estrutura 1 (Agrupados) ou Anúncios Separados?');
-          showToast('🔔 Esteira pausada no ponto de decisão: escolha Estrutura 1 ou Anúncios Separados para continuar.');
+          triggerAgentNotification('agent1', true, 'A esteira concluiu as fotos e aguarda sua decisão: Código ALL (Agrupados) ou Anúncios Separados?');
+          showToast('🔔 Esteira pausada no ponto de decisão: escolha Código ALL ou Anúncios Separados para continuar.');
         }
 
       } else if (agentId === 'agent2') {
@@ -11747,11 +11747,11 @@ function initNotificationSystem() {
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; margin-bottom: 6px;">
               <div style="background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.35); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
                 <div style="margin-bottom: 8px;">
-                  <div style="font-weight: 700; color: #38bdf8; font-size: 0.83rem; margin-bottom: 3px;">🧩 ESTRUTURA 1 (UNIFICADO)</div>
+                  <div style="font-weight: 700; color: #38bdf8; font-size: 0.83rem; margin-bottom: 3px;">🧩 CÓDIGO ALL (UNIFICADO)</div>
                   <div style="font-size: 0.76rem; color: #94a3b8; line-height: 1.3;">1 único anúncio campeão com os modelos como variações e grade PP-G2.</div>
                 </div>
                 <button type="button" class="btn-action-primary" style="background: #0284c7; border-color: #0369a1; padding: 7px 10px; font-size: 0.8rem; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;" onclick="chooseEstrutura1Workflow()">
-                  <span>🧩</span> Agrupar na Estrutura 1
+                  <span>🧩</span> Agrupar no Código ALL
                 </button>
               </div>
               <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -11791,11 +11791,11 @@ function initNotificationSystem() {
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
               <div style="background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.35); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
                 <div style="margin-bottom: 8px;">
-                  <div style="font-weight: 700; color: #38bdf8; font-size: 0.83rem; margin-bottom: 3px;">🧩 ESTRUTURA 1 (UNIFICADO)</div>
+                  <div style="font-weight: 700; color: #38bdf8; font-size: 0.83rem; margin-bottom: 3px;">🧩 CÓDIGO ALL (UNIFICADO)</div>
                   <div style="font-size: 0.76rem; color: #94a3b8; line-height: 1.3;">1 único anúncio campeão com os modelos como variações e grade PP-G2.</div>
                 </div>
                 <button type="button" class="btn-action-primary" style="background: #0284c7; border-color: #0369a1; padding: 8px 12px; font-size: 0.82rem; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;" onclick="chooseEstrutura1Workflow()">
-                  <span>🧩</span> Agrupar na Estrutura 1
+                  <span>🧩</span> Agrupar no Código ALL
                 </button>
               </div>
               <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -12075,7 +12075,7 @@ function initNotificationSystem() {
                   <span>⚡</span> Enriquecer Produtos com IA Agora
                 </button>
                 <button class="btn-action-secondary" style="padding: 9px 14px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;" onclick="openEstrutura1Recent()">
-                  <span>🧩</span> Abrir Estrutura 1
+                  <span>🧩</span> Abrir Código ALL
                 </button>
               `;
             } else if (targetAgent === 'agent3') {
@@ -13568,7 +13568,7 @@ function initNotificationSystem() {
     async function chooseEstrutura1ForBatch(skus, decisionId) {
       const card = document.getElementById('card-' + decisionId) || document.getElementById('decision-card-' + decisionId);
       if (card) {
-        card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">⏳ Estrutura 1 selecionada! Unificando modelos em 1 anúncio campeão...</div>';
+        card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">⏳ Código ALL selecionado! Unificando modelos em 1 anúncio campeão...</div>';
       }
       try {
         const res = await fetch('/api/pipeline/structure-choice', {
@@ -13578,13 +13578,13 @@ function initNotificationSystem() {
         });
         const data = await res.json();
         if (data.success) {
-          showToast('✓ Estrutura 1 ativada! Unificando em 1 anúncio com variações...');
+          showToast('✓ Código ALL ativado! Unificando em 1 anúncio com variações...');
           if (card) {
-            card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">✓ Estrutura 1 (1 Anúncio Campeão com Variações) selecionada pelo operador</div>';
+            card.innerHTML = '<div style="font-size: 0.85rem; color: #10B981; font-weight: 700;">✓ Código ALL (1 Anúncio Campeão com Variações) selecionado pelo operador</div>';
           }
           await syncRoomMessagesInPlace();
         } else {
-          showToast('Erro: ' + (data.error || 'Falha ao acionar Estrutura 1'), true);
+          showToast('Erro: ' + (data.error || 'Falha ao acionar Código ALL'), true);
         }
       } catch (e) {
         showToast('Erro ao processar: ' + e.message, true);
