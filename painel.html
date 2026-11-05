@@ -9198,6 +9198,11 @@ function initNotificationSystem() {
         }
 
         const cleanSku = val.replace(/^(enriquecer|buscar|pesquisar|sku|codigo|código)\s*[:=]?\s*/i, '').trim();
+        const multiSkus = cleanSku.split(/[\s,\n\r;]+/).map(s => s.trim().toUpperCase()).filter(s => s.length >= 3 && /^[A-Z0-9_-]+$/.test(s));
+        if (multiSkus.length >= 2) {
+          promptAgent2StructureChoice(multiSkus);
+          return;
+        }
         if (cleanSku) {
           startAgent2Manual(cleanSku);
         } else {
@@ -10705,6 +10710,41 @@ function initNotificationSystem() {
       } catch {
         openEstrutura1(['ADV256BL', 'ADV257BL', 'ADV341BL']);
       }
+    }
+
+    function promptAgent2StructureChoice(skus) {
+      const decisionId = 'ag2_struct_' + Date.now();
+      const skusListStr = skus.join(', ');
+      const skusJson = JSON.stringify(skus).replace(/"/g, '&quot;');
+      const cardHtml = `
+        <div class="chat-approval-card" id="card-${decisionId}" style="border-left: 4px solid #8B5CF6; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <div style="font-size: 0.76rem; font-weight: 800; color: #A78BFA; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
+              <span>✋</span> AGUARDANDO VOCÊ &bull; ESTRUTURA DO LOTE (${skus.length} SKUs)
+            </div>
+            <span style="font-size: 0.68rem; font-weight: 800; background: #8B5CF6; color: #fff; padding: 2px 8px; border-radius: 999px;">ESCOLHA O FORMATO</span>
+          </div>
+          <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
+            Como você deseja estruturar estes ${skus.length} produtos na Shopee?
+          </div>
+          <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
+            <div><strong>Códigos identificados:</strong> <code style="color: #38BDF8;">${escapeHtml(skusListStr)}</code></div>
+            <div style="margin-top: 6px; color: #94A3B8; font-size: 0.78rem;">
+              • <strong>Estrutura 1 (Recomendado):</strong> Unifica todos os ${skus.length} modelos em 1 único anúncio campeão com variações.<br/>
+              • <strong>Anúncios Separados:</strong> Enriquece cada SKU individualmente em anúncios separados.
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-action-primary" style="background: #8B5CF6; border-color: #7C3AED; color: #fff; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="openEstrutura1(${skusJson})">
+              🧩 Estrutura 1 (Agrupar em 1 Anúncio)
+            </button>
+            <button class="btn-action-secondary" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #E2E8F0; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 6px;" onclick="startAgent2Manual('${skus.join(',')}')">
+              📦 Anúncios Separados (Individual por SKU)
+            </button>
+          </div>
+        </div>
+      `;
+      appendBotMessage('agent2', `✋ Identifiquei **${skus.length} SKUs** (\`${skusListStr}\`). Escolha qual estrutura deseja utilizar antes de prosseguir:`, cardHtml, { type: 'approval' });
     }
 
     function publishEstrutura1Now(parentSku) {
