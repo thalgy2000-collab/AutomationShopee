@@ -1,14 +1,14 @@
 {
   "sku": "T674",
-  "titulo_shopee": "Bandana Tubeneck Brk Smoking Monkey Preta Protecao Uv50",
+  "titulo_shopee": "Bandana Tubeneck BRK Smoking Monkey Preta com Proteção Solar UV50+",
   "titulos_alternativos": [
-    "Tubeneck Bandana Pesca Uv50 Brk Smoking Monkey Preto",
-    "Bandana Mascara Tubeneck Brk Estampada Protecao Uv50"
+    "Bandana Tubeneck Protecao Solar Uv50 Brk Smoking Monkey Pesca Ao Ar Livre",
+    "Tubeneck Mascara Bandana Protecao Uv50 Brk Smoking Monkey Pesca E Camping"
   ],
   "marca": "BRK",
-  "modelo": "Smoking Monkey",
+  "modelo": "Smoking Monkey Preta",
   "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
-  "descricao": "Bandana Tubeneck Brk Smoking Monkey Preta Com Protecao Uv50\n\nA Bandana Tubeneck Brk Smoking Monkey é o acessório indispensável para pescadores e entusiastas de atividades ao ar livre que buscam proteção e estilo. Desenvolvida com tecido de alta tecnologia, garante conforto térmico e proteção superior contra os raios solares durante todo o dia de pescaria.\n\nPor que escolher este produto:\n- Proteção solar UV50+ homologada: bloqueia os raios UVA e UVB protegendo a pele do rosto e pescoço\n- Tecido leve e respirável: secagem ultra rápida que evita o acúmulo de suor e garante frescor\n- Estampa exclusiva Smoking Monkey: design moderno e autêntico que destaca seu estilo na beira da água\n- Versatilidade de uso: pode ser usada como bandana, máscara, protetor de pescoço, touca ou balaclava\n- Costura reforçada de alta durabilidade: resiste ao uso intenso sem desfiar ou perder a elasticidade\n\nIndicado para pescar:\nPraticantes de pesca esportiva em geral, caça, trilhas, ciclismo e esportes ao ar livre sob forte exposição solar (Tucunaré, Robalo, Traíra, etc.).\n\nEspecificações:\n- Marca: BRK\n- Modelo: Smoking Monkey\n- Material: Poliéster com Elastano\n- Proteção: UV50+\n- Tipo / Ação: Tubeneck / Bandana Multifuncional\n- Cor: Preta com Estampa\n\nDicas de uso:\nAjuste o tubeneck cobrindo o pescoço, orelhas e nariz nos horários de pico de sol para garantir máxima proteção térmica e contra os raios ultravioleta, mantendo a respiração livre e confortável.",
+  "descricao": "Bandana Tubeneck Brk Smoking Monkey Preta com Protecao UV50+\n\nA Bandana Tubeneck Brk Smoking Monkey Preta com Protecao UV50+ foi desenvolvida para proporcionar máximo conforto, estilo e proteção durante suas pescarias e atividades ao ar livre. Com tecido de alta performance, protege pescoço, rosto e nuca contra os raios solares nocivos, permitindo que você aproveite cada momento com tranquilidade.\n\nPor que escolher esta bandana:\n- Proteção solar UV50+: bloqueia grande parte dos raios ultravioleta protegendo a pele durante longas jornadas ao sol\n- Tecido de secagem ultra rápida: evita o acúmulo de suor mantendo a pele seca e fresca\n- Toque suave e confortável: material leve que não irrita a pele e garante total liberdade de movimentos\n- Versatilidade de uso: pode ser usada como bandana, tubeneck, máscara ou protetor de pescoço\n- Estampa exclusiva Smoking Monkey: design moderno e descontraído para destacar seu estilo na pescaria\n\nIndicado para pescar:\nPraticantes de pesca esportiva em geral, caiaque, camping, trilhas e atividades ao ar livre sob exposição solar intensa.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Smoking Monkey Preta\n- Material: Poliéster com tecnologia de proteção\n- Tipo: Tubeneck / Bandana multifuncional\n- Proteção UV: FPU 50+\n- Cor: Preta com estampa Smoking Monkey\n\nDicas de uso:\nUse posicionada no pescoço ou elevada para cobrir o rosto e o nariz em dias de sol forte. Pode ser combinada com bonés e camisas com proteção solar para uma cobertura completa.",
   "atributos": {
     "genero": "Unissex",
     "pais_de_origem": "Brasil",
@@ -27,9 +27,9 @@
   "palavras_chave": [
     "bandana pesca",
     "tubeneck brk",
-    "mascara pesca uv50",
-    "protetor de pescoco pesca",
-    "bandana uv50"
+    "bandana uv50",
+    "mascara pesca",
+    "protecao solar pesca"
   ],
   "medidas": {
     "altura_cm": 3,
@@ -37,14 +37,14 @@
     "comprimento_cm": 30,
     "peso_kg": 0.25
   },
-  "seo_score": 90,
+  "seo_score": 100,
   "seo_checklist": [
     {
       "item": "Tamanho do Título",
-      "passed": false,
-      "score": 15,
+      "passed": true,
+      "score": 25,
       "maxScore": 25,
-      "reason": "55/120 caracteres (muito curto, adicione termos)"
+      "reason": "71/120 caracteres (faixa ideal: 60-120)"
     },
     {
       "item": "Estrutura Persuasiva",
@@ -75,23 +75,63 @@
       "reason": "11 marcadores/bullet points com quebras de linha"
     }
   ],
+  "parent_sku": "T674",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "92063",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674_FULL\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674_FULL\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674_FULL\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674_FULL\\04.jpg"
+  ],
+  "status": "concluido",
   "preco": {
     "preco_sem_promocao": 34.9,
     "preco_com_promocao": null,
     "preco_atual": 34.9,
     "em_promocao": false,
     "desconto_percentual": 0,
-    "manual": false
+    "manual": true,
+    "origem": "https://brkfishing.com.br"
   },
-  "parent_sku": "T674",
-  "is_parent": false,
-  "cod_sankhya": "90766",
-  "imagens": [
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674\\1x1\\01.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674\\1x1\\02.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674\\1x1\\03.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T674\\1x1\\04.jpg"
-  ],
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-12-16T20:50:33.823Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [
+      "[SEO @Analista] Curto (66c); faixa ideal @Analista para Bandana / Tubeneck / Balaclava é 80-100c"
+    ],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 34.9,
+    "titleLength": 66
+  },
+  "excluded_images": [],
   "is_published": true,
-  "status": "publicado"
+  "tipo_estoque": "revenda",
+  "sonic_updated_at": "2026-11-16T20:09:30.521Z",
+  "deposito_magis5": "sankhya - ESTOQUE REVENDA",
+  "vendido_forma_diversa": "Não",
+  "shopee_product_id": "41886822316",
+  "seo_titulo_auditoria": {
+    "perfil": "bandana",
+    "caracteres": 66,
+    "faixa_ideal": "80-100",
+    "teto_maximo": 100,
+    "aprovado": false,
+    "erros": [],
+    "avisos": [
+      "Curto (66c); faixa ideal @Analista para Bandana / Tubeneck / Balaclava é 80-100c"
+    ],
+    "referencia": "Pesquisa SEO @Analista"
+  }
 }

@@ -30,6 +30,7 @@ export const CATEGORIAS_OFICIAIS = {
   capas_mala: "Viagens e Bagagens > Acessórios de Viagem > Protetores e Capas de Bagagem",
   oculos_sol: "Acessórios de Moda > Óculos > Óculos de sol",
   camisas_masculinas: "Roupas Masculinas > Blusas > Camisas",
+  camisetas_masculinas: "Roupas Masculinas > Blusas > Camisetas",
   camisas_femininas: "Roupas Femininas > Blusas > Camisas e Blusas",
   camisas_infantis: "Moda Infantil > Roupas Infantis > Blusas",
   botas_masculinas: "Sapatos Masculinos > Botas",
@@ -43,6 +44,10 @@ export const CATEGORIAS_OFICIAIS = {
   copos_termicos: "Esportes e Atividades ao Ar Livre > Acessórios Esportivos e Atividades ao Ar Livre > Garrafas e Copos Térmicos",
   pet_caes_coleiras: "Animais Domésticos > Cães > Coleiras, Guias e Peitorais",
   cutelaria_facas: "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  bastoes_caminhada: "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Bastões de Caminhada",
+  acampamento_caminhada: "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada",
+  coolers_geladeiras_camping: "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Coolers e Bolsas Térmicas",
+  luvas_esportivas: "Esportes e Atividades ao Ar Livre > Acessórios Esportivos e Atividades ao Ar Livre > Luvas Esportivas",
 };
 
 /**
@@ -263,6 +268,9 @@ export const CATEGORY_RULES = [
     status: "definida",
     categoria: CATEGORIAS_OFICIAIS.sandalias_masculinas,
     match: (textHeader, sku) => {
+      if (/\b(?:jardineiras?|waders?)\b/i.test(textHeader) || /^JARD[-_]/i.test(sku || "")) {
+        return false;
+      }
       return (
         /bota|botina|coturno|calcado|calçado|sapato|sand[aá]lia|chinelo|babuche|croc|clog|tamanco|\bslides?\b/i.test(textHeader) ||
         /^(BT|COLT|BRAVE|BOAONDA)/i.test(sku || "")
@@ -433,6 +441,116 @@ export const CATEGORY_RULES = [
   },
 
   // ───────────────────────────────────────────────────────────────────────────
+  // 9c. BASTÕES DE CAMINHADA, TREKKING, BARRACAS E CAMPING — Prioridade 44
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    id: "bastoes_camping_trilha",
+    nome: "Bastões de Caminhada, Trekking e Camping",
+    prioridade: 44,
+    status: "definida",
+    categoria: CATEGORIAS_OFICIAIS.bastoes_caminhada,
+    match: (textHeader) => {
+      return (
+        /\b(?:bastao|bastoes|bengala)\s*(?:de)?\s*(?:caminhada|trekking|trilha|montanhismo)\b/i.test(textHeader) ||
+        /\b(?:trekking|hiking|montanhismo)\b/i.test(textHeader) ||
+        /\b(?:barraca\s*(?:de)?\s*camping|saco\s*de\s*dormir|lanterna\s*(?:tatica|de\s*cabeca|camping|acampamento))\b/i.test(textHeader)
+      );
+    },
+    resolveCategory: (textHeader) => {
+      if (/\b(?:bastao|bastoes|bengala|trekking|hiking|montanhismo)\b/i.test(textHeader)) {
+        return CATEGORIAS_OFICIAIS.bastoes_caminhada;
+      }
+      return CATEGORIAS_OFICIAIS.acampamento_caminhada;
+    },
+    atributos: {
+      pais_de_origem: "Brasil",
+      condicao: "Novo",
+      duracao_da_garantia: "1 Mês",
+      quantidade_da_embalagem: 1,
+      quantidade_por_pacote: 1,
+      produto_personalizado: "Não",
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 9d. GELADEIRAS PORTÁTEIS, FONTES CONVERSORAS E COOLERS — Prioridade 43
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    id: "geladeiras_fontes_coolers",
+    nome: "Geladeiras Portáteis, Fontes Conversoras e Coolers",
+    prioridade: 43,
+    status: "definida",
+    categoria: CATEGORIAS_OFICIAIS.coolers_geladeiras_camping,
+    match: (textHeader) => {
+      return (
+        /\bgeladeiras?\s*portat(?:il|eis)\b/i.test(textHeader) ||
+        /\bfonte\s*(?:conversora|bivolt|carregador|12v|24v|automotiva|para\s*geladeira)\b/i.test(textHeader) ||
+        /\b(?:cooler\s*(?:termico|automotivo|portatil)|caixa\s*termica|bolsa\s*termica)\b/i.test(textHeader)
+      );
+    },
+    atributos: {
+      pais_de_origem: "Brasil",
+      condicao: "Novo",
+      duracao_da_garantia: "1 Mês",
+      quantidade_da_embalagem: 1,
+      quantidade_por_pacote: 1,
+      produto_personalizado: "Não",
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 9e. LUVAS ESPORTIVAS, DE PESCA E PROTEÇÃO UV — Prioridade 42
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    id: "luvas_protecao_pesca",
+    nome: "Luvas Esportivas e de Pesca",
+    prioridade: 42,
+    status: "definida",
+    categoria: CATEGORIAS_OFICIAIS.luvas_esportivas,
+    match: (textHeader, sku) => {
+      const skuUpper = (sku || "").toUpperCase();
+      if (/^(?:C0\d|CAX|FUSION|CBT|CMB|APC|ADV|HYB)/i.test(skuUpper)) return false;
+      if (/\b(?:camisa|camisetas?|baby\s*look|blusa|jaqueta|moletom)\b/i.test(textHeader)) return false;
+      return /^LUVA(?:[_-]|$)/i.test(skuUpper) || /\bluvas?\b/i.test(textHeader);
+    },
+    atributos: {
+      pais_de_origem: "Brasil",
+      condicao: "Novo",
+      duracao_da_garantia: "1 Mês",
+      quantidade_da_embalagem: 1,
+      quantidade_por_pacote: 1,
+      produto_personalizado: "Não",
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 9f. JARDINEIRAS DE PESCA / WADERS IMPERMEÁVEIS — Prioridade 41
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    id: "jardineiras_waders_pesca",
+    nome: "Jardineiras Impermeáveis de Pesca (Waders)",
+    prioridade: 41,
+    status: "definida",
+    categoria: CATEGORIAS_OFICIAIS.acessorios_pesca,
+    match: (textHeader, sku) => {
+      const skuUpper = (sku || "").toUpperCase();
+      return (
+        /^JARD[-_]/i.test(skuUpper) ||
+        /\b(?:jardineiras?\s*(?:impermeav(?:el|eis)|de\s*pesca|pvc|bota)|waders?)\b/i.test(textHeader) ||
+        /\bjardineiras?\b/i.test(textHeader)
+      );
+    },
+    atributos: {
+      pais_de_origem: "Brasil",
+      condicao: "Novo",
+      duracao_da_garantia: "1 Mês",
+      quantidade_da_embalagem: 1,
+      quantidade_por_pacote: 1,
+      produto_personalizado: "Não",
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
   // 10. CAMISAS E VESTUÁRIO (REFINADA) — Prioridade 30
   // Deve casar apenas com termos explícitos de vestuário no título/modelo ou
   // prefixos conhecidos de SKU de camisa (C0, CAX, FUSION, CBT, CMB, APC, ADV).
@@ -462,6 +580,9 @@ export const CATEGORY_RULES = [
         /_BL$|-BL$|BL$/i.test(skuUpper);
       if (isFem) return CATEGORIAS_OFICIAIS.camisas_femininas;
 
+      const isAlgodao = /\balgod[aã]o\b/i.test(normalizeText(textHeader));
+      if (isAlgodao) return CATEGORIAS_OFICIAIS.camisetas_masculinas;
+
       return CATEGORIAS_OFICIAIS.camisas_masculinas;
     },
     atributos: {
@@ -473,6 +594,16 @@ export const CATEGORY_RULES = [
       quantidade_por_pacote: 1,
       tamanho_do_pacote: "",
       produto_personalizado: "Não",
+    },
+    resolveAttributes: function (textHeader, sku) {
+      const skuUpper = (sku || "").toUpperCase();
+      const normHeader = normalizeText(textHeader || "");
+      const hasSyntheticMarker = /\b(?:xtech|uv\s*50|dry\s*fit|poliamida)\b/i.test(normHeader);
+      const isAlgodao = !hasSyntheticMarker && (/\balgodao\b/i.test(normHeader) || /^APC\d/i.test(skuUpper));
+      return {
+        ...this.atributos,
+        material: isAlgodao ? "Algodão" : "XTech-Pro",
+      };
     },
   },
 ];

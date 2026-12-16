@@ -2,8 +2,10 @@ import { chromium } from "playwright";
 import { join, resolve } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
+import { parseFlexibleCsv } from "../../agent2-enricher/csv_utils.mjs";
 import {
   HEADLESS,
   SCREENSHOTS_DIR,
@@ -29,6 +31,7 @@ import { setupLockAutoRelease } from "../../agent2-enricher/lock_manager.mjs";
 function parseCliArgs() {
   const args = process.argv.slice(2);
   let targetSku = null;
+  let targetSkus = [];
   let limit = null;
   let headed = !HEADLESS;
   let publish = false;
@@ -38,7 +41,13 @@ function parseCliArgs() {
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--sku" && args[i + 1]) {
-      targetSku = args[i + 1];
+      targetSku = args[i + 1].trim();
+      i++;
+    } else if (args[i] === "--skus" && args[i + 1]) {
+      targetSkus = args[i + 1]
+        .split(/[\s,;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
       i++;
     } else if (args[i] === "--limit" && args[i + 1]) {
       limit = parseInt(args[i + 1], 10);
@@ -64,6 +73,7 @@ function parseCliArgs() {
 
   return {
     targetSku,
+    targetSkus,
     limit,
     headed,
     dryRun: !publish,
@@ -73,15 +83,43 @@ function parseCliArgs() {
   };
 }
 
+export function resolveExplicitTargetCandidate(reqSku, validCandidates, allItems = validCandidates) {
+  const reqUpper = String(reqSku || "").trim().toUpperCase();
+  const parentUpper = (extractParentSku(reqSku) || reqSku).trim().toUpperCase();
+  const byExact = (i) => String(i?.sku || "").trim().toUpperCase() === reqUpper;
+  const byParent = (i) => parentUpper !== reqUpper && String(i?.sku || "").trim().toUpperCase() === parentUpper;
+  const byVar = (i) =>
+    Array.isArray(i?.product?.variacoes) &&
+    i.product.variacoes.some((v) => String(v?.sku || "").trim().toUpperCase() === reqUpper);
+
+  const exactValid = validCandidates.find(byExact);
+  if (exactValid) return { found: exactValid, invalidEntry: null };
+
+  // Nunca cai em fallback silencioso para SKU parcial se o arquivo exato existe e falhou na validação
+  const exactInvalid = allItems.find(byExact);
+  if (exactInvalid) return { found: null, invalidEntry: exactInvalid };
+
+  const found = validCandidates.find(byParent) || validCandidates.find(byVar) || null;
+  if (found) return { found, invalidEntry: null };
+
+  const invalidEntry = allItems.find(byParent) || allItems.find(byVar) || null;
+  return { found: null, invalidEntry };
+}
+
 async function main() {
   setupLockAutoRelease("agent3");
-  const { targetSku, limit, headed, dryRun, inputFile, onlyVaras, force } = parseCliArgs();
+  const { targetSku, targetSkus, limit, headed, dryRun, inputFile, onlyVaras, force } = parseCliArgs();
+  const explicitSkuList = targetSkus.length > 0
+    ? targetSkus
+    : (targetSku ? [targetSku] : []);
+  const hasExplicitTargetSkus = explicitSkuList.length > 0;
 
   console.log("═══════════════════════════════════════════════════════════");
   console.log("  🤖 Agente 3 — RPA de Publicação Magis5 / Shopee");
   console.log(`  Modo:         ${dryRun ? "🛡️ DRY-RUN (Simulação Segura)" : "🚀 PRODUÇÃO (Salvamento Real)"}`);
   console.log(`  Navegador:    ${headed ? "Visível (Headed)" : "Headless"}`);
-  if (targetSku) console.log(`  Filtro SKU:   ${targetSku}`);
+  if (explicitSkuList.length === 1) console.log(`  Filtro SKU:   ${explicitSkuList[0]}`);
+  if (explicitSkuList.length > 1) console.log(`  Lote SKUs:    ${explicitSkuList.join(", ")} (${explicitSkuList.length} itens na mesma sessão)`);
   if (limit) console.log(`  Limite:       ${limit} produtos`);
   console.log("═══════════════════════════════════════════════════════════\n");
 
@@ -90,26 +128,42 @@ async function main() {
   let csvRecords = [];
   const csvMap = {};
   const allowedSkus = new Set();
-  if (targetSku) {
-    allowedSkus.add(targetSku);
-    allowedSkus.add(targetSku.toUpperCase());
+  for (const s of explicitSkuList) {
+    allowedSkus.add(s);
+    allowedSkus.add(s.toUpperCase());
+    const parentSku = extractParentSku(s);
+    if (parentSku) {
+      allowedSkus.add(parentSku);
+      allowedSkus.add(parentSku.toUpperCase());
+    }
   }
   if (existsSync(activeCsvPath)) {
-    const csvContent = await readFile(activeCsvPath, "utf-8");
-    csvRecords = parse(csvContent, { columns: true, skip_empty_lines: true, trim: true, bom: true });
-    csvRecords.forEach((r) => {
-      csvMap[r.sku] = r;
-      if (r.sku) {
-        const raw = String(r.sku).trim();
-        allowedSkus.add(raw);
-        allowedSkus.add(raw.toUpperCase());
-        const parent = extractParentSku(raw, r.titulo_bruto || "");
-        if (parent) {
-          allowedSkus.add(parent);
-          allowedSkus.add(parent.toUpperCase());
+    try {
+      const csvContent = await readFile(activeCsvPath, "utf-8");
+      csvRecords = parseFlexibleCsv(csvContent);
+    } catch (csvErr) {
+      console.warn(`⚠️ Aviso ao ler CSV do lote (${activeCsvPath}): ${csvErr.message}`);
+      csvRecords = [];
+    }
+    if (!hasExplicitTargetSkus) {
+      csvRecords.forEach((r) => {
+        csvMap[r.sku] = r;
+        if (r.sku) {
+          const raw = String(r.sku).trim();
+          allowedSkus.add(raw);
+          allowedSkus.add(raw.toUpperCase());
+          const parent = extractParentSku(raw, r.titulo_bruto || "");
+          if (parent) {
+            allowedSkus.add(parent);
+            allowedSkus.add(parent.toUpperCase());
+          }
         }
-      }
-    });
+      });
+    } else {
+      csvRecords.forEach((r) => {
+        if (r.sku) csvMap[r.sku] = r;
+      });
+    }
   }
 
   // 1. Executar Checkpoint de Pré-Voo (apenas para os produtos do lote ou alvo)
@@ -124,31 +178,42 @@ async function main() {
   // Filtrar apenas produtos válidos
   let candidates = checkpoint.items.filter((i) => i.valid);
 
-  // Se um targetSku específico foi informado, prioriza o produto diretamente do catálogo enriquecido
-  if (targetSku) {
-    const found = candidates.find((i) => i.sku.toUpperCase() === targetSku.toUpperCase());
-    if (!found) {
-      console.error(`❌ O SKU '${targetSku}' não foi encontrado na pasta de produtos enriquecidos (${PRODUTOS_DIR}) ou possui dados inválidos.`);
-      process.exit(1);
+  // Se SKUs explícitos foram informados (--sku ou --skus), prioriza diretamente do catálogo enriquecido na mesma ordem
+  if (hasExplicitTargetSkus) {
+    const orderedMatches = [];
+    for (const reqSku of explicitSkuList) {
+      const { found, invalidEntry } = resolveExplicitTargetCandidate(reqSku, candidates, checkpoint.items);
+      if (!found) {
+        const reason = invalidEntry?.errors?.length
+          ? invalidEntry.errors.join("; ")
+          : `SKU '${reqSku}' não encontrado em ${PRODUTOS_DIR}`;
+        console.error(`❌ O SKU '${reqSku}' não pôde iniciar no Wall-E: ${reason}`);
+        console.log(`AGENT3_SKU_RESULT ${JSON.stringify({ sku: reqSku, success: false, error: reason, screenshot: null })}`);
+        if (explicitSkuList.length === 1) {
+          process.exit(1);
+        }
+      } else {
+        orderedMatches.push({ ...found, requestedSku: reqSku });
+      }
     }
-    candidates = [found];
+    candidates = orderedMatches;
   } else if (inputFile && csvRecords.length > 0) {
     // Se uma planilha / CSV foi especificado (e não há SKU único), filtra os produtos para corresponder ao lote!
-    const allowedSkus = new Set();
+    const allowedSkusBatch = new Set();
     csvRecords.forEach((r) => {
       if (r.sku) {
         const raw = String(r.sku).trim();
-        allowedSkus.add(raw);
-        allowedSkus.add(raw.toUpperCase());
+        allowedSkusBatch.add(raw);
+        allowedSkusBatch.add(raw.toUpperCase());
         const parent = extractParentSku(raw, r.titulo_bruto || "");
         if (parent) {
-          allowedSkus.add(parent);
-          allowedSkus.add(parent.toUpperCase());
+          allowedSkusBatch.add(parent);
+          allowedSkusBatch.add(parent.toUpperCase());
         }
       }
     });
 
-    const batchCandidates = candidates.filter((i) => allowedSkus.has(i.sku) || allowedSkus.has(String(i.sku).toUpperCase()));
+    const batchCandidates = candidates.filter((i) => allowedSkusBatch.has(i.sku) || allowedSkusBatch.has(String(i.sku).toUpperCase()));
     candidates = batchCandidates;
     if (candidates.length === 0) {
       console.error(`❌ [LOTE ATIVO] Nenhum produto do lote '${activeCsvPath.split(/[/\\]/).pop()}' foi encontrado na pasta produtos/ com enriquecimento concluído.`);
@@ -177,7 +242,7 @@ async function main() {
       hasPublishedVariation
     );
 
-    if (isPublished && !force && !targetSku) {
+    if (isPublished && !force && !hasExplicitTargetSkus) {
       jaPublicadosCount++;
     } else {
       toProcess.push(item);
@@ -202,10 +267,19 @@ async function main() {
     console.log(`🎣 Filtro ativo de Varas: ${finalCandidates.length} varas selecionadas para atualização.`);
   }
 
-  if (targetSku) {
-    finalCandidates = toProcess.filter((i) => i.sku.toUpperCase() === targetSku.toUpperCase());
+  if (hasExplicitTargetSkus) {
+    const targetSet = new Set();
+    for (const s of explicitSkuList) {
+      targetSet.add(s.toUpperCase());
+      const pSku = extractParentSku(s);
+      if (pSku) targetSet.add(pSku.toUpperCase());
+    }
+    finalCandidates = toProcess.filter((i) =>
+      targetSet.has(String(i.requestedSku || "").toUpperCase()) ||
+      targetSet.has(i.sku.toUpperCase())
+    );
     if (finalCandidates.length === 0) {
-      console.error(`❌ O SKU '${targetSku}' não encontrado na lista para processar.`);
+      console.error(`❌ Nenhum dos SKUs informados (${explicitSkuList.join(", ")}) está apto para processamento.`);
       process.exit(1);
     }
   }
@@ -221,12 +295,21 @@ async function main() {
     return;
   }
 
-  // 2. Inicializar o Navegador Playwright
+  // 2. Inicializar o Navegador Playwright (1 única sessão compartilhada para todo o lote!)
   console.log("\n🚀 Inicializando navegador Chromium via Playwright...");
   const browser = await chromium.launch({
     headless: !headed,
     args: ["--start-maximized", "--no-sandbox"],
   });
+
+  const handleStopSignal = async () => {
+    try {
+      await browser.close();
+    } catch {}
+    process.exit(130);
+  };
+  process.once("SIGINT", handleStopSignal);
+  process.once("SIGTERM", handleStopSignal);
 
   const results = {
     sucesso: [],
@@ -235,9 +318,9 @@ async function main() {
 
   try {
     // 3. Autenticação na Magis5
-    const { context, page } = await getAuthenticatedContext(browser);
+    const { context, page } = await getAuthenticatedContext(browser, { headed });
 
-    // 4. Execução do RPA para cada produto
+    // 4. Execução do RPA para cada produto na mesma sessão do Chromium
     for (let i = 0; i < finalCandidates.length; i++) {
       const item = finalCandidates[i];
       const progresso = `[${i + 1}/${finalCandidates.length}]`;
@@ -245,13 +328,23 @@ async function main() {
 
       try {
         const isRevisaoCategoria = Boolean(item.product.revisao_categoria);
-        const effectiveDryRun = dryRun || isRevisaoCategoria;
+        // IMPORTANTE: Em modo --publish (após aprovação do operador), NÃO forçar dryRun silencioso!
+        // publishProductToMagis5(..., { dryRun: false }) NUNCA publica na Shopee ao vivo — ele apenas clica em Salvar
+        // para gravar o RASCUNHO local ('Não publicado') dentro do Magis5.
+        const effectiveDryRun = dryRun;
 
         if (isRevisaoCategoria) {
-          console.warn(`⚠️ [DECISÃO D3] SKU ${item.sku} possui 'revisao_categoria: true' (${item.product.motivo_revisao_categoria || 'categoria incerta'}). Mantido como RASCUNHO seguro, sem publicação definitiva.`);
+          console.warn(`⚠️ [DECISÃO D3] SKU ${item.sku} possui 'revisao_categoria: true' (${item.product.motivo_revisao_categoria || 'categoria incerta'}). Salvo como RASCUNHO local ('Não publicado') no Magis5 para revisão de categoria.`);
         }
 
         const res = await publishProductToMagis5(page, item.product, { dryRun: effectiveDryRun });
+        const wasAlreadyPublishedLocally =
+          item.product.is_published === true || item.product.status === "publicado" || item.product.status === "concluido";
+        if (!res.success && res.alreadyExists && wasAlreadyPublishedLocally && !force) {
+          console.log(`ℹ️ [IDEMPOTÊNCIA] O SKU ${item.sku} já estava marcado como salvo ('publicado') e já consta cadastrado no Magis5. Considerando concluído sem erro.`);
+          res.alreadyInMagis5 = true;
+          res.success = true;
+        }
         if (!res.success) {
           throw new Error(res.error || "Magis5 recusou salvar o anúncio");
         }
@@ -285,18 +378,20 @@ async function main() {
             if (process.env.PANEL_TOKEN) reqHeaders["x-panel-token"] = process.env.PANEL_TOKEN;
             await fetch(statusUrl, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: reqHeaders,
               body: JSON.stringify({ sku: item.sku, status: "publicado" }),
             });
           } catch {
             // Dashboard pode não estar rodando em background, segue normalmente
           }
         }
+        console.log(`AGENT3_SKU_RESULT ${JSON.stringify({ sku: item.requestedSku || item.sku, success: true, alreadyExists: Boolean(res.alreadyInMagis5), error: null, screenshot: res.screenshot || null })}`);
       } catch (err) {
         console.error(`❌ ${progresso} Erro ao processar SKU ${item.sku}: ${err.message}`);
         const errScreenshot = join(SCREENSHOTS_DIR, `erro-${item.sku}-${Date.now()}.png`);
         await page.screenshot({ path: errScreenshot, fullPage: true }).catch(() => {});
         results.erros.push({ sku: item.sku, erro: err.message, screenshot: errScreenshot });
+        console.log(`AGENT3_SKU_RESULT ${JSON.stringify({ sku: item.requestedSku || item.sku, success: false, error: err.message, screenshot: errScreenshot })}`);
 
         // Propaga erro com etapa e motivo para a planilha
         const errMsg = `erro: magis5: ${err.message.slice(0, 80)}`;
@@ -312,11 +407,11 @@ async function main() {
 
         try {
           const statusUrl = process.env.STATUS_API_URL || `http://localhost:${process.env.PORT || 3000}/api/status`;
-            const reqHeaders = { "Content-Type": "application/json" };
-            if (process.env.PANEL_TOKEN) reqHeaders["x-panel-token"] = process.env.PANEL_TOKEN;
-            await fetch(statusUrl, {
+          const reqHeaders = { "Content-Type": "application/json" };
+          if (process.env.PANEL_TOKEN) reqHeaders["x-panel-token"] = process.env.PANEL_TOKEN;
+          await fetch(statusUrl, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: reqHeaders,
             body: JSON.stringify({ sku: item.sku, status: errMsg }),
           });
         } catch {}
@@ -353,7 +448,16 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("❌ Falha inesperada:", err);
-  process.exit(1);
-});
+const currentFile = fileURLToPath(import.meta.url);
+const entryArg = process.argv[1] ? resolve(process.argv[1]) : "";
+const isMainModule = Boolean(entryArg) && (
+  process.platform === "win32"
+    ? entryArg.toLowerCase() === currentFile.toLowerCase()
+    : entryArg === currentFile
+);
+if (isMainModule) {
+  main().catch((err) => {
+    console.error("❌ Falha inesperada:", err);
+    process.exit(1);
+  });
+}

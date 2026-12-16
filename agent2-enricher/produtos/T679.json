@@ -1,14 +1,14 @@
 {
   "sku": "T679",
-  "titulo_shopee": "Bandana Tubeneck Brk Smoking Grandpa Proteção Solar Uv50 Preto",
+  "titulo_shopee": "Bandana Tubeneck Brk Smoking Grandpa Proteção Solar Uv50",
   "titulos_alternativos": [
-    "Bandana Pesca Esportiva Tubeneck Uv50 Grandpa Estampa Realista",
-    "Tubeneck Proteção Solar Uv50 Pesca Corrida Brk Smoking Grandpa"
+    "Bandana Tubeneck Pesca Esportiva Brk Smoking Grandpa Uv50+",
+    "Tubeneck Proteção Solar Brk Smoking Grandpa Estampa Realista"
   ],
   "marca": "BRK",
   "modelo": "Smoking Grandpa",
   "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
-  "descricao": "Bandana Tubeneck Brk Smoking Grandpa Preta Com Protecao Uv50+\n\nA Bandana Tubeneck Brk Smoking Grandpa é o acessório indispensável para pescadores e entusiastas de atividades ao ar livre que buscam máxima proteção contra os raios solares sem abrir mão do estilo. Desenvolvida com tecido de alta performance, garante conforto térmico e toque suave na pele durante todo o dia de pescaria.\n\nPor que escolher este produto:\n- Proteção solar UV50+ homologada: bloqueia os raios ultravioleta protegendo rosto, pescoço e nuca\n- Tecido leve e respirável: evita o acúmulo de calor e suor excessivo\n- Secagem ultra rápida: mantém a peça seca mesmo após uso intenso ou contato com a água\n- Estampa digital de alta definição: design exclusivo e realista que não desbota\n- Modelagem tubular versátil: pode ser usada de diversas formas como protetor de pescoço, touca ou máscara\n\nIndicado para pescar:\nPraticantes de pesca esportiva em geral, caiaque, camping, trilhas, ciclismo e demais atividades sob forte exposição solar.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Smoking Grandpa\n- Material: Poliéster de alta performance\n- Peso: 50g\n- Tipo / Ação: Bandana Tubeneck com Proteção UV50+\n- Cor / Variação: Preto com Estampa\n\nDicas de uso:\nUse posicionada cobrindo o pescoço e a parte inferior do rosto combinada com óculos polarizados e chapéu para garantir proteção solar completa durante suas pescarias.",
+  "descricao": "Bandana Tubeneck Brk Smoking Grandpa Proteção Solar Uv50+\n\nA Bandana Tubeneck Brk Smoking Grandpa é um acessório indispensável para pescadores e entusiastas de atividades ao ar livre que buscam o máximo de proteção e estilo. Desenvolvida com tecido de alta tecnologia, bloqueia os raios solares nocivos, garantindo conforto térmico e respirabilidade durante toda a jornada.\n\nPor que escolher este produto:\n- Proteção solar UV50+ certificada: bloqueio eficiente contra os raios ultravioleta\n- Tecido leve e respirável: secagem rápida e toque suave na pele\n- Design ergonômico tubular: versatilidade de uso como bandana, cachecol, touca ou protetor facial\n- Estampa digital de alta resolução: visual realista e exclusivo que não desbota facilmente\n- Costura reforçada: maior durabilidade e resistência ao desgaste diário\n\nIndicado para pescar:\nIdeal para pescarias de tucunaré, traíra, robalo, dourado e demais espécies esportivas, além de uso em trilhas, acampamentos, ciclismo e exposição prolongada ao sol.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Smoking Grandpa\n- Material: Poliéster com Elastano\n- Proteção UV: FPU 50+\n- Tipo: Tubeneck / Bandana tubular\n- Cor: Preto com estampa Smoking Grandpa\n\nDicas de uso:\nUse o tubeneck cobrindo o pescoço, orelhas e nariz para proteção completa contra o sol e o vento durante a navegação ou arremessos. Pode ser ajustada de diferentes formas conforme a sua preferência e necessidade climática.",
   "atributos": {
     "genero": "Unissex",
     "pais_de_origem": "Brasil",
@@ -27,9 +27,9 @@
   "palavras_chave": [
     "bandana pesca",
     "tubeneck brk",
-    "protecao uv50",
-    "bandana uv pescaria",
-    "mascara pesca esportiva"
+    "protetor solar uv50",
+    "bandana para pesca",
+    "tubeneck pesca esportiva"
   ],
   "medidas": {
     "altura_cm": 3,
@@ -37,14 +37,14 @@
     "comprimento_cm": 30,
     "peso_kg": 0.25
   },
-  "seo_score": 100,
+  "seo_score": 90,
   "seo_checklist": [
     {
       "item": "Tamanho do Título",
-      "passed": true,
-      "score": 25,
+      "passed": false,
+      "score": 15,
       "maxScore": 25,
-      "reason": "62/120 caracteres (faixa ideal: 60-120)"
+      "reason": "57/120 caracteres (muito curto, adicione termos)"
     },
     {
       "item": "Estrutura Persuasiva",
@@ -75,23 +75,44 @@
       "reason": "11 marcadores/bullet points com quebras de linha"
     }
   ],
+  "parent_sku": "T679",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "92068",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679_FULL\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679_FULL\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679_FULL\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679_FULL\\04.jpg"
+  ],
+  "status": "concluido",
   "preco": {
     "preco_sem_promocao": 34.9,
     "preco_com_promocao": null,
     "preco_atual": 34.9,
     "em_promocao": false,
     "desconto_percentual": 0,
-    "manual": false
+    "manual": true,
+    "origem": "https://brkfishing.com.br"
   },
-  "parent_sku": "T679",
-  "is_parent": false,
-  "cod_sankhya": "90771",
-  "imagens": [
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\01.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\02.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\03.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T679\\1x1\\04.jpg"
-  ],
-  "is_published": true,
-  "status": "publicado"
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-16T17:45:10.403Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 34.9,
+    "titleLength": 56
+  },
+  "excluded_images": [],
+  "is_published": true
 }

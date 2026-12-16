@@ -1,0 +1,103 @@
+{
+  "sku": "0609963162734",
+  "titulo_shopee": "Geladeira Portátil 50 Litros Elber 12v 24v 110v 220v Para Viagens E Acampamento",
+  "titulos_alternativos": [
+    "Geladeira Automotiva 50l Elber Portátil Para Caminhão E Carro Bivolt",
+    "Frigobar Portátil Elber 50 Litros Para Pesca Viagem E Camping 12v 24v"
+  ],
+  "marca": "Elber",
+  "modelo": "BBL 50 Litros",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Coolers e Bolsas Térmicas",
+  "descricao": "Geladeira BBL 50 Litros Portátil - Elber\n\nA Geladeira Portátil de 50 litros da Elber é o acessório ideal para quem deseja manter seus alimentos frescos durante viagens e momentos ao ar livre. Com um design moderno e funcional, este equipamento apresenta um painel digital que simplifica sua utilização, além de ter a capacidade de adaptar-se entre 12v e 24v, tornando-a versátil em qualquer ambiente.\n\nPor que escolher este produto:\n- Destaca-se por sua facilidade de uso sem requerer instalação complexa\n- Compatível com fontes 12v e 24v e ambientes com energia convencional\n- 2 controladores digitais para ajuste independente da temperatura\n- Amplo espaço interno com capacidade para 70 latas de 350ml\n- Design compacto, moderno e resistente para uso em veículos e acampamentos\n\nIndicado para pescar:\nPesca esportiva, viagens longas, acampamentos, expedições, uso em caminhões, carros e motorhomes.\n\nEspecificações:\n- Marca: Elber\n- Modelo: BBL 50 Litros\n- Material: Plástico injetado de alta resistência\n- Peso: 69 x 48 x 43.6 cm\n- Tipo / Ação: Geladeira e Freezer Portátil Bivolt\n- Capacidade: 50 litros\n- Cor / Variação: Preto e Laranja\n\nDicas de uso:\nVerifique sempre a voltagem correta antes de ligar a geladeira. Organize os alimentos de modo inteligente para otimizar o espaço interno e realize a limpeza regular para conservação dos alimentos e bom funcionamento.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "18kg",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Plástico injetado de alta resistência",
+    "estampa": "Elber Oficial",
+    "condicao": "Novo",
+    "comprimento": "69 cm",
+    "dimensoes_do_produto": "43.6 x 48 x 69 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "50 x 55 x 75 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "geladeira portatil",
+    "geladeira elber",
+    "geladeira automotiva 12v",
+    "frigobar portatil pesca",
+    "geladeira 50 litros"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "79/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "16 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "0609963162734",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "66657",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162734\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162734\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162734\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162734\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162734\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162734\\06.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 2590.9,
+    "preco_com_promocao": 2203.27,
+    "preco_atual": 2203.27,
+    "em_promocao": true,
+    "desconto_percentual": 15,
+    "manual": false,
+    "origem": "brkfishing.com.br"
+  },
+  "is_published": true
+}

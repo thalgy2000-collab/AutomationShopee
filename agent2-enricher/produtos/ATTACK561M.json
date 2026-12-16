@@ -1,0 +1,127 @@
+{
+  "sku": "ATTACK561M",
+  "titulo_shopee": "Vara De Pesca Maruri Attack 17lb 2,10m Carretilha Inteiriça",
+  "titulos_alternativos": [
+    "Vara Para Carretilha Maruri Attack 2,10m 17 Lb Ação Rápida",
+    "Vara De Pesca Inteiriça Maruri Attack Para Carretilha 17lb"
+  ],
+  "marca": "Maruri",
+  "modelo": "Maruri Attack C-561M",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Vara De Pesca Maruri Attack 17lb 2,10m Carretilha Inteiriça\n\nA Vara Maruri Attack C-561M é projetada para pescadores que buscam equilíbrio entre leveza, resistência e alto desempenho. Com 2,10m de comprimento e potência de até 17 lb, é ideal para pesca esportiva em rios, lagos e represas, oferecendo excelente controle e precisão nos arremessos.\n\nPor que escolher essa vara:\n- Construída em fibra de vidro de alta resistência: alia durabilidade e sensibilidade para sentir até os toques mais sutis\n- Ação rápida: garante respostas imediatas e melhor controle durante a fisgada\n- Estrutura inteiriça: proporciona maior robustez e transmissão uniforme de força ao longo do blank\n- Passadores em óxido de alumínio reforçados: excelente deslize da linha, minimizando o atrito e aumentando a durabilidade\n- Cabo em EVA de alta densidade: conforto, aderência firme e resistência a longo prazo mesmo em condições úmidas\n\nIndicado para pescar:\nPeixes predadores de água doce em rios, lagos e represas (Tucunaré, Traíra, Dourado, Cachorra, Black Bass, entre outros).\n\nEspecificações:\n- Marca: Maruri\n- Modelo: Maruri Attack C-561M\n- Material do blank: Fibra de vidro de alta resistência\n- Material do cabo: EVA de alta densidade\n- Tipo de passadores: Óxido de alumínio reforçados\n- Tipo de vara: Para carretilha inteiriça\n- Potência: Média (17 lb)\n- Ação: Rápida\n- Peso da isca recomendado: 5 a 14 g\n\nDicas de uso:\nUtilize com carretilhas compatíveis e linhas adequadas para aproveitar ao máximo a sensibilidade e a ação rápida do blank. Perfeita para arremessos em pontos estratégicos e trabalhos precisos com iscas artificiais.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "102g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Inteiriça",
+    "condicao": "Novo",
+    "comprimento": "2.10",
+    "dimensoes_do_produto": "5 x 5 x 210 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "Carretilha Inteiriça",
+    "flutuabilidade": "",
+    "tipo_de_pesca": "",
+    "tipo_de_garantia": "",
+    "modelo": "Maruri Attack C-561M"
+  },
+  "palavras_chave": [
+    "vara de pesca",
+    "vara para carretilha",
+    "vara maruri attack",
+    "vara inteiriça 17lb",
+    "vara de pesca 2,10m"
+  ],
+  "medidas": {
+    "altura_cm": 8,
+    "largura_cm": 20,
+    "comprimento_cm": 150,
+    "peso_kg": 0.35
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "59/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "17 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "16 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "ATTACK561M",
+  "is_parent": false,
+  "fonte_dados": "mercadolivre",
+  "mlb_id": "MLB5739506138",
+  "cod_sankhya": "65797",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ATTACK561M\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ATTACK561M\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ATTACK561M\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ATTACK561M\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ATTACK561M\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ATTACK561M\\06.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 269.9,
+    "preco_com_promocao": null,
+    "preco_atual": 269.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "mercadolivre"
+  },
+  "peso_kg": 0.35,
+  "comprimento_cm": 150,
+  "largura_cm": 20,
+  "altura_cm": 8,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T16:43:26.073Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [
+      "Fotos vindas do Mercado Livre (MLB5739506138) — confira se há infográficos/tabelas no card"
+    ],
+    "errors": [],
+    "photoCount": 6,
+    "photoReviewNeeded": true,
+    "photoReviewReason": "Fotos vindas do Mercado Livre (MLB5739506138) — confira se há infográficos/tabelas no card",
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 269.9,
+    "titleLength": 59
+  },
+  "excluded_images": [],
+  "is_published": true
+}

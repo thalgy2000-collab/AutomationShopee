@@ -1,0 +1,105 @@
+{
+  "sku": "7908788612596",
+  "titulo_shopee": "Bastão de Caminhada Retrátil Trekking Alumínio Trail Guardian",
+  "titulos_alternativos": [
+    "Bengala de Caminhada Retrátil Trilha Trekking 135cm Alumínio",
+    "Bastão Trekking Montanhismo Desmontável Alumínio 3 Seções"
+  ],
+  "marca": "Deyu",
+  "modelo": "Trail Guardian",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Bastões de Caminhada",
+  "descricao": "Bastão de Caminhada Trail Guardian Deyu Retrátil Alumínio Trekking\n\nEncare qualquer trilha, subida íngreme ou terreno acidentado com muito mais firmeza e segurança usando o Bastão de Caminhada Trail Guardian Deyu. Desenvolvido para aventureiros que não abrem mão de desempenho e confiabilidade, ele é produzido em liga de alumínio de alta resistência, combinando leveza, durabilidade e robustez para encarar expedições em montanha e caminhadas longas.\n\nPor que escolher este produto:\n- Liga de alumínio de alta qualidade que alia resistência e peso reduzido\n- Sistema telescópico ajustável para adaptação perfeita à altura do usuário\n- Empunhadura ergonômica e antiderrapante para maior conforto ao caminhar\n- Alça de segurança regulável que mantém o bastão sempre à mão\n- Design desmontável em três seções prático para transportar em mochilas\n\nIndicado para:\nPraticantes de trekking, hiking, montanhismo, trilhas, acampamentos e caminhadas de longa distância.\n\nEspecificações:\n- Marca: Deyu\n- Modelo: Trail Guardian\n- Material da haste: Liga de alumínio reforçado\n- Material da empunhadura: Polipropileno com compasso integrado\n- Comprimento estendido: 135 cm\n- Comprimento fechado: 66 cm\n- Peso líquido: 310 g\n\nDicas de uso:\nAjuste a altura do bastão de acordo com o seu tamanho para garantir uma postura ergonômica correta durante a caminhada, utilizando a alça de pulso para melhor distribuição da força ao longo do trajeto.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "310g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Alumínio",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "comprimento": "135 cm",
+    "dimensoes_do_produto": "66 x 5 x 5 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "10 x 10 x 70 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "bastao de caminhada",
+    "bengala de trekking",
+    "bastao retratil trilha",
+    "bastao de aluminio",
+    "acessorios para camping"
+  ],
+  "revisao_categoria": false,
+  "motivo_revisao_categoria": null,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "61/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7908788612596",
+  "is_parent": false,
+  "fonte_dados": "mercadolivre",
+  "mlb_id": "MLB4639508807",
+  "cod_sankhya": "53695",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612596\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612596\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612596\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612596\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612596\\05.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 135.9,
+    "preco_com_promocao": null,
+    "preco_atual": 135.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "mercadolivre"
+  },
+  "is_published": true
+}

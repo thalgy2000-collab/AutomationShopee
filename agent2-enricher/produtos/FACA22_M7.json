@@ -1,0 +1,324 @@
+{
+  "sku": "FACA22_M7",
+  "parent_sku": "FACA22_M7",
+  "cod_sankhya": "FACA22_M7",
+  "is_multi_model": true,
+  "modelos_inclusos": [
+    "FACA22",
+    "FACA21",
+    "FACA19",
+    "FACA18",
+    "FACA17",
+    "FACA16",
+    "FACA15"
+  ],
+  "modelos_info": [
+    {
+      "sku": "FACA22",
+      "nome": "Nelore",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\07.jpg"
+      ]
+    },
+    {
+      "sku": "FACA21",
+      "nome": "Rifle",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\07.jpg"
+      ]
+    },
+    {
+      "sku": "FACA19",
+      "nome": "Rev Brasil",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\07.jpg"
+      ]
+    },
+    {
+      "sku": "FACA18",
+      "nome": "São Bento",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\07.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\08.jpg"
+      ]
+    },
+    {
+      "sku": "FACA17",
+      "nome": "Espingarda",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\07.jpg"
+      ]
+    },
+    {
+      "sku": "FACA16",
+      "nome": "Esping Az",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\07.jpg"
+      ]
+    },
+    {
+      "sku": "FACA15",
+      "nome": "Revólver",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\07.jpg"
+      ]
+    }
+  ],
+  "atributos_magis5": [
+    {
+      "nome": "Modelo",
+      "valores": [
+        "Nelore",
+        "Rifle",
+        "Rev Brasil",
+        "São Bento",
+        "Espingarda",
+        "Esping Az",
+        "Revólver"
+      ]
+    }
+  ],
+  "total_variacoes": 7,
+  "titulo_shopee": "Faca Artesanal BRK Vários Modelos Cabo Madeira e Resina Abridor Bainha de Couro Churrasco",
+  "titulos_alternativos": [
+    "Faca Artesanal Campeira BRK Vários Modelos Cabo Madeira e Resina Bainha de Couro Caça Pesca",
+    "Faca Artesanal Temática BRK Cabo Madeira e Resina Abridor Bainha de Couro Churrasco Presente"
+  ],
+  "marca": "BRK",
+  "modelo": "Faca Artesanal Cabo Madeira e Resina",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "preco": {
+    "preco_sem_promocao": 229.9,
+    "preco_com_promocao": null,
+    "preco_atual": 229.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "descricao": "Faca Artesanal BRK Vários Modelos Cabo Madeira e Resina Abridor Bainha de Couro Churrasco\n\nFaca artesanal BRK projetada para churrasco, caça, pesca, cozinha e lida no campo, unindo excelente poder de corte, resistência e acabamento detalhado.\n\nConta com lâmina resistente, cabo ergonômico em madeira e resina com ótimo apoio na mão e acompanha bainha em couro para proteção da lâmina e transporte seguro no cinto.\n\nEscolha o modelo desejado diretamente no seletor de variações acima antes de finalizar a compra.\n\nDiferenciais:\n- Lâmina com ótimo fio e alta durabilidade para cortes precisos.\n- Cabo anatômico em madeira e resina com encaixe firme.\n- Acompanha bainha em couro para guarda e transporte no cinto.\n- Ideal para churrasco, acampamento, pescaria e uso rural.\n- Garantia de 1 mês contra defeitos de fabricação.\n\nCuidados e Conservação:\n- Lave a lâmina após o uso com sabão neutro e seque completamente em seguida.\n- Guarde sempre limpa e seca fora de umidade para preservar o fio e a bainha.\n- Utilize sobre tábua de madeira ou polietileno ao cortar alimentos.\n- Mantenha fora do alcance de crianças.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "350g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável, Madeira e Resina",
+    "condicao": "Novo",
+    "comprimento": "26 cm",
+    "dimensoes_do_produto": "4 x 5 x 26 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 32 cm",
+    "quantidade_por_pacote": 1,
+    "produto_personalizado": "Não"
+  },
+  "variacoes": [
+    {
+      "sku": "FACA22",
+      "cod_sankhya": "84833",
+      "parent_sku": "FACA22_M7",
+      "nome": "Nelore",
+      "modelo": "FACA22",
+      "modelo_nome": "Nelore",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\01.jpg"
+      ]
+    },
+    {
+      "sku": "FACA21",
+      "cod_sankhya": "84832",
+      "parent_sku": "FACA22_M7",
+      "nome": "Rifle",
+      "modelo": "FACA21",
+      "modelo_nome": "Rifle",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\01.jpg"
+      ]
+    },
+    {
+      "sku": "FACA19",
+      "cod_sankhya": "84830",
+      "parent_sku": "FACA22_M7",
+      "nome": "Rev Brasil",
+      "modelo": "FACA19",
+      "modelo_nome": "Rev Brasil",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\01.jpg"
+      ]
+    },
+    {
+      "sku": "FACA18",
+      "cod_sankhya": "84829",
+      "parent_sku": "FACA22_M7",
+      "nome": "São Bento",
+      "modelo": "FACA18",
+      "modelo_nome": "São Bento",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\01.jpg"
+      ]
+    },
+    {
+      "sku": "FACA17",
+      "cod_sankhya": "84828",
+      "parent_sku": "FACA22_M7",
+      "nome": "Espingarda",
+      "modelo": "FACA17",
+      "modelo_nome": "Espingarda",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\01.jpg"
+      ]
+    },
+    {
+      "sku": "FACA16",
+      "cod_sankhya": "84827",
+      "parent_sku": "FACA22_M7",
+      "nome": "Esping Az",
+      "modelo": "FACA16",
+      "modelo_nome": "Esping Az",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\01.jpg"
+      ]
+    },
+    {
+      "sku": "FACA15",
+      "cod_sankhya": "84826",
+      "parent_sku": "FACA22_M7",
+      "nome": "Revólver",
+      "modelo": "FACA15",
+      "modelo_nome": "Revólver",
+      "tamanho": "Único",
+      "preco": 229.9,
+      "preco_sem_promocao": 229.9,
+      "preco_com_promocao": null,
+      "preco_atual": 229.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\01.jpg"
+      ]
+    }
+  ],
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA22\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA21\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA19\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA18\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA17\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA16\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FACA15\\02.jpg"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 95,
+  "seo_titulo_auditoria": {
+    "perfil": "faca",
+    "caracteres": 89,
+    "faixa_ideal": "80-100",
+    "teto_maximo": 100,
+    "aprovado": true,
+    "erros": [],
+    "avisos": [],
+    "referencia": "Pesquisa SEO @Analista"
+  },
+  "data_criacao": "2026-12-11T15:15:20.680Z",
+  "is_published": true,
+  "status": "publicado"
+}

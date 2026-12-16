@@ -1,0 +1,101 @@
+{
+  "sku": "FOGAREIROINOXD",
+  "titulo_shopee": "Fogareiro Portátil Deyu Em Aço Inox Para Camping E Pesca",
+  "titulos_alternativos": [
+    "Fogareiro A Gás Portátil Deyu Inox 1 Boca Pesca E Camping",
+    "Fogão Portátil Deyu Aço Inox Ignição Automática Acampamento"
+  ],
+  "marca": "Deyu",
+  "modelo": "Portátil Aço Inox",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Acessórios de Pesca",
+  "descricao": "Fogareiro Deyu em Aço Inox\n\nExperimente a combinação ideal entre desempenho e portabilidade com o fogareiro Deyu em aço inoxidável. Projetado para pesca, acampamentos ou uso ao ar livre, garante alta resistência à corrosão, fácil limpeza e estabilidade para preparar suas refeições em campo.\n\nPor que escolher este produto:\n- Fabricado em aço inoxidável de alta resistência: durabilidade superior e proteção contra corrosão em ambientes externos\n- Estrutura compacta e portátil: fácil de transportar e ideal para aventuras, pescarias e acampamentos\n- Ignição automática rápida: praticidade e agilidade para acender o fogareiro sem uso de fósforos\n- Ajuste de chama preciso: controle total da temperatura para o preparo de diversos tipos de refeições\n- Base estável e segura: garante firmeza para panelas durante o uso em campo\n\nIndicado para pescar:\nAtividades ao ar livre, acampamentos, pescarias, trilhas e lazer em campo.\n\nEspecificações:\n- Marca: Deyu\n- Modelo: Portátil Aço Inox\n- Material: Aço Inoxidável\n- Tipo: Portátil / 1 boca\n- Ignição: Automática\n- Ajuste de chama: Sim\n- Uso recomendado: Acampamento, pesca, trilhas, lazer ao ar livre\n\nDicas de uso:\nUtilize em superfícies planas e estáveis durante o acampamento ou pescaria. Mantenha limpo após o uso para preservar o brilho e a vida útil do aço inoxidável.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "1.5 kg",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Inox",
+    "condicao": "Novo",
+    "comprimento": "34 cm",
+    "dimensoes_do_produto": "10 x 25 x 34 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "12 x 28 x 36 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "fogareiro deyu",
+    "fogareiro inox",
+    "fogareiro para pesca",
+    "fogareiro de camping",
+    "fogao portatil pesca"
+  ],
+  "revisao_categoria": true,
+  "motivo_revisao_categoria": "Classificador não encontrou correspondência exata de categoria. Requer revisão manual em rascunho.",
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "56/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "FOGAREIROINOXD",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "70322",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\FOGAREIROINOXD\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\FOGAREIROINOXD\\02.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 179.9,
+    "preco_com_promocao": 161.91,
+    "preco_atual": 161.91,
+    "em_promocao": true,
+    "desconto_percentual": 10,
+    "manual": false,
+    "origem": "brkfishing.com.br"
+  },
+  "is_published": true
+}

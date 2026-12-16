@@ -1,0 +1,120 @@
+{
+  "sku": "T675",
+  "titulo_shopee": "Bandana Tubeneck Brk Diamond Smile Proteção Uv50 Pesca",
+  "titulos_alternativos": [
+    "Bandana Tubeneck Pesca Esportiva Brk Proteção Solar Uv50 Diamond",
+    "Tubeneck Protetor Solar Pesca Brk Diamond Smile Proteção Uv50"
+  ],
+  "marca": "BRK",
+  "modelo": "Diamond Smile",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "descricao": "Bandana Tubeneck Brk Diamond Smile Preta Com Protecao Uv50\n\nA Bandana Tubeneck Brk Diamond Smile é o acessório indispensável para pescadores e entusiastas de atividades ao ar livre que buscam máxima proteção contra os raios solares sem abrir mão do estilo. Desenvolvida com tecido de alta performance, oferece toque suave, secagem rápida e ajuste perfeito ao rosto e pescoço.\n\nPor que escolher esta bandana:\n- Proteção solar UV50+ certificada: bloqueia os raios UVA e UVB nocivos durante longas jornadas ao sol\n- Tecido leve e respirável: garante conforto térmico e evita o acúmulo de suor\n- Versatilidade de uso: pode ser usada como bandana, tubeneck, máscara ou protetor de pescoço\n- Secagem ultra rápida: ideal para dias quentes e ambientes úmidos na pesca ou aventura\n- Estampa exclusiva Diamond Smile: design moderno e autêntico que destaca seu visual\n\nIndicado para pescar:\nPraticantes de pesca esportiva em geral, caiaque, camping, trilhas e atividades sob forte exposição solar (Tucunaré, Robalo, Traíra, Black Bass, entre outros).\n\nEspecificações:\n- Marca: BRK\n- Modelo: Diamond Smile\n- Material: Poliéster e Elastano de alta performance\n- Proteção UV: FPU 50+\n- Tipo: Tubeneck / Bandana tubular\n- Cor: Preto com estampa exclusiva",
+  "atributos": {
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster",
+    "estampa": "Diamond Smile",
+    "estilo_de_chapeu": "Bandana",
+    "tipo_de_couro": "",
+    "condicao": "Novo",
+    "numero_de_registro_da_fda": "",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "bandana pesca",
+    "tubeneck brk",
+    "bandana uv50",
+    "protetor solar pesca",
+    "acessorios pesca esportiva"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 95,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "64/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 20,
+      "maxScore": 25,
+      "reason": "20/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ❌)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "12 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "T675",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "92064",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675_FULL\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675_FULL\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675_FULL\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T675_FULL\\04.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 34.9,
+    "preco_com_promocao": null,
+    "preco_atual": 34.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "https://brkfishing.com.br"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-16T17:44:04.579Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 64 para 54 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 34.9,
+    "titleLength": 54
+  },
+  "excluded_images": [],
+  "is_published": true
+}

@@ -1,0 +1,99 @@
+{
+  "sku": "LUVA",
+  "titulo_shopee": "De Pesca Meio Dedo Albatroz Antiderrapante Proteção UV",
+  "titulos_alternativos": [
+    "Para Pescaria Esportiva Albatroz Meio Dedo Ajustável",
+    "Tática Meio Dedo Albatroz Antiderrapante Pesca E Camping"
+  ],
+  "marca": "Albatroz Fishing",
+  "modelo": "DE PESCA MEIO",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Acessórios Esportivos e Atividades ao Ar Livre > Luvas Esportivas",
+  "descricao": "De Pesca Meio Dedo Albatroz Antiderrapante Proteção UV\n\nA de Pesca Albatroz YL025V é o acessório ideal para garantir proteção e conforto durante suas jornadas de pesca. Fabricada com Nylon de alta qualidade e tecido antiderrapante, proporciona aderência e segurança em todas as atividades.\n\nPor que escolher essa :\n- Material resistente em Nylon: oferece durabilidade superior e proteção contra os elementos\n- Tecido antiderrapante: garante firmeza durante a pescaria, evitando escorregões e aumentando a segurança\n- Recortes em Stretch e Airprene: proporcionam ajuste perfeito, conforto e total agilidade nos movimentos\n- Design moderno: alia funcionalidade a um visual atraente para o pescador\n- Proteção para as mãos: evita atritos, bolhas e cortes durante a prática da pesca esportiva\n\nIndicado para pescar:\nPraticantes de pesca esportiva em água doce e salgada, além de uso versátil em trilhas, camping e atividades ao ar livre.\n\nEspecificações:\n- Marca: Albatroz Fishing\n- Modelo: Técnico\n- Material: Nylon, Stretch e Airprene\n- Tipo: Meio Dedo\n- Cor: Preto e Verde\n\nDicas de uso:\nLave a manualmente, seguindo as instruções do fabricante, para garantir a durabilidade e a conservação do material. Utilize sempre durante suas aventuras para assegurar firmeza no manuseio de varas, molinetes e carretilhas.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "80g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Nylon e Stretch",
+    "estampa": "Lisa",
+    "condicao": "Novo",
+    "comprimento": "20 cm",
+    "dimensoes_do_produto": "3 x 10 x 20 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "3 x 15 x 25 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "luva de pesca",
+    "luva albatroz",
+    "luva meio dedo",
+    "luva antiderrapante",
+    "acessórios de pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "54/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "10 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "LUVA",
+  "is_parent": false,
+  "fonte_dados": "mercadolivre",
+  "mlb_id": "MLB7619926614",
+  "cod_sankhya": "",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL025V\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL025V\\02.jpg"
+  ],
+  "status": "enriched",
+  "preco": {
+    "preco_sem_promocao": 47.9,
+    "preco_com_promocao": null,
+    "preco_atual": 47.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "mercadolivre"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "sku": "C02574",
-  "titulo_shopee": "Camisa Proteção Solar UV50+ Manga Longa Brk Agro Força Do Agro",
+  "titulo_shopee": "Camisa Proteção Solar UV50+ Manga Longa Brk Agro Força",
   "titulos_alternativos": [
     "Camisa Térmica Manga Longa Proteção UV50+ Brk Agro Força Do Agro",
     "Camisa Pesca Esportiva e Agro Com Proteção Solar UV50+ Brk"
@@ -217,7 +217,7 @@
     "preco_atual": 169.9,
     "em_promocao": false,
     "desconto_percentual": 0,
-    "manual": false
+    "manual": true
   },
   "parent_sku": "C02574",
   "is_parent": true,
@@ -267,5 +267,26 @@
     "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\C02574PP\\06.jpg"
   ],
   "is_published": true,
-  "status": "concluido"
+  "status": "concluido",
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-27T18:16:07.136Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 62 para 54 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 42,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 169.9,
+    "titleLength": 54
+  },
+  "excluded_images": []
 }

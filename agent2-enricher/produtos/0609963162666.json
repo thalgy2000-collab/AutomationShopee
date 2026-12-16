@@ -1,0 +1,98 @@
+{
+  "sku": "0609963162666",
+  "titulo_shopee": "Fonte Conversora 110v 220v Para Geladeiras Portáteis Elber Bivolt",
+  "titulos_alternativos": [
+    "Fonte Carregador Bivolt 110v 220v Para Geladeira Portátil Elber",
+    "Fonte Conversora De Energia 110v 220v Para Geladeira Elber"
+  ],
+  "marca": "Elber",
+  "modelo": "Fonte Bivolt Para Geladeira",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Coolers e Bolsas Térmicas",
+  "descricao": "Fonte Conversora 110v 220v Para Geladeiras Portáteis Elber\n\nA Fonte Conversora 110v 220v Para Geladeiras Elber foi desenvolvida para garantir o funcionamento perfeito da sua geladeira portátil em qualquer tomada residencial. Com excelente desempenho e alta durabilidade, é o acessório indispensável para manter seus alimentos e bebidas sempre gelados, seja em casa, no hotel ou na marina.\n\nPor que escolher esta fonte:\n- Compatibilidade ideal: projetada especificamente para operar com geladeiras portáteis da marca Elber\n- Sistema bivolt automático: funciona perfeitamente em redes elétricas de 110v e 220v\n- Conexão padrão automotivo: possui tomada estilo acendedor de cigarros para encaixe firme e seguro\n- Cabo de alimentação robusto: maior alcance e flexibilidade durante o uso\n- Construção resistente: materiais de alta qualidade que asseguram proteção contra sobrecarga e aquecimento\n\nIndicado para:\nAlimentação e conversão de energia para geladeiras portáteis Elber em viagens, pescarias, acampamentos e uso residencial.\n\nEspecificações:\n- Marca: Elber\n- Modelo: Fonte Bivolt Para Geladeira\n- Material: Plástico ABS e componentes eletrônicos\n- Entrada: 110v / 220v Bivolt\n- Saída: Compatível com padrão automotivo 12v\n- Cor: Preto\n\nDicas de uso:\nConecte primeiro o cabo de energia na tomada residencial e em seguida plugue o cabo da geladeira na saída da fonte para garantir uma operação estável e segura.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "500g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Plástico ABS",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "comprimento": "15 cm",
+    "dimensoes_do_produto": "5 x 7 x 15 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "8 x 15 x 20 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "fonte elber",
+    "fonte para geladeira portatil",
+    "conversor 110 220 elber",
+    "carregador geladeira portatil",
+    "fonte bivolt geladeira"
+  ],
+  "revisao_categoria": false,
+  "motivo_revisao_categoria": null,
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "65/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "preco": {
+    "preco_sem_promocao": 269.9,
+    "preco_com_promocao": 230.42,
+    "preco_atual": 230.42,
+    "em_promocao": true,
+    "desconto_percentual": 15,
+    "manual": false
+  },
+  "parent_sku": "0609963162666",
+  "is_parent": false,
+  "cod_sankhya": "53888",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\0609963162666\\01.jpg"
+  ],
+  "is_published": true,
+  "status": "publicado"
+}

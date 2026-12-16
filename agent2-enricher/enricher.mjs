@@ -18,6 +18,7 @@ import { join, resolve, basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
+import { parseFlexibleCsv } from "./csv_utils.mjs";
 import sharp from "sharp";
 import dotenv from "dotenv";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -31,6 +32,11 @@ import {
 } from "./grouping.mjs";
 import { fetchAndCacheShopifyPrices, getProductPrices, fetchSingleProductPrice } from "./shopify_prices.mjs";
 import { fetchProductFromAnyStore, downloadProductImages } from "./shopify_fetcher.mjs";
+import {
+  findLocalSourceManifestSync,
+  getOrFetchMercadoLivreMetadata,
+  enrichSkuIdentifiersFromLocalCsvs,
+} from "../agent1-scraper/mercadolivre.mjs";
 import { resolveCorrectShopeeCategory } from "../agent4-diagnostician/rules.mjs";
 import { sanitizeSankhyaCode } from "../agent1-scraper/colorFilter.mjs";
 import { setupLockAutoRelease } from "./lock_manager.mjs";
@@ -154,6 +160,7 @@ function parseArgs() {
   let model = null;
   let targetSku = null;
   let force = false;
+  let skipReport = false;
   let startLine = null;
   let offset = null;
   let batchSize = null;
@@ -191,6 +198,8 @@ function parseArgs() {
       log("🔄 Limites de quota diária resetados com sucesso.");
     } else if (args[i] === "--force") {
       force = true;
+    } else if (args[i] === "--skip-report") {
+      skipReport = true;
     }
   }
 
@@ -235,6 +244,7 @@ function parseArgs() {
     limit,
     targetSku,
     force,
+    skipReport,
     startLine,
     offset,
     batchSize,
@@ -249,18 +259,30 @@ function parseArgs() {
 
 async function readCsv(filePath) {
   const content = await readFile(filePath, "utf-8");
-  return parse(content, {
-    columns: true,
-    skip_empty_lines: true,
-    trim: true,
-    bom: true,
-  });
+  return parseFlexibleCsv(content);
 }
 
 async function writeCsv(filePath, records) {
+  if (!Array.isArray(records) || records.length === 0) return;
+  const colSet = new Set();
+  for (const rec of records) {
+    if (rec && typeof rec === "object") {
+      for (const k of Object.keys(rec)) colSet.add(k);
+    }
+  }
+  let delimiter = ",";
+  if (existsSync(filePath)) {
+    try {
+      const firstLine = (await readFile(filePath, "utf-8")).split(/\r?\n/)[0] || "";
+      if (firstLine.includes(";") && !firstLine.includes(",")) delimiter = ";";
+    } catch (delimErr) {
+      delimiter = ",";
+    }
+  }
   const output = stringify(records, {
     header: true,
-    columns: Object.keys(records[0]),
+    delimiter,
+    columns: Array.from(colSet),
   });
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -380,7 +402,29 @@ async function getVariationImages(sku, parentSku = null, variationName = null) {
           }
         }
 
-        // 1. Prioriza a subpasta 1x1 (fotos tratadas 1200x1200 pelo Leonardo quando disponíveis, ou 1x1 originais)
+        // 1. Prioriza a raiz da pasta do SKU (01.jpg, 02.jpg... no padrão oficial 900x1200 3:4 #FFFFFF)
+        const files = (await readdir(targetDir))
+          .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
+          .sort()
+          .map((f) => join(targetDir, f));
+        if (files.length > 0) {
+          if (hasLeonardo || approvedAiFiles.length > 0) {
+            console.log(`   🎨 [Mago ← Estúdio] Lendo ${files.length} foto(s) 900x1200 (3:4 #FFFFFF)${approvedAiFiles.length > 0 ? ` + ${approvedAiFiles.length} foto(s) IA aprovada(s)` : ''} (${sku})`);
+          }
+          return [...approvedAiFiles, ...files];
+        }
+
+        // 2. Fallback: subpasta 3x4 se existir
+        const dir3x4 = join(targetDir, "3x4");
+        if (existsSync(dir3x4)) {
+          const files3x4 = (await readdir(dir3x4))
+            .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
+            .sort()
+            .map((f) => join(dir3x4, f));
+          if (files3x4.length > 0) return [...approvedAiFiles, ...files3x4];
+        }
+
+        // 3. Fallback: subpasta 1x1 se existir
         const dir1x1 = join(targetDir, "1x1");
         if (existsSync(dir1x1)) {
           const files1x1 = (await readdir(dir1x1))
@@ -388,33 +432,8 @@ async function getVariationImages(sku, parentSku = null, variationName = null) {
             .sort()
             .map((f) => join(dir1x1, f));
           if (files1x1.length > 0) {
-            if (hasLeonardo || approvedAiFiles.length > 0) {
-              console.log(`   🎨 [Mago ← Leonardo] Lendo ${files1x1.length} foto(s) 1200x1200${approvedAiFiles.length > 0 ? ` + ${approvedAiFiles.length} foto(s) IA aprovada(s)` : ''} (${sku})`);
-            }
             return [...approvedAiFiles, ...files1x1];
           }
-        }
-
-        // 2. Raiz da pasta do SKU (fotos tratadas pelo Leonardo ou originais)
-        const files = (await readdir(targetDir))
-          .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
-          .sort()
-          .map((f) => join(targetDir, f));
-        if (files.length > 0) {
-          if (hasLeonardo || approvedAiFiles.length > 0) {
-            console.log(`   🎨 [Mago ← Leonardo] Lendo ${files.length} foto(s) tratada(s)${approvedAiFiles.length > 0 ? ` + ${approvedAiFiles.length} foto(s) IA aprovada(s)` : ''} (${sku})`);
-          }
-          return [...approvedAiFiles, ...files];
-        }
-
-        // 3. Fallback: subpasta 3x4 se existir
-        const dir3x4 = join(targetDir, "3x4");
-        if (existsSync(dir3x4)) {
-          const files3x4 = (await readdir(dir3x4))
-            .filter((f) => f.toLowerCase().endsWith(".jpg") || f.toLowerCase().endsWith(".png") || f.toLowerCase().endsWith(".webp"))
-            .sort()
-            .map((f) => join(dir3x4, f));
-          if (files3x4.length > 0) return files3x4;
         }
 
         // 4. Fallback seguro: pasta originals/ caso os arquivos principais não estejam na raiz
@@ -544,17 +563,20 @@ function selectBestImages(files, maxCount) {
 function createGeminiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    logError("GEMINI_API_KEY não encontrada no .env!");
-    logError("Crie o arquivo .env com: GEMINI_API_KEY=sua_chave_aqui");
+    if (process.env.NVIDIA_API_KEY || process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY) {
+      log("ℹ️ GEMINI_API_KEY vazia — utilizando NVIDIA Build / Groq como provedor de IA.");
+      return null;
+    }
+    logError("Nenhuma chave de IA (NVIDIA_API_KEY, GEMINI_API_KEY ou GROQ_API_KEY) encontrada no .env!");
     process.exit(1);
   }
   return new GoogleGenerativeAI(apiKey);
 }
 
 /**
- * Enriquece um produto usando o Gemini com fallback entre modelos.
+ * Enriquece um produto usando o Gemini / NVIDIA Build / Groq com fallback.
  *
- * @param {GoogleGenerativeAI} genAI - Client Gemini
+ * @param {GoogleGenerativeAI|null} genAI - Client Gemini (ou null quando usando NVIDIA/Groq)
  * @param {string} sku - SKU do produto ou Código Pai
  * @param {string} tituloBruto - Título original base
  * @param {Array} images - Imagens preparadas (base64)
@@ -562,9 +584,29 @@ function createGeminiClient() {
  * @param {Array<string>} variacoesList - Lista com nomes dos sufixos de variações
  * @returns {{ success: boolean, data: object|null, model: string, errors: string[] }}
  */
-async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, variacoesList = []) {
+async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, variacoesList = [], referenceContext = null) {
   if (preferredModel === "groq" || preferredModel === "llama") {
-    return await enrichProductWithGroq(sku, tituloBruto, images, variacoesList);
+    return await enrichProductWithGroq(sku, tituloBruto, images, variacoesList, referenceContext);
+  }
+
+  if (String(process.env.NVIDIA_API_KEY || "").trim()) {
+    const nvRes = await enrichProductWithNvidia(sku, tituloBruto, images, variacoesList, referenceContext);
+    if (nvRes.success || !genAI) {
+      return nvRes;
+    }
+  }
+
+  if (!genAI) {
+    const groqKey = process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY;
+    if (groqKey) {
+      return await enrichProductWithGroq(sku, tituloBruto, images, variacoesList, referenceContext);
+    }
+    return {
+      success: false,
+      data: null,
+      model: null,
+      errors: ["Nenhum provedor de IA disponível (GEMINI_API_KEY vazia e fallback falhou)."],
+    };
   }
 
   // Monta a cadeia de modelos começando pelo preferido
@@ -575,7 +617,7 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
       : [preferredModel, ...MODEL_CHAIN];
 
   const systemPrompt = getSystemPrompt();
-  const userPrompt = getUserPrompt(sku, tituloBruto, images.length, variacoesList);
+  const userPrompt = getUserPrompt(sku, tituloBruto, images.length, variacoesList, referenceContext);
 
   // Monta as partes do request: imagens + texto
   const parts = [...images, { text: userPrompt }];
@@ -621,8 +663,8 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
           throw new Error("Não foi possível parsear JSON da resposta");
         }
 
-        // Valida e normaliza
-        const validation = validateAndNormalize(parsed, sku);
+        // Valida e normaliza com regras @Analista
+        const validation = validateAndNormalize(parsed, sku, null, { tituloBruto });
 
         if (validation.valid) {
           const isIsca = /isca/i.test(validation.data.categoria_sugerida || "");
@@ -743,7 +785,7 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
   const groqKey = process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY;
   if (groqKey) {
     log(`  🦙 Modelos Gemini esgotados/indisponíveis. Migrando automaticamente para Groq / LLaMA...`);
-    const groqRes = await enrichProductWithGroq(sku, tituloBruto, images, variacoesList);
+    const groqRes = await enrichProductWithGroq(sku, tituloBruto, images, variacoesList, referenceContext);
     if (groqRes && groqRes.success) {
       return groqRes;
     }
@@ -758,9 +800,141 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
 }
 
 /**
+ * Enriquece o produto usando a API da NVIDIA Build (modelos Nemotron / VLM compatíveis OpenAI)
+ */
+async function enrichProductWithNvidia(sku, tituloBruto, images, variacoesList = [], referenceContext = null) {
+  const nvidiaKey = String(process.env.NVIDIA_API_KEY || "").trim();
+  if (!nvidiaKey) {
+    return { success: false, data: null, model: null, errors: ["NVIDIA_API_KEY não configurada"] };
+  }
+
+  const modelName = process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
+  log(`  🟢 Processando via NVIDIA Build (${modelName})...`);
+
+  const systemPrompt = getSystemPrompt() + "\n\nIMPORTANTE: Retorne APENAS JSON puro válido, sem blocos markdown.";
+  const userPrompt = getUserPrompt(sku, tituloBruto, images.length, variacoesList, referenceContext);
+
+  const contentParts = [{ type: "text", text: userPrompt }];
+  for (const img of images.slice(0, 3)) {
+    if (img.inlineData?.data) {
+      try {
+        const rawBuf = Buffer.from(img.inlineData.data, "base64");
+        const smallBuf = await sharp(rawBuf)
+          .resize(768, 768, { fit: "inside", withoutEnlargement: true })
+          .jpeg({ quality: 80 })
+          .toBuffer();
+        contentParts.push({
+          type: "image_url",
+          image_url: { url: `data:image/jpeg;base64,${smallBuf.toString("base64")}` },
+        });
+      } catch {
+        const mime = img.inlineData.mimeType || "image/jpeg";
+        contentParts.push({
+          type: "image_url",
+          image_url: { url: `data:${mime};base64,${img.inlineData.data}` },
+        });
+      }
+    }
+  }
+
+  const MAX_NV_RETRIES = 3;
+  for (let attempt = 0; attempt < MAX_NV_RETRIES; attempt++) {
+    try {
+      const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${nvidiaKey}`,
+          "Content-Type": "application/json",
+        },
+        signal: AbortSignal.timeout(45000),
+        body: JSON.stringify({
+          model: modelName,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: contentParts },
+          ],
+          chat_template_kwargs: { enable_thinking: false },
+          max_tokens: 2200,
+          temperature: 0.2,
+        }),
+      });
+
+      const jsonRes = await res.json();
+      if (!res.ok || jsonRes.error) {
+        const errMsg = jsonRes.error?.message || jsonRes.detail || `HTTP ${res.status}`;
+        if ((res.status === 429 || res.status === 503) && attempt < MAX_NV_RETRIES - 1) {
+          const waitMs = (attempt + 1) * 3000;
+          log(`  ⏳ NVIDIA Rate Limit/Indisponível (${res.status}, tentativa ${attempt + 1}/${MAX_NV_RETRIES}). Aguardando ${waitMs / 1000}s...`);
+          await sleep(waitMs);
+          continue;
+        }
+        throw new Error(errMsg);
+      }
+
+      let rawContent = jsonRes.choices?.[0]?.message?.content || "";
+      rawContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (!rawContent) {
+        throw new Error("Resposta vazia da NVIDIA Build");
+      }
+
+      const parsed = parseGeminiResponse(rawContent);
+      if (!parsed) {
+        throw new Error("Não foi possível parsear JSON retornado pela NVIDIA Build");
+      }
+
+      const validation = validateAndNormalize(parsed, sku, null, { tituloBruto });
+      if (!validation.valid) {
+        logError(`  Validação falhou (NVIDIA): ${validation.errors.join(", ")}`);
+        return { success: false, data: null, model: `nvidia/${modelName}`, errors: validation.errors };
+      }
+
+      validation.data.ia_provedor = "NVIDIA Build";
+      validation.data.ia_etiqueta = "🟢 Gerado com NVIDIA Build";
+      validation.data.ia_modelo = `${modelName} (NVIDIA)`;
+      validation.data.ia_data = new Date().toISOString();
+
+      const isIsca = /isca/i.test(validation.data.categoria_sugerida || "");
+      const attrs = validation.data.atributos || {};
+      if (isIsca && (!attrs.comprimento || !attrs.peso_do_produto || attrs.peso_do_produto === "10g")) {
+        try {
+          const { searchLureSpecsWeb } = await import("./web_specs_search.mjs");
+          const webSpecs = await searchLureSpecsWeb(
+            validation.data.marca,
+            validation.data.modelo || validation.data.titulo_shopee
+          );
+          if (webSpecs) {
+            if (webSpecs.comprimento) attrs.comprimento = webSpecs.comprimento;
+            if (webSpecs.peso) attrs.peso_do_produto = webSpecs.peso;
+            if (webSpecs.material && !attrs.material) attrs.material = webSpecs.material;
+            if (webSpecs.acao && !attrs.tipo_isca) attrs.tipo_isca = webSpecs.acao;
+            log(`  🔍 Especificações validadas via web: ${attrs.comprimento || ""} | ${attrs.peso_do_produto || ""}`);
+          }
+        } catch {}
+      }
+
+      return {
+        success: true,
+        data: validation.data,
+        model: `nvidia/${modelName}`,
+        errors: validation.errors,
+      };
+    } catch (err) {
+      logError(`  Erro ao processar na NVIDIA Build (tentativa ${attempt + 1}): ${err.message}`);
+      if (attempt < MAX_NV_RETRIES - 1) {
+        await sleep(3000);
+        continue;
+      }
+      return { success: false, data: null, model: `nvidia/${modelName}`, errors: [err.message] };
+    }
+  }
+
+  return { success: false, data: null, model: null, errors: ["Tentativas na NVIDIA Build esgotadas"] };
+}
+
+/**
  * Enriquece o produto usando a API da Groq (LLaMA / Qwen Vision)
  */
-async function enrichProductWithGroq(sku, tituloBruto, images, variacoesList = []) {
+async function enrichProductWithGroq(sku, tituloBruto, images, variacoesList = [], referenceContext = null) {
   const groqKey = process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY;
   if (!groqKey) {
     return { success: false, data: null, model: null, errors: ["GROQ_API_KEY não configurada"] };
@@ -770,7 +944,7 @@ async function enrichProductWithGroq(sku, tituloBruto, images, variacoesList = [
   log(`  🦙 Processando via Groq (${modelName})...`);
 
   // Usa prompts compactos otimizados em tokens para Groq (evita estourar o limite de 7000 ITPM)
-  const compactPrompts = getCompactGroqPrompts(sku, tituloBruto, variacoesList);
+  const compactPrompts = getCompactGroqPrompts(sku, tituloBruto, variacoesList, referenceContext);
   const systemPrompt = compactPrompts.system;
   const userPrompt = compactPrompts.user;
 
@@ -843,7 +1017,7 @@ async function enrichProductWithGroq(sku, tituloBruto, images, variacoesList = [
         throw new Error("Não foi possível parsear JSON retornado pela Groq");
       }
 
-      const validation = validateAndNormalize(parsed, sku);
+      const validation = validateAndNormalize(parsed, sku, null, { tituloBruto });
       if (!validation.valid) {
         logError(`  Validação falhou (Groq): ${validation.errors.join(", ")}`);
         return { success: false, data: null, model: modelName, errors: validation.errors };
@@ -899,7 +1073,7 @@ async function enrichProductWithGroq(sku, tituloBruto, images, variacoesList = [
 
 async function main() {
   setupLockAutoRelease("agent2");
-  const { inputFile, limit, targetSku, force, startLine, offset, batchSize, batchPause, preferredModel } = parseArgs();
+  const { inputFile, limit, targetSku, force, skipReport, startLine, offset, batchSize, batchPause, preferredModel } = parseArgs();
 
   log(`═══════════════════════════════════════════════════`);
   log(`  Agente 2 — Enriquecedor IA BRK Fishing`);
@@ -947,7 +1121,16 @@ async function main() {
       logError(`Use: node enricher.mjs --input <caminho_do_csv>`);
       process.exit(1);
     }
-    records = await readCsv(activeCsvFile);
+    try {
+      records = await readCsv(activeCsvFile);
+    } catch (csvErr) {
+      if (targetSku) {
+        log(`⚠️ Aviso ao ler CSV (${basename(activeCsvFile)}): ${csvErr.message}. Prosseguindo com busca direta de ${targetSku}.`);
+        records = [];
+      } else {
+        throw csvErr;
+      }
+    }
   }
 
   // Agrupa os registros pelo Código Pai
@@ -955,18 +1138,27 @@ async function main() {
 
   let pendentesGroups;
   if (targetSku) {
-    const targetParent = extractParentSku(targetSku).toLowerCase();
+    const normSkuKey = (s) =>
+      String(s || "")
+        .trim()
+        .toLowerCase()
+        .replace(/_(?:full|padrao|padrão|standard|shopee|ml|magis5|brk|out|outlet)$/i, "");
+    const targetClean = normSkuKey(targetSku);
+    const targetParent = normSkuKey(extractParentSku(targetSku));
     pendentesGroups = allGroups.filter(
       (g) =>
-        g.parentSku.toLowerCase() === targetSku.toLowerCase() ||
-        g.parentSku.toLowerCase() === targetParent ||
-        g.items.some((it) => it.sku.toLowerCase() === targetSku.toLowerCase())
+        normSkuKey(g.parentSku) === targetClean ||
+        normSkuKey(g.parentSku) === targetParent ||
+        g.items.some((it) => normSkuKey(it.sku) === targetClean)
     );
 
     if (pendentesGroups.length === 0) {
       log(`🔍 SKU ou Código Pai "${targetSku}" não consta no CSV local.`);
+      const localIds = await enrichSkuIdentifiersFromLocalCsvs(targetSku).catch(() => null);
+      const sankhyaCode = localIds?.codSankhyaList?.[0] || "";
+      const erpTitle = localIds?.erpTitle || "";
       log(`🌐 Buscando diretamente nos sites oficiais (BRK Fishing, BRK Agro, BRK Motors)...`);
-      const webProd = await fetchProductFromAnyStore(targetSku);
+      const webProd = await fetchProductFromAnyStore(targetSku, erpTitle);
 
       if (!webProd) {
         logError(`SKU "${targetSku}" não foi localizado em nenhum dos 3 sites oficiais (BRK Fishing, BRK Agro, BRK Motors).`);
@@ -974,7 +1166,7 @@ async function main() {
       }
 
       logSuccess(`Produto localizado na loja ${webProd._sourceName}: "${webProd.title}"`);
-      const parentSku = extractParentSku(targetSku);
+      const parentSku = extractParentSku(targetSku, erpTitle || webProd.title);
       const destDir = join(DOWNLOADS_DIR, parentSku);
       log(`Baixando fotos oficiais para ${destDir}...`);
       const downloadedImages = await downloadProductImages(webProd, destDir);
@@ -988,7 +1180,7 @@ async function main() {
               sku: v.sku || `${parentSku}_${String(v.title).replace(/\s+/g, '')}`,
               titulo_bruto: webProd.title,
               status: "scraped",
-              cod_sankhya: "",
+              cod_sankhya: sankhyaCode,
             },
             variationName: v.title !== "Default Title" ? String(v.title) : "",
             imagens: downloadedImages,
@@ -999,7 +1191,7 @@ async function main() {
               sku: targetSku,
               titulo_bruto: webProd.title,
               status: "scraped",
-              cod_sankhya: "",
+              cod_sankhya: sankhyaCode,
             },
             variationName: "",
             imagens: downloadedImages,
@@ -1161,21 +1353,28 @@ async function main() {
     log(`${progresso} Título Base: "${baseTitle}"`);
     report.processados++;
 
-    // Verifica se já existe JSON do Pai (idempotência)
+    // Verifica se já existe JSON do Pai (idempotência — ignora se estava apenas aguardando preço)
     const jsonPath = join(PRODUTOS_DIR, `${parentSku}.json`);
     if (existsSync(jsonPath) && !force && !targetSku) {
-      logSuccess(`${progresso} JSON do pai ${parentSku} já existe, pulando.`);
-      for (const it of items) {
-        it.record.status = "enriched";
-      }
-      for (const rec of records) {
-        if (extractParentSku(rec.sku, rec.titulo_bruto) === parentSku) {
-          rec.status = "enriched";
+      let existingStatus = "enriched";
+      try {
+        const parsedExisting = JSON.parse(await readFile(jsonPath, "utf-8"));
+        existingStatus = parsedExisting?.status || "enriched";
+      } catch {}
+      if (existingStatus !== "aguardando_preco") {
+        logSuccess(`${progresso} JSON do pai ${parentSku} já existe, pulando.`);
+        for (const it of items) {
+          it.record.status = "enriched";
         }
+        for (const rec of records) {
+          if (extractParentSku(rec.sku, rec.titulo_bruto) === parentSku) {
+            rec.status = "enriched";
+          }
+        }
+        await writeCsv(activeCsvFile, records);
+        report.sucesso.push({ sku: parentSku, model: "cache" });
+        continue;
       }
-      await writeCsv(activeCsvFile, records);
-      report.sucesso.push({ sku: parentSku, model: "cache" });
-      continue;
     }
 
     // 1. Preparar imagens representativas (amostras das variações)
@@ -1183,10 +1382,10 @@ async function main() {
     let images = await prepareImagesForGroup(group);
 
     if (images.length === 0) {
-      log(`🔍 Nenhuma imagem local para ${parentSku}. Buscando online nos 3 sites (BRK Fishing, BRK Agro, BRK Motors)...`);
+      log(`🔍 Nenhuma imagem local para ${parentSku}. Buscando online nas lojas BRK (Shopify → fallback Mercado Livre)...`);
       const webProd = await fetchProductFromAnyStore(parentSku);
       if (webProd) {
-        logSuccess(`Produto localizado na loja ${webProd._sourceName}: "${webProd.title}"`);
+        logSuccess(`Produto localizado em ${webProd._sourceName}: "${webProd.title}"`);
         const destDir = join(DOWNLOADS_DIR, parentSku);
         const downloadedImages = await downloadProductImages(webProd, destDir);
         if (downloadedImages.length > 0) {
@@ -1197,7 +1396,7 @@ async function main() {
     }
 
     if (images.length === 0) {
-      const motivo = "Nenhuma imagem encontrada nas pastas das variações ou nos sites da BRK";
+      const motivo = "Nenhuma imagem encontrada nas pastas das variações, nos sites da BRK nem no Mercado Livre";
       logError(`${progresso} ${motivo}`);
       for (const it of items) {
         it.record.status = `erro: ${motivo}`;
@@ -1209,9 +1408,51 @@ async function main() {
 
     log(`${progresso} ${images.length} imagens preparadas (${IMAGE_RESIZE_PX}px)`);
 
+    // 1.5. Carrega dados técnicos oficiais do manifesto local (Mercado Livre ou Shopify) para o prompt
+    let mlReferenceMeta = null;
+    const localSourceManifest = findLocalSourceManifestSync(parentSku);
+    if (localSourceManifest?.data?.fonte === "mercadolivre") {
+      log(`📦 ${progresso} Produto de origem Mercado Livre (${localSourceManifest.data.itemId || parentSku}). Carregando dados técnicos e preço do anúncio...`);
+      mlReferenceMeta = await getOrFetchMercadoLivreMetadata(parentSku);
+    }
+
+    const shopifyManifestData =
+      localSourceManifest?.data?.fonte === "shopify" &&
+      (localSourceManifest.data.descricaoAnuncio || localSourceManifest.data.tituloAnuncio)
+        ? localSourceManifest.data
+        : null;
+
+    const referenceContext = mlReferenceMeta
+      ? {
+          sourceLabel: `Mercado Livre (${mlReferenceMeta.itemId || "BRK Oficial"})`,
+          title: mlReferenceMeta.title,
+          description: mlReferenceMeta.description,
+          attributes: mlReferenceMeta.attributes,
+          brand: mlReferenceMeta.brand,
+          model: mlReferenceMeta.model,
+        }
+      : shopifyManifestData
+      ? {
+          sourceLabel: `Shopify Oficial (${shopifyManifestData.dominio || "BRK"})`,
+          title: shopifyManifestData.tituloAnuncio,
+          description: shopifyManifestData.descricaoAnuncio || "",
+          attributes: shopifyManifestData.atributosAnuncio || {},
+          brand: shopifyManifestData.marcaAnuncio || "",
+          model: shopifyManifestData.modeloAnuncio || "",
+        }
+      : null;
+
     // 2. Enriquecer via Gemini (apenas o produto Pai)
     log(`${progresso} Enviando ao Gemini...`);
-    const result = await enrichProduct(genAI, parentSku, baseTitle, images, preferredModel, varSuffixes);
+    const result = await enrichProduct(
+      genAI,
+      parentSku,
+      baseTitle,
+      images,
+      preferredModel,
+      varSuffixes,
+      referenceContext
+    );
 
     if (!result.success) {
       const motivo = result.errors.join("; ");
@@ -1225,17 +1466,20 @@ async function main() {
       continue;
     }
 
-    // 3. Obter Preços da Shopify (preço normal e promocional)
-    let parentPrice = getProductPrices(priceCache, parentSku);
+    // 3. Obter Preços (Regra FUSION R$ 219,90 primeiro; depois Shopify e fallback Mercado Livre)
+    const priceContext = result.data?.titulo_shopee || baseTitle || "";
+    let parentPrice = getProductPrices(priceCache, parentSku, priceContext);
+    if ((!parentPrice || !parentPrice.preco_sem_promocao) && mlReferenceMeta?.priceInfo?.preco_sem_promocao > 0) {
+      parentPrice = mlReferenceMeta.priceInfo;
+    }
     if (!parentPrice || !parentPrice.preco_sem_promocao) {
-      // Tenta busca em tempo real na Shopify
-      log(`🔍 Preço de ${parentSku} não encontrado no catálogo estático. Buscando sob demanda nas lojas BRK...`);
-      const onlinePrice = await fetchSingleProductPrice(parentSku);
+      log(`🔍 Preço de ${parentSku} não encontrado no catálogo estático. Buscando sob demanda (Shopify → Mercado Livre)...`);
+      const onlinePrice = await fetchSingleProductPrice(parentSku, priceContext);
       if (onlinePrice) {
         parentPrice = onlinePrice;
-        logSuccess(`Preço online localizado para ${parentSku}: R$ ${onlinePrice.preco_sem_promocao}`);
+        logSuccess(`Preço localizado para ${parentSku} [${onlinePrice.origem || "online"}]: R$ ${onlinePrice.preco_sem_promocao}`);
       } else {
-        // Solicita ao humano via painel (Decisão D1)
+        // Solicita ao humano via painel (Decisão D1) apenas quando ausente na Shopify E no Mercado Livre
         const userPrice = await promptUserForPrice(parentSku, result.data.titulo_shopee || baseTitle);
         if (userPrice) {
           parentPrice = userPrice;
@@ -1243,29 +1487,14 @@ async function main() {
       }
     }
 
-    if (!parentPrice || !parentPrice.preco_sem_promocao) {
-      const motivo = "aguardando preço regular (solicitado via painel)";
-      log(`⚠️ ${progresso} SKU ${parentSku}: ${motivo}. Prosseguindo com os demais produtos do lote.`);
-      for (const it of items) {
-        it.record.status = "aguardando preço";
-      }
-      report.erros.push({ sku: parentSku, motivo });
-      await writeCsv(activeCsvFile, records);
-      continue;
-    }
-
-    result.data.preco = {
-      preco_sem_promocao: parentPrice.preco_sem_promocao ?? null,
-      preco_com_promocao: parentPrice.preco_com_promocao ?? null,
-      preco_atual: parentPrice.preco_atual ?? null,
-      em_promocao: Boolean(parentPrice.em_promocao),
-      desconto_percentual: parentPrice.desconto_percentual || 0,
-      manual: Boolean(parentPrice.manual),
-    };
-
+    // Preenche metadados estruturais do JSON antes de decidir sobre preço pendente
     result.data.sku = parentSku;
     result.data.parent_sku = parentSku;
     result.data.is_parent = isGroup;
+    result.data.fonte_dados = mlReferenceMeta ? "mercadolivre" : "shopify";
+    if (mlReferenceMeta?.itemId) {
+      result.data.mlb_id = mlReferenceMeta.itemId;
+    }
 
     const sankhyaCodes = items.map((it) => sanitizeSankhyaCode(it.record?.cod_sankhya)).filter(Boolean);
     const primarySankhya = sanitizeSankhyaCode(items[0]?.record?.cod_sankhya);
@@ -1273,7 +1502,7 @@ async function main() {
 
     if (isGroup) {
       result.data.variacoes = items.map((it) => {
-        const vPrice = getProductPrices(priceCache, it.sku);
+        const vPrice = getProductPrices(priceCache, it.sku, priceContext);
         return {
           sku: it.sku,
           cod_sankhya: sanitizeSankhyaCode(it.record?.cod_sankhya) || "",
@@ -1310,15 +1539,59 @@ async function main() {
       result.data.categoria_sugerida = resolveCorrectShopeeCategory(result.data);
     }
 
+    if (!parentPrice || !parentPrice.preco_sem_promocao) {
+      const motivo = "aguardando preço regular (solicitado via painel)";
+      result.data.status = "aguardando_preco";
+      result.data.preco = {
+        preco_sem_promocao: null,
+        preco_com_promocao: null,
+        preco_atual: null,
+        em_promocao: false,
+        desconto_percentual: 0,
+        manual: true,
+      };
+      await writeFile(jsonPath, JSON.stringify(result.data, null, 2), "utf-8");
+      log(`⚠️ ${progresso} SKU ${parentSku}: ${motivo}. JSON parcial salvo em ${jsonPath}; prosseguindo com o lote.`);
+      for (const it of items) {
+        it.record.status = "aguardando preço";
+      }
+      report.erros.push({ sku: parentSku, motivo });
+      await writeCsv(activeCsvFile, records);
+      continue;
+    }
+
+    result.data.status = "enriched";
+    result.data.preco = {
+      preco_sem_promocao: parentPrice.preco_sem_promocao ?? null,
+      preco_com_promocao: parentPrice.preco_com_promocao ?? null,
+      preco_atual: parentPrice.preco_atual ?? null,
+      em_promocao: Boolean(parentPrice.em_promocao),
+      desconto_percentual: parentPrice.desconto_percentual || 0,
+      manual: Boolean(parentPrice.manual),
+      origem: parentPrice.origem || (mlReferenceMeta ? "mercadolivre" : "shopify"),
+    };
+
     // 4. Salvar JSON do Produto Pai
     await writeFile(jsonPath, JSON.stringify(result.data, null, 2), "utf-8");
     logSuccess(`${progresso} JSON salvo: ${jsonPath}`);
     logSuccess(`${progresso} Título Shopee (Pai): "${result.data.titulo_shopee}"`);
+    if (result.data.seo_titulo_auditoria) {
+      const seoAud = result.data.seo_titulo_auditoria;
+      log(
+        `${progresso} 📊 SEO @Analista [${seoAud.perfil}]: ${seoAud.caracteres}c (ideal ${seoAud.faixa_ideal}, teto ${seoAud.teto_maximo}) — ${seoAud.aprovado ? "APROVADO" : (seoAud.erros?.[0] || seoAud.avisos?.[0] || "REVISAR")}`
+      );
+    }
     if (result.data.variacoes.length > 0) {
       logSuccess(`${progresso} Variações (${result.data.variacoes.length}): ${result.data.variacoes.map((v) => v.nome).join(", ")}`);
     }
     if (result.data.preco) {
-      logSuccess(`${progresso} Preço Shopify: Sem promo R$ ${result.data.preco.preco_sem_promocao?.toFixed(2) || 'N/A'} | Com promo R$ ${result.data.preco.preco_com_promocao ? result.data.preco.preco_com_promocao.toFixed(2) : 'N/A'}${result.data.preco.em_promocao ? ` (${result.data.preco.desconto_percentual}% OFF)` : ''}`);
+      const priceSourceLabel =
+        result.data.preco.origem === "regra_fixa_fusion"
+          ? "Regra Fixa FUSION"
+          : (result.data.fonte_dados === "mercadolivre" || /mercadolivre/i.test(String(result.data.preco.origem || ""))
+            ? `Mercado Livre${result.data.mlb_id ? ` (${result.data.mlb_id})` : ""}`
+            : "Shopify");
+      logSuccess(`${progresso} Preço ${priceSourceLabel}: Sem promo R$ ${result.data.preco.preco_sem_promocao?.toFixed(2) || 'N/A'} | Com promo R$ ${result.data.preco.preco_com_promocao ? result.data.preco.preco_com_promocao.toFixed(2) : 'N/A'}${result.data.preco.em_promocao ? ` (${result.data.preco.desconto_percentual}% OFF)` : ''}`);
     }
     logSuccess(`${progresso} Marca: ${result.data.marca} | Modelo: ${result.data.modelo}`);
     log(`${progresso} Modelo IA usado: ${result.model}`);
@@ -1388,15 +1661,19 @@ async function main() {
 
   log(`═══════════════════════════════════════════════════`);
 
-  // Gera relatório HTML automaticamente
-  log(`\nGerando relatório HTML...`);
-  try {
-    const { generateReport } = await import("./report.mjs");
-    await generateReport(PRODUTOS_DIR, DOWNLOADS_DIR, activeCsvFile);
-    logSuccess(`Relatório gerado: ./relatorio.html`);
-    log(`Abra com: start relatorio.html`);
-  } catch (err) {
-    log(`⚠️ Aviso ao gerar relatório HTML: ${err.message}`);
+  // Gera relatório HTML automaticamente (exceto quando chamado unitariamente pela esteira com --skip-report)
+  if (skipReport) {
+    log(`⏩ Geração de relatorio.html adiada para o encerramento do lote (--skip-report).`);
+  } else {
+    log(`\nGerando relatório HTML...`);
+    try {
+      const { generateReport } = await import("./report.mjs");
+      await generateReport(PRODUTOS_DIR, DOWNLOADS_DIR, activeCsvFile);
+      logSuccess(`Relatório gerado: ./relatorio.html`);
+      log(`Abra com: start relatorio.html`);
+    } catch (err) {
+      log(`⚠️ Aviso ao gerar relatório HTML: ${err.message}`);
+    }
   }
 
   const novosEnriquecidos = report.sucesso.filter(s => s.model !== 'cache').length;
@@ -1422,13 +1699,16 @@ async function main() {
 
   console.log(`\nAGENT2_RESULT ${JSON.stringify(resultPayload)}\n`);
 
+  let exitCode = 0;
   if (report.sucesso.length === 0) {
-    process.exit(2);
+    exitCode = 2;
   } else if (falhasEnriquecimento > 0) {
-    process.exit(3);
-  } else {
-    process.exit(0);
+    exitCode = 3;
   }
+  process.exitCode = exitCode;
+  // Evita crash do libuv no Windows (Assertion failed: !(handle->flags & UV_HANDLE_CLOSING))
+  // causado por process.exit() síncrono enquanto handles nativos do sharp/undici fecham
+  setTimeout(() => process.exit(exitCode), 350).unref();
 }
 
 // Execução
@@ -1438,6 +1718,8 @@ if (isDirectRun) {
     .catch((err) => {
       logError(`Erro fatal: ${err.message}`);
       console.error(err);
-      process.exit(1);
+      process.exitCode = 1;
+      setTimeout(() => process.exit(1), 350).unref();
     });
 }
+

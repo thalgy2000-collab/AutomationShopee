@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { recordExecution } from '../../agent2-enricher/history_manager.mjs';
 
@@ -38,8 +39,11 @@ loadEnvFileNative(path.join(ROOT_DIR, 'agent2-enricher', '.env'));
 
 const DOWNLOADS_BASE_DIR = path.resolve(ROOT_DIR, 'agent1-scraper', 'downloads');
 const PRODUTOS_BASE_DIR = path.resolve(ROOT_DIR, 'agent2-enricher', 'produtos');
+const UPLOADS_BASE_DIR = path.resolve(ROOT_DIR, 'uploads');
+const ACTIVE_BATCH_PATH = path.resolve(ROOT_DIR, 'agent2-enricher', '.active_batch.json');
 const BASE_MODEL_DIR = path.resolve(ROOT_DIR, 'assets', 'modelo_base');
 const PROMPT_FILE_PATH = path.resolve(ROOT_DIR, 'prompts', 'model_image.txt');
+const FISHING_PROMPT_FILE_PATH = path.resolve(ROOT_DIR, 'prompts', 'fishing_item_image.txt');
 const SCENES_FILE_PATH = path.resolve(ROOT_DIR, 'prompts', 'scenes.json');
 const CSV_LOTE_PATH = path.resolve(ROOT_DIR, 'agent1-scraper', 'lote_d1fae5.csv');
 
@@ -149,8 +153,10 @@ export function resolveSkuFolder(sku) {
     return directDir;
   }
 
-  // Verifica subpastas de categorias especiais (ex.: CALCAS/CALCATENESSE, CALCADOS/SANDALIASTAR)
-  for (const sub of ['CALCAS', 'CALCADOS']) {
+  // Verifica subpastas de categorias especiais e prefixo de 2 letras (ex.: C0/C01990BL, CALCAS/CALCATENESSE, CALCADOS/SANDALIASTAR)
+  const prefix2 = sku.slice(0, 2).toUpperCase();
+  for (const sub of ['CALCAS', 'CALCADOS', prefix2]) {
+    if (!sub) continue;
     const subCandidate = path.resolve(DOWNLOADS_BASE_DIR, sub, sku);
     if (
       isPathInside(DOWNLOADS_BASE_DIR, subCandidate) &&
@@ -161,16 +167,18 @@ export function resolveSkuFolder(sku) {
     }
   }
 
-  // Procura pasta de variação que comece com o SKU (ex.: C01047BLPP)
-  if (fs.existsSync(DOWNLOADS_BASE_DIR)) {
-    const entries = fs.readdirSync(DOWNLOADS_BASE_DIR, { withFileTypes: true });
-    const match = entries.find(
-      (e) => e.isDirectory() && e.name.toUpperCase().startsWith(sku.toUpperCase())
-    );
-    if (match) {
-      const candidate = path.resolve(DOWNLOADS_BASE_DIR, match.name);
-      if (isPathInside(DOWNLOADS_BASE_DIR, candidate)) {
-        return candidate;
+  // Procura pasta de variação que comece com o SKU na raiz ou na subpasta do prefixo (ex.: C01047BLPP ou C0/C01990BLG)
+  for (const searchDir of [DOWNLOADS_BASE_DIR, path.resolve(DOWNLOADS_BASE_DIR, prefix2)]) {
+    if (fs.existsSync(searchDir) && fs.statSync(searchDir).isDirectory()) {
+      const entries = fs.readdirSync(searchDir, { withFileTypes: true });
+      const match = entries.find(
+        (e) => e.isDirectory() && e.name.toUpperCase().startsWith(sku.toUpperCase())
+      );
+      if (match) {
+        const candidate = path.resolve(searchDir, match.name);
+        if (isPathInside(DOWNLOADS_BASE_DIR, candidate)) {
+          return candidate;
+        }
       }
     }
   }
@@ -268,11 +276,94 @@ export function listBaseModelPhotos() {
 }
 
 /**
- * Infere o tipo da peça e a descrição a partir de produtos/{sku}.json ou CSV do Agente 1.
+ * Procura título bruto e classificação do SKU nas planilhas CSV recentes em uploads/ (Sankhya / Diagnósticos)
+ * caso produtos/{sku}.json e lote_d1fae5.csv ainda não contenham os metadados do item.
+ */
+function lookupTitleFromUploadsCsv(sku) {
+  const upperSku = String(sku || '').trim().toUpperCase();
+  if (!upperSku) return null;
+
+  const candidateFiles = [];
+  if (fs.existsSync(ACTIVE_BATCH_PATH)) {
+    try {
+      const ab = JSON.parse(fs.readFileSync(ACTIVE_BATCH_PATH, 'utf-8'));
+      if (ab?.path) {
+        const absAb = path.resolve(ROOT_DIR, ab.path);
+        if (absAb.toLowerCase().endsWith('.csv') && fs.existsSync(absAb)) {
+          candidateFiles.push(absAb);
+        }
+      }
+    } catch {
+      // ignora
+    }
+  }
+
+  if (fs.existsSync(UPLOADS_BASE_DIR)) {
+    try {
+      const csvs = fs
+        .readdirSync(UPLOADS_BASE_DIR)
+        .filter((f) => f.toLowerCase().endsWith('.csv'))
+        .map((f) => {
+          const abs = path.join(UPLOADS_BASE_DIR, f);
+          let mtimeMs = 0;
+          try { mtimeMs = fs.statSync(abs).mtimeMs; } catch {}
+          return { abs, mtimeMs };
+        })
+        .sort((a, b) => b.mtimeMs - a.mtimeMs)
+        .slice(0, 40);
+      for (const c of csvs) {
+        if (!candidateFiles.includes(c.abs)) candidateFiles.push(c.abs);
+      }
+    } catch {
+      // ignora
+    }
+  }
+
+  for (const csvPath of candidateFiles) {
+    try {
+      const lines = fs.readFileSync(csvPath, 'utf-8').split(/\r?\n/);
+      const matchLine = lines.find((l) => l.toUpperCase().includes(upperSku));
+      if (!matchLine) continue;
+
+      const delim = matchLine.includes(';') ? ';' : ',';
+      const cols = matchLine.split(delim).map((c) => c.replace(/^=?"|"$|^'+|'+$/g, '').trim());
+      // Procura a coluna descritiva real (exige espaços de texto real, ignorando códigos SKU/EAN sem espaços e placeholders)
+      const descCol = cols.find(
+        (c) =>
+          c.length >= 10 &&
+          /\s/.test(c) &&
+          c.toUpperCase() !== upperSku &&
+          !/^\d+$/.test(c) &&
+          !/^(PENDENTE|CONCLUIDO|SCRAPED|CAMISAS|PLANILHA)/i.test(c) &&
+          !/n[aã]o foi poss[ií]vel obter informa/i.test(c)
+      );
+      if (descCol) {
+        const cleanTitle = descCol
+          .replace(new RegExp(`^${upperSku}\\s*-\\s*`, 'i'), '')
+          .replace(/\s*-\s*(TAMANHO|COR|CORES)\s*:\s*[^;,]+/gi, '')
+          .trim();
+        const corMatch = matchLine.match(/\bCOR(?:ES)?\s*:\s*([^;,]+)/i);
+        return {
+          titulo: cleanTitle,
+          cor: corMatch ? corMatch[1].trim() : '',
+        };
+      }
+    } catch {
+      // continua
+    }
+  }
+  return null;
+}
+
+/**
+ * Infere o tipo do produto (vestuário vs. item de pesca/cutelaria/outdoor) e a descrição
+ * a partir de produtos/{sku}.json, lote_d1fae5.csv ou planilhas Sankhya em uploads/.
  */
 export function resolveGarmentMetadata(sku) {
   const jsonPath = path.resolve(PRODUTOS_BASE_DIR, `${sku}.json`);
   let tipoPeca = null;
+  let productMode = 'wearable'; // 'wearable' | 'fishing_gear'
+  let fishingProfile = null;
   let descricao = '';
   let warning = null;
   let titulo = '';
@@ -286,10 +377,7 @@ export function resolveGarmentMetadata(sku) {
       titulo = String(raw.titulo_shopee || raw.modelo || '');
       const cat = String(raw.categoria_sugerida || '');
       categoria = cat;
-      const combined = `${titulo} ${cat}`.toLowerCase();
 
-      tipoPeca = inferGarmentTypeFromText(combined);
-      // Chaves de atributos variam de caixa (Cor / cor, Estampa / estampa)
       const attrs = Object.fromEntries(
         Object.entries(raw.atributos || {}).map(([k, v]) => [k.toLowerCase(), v])
       );
@@ -308,40 +396,101 @@ export function resolveGarmentMetadata(sku) {
     }
   }
 
-  // Fallback 1: CSV do Agente 1
-  if (!tipoPeca && fs.existsSync(CSV_LOTE_PATH)) {
+  // Fallback 1: CSV do Agente 1 (lote_d1fae5.csv)
+  if (!titulo && fs.existsSync(CSV_LOTE_PATH)) {
     try {
       const lines = fs.readFileSync(CSV_LOTE_PATH, 'utf-8').split(/\r?\n/);
       const matchLine = lines.find((line) =>
         line.toUpperCase().includes(sku.toUpperCase())
       );
       if (matchLine) {
-        tipoPeca = inferGarmentTypeFromText(matchLine.toLowerCase());
-        if (!descricao) {
-          descricao = `Dados brutos do catálogo: ${matchLine.slice(0, 180)}`;
-        }
+        const cols = matchLine.split(',');
+        const csvTitle = (cols[2] || '')
+          .replace(/\s*-\s*(TAMANHO|COR|CORES)\s*:\s*\S+/gi, '')
+          .trim();
+        const csvCor = (cols[4] || '').trim();
+        const csvCat = (cols[5] || '').trim();
+        if (!titulo && csvTitle && !/^Produto\s+/i.test(csvTitle)) titulo = csvTitle;
+        // No Sankhya a coluna Classificação frequentemente vem fixa como "Camisas" mesmo para iscas e canivetes; ignora esse placeholder
+        if (!categoria && csvCat && csvCat.toLowerCase() !== 'camisas') categoria = csvCat;
+        if (!cor && csvCor && csvCor !== 'SEM_COR') cor = csvCor;
       }
     } catch {
-      // Continua para fallback pelo código do SKU
+      // Continua
     }
   }
 
-  // Fallback 2: Prefixo do SKU
-  if (!tipoPeca) {
-    tipoPeca = inferGarmentTypeFromSku(sku);
+  // Fallback 2: Planilhas CSV em uploads/ (Sankhya / Diagnósticos)
+  if (!titulo) {
+    const upMeta = lookupTitleFromUploadsCsv(sku);
+    if (upMeta?.titulo) titulo = upMeta.titulo;
+    if (!cor && upMeta?.cor) cor = upMeta.cor;
   }
 
-  if (!tipoPeca) {
-    tipoPeca = 'peça de vestuário';
-    warning = `Tipo da peça incerto para o SKU ${sku}; usando valor padrão "peça de vestuário".`;
+  const scenes = loadScenes();
+  const safeCatForClassify = /^camisas$/i.test(categoria.trim()) ? '' : categoria;
+  const combinedText = `${sku} ${titulo} ${safeCatForClassify}`.trim();
+
+  // 1) Verifica primeiro se é um equipamento/item de pesca, cutelaria ou camping (não-vestível)
+  const wearableFromTitle = inferGarmentTypeFromText(`${titulo} ${safeCatForClassify}`);
+  const matchedFishingProfile = pickFishingGearProfile(scenes, combinedText);
+
+  if (matchedFishingProfile && !wearableFromTitle) {
+    productMode = 'fishing_gear';
+    fishingProfile = matchedFishingProfile;
+    tipoPeca = matchedFishingProfile.itemLabel;
+  } else if (wearableFromTitle) {
+    productMode = 'wearable';
+    tipoPeca = wearableFromTitle;
+  } else {
+    const skuWearable = inferGarmentTypeFromSku(sku);
+    if (skuWearable) {
+      productMode = 'wearable';
+      tipoPeca = skuWearable;
+    } else {
+      // SKUs sem prefixo de roupa (ex.: EAN 789.../790..., códigos de pesca/acessórios) usam perfil humanizado de pesca/outdoor
+      const fallbackFishing =
+        matchedFishingProfile ||
+        (scenes.fishing_gear_profiles || [])[scenes.fishing_gear_profiles.length - 1] ||
+        null;
+      if (fallbackFishing) {
+        productMode = 'fishing_gear';
+        fishingProfile = fallbackFishing;
+        tipoPeca = fallbackFishing.itemLabel;
+      } else {
+        productMode = 'wearable';
+        tipoPeca = 'peça de vestuário';
+        warning = `Tipo da peça incerto para o SKU ${sku}; usando valor padrão "peça de vestuário".`;
+      }
+    }
   }
 
   if (!descricao) {
-    descricao = `Produto código ${sku} (${tipoPeca}) da marca BRK Agro / BRK Fishing.`;
+    descricao = [
+      titulo ? `Título: ${titulo}` : '',
+      categoria ? `Categoria: ${categoria}` : '',
+      cor ? `Cor principal: ${cor}` : '',
+    ]
+      .filter(Boolean)
+      .join(' | ') || `Produto código ${sku} (${tipoPeca}) da linha BRK Fishing / BRK Agro.`;
   }
 
-  const genero = inferGender(`${titulo} ${categoria}`);
-  return { tipoPeca, descricao, warning, titulo, categoria, cor, estampa, genero };
+  const genero = inferGender(`${titulo} ${safeCatForClassify}`);
+  return {
+    tipoPeca,
+    productMode,
+    fishingProfileId: fishingProfile?.id || null,
+    fishingScale: fishingProfile?.scale || null,
+    fishingPose: fishingProfile?.pose || null,
+    fishingScene: fishingProfile?.scene || null,
+    descricao,
+    warning,
+    titulo,
+    categoria,
+    cor,
+    estampa,
+    genero,
+  };
 }
 
 function stripAccents(s) {
@@ -349,11 +498,14 @@ function stripAccents(s) {
 }
 
 /** 'woman' | 'man' | 'kids' | 'unisex' a partir de título/categoria. */
-function inferGender(text) {
+export function inferGender(text) {
   const t = stripAccents(text);
   if (/infantil|crianca|kids|menino|menina|juvenil/.test(t)) return 'kids';
-  if (/feminin|mulher|blusas?\b/.test(t)) return 'woman';
-  if (/mascul|homem/.test(t)) return 'man';
+  const hasWomanExplicit = /feminin|mulher|baby\s*look/.test(t);
+  const hasManExplicit = /mascul|homem/.test(t);
+  if (hasManExplicit && !hasWomanExplicit) return 'man';
+  if (hasWomanExplicit && !hasManExplicit) return 'woman';
+  if (!hasManExplicit && !hasWomanExplicit && /\bblusas?\b/.test(t)) return 'woman';
   return 'unisex';
 }
 
@@ -362,11 +514,30 @@ function cleanForPrompt(s, max = 200) {
   return String(s || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, max);
 }
 
+/** Sanitiza termos que podem acionar falso-positivo de arma em filtros do ChatGPT/DALL-E ao fotografar cutelaria de pesca/camping. */
+function sanitizeOutdoorProductContext(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/\bt[aá]tic[oa]s?\b/gi, 'outdoor esportivo')
+    .replace(/\bcombate\b/gi, 'camping')
+    .replace(/\bdefesa\b/gi, 'utilitário')
+    .replace(/\bca[cç]a\b/gi, 'trilha e camping')
+    .replace(/\bsobreviv[eê]ncia\b/gi, 'acampamento');
+}
+
 let scenesCache = null;
+let scenesMtimeMs = 0;
 function loadScenes() {
-  if (scenesCache) return scenesCache;
-  scenesCache = JSON.parse(fs.readFileSync(SCENES_FILE_PATH, 'utf-8'));
-  return scenesCache;
+  try {
+    const st = fs.statSync(SCENES_FILE_PATH);
+    if (scenesCache && st.mtimeMs === scenesMtimeMs) return scenesCache;
+    scenesCache = JSON.parse(fs.readFileSync(SCENES_FILE_PATH, 'utf-8'));
+    scenesMtimeMs = st.mtimeMs;
+    return scenesCache;
+  } catch {
+    if (scenesCache) return scenesCache;
+    return JSON.parse(fs.readFileSync(SCENES_FILE_PATH, 'utf-8'));
+  }
 }
 
 function pickScene(scenes, titulo, categoria) {
@@ -377,33 +548,70 @@ function pickScene(scenes, titulo, categoria) {
   return scenes.scenes[scenes.scenes.length - 1];
 }
 
-function inferGarmentTypeFromText(text) {
+function pickFishingGearProfile(scenes, rawText) {
+  const profiles = Array.isArray(scenes?.fishing_gear_profiles) ? scenes.fishing_gear_profiles : [];
+  if (profiles.length === 0) return null;
+  const hay = stripAccents(rawText);
+  for (const prof of profiles) {
+    if (prof.keywords && new RegExp(prof.keywords, 'i').test(hay)) {
+      return prof;
+    }
+  }
+  return null;
+}
+
+export function inferGarmentTypeFromText(text) {
   if (!text) return null;
-  if (/\b(bandana|tubeneck|balaclava)\b/i.test(text)) return 'bandana / tubeneck (proteção UV)';
+  if (/\b(jardineira|wader|macac[aã]o imperme[aá]vel)\b/i.test(text)) {
+    return 'jardineira impermeável de pesca com bota (wader)';
+  }
+  if (
+    !/\b(camisa|camisetas?|blusa|baby\s*look|jaqueta|moletom|polo)\b/i.test(text) &&
+    /\b(luva|luvas)\b/i.test(text) &&
+    /pesca|uv|prote[cç][aã]o|solar/i.test(text)
+  ) {
+    return 'par de luvas de pesca com proteção UV';
+  }
+  if (/\b(bandana|tubeneck|balaclava|buff)\b/i.test(text)) return 'bandana / tubeneck (proteção UV)';
   if (/\b(bermuda|short)\b/i.test(text)) return 'bermuda';
   if (/\b(cal[cç]a)\b/i.test(text)) return 'calça';
   if (/\b(jaqueta|casaco|corta[- ]?vento|moletom)\b/i.test(text)) return 'jaqueta';
-  if (/\b(camisa)\b/i.test(text) && /manga longa|uv|prote[cç][aã]o|pesca|agro/i.test(text)) {
+  const isCottonOrShortSleeve = /\b(algod[aã]o|manga\s+curta|meia\s+malha|apc\d*)\b/i.test(text);
+  const hasExplicitLongSleeve = /\bmanga\s+longa\b/i.test(text);
+  if (
+    /\b(camisa)\b/i.test(text) &&
+    /manga longa|uv|prote[cç][aã]o|pesca|agro/i.test(text) &&
+    !(isCottonOrShortSleeve && !hasExplicitLongSleeve) &&
+    !/\bcamiseta\b/i.test(text)
+  ) {
     return 'camisa manga longa com proteção solar';
   }
   if (/\b(camisa polo|polo)\b/i.test(text)) return 'camisa polo';
-  if (/\b(camiseta|t-shirt|blusa)\b/i.test(text)) return 'camiseta';
+  if (
+    /\b(camiseta|t-?shirt|blusa|baby\s*look)\b/i.test(text) ||
+    (/\b(camisa)\b/i.test(text) && isCottonOrShortSleeve && !hasExplicitLongSleeve)
+  ) {
+    return 'camiseta';
+  }
   if (/\b(camisa)\b/i.test(text)) return 'camisa';
-  if (/\b(bon[eé]|chap[eé]u)\b/i.test(text)) return 'boné / chapéu';
+  if (/\b(bon[eé]|chap[eé]u|viseira)\b/i.test(text)) return 'boné / chapéu';
   if (/\b([oó]culos)\b/i.test(text)) return 'óculos de sol esportivo';
-  if (/\b(sand[aá]lia|chinelo|cal[cç]ado|babuches)\b/i.test(text)) return 'calçado / sandália';
+  if (/\b(sand[aá]lia|chinelo|cal[cç]ado|babuches|bota)\b/i.test(text)) return 'calçado / bota outdoor';
   return null;
 }
 
 function inferGarmentTypeFromSku(sku) {
   const upper = sku.toUpperCase();
-  if (upper.startsWith('C0') || upper.startsWith('CL') || upper.startsWith('CM')) {
+  if (upper.startsWith('JARD') || upper.startsWith('WADER')) {
+    return 'jardineira impermeável de pesca com bota (wader)';
+  }
+  if (upper.startsWith('C0') || upper.startsWith('CL') || upper.startsWith('CM') || upper.startsWith('CAX')) {
     return 'camisa manga longa';
   }
   if (upper.startsWith('CALCA') || upper.startsWith('CALÇA')) {
     return 'calça';
   }
-  if (upper.startsWith('TS') || upper.startsWith('BL')) {
+  if (upper.startsWith('TS') || upper.startsWith('BL') || upper.startsWith('APC')) {
     return 'camiseta';
   }
   if (upper.startsWith('BM') || upper.startsWith('SH')) {
@@ -416,15 +624,12 @@ function inferGarmentTypeFromSku(sku) {
 }
 
 /**
- * Renderiza prompts/model_image.txt para um SKU e uma variação.
- * Variáveis: {tipo_peca} {descricao} {titulo} {cor} {estampa} {sujeito} {sujeito_artigo} {pose} {cenario}.
- * Cenário vem de prompts/scenes.json (por palavras-chave do título); o rosto/pessoa varia por variação.
+ * Renderiza o prompt de imagem humanizada para um SKU e uma variação:
+ * - Vestuário / vestíveis ('wearable') -> prompts/model_image.txt
+ * - Equipamentos de pesca / cutelaria / outdoor ('fishing_gear') -> prompts/fishing_item_image.txt
  */
 export function renderModelPrompt(meta, variationIndex = 1) {
   const { tipoPeca, descricao } = meta;
-  if (!fs.existsSync(PROMPT_FILE_PATH)) {
-    throw new Error(`Arquivo de prompt não encontrado em: ${PROMPT_FILE_PATH}`);
-  }
   const scenes = loadScenes();
   const idx = Math.max(0, variationIndex - 1);
 
@@ -435,7 +640,40 @@ export function renderModelPrompt(meta, variationIndex = 1) {
   }
   const pool = scenes.subjects[gender];
   const sujeito = pool[idx % pool.length];
-  const scene = pickScene(scenes, meta.titulo, meta.categoria);
+
+  if (meta.productMode === 'fishing_gear') {
+    if (!fs.existsSync(FISHING_PROMPT_FILE_PATH)) {
+      throw new Error(`Arquivo de prompt de pesca não encontrado em: ${FISHING_PROMPT_FILE_PATH}`);
+    }
+    const safeTitle = sanitizeOutdoorProductContext(meta.titulo);
+    const safeDesc = sanitizeOutdoorProductContext(descricao);
+    const fishingTemplate = fs.readFileSync(FISHING_PROMPT_FILE_PATH, 'utf-8');
+    const renderedFishing = fishingTemplate
+      .replaceAll('{tipo_peca}', cleanForPrompt(tipoPeca, 90))
+      .replaceAll('{escala_item}', cleanForPrompt(meta.fishingScale || 'authentic 1:1 physical product scale proportional to human hands', 220))
+      .replaceAll('{descricao}', cleanForPrompt(safeDesc, 300))
+      .replaceAll('{titulo}', cleanForPrompt(safeTitle, 200) || `Sport-fishing / outdoor product (${tipoPeca})`)
+      .replaceAll('{cor}', cleanForPrompt(meta.cor, 80) || 'exact colors and finish shown in the reference photo')
+      .replaceAll('{sujeito_artigo}', gender === 'woman' ? 'a female sport angler' : 'a male sport angler')
+      .replaceAll('{sujeito}', sujeito)
+      .replaceAll('{pose}', meta.fishingPose || 'Holding and showcasing this exact sport-fishing item naturally in the foreground with clear, unobstructed details')
+      .replaceAll('{cenario}', meta.fishingScene || 'Outdoor on a wooden riverside dock at sunrise, calm water and green trees softly blurred in the background')
+      .trim();
+
+    const promptHash = crypto.createHash('sha256').update(renderedFishing, 'utf-8').digest('hex');
+    return {
+      rendered: renderedFishing,
+      promptHash,
+      sceneId: meta.fishingProfileId || 'fishing_gear',
+      gender,
+      productMode: 'fishing_gear',
+    };
+  }
+
+  if (!fs.existsSync(PROMPT_FILE_PATH)) {
+    throw new Error(`Arquivo de prompt não encontrado em: ${PROMPT_FILE_PATH}`);
+  }
+  const scene = pickScene(scenes, `${meta.titulo} ${meta.tipoPeca}`.trim(), meta.categoria);
 
   const template = fs.readFileSync(PROMPT_FILE_PATH, 'utf-8');
   const rendered = template
@@ -451,7 +689,7 @@ export function renderModelPrompt(meta, variationIndex = 1) {
     .trim();
 
   const promptHash = crypto.createHash('sha256').update(rendered, 'utf-8').digest('hex');
-  return { rendered, promptHash, sceneId: scene.id, gender };
+  return { rendered, promptHash, sceneId: scene.id, gender, productMode: 'wearable' };
 }
 
 function getMimeType(filePath) {
@@ -469,28 +707,26 @@ async function callGeminiImageApi({ apiKey, model, promptText, sourcePhotoAbs, b
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const sourceBase64 = fs.readFileSync(sourcePhotoAbs).toString('base64');
-  const baseModelBase64 = fs.readFileSync(baseModelAbs).toString('base64');
+  const parts = [
+    { text: promptText },
+    {
+      inline_data: {
+        mime_type: getMimeType(sourcePhotoAbs),
+        data: sourceBase64,
+      },
+    },
+  ];
+  if (baseModelAbs && fs.existsSync(baseModelAbs)) {
+    parts.push({
+      inline_data: {
+        mime_type: getMimeType(baseModelAbs),
+        data: fs.readFileSync(baseModelAbs).toString('base64'),
+      },
+    });
+  }
 
   const requestBody = {
-    contents: [
-      {
-        parts: [
-          { text: promptText },
-          {
-            inline_data: {
-              mime_type: getMimeType(sourcePhotoAbs),
-              data: sourceBase64,
-            },
-          },
-          {
-            inline_data: {
-              mime_type: getMimeType(baseModelAbs),
-              data: baseModelBase64,
-            },
-          },
-        ],
-      },
-    ],
+    contents: [{ parts }],
     generationConfig: {
       responseModalities: ['TEXT', 'IMAGE'],
     },
@@ -623,13 +859,14 @@ function sanitizeErrorText(text) {
  * Parseia os argumentos de linha de comando.
  */
 function parseArgs(argv) {
+  const defaultModel = (process.env.GEMINI_IMAGE_MODEL || '').toLowerCase();
   const result = {
     skus: [],
     dryRun: false,
     force: false,
-    rpa: (process.env.CHATGPT_MODE || '').toLowerCase() === 'rpa',
+    rpa: (process.env.CHATGPT_MODE || '').toLowerCase() === 'rpa' || defaultModel.startsWith('chatgpt-web'),
     headless: false,
-    variations: Number.parseInt(process.env.VARIATIONS_PER_SKU || '2', 10) || 2,
+    variations: Number.parseInt(process.env.VARIATIONS_PER_SKU || '1', 10) || 1,
     maxImagesPerRun: Number.parseInt(process.env.MAX_IMAGES_PER_RUN || '20', 10) || 20,
     concurrency: Number.parseInt(process.env.IMAGE_CONCURRENCY || '1', 10) || 1,
   };
@@ -642,6 +879,8 @@ function parseArgs(argv) {
       result.force = true;
     } else if (arg === '--rpa') {
       result.rpa = true;
+    } else if (arg === '--no-rpa') {
+      result.rpa = false;
     } else if (arg === '--headless') {
       result.headless = true;
     } else if (arg === '--skus' || arg === '--sku') {
@@ -660,7 +899,7 @@ function parseArgs(argv) {
         .filter(Boolean);
       result.skus.push(...parts);
     } else if (arg === '--variations' && argv[i + 1]) {
-      result.variations = Number.parseInt(argv[++i], 10) || 2;
+      result.variations = Number.parseInt(argv[++i], 10) || 1;
     } else if (arg === '--max-images' && argv[i + 1]) {
       result.maxImagesPerRun = Number.parseInt(argv[++i], 10) || 20;
     }
@@ -671,6 +910,13 @@ function parseArgs(argv) {
   result.concurrency = Math.max(1, Math.min(4, result.concurrency));
   result.skus = [...new Set(result.skus)];
   return result;
+}
+
+function autoApproveGeneratedImage(outAbsPath, approvedDir, outName) {
+  fs.mkdirSync(approvedDir, { recursive: true });
+  const approvedAbsPath = path.join(approvedDir, outName);
+  fs.copyFileSync(outAbsPath, approvedAbsPath);
+  return approvedAbsPath;
 }
 
 /**
@@ -740,11 +986,34 @@ async function main() {
   console.log(`[CONFIG] Variações por SKU: ${args.variations} | Limite MAX_IMAGES_PER_RUN: ${args.maxImagesPerRun}`);
   console.log(`[CONFIG] SKUs na fila (${args.skus.length}): ${args.skus.join(', ')}`);
 
+  // Etapa 0: Garante o tratamento de Estúdio Sharp 1200x1200 (enhance_all.mjs) antes da criação com IA
+  if (!args.dryRun && args.skus.length > 0) {
+    try {
+      const enhanceScript = path.resolve(ROOT_DIR, 'agent1-scraper', 'enhance_all.mjs');
+      if (fs.existsSync(enhanceScript)) {
+        const enhanceArgs = [enhanceScript, '--sku', args.skus.join(',')];
+        if (args.force) enhanceArgs.push('--force');
+        const enhRes = spawnSync(process.execPath, enhanceArgs, {
+          cwd: path.resolve(ROOT_DIR, 'agent1-scraper'),
+          encoding: 'utf-8',
+        });
+        if (enhRes.stdout) process.stdout.write(enhRes.stdout);
+      }
+    } catch (enhErr) {
+      console.warn(`[WARN] Aviso ao rodar enhance_all.mjs: ${enhErr.message}`);
+    }
+  }
+
   let totalGenerated = 0;
   let totalFailures = 0;
   let totalAttempts = 0;
   let totalTokensUsed = 0;
   const processedSkus = [];
+  let rpaBreaker = null;
+  if (isWebAssistedMode && args.rpa && !args.dryRun) {
+    const { createChatGptRpaCircuitBreaker } = await import('./chatgpt_rpa.mjs');
+    rpaBreaker = createChatGptRpaCircuitBreaker();
+  }
 
   for (const sku of args.skus) {
     if (totalGenerated >= args.maxImagesPerRun) {
@@ -766,12 +1035,26 @@ async function main() {
     const approvedDir = path.join(aiModelDir, 'approved');
     const manifestPath = path.join(aiModelDir, 'ai_manifest.json');
 
-    // Idempotência: pular se já tiver manifesto com imagens e não for --force
+    // Idempotência: pular se já tiver manifesto com pelo menos 1 imagem válida em disco e não for --force
     if (!args.force && fs.existsSync(manifestPath)) {
       try {
         const existing = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-        if (Array.isArray(existing.images) && existing.images.length > 0) {
-          console.log(`[SKIP] SKU ${sku} já possui ai_manifest.json com ${existing.images.length} imagem(ns). Use --force para regerar.`);
+        const validExisting = Array.isArray(existing.images)
+          ? existing.images.filter((img) => img.status !== 'falha' && img.file && fs.existsSync(path.join(aiModelDir, img.file)))
+          : [];
+        if (validExisting.length > 0) {
+          console.log(`[SKIP] SKU ${sku} já possui ai_manifest.json com ${validExisting.length} imagem(ns) válida(s). Use --force para regerar.`);
+          const folderRel = path.relative(DOWNLOADS_BASE_DIR, skuFolder).replace(/\\/g, '/');
+          console.log('LEONARDO_AI_RESULT ' + JSON.stringify({
+            sku,
+            folderRel,
+            sourcePhoto: existing.source_photo || '1x1/01.jpg',
+            tipoPeca: existing.tipo_peca || '',
+            descricao: existing.descricao || '',
+            generatedFile: validExisting[0].file,
+            status: validExisting[0].status || 'pendente',
+            skipped: true,
+          }));
           processedSkus.push(sku);
           continue;
         }
@@ -813,7 +1096,8 @@ async function main() {
 
     console.log(`  • Pasta resolvida: ${path.relative(ROOT_DIR, skuFolder)}`);
     console.log(`  • Melhor foto original escolhida: ${bestSource.relPath} (${bestSource.width}x${bestSource.height}px)`);
-    console.log(`  • Tipo da peça: "${tipoPeca}"`);
+    console.log(`  • Modo de prompt: ${garmentMeta.productMode === 'fishing_gear' ? '🎣 PESCA / OUTDOOR HUMANIZADO (fishing_item_image.txt)' : '👕 VESTUÁRIO COM MODELO (model_image.txt)'}`);
+    console.log(`  • Tipo identificado: "${tipoPeca}"`);
     console.log(`  • Prompt Hash (SHA-256): ${promptHash.slice(0, 16)}...`);
     console.log(`  • Imagens previstas para este SKU: ${variationsToRun}`);
 
@@ -840,21 +1124,40 @@ async function main() {
       if (isWebAssistedMode) {
         const alreadyExists = fs.existsSync(outAbsPath);
         if (alreadyExists && !args.force) {
-          console.log(`  ✔ [${v}/${variationsToRun}] Imagem já presente em ai_model/${outName} (mantida como pendente de revisão).`);
+          autoApproveGeneratedImage(outAbsPath, approvedDir, outName);
+          const nowIso = new Date().toISOString();
+          console.log(`  ✔ [${v}/${variationsToRun}] Imagem já presente em ai_model/${outName} (auto-aprovada para envio ao Magis5).`);
           manifestImages.push({
             file: outName,
             variation_index: v,
-            status: 'pendente',
+            status: 'aprovada',
+            auto_approved: true,
             reason: null,
-            reviewed_at: null,
+            reviewed_at: nowIso,
             base_model_photo: null,
-            created_at: new Date().toISOString(),
+            created_at: nowIso,
           });
           totalGenerated++;
           continue;
         }
 
         if (args.rpa) {
+          if (rpaBreaker?.isOpen()) {
+            const breakerReason = `Circuit-breaker ChatGPT RPA ativo (mantido apenas estúdio 1200x1200): ${rpaBreaker.getTripReason()}`;
+            console.warn(`  ⚡ [${v}/${variationsToRun}] ${breakerReason}`);
+            manifestImages.push({
+              file: outName,
+              variation_index: v,
+              status: 'falha',
+              reason: breakerReason,
+              reviewed_at: null,
+              base_model_photo: null,
+              created_at: new Date().toISOString(),
+            });
+            totalFailures++;
+            break;
+          }
+
           console.log(`  🤖 [${v}/${variationsToRun}] Acionando RPA do ChatGPT Web para ${outName}...`);
           try {
             const { generateVariationWithChatGPT } = await import('./chatgpt_rpa.mjs');
@@ -869,17 +1172,21 @@ async function main() {
             });
 
             totalAttempts += rpaRes.attempts || 1;
+            const trippedNow = rpaBreaker?.recordResult(rpaRes);
 
             if (rpaRes.ok) {
-              console.log(`  ✔ [${v}/${variationsToRun}] Imagem gerada com sucesso pelo ChatGPT e salva em: ai_model/${outName}`);
+              autoApproveGeneratedImage(outAbsPath, approvedDir, outName);
+              const nowIso = new Date().toISOString();
+              console.log(`  ✔ [${v}/${variationsToRun}] Imagem gerada e auto-aprovada em: ai_model/approved/${outName}`);
               manifestImages.push({
                 file: outName,
                 variation_index: v,
-                status: 'pendente',
+                status: 'aprovada',
+                auto_approved: true,
                 reason: null,
-                reviewed_at: null,
+                reviewed_at: nowIso,
                 base_model_photo: null,
-                created_at: new Date().toISOString(),
+                created_at: nowIso,
               });
               totalGenerated++;
             } else {
@@ -894,19 +1201,39 @@ async function main() {
                 created_at: new Date().toISOString(),
               });
               totalFailures++;
+              if (trippedNow) {
+                console.warn(
+                  `  ⚡ [CIRCUIT-BREAKER] ChatGPT RPA suspenso para os próximos SKUs do lote (mantendo apenas tratamento de estúdio 1200x1200): ${rpaBreaker.getTripReason()}`
+                );
+                break;
+              }
             }
           } catch (rpaErr) {
             console.error(`  ✖ [${v}/${variationsToRun}] Erro inesperado no RPA do ChatGPT: ${rpaErr.message}`);
+            const errResult = {
+              ok: false,
+              errorCode: /timeout|timed out|target closed|browser has been closed/i.test(String(rpaErr?.message || ''))
+                ? 'TIMEOUT'
+                : 'RPA_ERROR',
+              reason: `Erro no módulo RPA: ${rpaErr.message}`,
+            };
+            const trippedNow = rpaBreaker?.recordResult(errResult);
             manifestImages.push({
               file: outName,
               variation_index: v,
               status: 'falha',
-              reason: `Erro no módulo RPA: ${rpaErr.message}`,
+              reason: errResult.reason,
               reviewed_at: null,
               base_model_photo: null,
               created_at: new Date().toISOString(),
             });
             totalFailures++;
+            if (trippedNow) {
+              console.warn(
+                `  ⚡ [CIRCUIT-BREAKER] ChatGPT RPA suspenso para os próximos SKUs do lote (mantendo apenas tratamento de estúdio 1200x1200): ${rpaBreaker.getTripReason()}`
+              );
+              break;
+            }
           }
         } else {
           console.log(`  📋 [${v}/${variationsToRun}] Kit preparado para ChatGPT Web (${outName} — use --rpa para automação direta ou cole em ai-review.html)`);
@@ -931,15 +1258,18 @@ async function main() {
 
       if (apiRes.ok && apiRes.imageBuffer) {
         fs.writeFileSync(outAbsPath, apiRes.imageBuffer);
-        console.log(`  ✔ [${v}/${variationsToRun}] Salvo com sucesso: ai_model/${outName}`);
+        autoApproveGeneratedImage(outAbsPath, approvedDir, outName);
+        const nowIso = new Date().toISOString();
+        console.log(`  ✔ [${v}/${variationsToRun}] Salvo e auto-aprovado em: ai_model/approved/${outName}`);
         manifestImages.push({
           file: outName,
           variation_index: v,
-          status: 'pendente',
+          status: 'aprovada',
+          auto_approved: true,
           reason: null,
-          reviewed_at: null,
+          reviewed_at: nowIso,
           base_model_photo: null,
-          created_at: new Date().toISOString(),
+          created_at: nowIso,
         });
         totalGenerated++;
       } else {
@@ -960,6 +1290,7 @@ async function main() {
     const manifestData = {
       sku,
       ai_generated: true,
+      product_mode: garmentMeta.productMode || 'wearable',
       model: prereq.model,
       prompt_hash: promptHash,
       prompt_rendered: promptRendered,
@@ -982,6 +1313,18 @@ async function main() {
 
     fs.writeFileSync(manifestPath, JSON.stringify(manifestData, null, 2), 'utf-8');
     console.log(`  💾 Manifesto salvo em: ${path.relative(ROOT_DIR, manifestPath)}`);
+    const folderRel = path.relative(DOWNLOADS_BASE_DIR, skuFolder).replace(/\\/g, '/');
+    const firstValid = manifestImages.find((img) => img.status !== 'falha') || manifestImages[0] || {};
+    console.log('LEONARDO_AI_RESULT ' + JSON.stringify({
+      sku,
+      folderRel,
+      sourcePhoto: bestSource.relPath,
+      tipoPeca,
+      descricao,
+      generatedFile: firstValid.file || null,
+      status: firstValid.status || 'falha',
+      reason: firstValid.reason || null,
+    }));
     processedSkus.push(sku);
   }
 

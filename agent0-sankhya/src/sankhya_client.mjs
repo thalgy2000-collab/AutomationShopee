@@ -1,31 +1,37 @@
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const AGENT0_DIR = resolve(__dirname, "..");
+const ROOT_DIR = resolve(AGENT0_DIR, "..");
 
 const SANKHYA_LOGIN_URL = "https://brk.sankhyacloud.com.br/mge/login.jsp?ri=fsso";
-const SESSION_FILE = resolve("./session_sankhya.json");
-const USER_DATA_DIR = resolve("./browser_profile");
+const SESSION_FILE = resolve(AGENT0_DIR, "session_sankhya.json");
+const USER_DATA_DIR = resolve(AGENT0_DIR, "browser_profile");
 
 function loadCredentials() {
-  const envPath = resolve("./.env");
-  if (existsSync(envPath)) {
-    try {
-      const content = readFileSync(envPath, "utf-8");
-      for (const line of content.split(/[\r\n]+/)) {
-        const trimmed = line.trim();
-        if (trimmed && !trimmed.startsWith("#")) {
-          const [k, ...v] = trimmed.split("=");
-          if (k && v.length > 0 && !process.env[k.trim()]) {
-            process.env[k.trim()] = v.join("=").trim();
+  for (const envPath of [resolve(AGENT0_DIR, ".env"), resolve(ROOT_DIR, ".env"), resolve("./.env")]) {
+    if (existsSync(envPath)) {
+      try {
+        const content = readFileSync(envPath, "utf-8");
+        for (const line of content.split(/[\r\n]+/)) {
+          const trimmed = line.trim();
+          if (trimmed && !trimmed.startsWith("#")) {
+            const [k, ...v] = trimmed.split("=");
+            if (k && v.length > 0 && !process.env[k.trim()]) {
+              process.env[k.trim()] = v.join("=").trim();
+            }
           }
         }
-      }
-    } catch {}
+      } catch {}
+    }
   }
   return {
-    user: process.env.SANKHYA_USER || "marketplace",
-    pass: process.env.SANKHYA_PASS || "***REMOVED***",
-    url: process.env.SANKHYA_URL || SANKHYA_LOGIN_URL,
+    user: (process.env.SANKHYA_USER || "").trim(),
+    pass: (process.env.SANKHYA_PASS || "").trim(),
+    url: (process.env.SANKHYA_URL || SANKHYA_LOGIN_URL).trim(),
   };
 }
 
@@ -101,6 +107,10 @@ export class SankhyaClient {
     if (!isLoginPage && (currentUrl.includes("system.jsp") || currentUrl.includes("workspace"))) {
       console.log("⚡ Sessão ativa já detectada no navegador (autenticado).");
       return;
+    }
+
+    if (!creds.user || !creds.pass) {
+      throw new Error("Credenciais do Sankhya ausentes: defina SANKHYA_USER e SANKHYA_PASS no arquivo .env (agent0-sankhya/.env ou raiz) antes de autenticar.");
     }
 
     console.log("🔐 Autenticando automaticamente no Sankhya com usuário:", creds.user);
@@ -331,10 +341,11 @@ export class SankhyaClient {
     console.log(`🔎 Consultando no Sankhya para o código: "${parentSku}"...`);
     const cleanSku = parentSku.trim();
 
-    // 1. Extrai radical base e sufixo da família (ex: C02846BL_FULL -> radical: C02846BL, sufixo: FULL)
+    // 1. Extrai radical base e sufixo de modalidade (ex: C02846BL_FULL -> radical: C02846BL, sufixo: FULL)
+    // IMPORTANTE: NÃO quebrar SKUs cujo "_" faz parte do código do modelo (ex: LUVA_YL025V, ISCA_ZARA_90)
     let radical = cleanSku;
     let suffix = null;
-    const matchSuffix = cleanSku.match(/^(.+?)_([A-Za-z0-9]+)$/);
+    const matchSuffix = cleanSku.match(/^(.+?)_(FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|OUT|OUTLET)$/i);
     if (matchSuffix) {
       radical = matchSuffix[1];
       suffix = matchSuffix[2].toUpperCase();
@@ -415,18 +426,26 @@ export class SankhyaClient {
       }
 
       // 4. Extrai registros (tanto da tabela completa quanto dos cards e texto visível)
+      // Aceita SKUs com hífens internos sem espaços (ex: JARD-C-BT, IS-F009, XH-71) além de underscores
       extractedRows = await productFrame.evaluate(() => {
         const items = [];
+        const SKU_TOKEN = "(?=[A-Za-z0-9_-]{3,40}(?:\\s|$))[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*";
+        const rxCellTest = new RegExp(`^${SKU_TOKEN}\\s*-\\s*`);
+        const rxCellMatch = new RegExp(`^(${SKU_TOKEN})\\s*-\\s*(.+)$`);
+        const rxRowFull = new RegExp(`\\b(\\d{4,7})\\b\\s*-\\s*(${SKU_TOKEN})\\s*-\\s*([^\\[\\r\\n\\t]+)`);
+        const rxRowDesc = new RegExp(`((?=[A-Za-z0-9_-]{4,40}(?:\\s|$))[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*)\\s*-\\s*([^\\r\\n\\t]+)`);
+        const rxCardLine = new RegExp(`^(\\d{4,7})\\s*-\\s*(${SKU_TOKEN})\\s*-\\s*(.+)$`);
+        const rxBodyGlobal = new RegExp(`\\b(\\d{4,7})\\s*-\\s*(${SKU_TOKEN})\\s*-\\s*([^\\r\\n\\t]+)`, "g");
 
         // A: Linhas de tabela / grid (SlickGrid / tabela GWT)
         const rows = Array.from(document.querySelectorAll(".slick-row, tr, [role=row]"));
         for (const r of rows) {
           const cells = Array.from(r.querySelectorAll(".slick-cell, td, [role=gridcell]")).map(c => c.innerText.trim());
           if (cells.length > 0) {
-            const descCell = cells.find(c => /^[A-Za-z0-9_]{3,35}\s*-\s*/.test(c));
+            const descCell = cells.find(c => rxCellTest.test(c));
             const codCell = cells.find(c => /^\d{4,7}$/.test(c));
             if (descCell && codCell) {
-              const m = descCell.match(/^([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
+              const m = descCell.match(rxCellMatch);
               if (m) {
                 items.push({
                   cod_sankhya: codCell,
@@ -439,7 +458,7 @@ export class SankhyaClient {
           }
 
           const text = r.innerText || "";
-          const match = text.match(/\b(\d{4,7})\b\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*([^[\r\n\t]+)/);
+          const match = text.match(rxRowFull);
           if (match) {
             items.push({
               cod_sankhya: match[1].trim(),
@@ -448,7 +467,7 @@ export class SankhyaClient {
             });
           } else {
             const codMatch = text.match(/\b(\d{4,7})\b/);
-            const descMatch = text.match(/([A-Za-z0-9_]{4,35})\s*-\s*([^\r\n\t]+)/);
+            const descMatch = text.match(rxRowDesc);
             if (codMatch && descMatch) {
               items.push({
                 cod_sankhya: codMatch[1].trim(),
@@ -466,7 +485,7 @@ export class SankhyaClient {
             const text = el.innerText || "";
             const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
             for (const line of lines) {
-              const m = line.match(/^(\d{4,7})\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
+              const m = line.match(rxCardLine);
               if (m && !items.some(it => it.cod_sankhya === m[1])) {
                 items.push({
                   cod_sankhya: m[1].trim(),
@@ -481,9 +500,8 @@ export class SankhyaClient {
         // C: Varredura regex global sobre document.body.innerText como rede de segurança
         if (items.length === 0 && document.body) {
           const bodyText = document.body.innerText || "";
-          const rx = /\b(\d{4,7})\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*([^\r\n\t]+)/g;
           let m;
-          while ((m = rx.exec(bodyText)) !== null) {
+          while ((m = rxBodyGlobal.exec(bodyText)) !== null) {
             items.push({
               cod_sankhya: m[1].trim(),
               sku: m[2].trim(),
@@ -532,6 +550,17 @@ export class SankhyaClient {
     // Fallback A: se o filtro com sufixo não retornou nada, pega todas que começam com o radical
     if (variations.length === 0) {
       variations = extractedRows.filter(c => c.sku.toUpperCase().startsWith(radical.toUpperCase()));
+    }
+
+    // Fallback B: se buscou código de barras EAN (8-14 dígitos) e o Sankhya retornou 1 produto exato pelo GTIN
+    // cuja coluna Referência exibe o SKU interno em vez do EAN, aproveita o registro encontrado preservando o EAN consultado
+    if (variations.length === 0 && /^\d{8,14}$/.test(cleanSku) && extractedRows.length === 1) {
+      console.log(`   🔖 Match único por EAN/GTIN no Sankhya: cod_sankhya=${extractedRows[0].cod_sankhya} (ref interna: ${extractedRows[0].sku})`);
+      variations = [{
+        ...extractedRows[0],
+        referencia_sankhya: extractedRows[0].sku,
+        sku: cleanSku,
+      }];
     }
 
     // Se o RPA retornou menos variações do que o catálogo oficial conhecido (ex: 5 cards vs 14 tamanhos)
@@ -647,14 +676,21 @@ export class SankhyaClient {
       // Extrai os itens visíveis no DOM nesta posição do scroll/página
       const visibleBatch = await productFrame.evaluate(() => {
         const batch = [];
+        const SKU_TOKEN = "(?=[A-Za-z0-9_-]{3,40}(?:\\s|$))[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*";
+        const rxCellTest = new RegExp(`^${SKU_TOKEN}\\s*-\\s*`);
+        const rxCellMatch = new RegExp(`^(${SKU_TOKEN})\\s*-\\s*(.+)$`);
+        const rxRowFull = new RegExp(`\\b(\\d{4,7})\\b\\s*-\\s*(${SKU_TOKEN})\\s*-\\s*([^\\[\\r\\n\\t]+)`);
+        const rxRowDesc = new RegExp(`((?=[A-Za-z0-9_-]{4,40}(?:\\s|$))[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*)\\s*-\\s*([^\\r\\n\\t]+)`);
+        const rxCardLine = new RegExp(`^(\\d{4,7})\\s*-\\s*(${SKU_TOKEN})\\s*-\\s*(.+)$`);
+
         const rows = Array.from(document.querySelectorAll(".slick-row, tr, [role=row]"));
         for (const r of rows) {
           const cells = Array.from(r.querySelectorAll(".slick-cell, td, [role=gridcell]")).map(c => c.innerText.trim());
           if (cells.length > 0) {
-            const descCell = cells.find(c => /^[A-Za-z0-9_]{3,35}\s*-\s*/.test(c));
+            const descCell = cells.find(c => rxCellTest.test(c));
             const codCell = cells.find(c => /^\d{4,7}$/.test(c));
             if (descCell && codCell) {
-              const m = descCell.match(/^([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
+              const m = descCell.match(rxCellMatch);
               if (m) {
                 batch.push({
                   cod_sankhya: codCell,
@@ -667,7 +703,7 @@ export class SankhyaClient {
           }
 
           const text = r.innerText || "";
-          const match = text.match(/\b(\d{4,7})\b\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*([^[\r\n\t]+)/);
+          const match = text.match(rxRowFull);
           if (match) {
             batch.push({
               cod_sankhya: match[1].trim(),
@@ -676,7 +712,7 @@ export class SankhyaClient {
             });
           } else {
             const codMatch = text.match(/\b(\d{4,7})\b/);
-            const descMatch = text.match(/([A-Za-z0-9_]{4,35})\s*-\s*([^\r\n\t]+)/);
+            const descMatch = text.match(rxRowDesc);
             if (codMatch && descMatch) {
               batch.push({
                 cod_sankhya: codMatch[1].trim(),
@@ -694,7 +730,7 @@ export class SankhyaClient {
             const text = el.innerText || "";
             const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
             for (const line of lines) {
-              const m = line.match(/^(\d{4,7})\s*-\s*([A-Za-z0-9_]{3,35})\s*-\s*(.+)$/);
+              const m = line.match(rxCardLine);
               if (m) {
                 batch.push({
                   cod_sankhya: m[1].trim(),

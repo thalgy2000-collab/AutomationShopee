@@ -1,0 +1,103 @@
+{
+  "sku": "7899675806757",
+  "titulo_shopee": "Vara Albatroz Albacora 2,40m 20-50lbs Carretilha 2 Partes",
+  "titulos_alternativos": [
+    "Vara de Pesca Carretilha Albatroz Albacora 2,40m 50 Libras 2 Partes",
+    "Vara Para Carretilha Pesada Albatroz Albacora 2,40m 20-50lb Carbono"
+  ],
+  "marca": "Albatroz Fishing",
+  "modelo": "Albacora C2402",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Vara Albatroz Albacora C2402 20-50lbs 2,40m Carretilha 2 Partes\n\nA Vara Albatroz Albacora C2402 é projetada para atender às mais altas expectativas dos pescadores. Com estrutura em carbono tubular e ação média-rápida, oferece arremessos longos e precisos, sendo uma escolha incomparável para suas aventuras de pesca pesada.\n\nPor que escolher essa vara:\n- Blank em carbono tubular: extremamente leve, resistente e com alta sensibilidade para fisgadas precisas\n- Ação média-rápida: proporciona arremessos de longo alcance com excelente recuperação\n- Passadores de alta qualidade: distribuem uniformemente a tensão ao longo da vara\n- Cabo bipartido em EVA de alta densidade: firmeza, aderência e conforto durante jornadas prolongadas\n- Estrutura em 2 partes: facilita o transporte e o armazenamento sem perder a rigidez\n\nIndicado para pescar:\nGrandes peixes predadores em água doce e salgada, como Dourados, Garoupas, Pintados e outras espécies de grande porte.\n\nEspecificações:\n- Marca: Albatroz Fishing\n- Modelo: Albacora C2402\n- Material: Carbono Tubular\n- Ação: Média-Rápida\n- Resistência: 20-50 lb\n- Casting: 60 - 100g\n- Passadores: 8 + 1\n- Utilização: Carretilha\n- Seções: 2 partes\n- Cor: Preto\n\nDicas de uso:\nIndicada para pescarias em alto mar ou grandes rios, especialmente para a captura de peixes de grande porte. Recomenda-se o uso de carretilhas reforçadas e linhas de alta resistência para maximizar a performance e a segurança durante a pescaria.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "218g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "comprimento": "2.40",
+    "dimensoes_do_produto": "5 x 5 x 125 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": "",
+    "tipo_de_pesca": "",
+    "tipo_de_garantia": "",
+    "modelo": "Albacora C2402"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "vara para carretilha",
+    "vara albatroz albacora",
+    "vara de pesca 50 libras",
+    "vara 2 partes carretilha",
+    "vara de carbono 2,40m"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "57/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "17 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "22 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7899675806757",
+  "is_parent": false,
+  "fonte_dados": "mercadolivre",
+  "mlb_id": "MLB7678588092",
+  "cod_sankhya": "72119",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675806757\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675806757\\02.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 305.9,
+    "preco_com_promocao": null,
+    "preco_atual": 305.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "mercadolivre"
+  },
+  "is_published": true
+}

@@ -1,0 +1,85 @@
+{
+  "experimento": "teste_descricao_1a_dobra_cupom_brko12",
+  "descricao": "Inclusao de bloco padronizado na 1a dobra da descricao destacando cupom BRKO12 (R$ 10 OFF acima de R$ 100), acumulo com Frete Gratis Shopee e parcelamento no cartao",
+  "status": "cancelado_rollback_concluido",
+  "cancelado_em_brt": "2026-12-16 10:15",
+  "motivo_cancelamento": "Remocao da alteracao de descricao solicitada pelo usuario em 16/12/2026; rollback despachado ao Catalogo/SEO usando scratch/backup_descricoes_teste_brko12_2026-12-15.json",
+  "dia_0_brt": "2026-12-15",
+  "janela_publicacao_brt": "16:06:36 a 16:08:34 BRT",
+  "janela_publicacao_utc": "2026-12-15T19:06:36Z a 2026-12-15T19:08:34Z",
+  "dia_1_fechado": "2026-12-16",
+  "nota_dia_0": "2026-12-15 entra apenas como dia parcial de transicao; contagem D+1 a D+14 considera dias fechados a partir de 2026-12-16",
+  "marcos": {
+    "d7_ultimo_dia_fechado": "2026-12-22",
+    "d7_leitura": "2026-12-23",
+    "d14_ultimo_dia_fechado": "2026-12-29",
+    "d14_leitura": "2026-12-30"
+  },
+  "evidencias": {
+    "backup_path": "scratch/backup_descricoes_teste_brko12_2026-12-15.json",
+    "apply_log_path": "scratch/apply_teste_brko12_descricoes_result.json",
+    "rollback_log_path": "scratch/rollback_teste_brko12_descricoes_result.json",
+    "rollback_concluido_brt": "2026-12-16 10:18:16",
+    "publicado_por": "Catálogo/SEO (8ea59e50-d2e1-4ec7-aef5-a7e0e934c2a9)",
+    "validacao_pos_salvamento": "8/8 OK, apiCode=0, titlePreserved=true, badSkus=0",
+    "validacao_rollback": "8/8 rolled_back_and_verified, apiCode=0, noCoupon=true, exactMatch=true, titlePreserved=true"
+  },
+  "grupo_teste": [
+    { "item_id": "21198078153", "sku": "ALL_C0_ESSENCIAL_1", "publicado_brt": "2026-12-15 16:06:36" },
+    { "item_id": "55216777289", "sku": "ALL_C02846", "publicado_brt": "2026-12-15 16:06:55" },
+    { "item_id": "23698072489", "sku": "ALL_C0_FEMININABASICALISA", "publicado_brt": "2026-12-15 16:07:14" },
+    { "item_id": "22194568011", "sku": "C01850BL", "publicado_brt": "2026-12-15 16:07:28" },
+    { "item_id": "58260450949", "sku": "C01367BL", "publicado_brt": "2026-12-15 16:07:45" },
+    { "item_id": "51716770134", "sku": "ALL_C02842", "publicado_brt": "2026-12-15 16:08:01" },
+    { "item_id": "58250848386", "sku": "C02494BL", "publicado_brt": "2026-12-15 16:08:16" },
+    { "item_id": "47068855553", "sku": "ALL_PATRIOTACOR", "publicado_brt": "2026-12-15 16:08:34" }
+  ],
+  "grupo_controle": [
+    { "item_id": "23598353834", "sku": "ALL_C0_CAMOLONGHORN" },
+    { "item_id": "58251960201", "sku": "ALL_C0_AMAZON3" },
+    { "item_id": "23498363248", "sku": "ALL_C0BL_CAMUFLADAS2" },
+    { "item_id": "58255705742", "sku": "C02685BL" },
+    { "item_id": "23398347724", "sku": "ALL_C0_ESSENCIAL_2" },
+    { "item_id": "22798352708", "sku": "ALL_C0_MBMASCULINA" },
+    { "item_id": "51718675369", "sku": "C02881BL" },
+    { "item_id": "50216856962", "sku": "ALL_C02847" }
+  ],
+  "baseline_14d_2026_12_01_a_14": {
+    "grupo_teste": {
+      "cliques": 6909,
+      "atc_unidades": 689,
+      "pedidos_feitos": 66,
+      "pedidos_pagos": 55,
+      "gmv_pago_brl": 9817.35,
+      "plc_atc_pct": 9.6,
+      "pay_pct": 83.3,
+      "conv_clique_pct": 0.80
+    },
+    "grupo_controle": {
+      "cliques": 7653,
+      "atc_unidades": 754,
+      "pedidos_feitos": 81,
+      "pedidos_pagos": 73,
+      "gmv_pago_brl": 12057.89,
+      "plc_atc_pct": 10.7,
+      "pay_pct": 90.1,
+      "conv_clique_pct": 0.95
+    }
+  },
+  "metas": {
+    "primaria_conv_clique_min_pct": 1.00,
+    "primaria_lift_relativo_meta_pct": 25.0,
+    "secundaria_plc_atc_min_pct": 11.5,
+    "secundaria_pay_min_pct": 88.0,
+    "guardrails": {
+      "ticket_medio_min_brl": 160.0,
+      "ctr_e_impressoes_tolerancia_vs_controle_pct": 10.0
+    }
+  },
+  "parametros_estatisticos": {
+    "alpha": 0.10,
+    "power": 0.80,
+    "sides": 1,
+    "metodo": "DiD (Diferenca em Diferencas) + teste unilateral Z para proporcoes em D+14"
+  }
+}

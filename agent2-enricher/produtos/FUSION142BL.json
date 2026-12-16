@@ -1,6 +1,6 @@
 {
   "sku": "FUSION142BL",
-  "titulo_shopee": "Camisa de Pesca Feminina BRK Brasil Com Proteção Solar UV50+",
+  "titulo_shopee": "Camisa de Pesca Feminina BRK Brasil com Proteção Solar UV50+",
   "titulos_alternativos": [
     "Camisa Térmica Feminina Pesca Esportiva UV50+ BRK Brasil",
     "Blusa Feminina para Pescaria Com Capuz e Proteção Solar UV50+"
@@ -239,5 +239,39 @@
     "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\Planilha\\FUSION142BLPP\\04.jpg"
   ],
   "is_published": true,
-  "status": "publicado"
+  "status": "publicado",
+  "seo_titulo_auditoria": {
+    "perfil": "camisa_uv",
+    "caracteres": 60,
+    "faixa_ideal": "80-99",
+    "teto_maximo": 100,
+    "aprovado": false,
+    "erros": [],
+    "avisos": [
+      "Curto (60c); faixa ideal @Analista para Camisa Proteção Solar UV50+ é 80-99c"
+    ],
+    "referencia": "Pesquisa SEO @Analista"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-12-04T14:16:54.625Z",
+    "valid": true,
+    "autoFixes": [
+      "Padronizado fechamento para \"com Proteção Solar UV50+\""
+    ],
+    "warnings": [
+      "[SEO @Analista] Curto (60c); faixa ideal @Analista para Camisa Proteção Solar UV50+ é 80-99c"
+    ],
+    "errors": [],
+    "photoCount": 44,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 219.9,
+    "titleLength": 60
+  }
 }

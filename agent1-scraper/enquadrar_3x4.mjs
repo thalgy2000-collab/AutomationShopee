@@ -18,7 +18,7 @@
  */
 
 import { resolve, join, basename } from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
@@ -29,6 +29,7 @@ import {
   SHOPEE_3X4_HEIGHT,
   SHOPEE_1X1_WIDTH,
   SHOPEE_1X1_HEIGHT,
+  ORIGINALS_DIRNAME,
 } from "./image3x4.mjs";
 import { findExistingModelDir } from "./scraper.mjs";
 
@@ -42,8 +43,9 @@ function parseArgs() {
     dir: null,
     file: null,
     all: false,
+    force: false,
     mode: "auto",
-    quality: 92,
+    quality: 94,
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -56,6 +58,8 @@ function parseArgs() {
       options.file = resolve(args[++i]);
     } else if (arg === "--all" || arg === "-a") {
       options.all = true;
+    } else if (arg === "--force") {
+      options.force = true;
     } else if (arg === "--mode" && args[i + 1]) {
       options.mode = args[++i].toLowerCase();
     } else if (arg === "--quality" && args[i + 1]) {
@@ -136,6 +140,34 @@ async function main() {
   }
 
   let grandTotalProcessed = 0;
+  let grandReframed = 0;
+  let grandAlreadyStandard = 0;
+  const manualReviewSkus = [];
+  const seenPhysical = new Set();
+
+  const processSingleSkuDir = async (skuDir, label) => {
+    let realPath = skuDir;
+    try {
+      realPath = realpathSync(skuDir);
+    } catch {}
+    if (seenPhysical.has(realPath)) {
+      return;
+    }
+    seenPhysical.add(realPath);
+
+    console.log(`📁 Processando pasta SKU: ${label}`);
+    const res = await organizarPastaSkuDual(realPath, opts);
+    console.log(
+      `  ✅ ${res.totalFiles} fotos (${res.reframedCount || 0} reenquadradas, ${res.alreadyStandardCount || 0} já no padrão)` +
+      (res.needsManualReview ? ` | ⚠️ Revisar manualmente: ${res.manualReviewFiles.map(m => m.file).join(", ")}` : "")
+    );
+    grandTotalProcessed += res.totalFiles;
+    grandReframed += res.reframedCount || 0;
+    grandAlreadyStandard += res.alreadyStandardCount || 0;
+    if (res.needsManualReview) {
+      manualReviewSkus.push({ sku: label, files: res.manualReviewFiles });
+    }
+  };
 
   for (const dir of targetDirs) {
     try {
@@ -143,21 +175,15 @@ async function main() {
       const hasImages = dirEntries.some(e => e.isFile() && /\.(jpe?g|png|webp)$/i.test(e.name));
 
       if (hasImages) {
-        console.log(`📁 Processando pasta SKU: ${basename(dir)}`);
-        const res = await organizarPastaSkuDual(dir, opts);
-        console.log(`  ✅ ${res.totalFiles} fotos enquadradas em subpastas: 1x1/ e 3x4/`);
-        grandTotalProcessed += res.totalFiles;
+        await processSingleSkuDir(dir, basename(dir));
       } else {
         // Se for uma pasta que contém subpastas de SKUs (como C0, ADV, etc.)
         for (const sub of dirEntries) {
-          if (sub.isDirectory() && sub.name !== "1x1" && sub.name !== "3x4") {
+          if (sub.isDirectory() && sub.name !== "1x1" && sub.name !== "3x4" && sub.name !== ORIGINALS_DIRNAME) {
             const subDir = join(dir, sub.name);
             const subFiles = await readdir(subDir, { withFileTypes: true });
             if (subFiles.some(e => e.isFile() && /\.(jpe?g|png|webp)$/i.test(e.name))) {
-              console.log(`📁 Processando pasta SKU: ${sub.name} (em ${basename(dir)})`);
-              const res = await organizarPastaSkuDual(subDir, opts);
-              console.log(`  ✅ ${res.totalFiles} fotos enquadradas em subpastas: 1x1/ e 3x4/`);
-              grandTotalProcessed += res.totalFiles;
+              await processSingleSkuDir(subDir, `${sub.name} (em ${basename(dir)})`);
             }
           }
         }
@@ -168,7 +194,10 @@ async function main() {
   }
 
   console.log("\n═══════════════════════════════════════════════════════════════");
-  console.log(`🏁 Concluído! Total de fotos processadas: ${grandTotalProcessed}`);
+  console.log(`🏁 Concluído! Total de fotos: ${grandTotalProcessed} (${grandReframed} reenquadradas, ${grandAlreadyStandard} já no padrão)`);
+  if (manualReviewSkus.length > 0) {
+    console.log(`⚠️ SKUs marcados para revisão manual (${manualReviewSkus.length}): ${manualReviewSkus.map(s => s.sku).join(", ")}`);
+  }
   console.log("═══════════════════════════════════════════════════════════════\n");
 }
 

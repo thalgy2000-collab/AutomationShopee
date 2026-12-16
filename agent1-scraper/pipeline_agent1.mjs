@@ -25,6 +25,9 @@ function parseArgs() {
   let sku = null;
   let collection = null;
   let retryErrors = false;
+  let fonte = null;
+  let disableMercadoLivre = false;
+  let force = false;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--input") {
@@ -45,15 +48,22 @@ function parseArgs() {
     } else if (args[i] === "--limit" && args[i + 1]) {
       limit = args[i + 1];
       i++;
-    } else if (args[i] === "--sku" && args[i + 1]) {
+    } else if ((args[i] === "--sku" || args[i] === "--skus") && args[i + 1]) {
       sku = args[i + 1];
       i++;
+    } else if ((args[i] === "--fonte" || args[i] === "--source") && args[i + 1]) {
+      fonte = args[i + 1].replace(/^["']|["']$/g, "").trim().toLowerCase();
+      i++;
+    } else if (args[i] === "--sem-mercadolivre" || args[i] === "--no-mercadolivre" || args[i] === "--disable-ml") {
+      disableMercadoLivre = true;
+    } else if (args[i] === "--force") {
+      force = true;
     } else if (args[i] === "--retry-errors" || args[i] === "--retry") {
       retryErrors = true;
     }
   }
 
-  return { inputFile, color, limit, sku, collection, retryErrors };
+  return { inputFile, color, limit, sku, collection, retryErrors, fonte, disableMercadoLivre, force };
 }
 
 function runScript(scriptName, scriptArgs) {
@@ -86,7 +96,7 @@ function runScript(scriptName, scriptArgs) {
 }
 
 async function main() {
-  let { inputFile, color, limit, sku, collection, retryErrors } = parseArgs();
+  let { inputFile, color, limit, sku, collection, retryErrors, fonte, disableMercadoLivre, force } = parseArgs();
   const resolvedInput = inputFile ? resolve(process.cwd(), inputFile) : null;
   const isExcel = resolvedInput && /\.(xlsx?)$/i.test(resolvedInput);
 
@@ -106,11 +116,14 @@ async function main() {
 
     await runScript("create_lote.mjs", extractArgs);
 
-    console.log("\n📌 Etapa 2/2: Baixando imagens oficiais da Shopify / BRK Agro...");
+    console.log("\n📌 Etapa 2/2: Baixando imagens oficiais (Shopify → fallback Mercado Livre)...");
     const scraperArgs = ["--input", loteCsv];
     if (limit) scraperArgs.push("--limit", limit);
     if (sku) scraperArgs.push("--sku", sku);
     if (collection) scraperArgs.push("--collection", collection);
+    if (fonte) scraperArgs.push("--fonte", fonte);
+    if (disableMercadoLivre) scraperArgs.push("--sem-mercadolivre");
+    if (force) scraperArgs.push("--force");
     if (retryErrors) scraperArgs.push("--retry-errors");
 
     exitCode = await runScript("scraper.mjs", scraperArgs);
@@ -121,6 +134,9 @@ async function main() {
     if (limit) scraperArgs.push("--limit", limit);
     if (sku) scraperArgs.push("--sku", sku);
     if (collection) scraperArgs.push("--collection", collection);
+    if (fonte) scraperArgs.push("--fonte", fonte);
+    if (disableMercadoLivre) scraperArgs.push("--sem-mercadolivre");
+    if (force) scraperArgs.push("--force");
     if (retryErrors) scraperArgs.push("--retry-errors");
 
     exitCode = await runScript("scraper.mjs", scraperArgs);

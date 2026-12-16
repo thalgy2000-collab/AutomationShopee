@@ -15,12 +15,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as chatRepo from './chat_repository.mjs';
 import * as eventBus from './event_bus.mjs';
-import { getAgentStartingMessage, getAgentSuccessMessage, getAgentFailureMessage } from './agent_voices.mjs';
+import { getAgentStartingMessage, getAgentSuccessMessage, getAgentFailureMessage, explainPipelineFailure } from './agent_voices.mjs';
 import { AGENTS_REGISTRY } from './room_orchestrator.mjs';
 import { buildAgent0ChatDelivery } from '../agent0-sankhya/src/generator.mjs';
+import { parseFlexibleCsv } from './csv_utils.mjs';
+import { extractParentSku } from './grouping.mjs';
+import { findLocalSourceManifestSync } from '../agent1-scraper/mercadolivre.mjs';
+import { sanitizeAndClampShopeeTitle } from '../agent4-diagnostician/preflight_audit.mjs';
+import { resolveAllProductImages } from '../agent3-rpa-magis5/src/image_resolver.mjs';
+import { inspectMagis5Session } from '../agent3-rpa-magis5/src/auth.mjs';
+import { sanitizeSankhyaCode } from '../agent1-scraper/colorFilter.mjs';
+import { resolveCorrectShopeeCategory } from '../agent4-diagnostician/rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -31,23 +40,38 @@ const DOWNLOADS_DIR = path.resolve(SCRAPER_DIR, 'downloads');
 const SCREENSHOTS_DIR = path.resolve(REPO_ROOT, 'screenshots');
 const PIPELINE_CONFIG_FILE = path.resolve(__dirname, '.pipeline_config.json');
 
+/**
+ * Resolve o caminho do JSON enriquecido pelo Mago considerando sufixos de canal/grade
+ * (ex.: `T674_FULL` -> `produtos/T674.json`, `C02846BLM_FULL` -> `produtos/C02846BL.json`),
+ * preservando correspondência exata prioritária (ex.: `ATTACK561M` -> `produtos/ATTACK561M.json`).
+ */
+export function resolveProductJsonPath(sku) {
+  const clean = String(sku || '').trim();
+  if (!clean) return path.resolve(PRODUTOS_DIR, 'UNKNOWN.json');
+  const withoutChannel = clean.replace(/_(?:FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, '');
+  const parent = extractParentSku(clean);
+  const candidates = [clean, parent, withoutChannel].filter(Boolean);
+  for (const cand of new Set(candidates)) {
+    const p = path.resolve(PRODUTOS_DIR, `${cand}.json`);
+    if (fs.existsSync(p)) return p;
+  }
+  return path.resolve(PRODUTOS_DIR, `${parent || withoutChannel || clean}.json`);
+}
+
 // Configurações Globais da Esteira
 export const PIPELINE_CONFIG = {
   requireApprovalBeforePublish: true, // Padrão: exige aprovação antes de publicar na Magis5/Shopee
-  enableLeonardo: true, // Padrão: ligado (Leonardo Da Vinci • Estúdio & Realismo ativo entre Peter Parker e Mago)
+  enableLeonardo: false, // Agente 6 (Leonardo Da Vinci) desativado e removido do Zapee
   SKU_REGEX: /^[A-Z0-9_-]{3,30}$/i,
   maxRpaConcurrency: 1,
   ROOM_ID: 'group_room',
   staleThresholdSec: 90 // Limite configurável (segundos) para alertar etapa sem atualização
 };
 
-// Carrega configuração persistida (se existir)
+// Carrega configuração persistida (se existir), mantendo enableLeonardo sempre desativado
 try {
   if (fs.existsSync(PIPELINE_CONFIG_FILE)) {
     const savedCfg = JSON.parse(fs.readFileSync(PIPELINE_CONFIG_FILE, 'utf8'));
-    if (typeof savedCfg.enableLeonardo === 'boolean') {
-      PIPELINE_CONFIG.enableLeonardo = savedCfg.enableLeonardo;
-    }
     if (typeof savedCfg.requireApprovalBeforePublish === 'boolean') {
       PIPELINE_CONFIG.requireApprovalBeforePublish = savedCfg.requireApprovalBeforePublish;
     }
@@ -55,17 +79,17 @@ try {
 } catch {}
 
 export function getLeonardoEnabled() {
-  return PIPELINE_CONFIG.enableLeonardo !== false;
+  return false;
 }
 
-export function setLeonardoEnabled(enabled) {
-  PIPELINE_CONFIG.enableLeonardo = Boolean(enabled);
+export function setLeonardoEnabled() {
+  PIPELINE_CONFIG.enableLeonardo = false;
   try {
     fs.writeFileSync(
       PIPELINE_CONFIG_FILE,
       JSON.stringify(
         {
-          enableLeonardo: PIPELINE_CONFIG.enableLeonardo,
+          enableLeonardo: false,
           requireApprovalBeforePublish: PIPELINE_CONFIG.requireApprovalBeforePublish,
           updatedAt: new Date().toISOString()
         },
@@ -75,7 +99,7 @@ export function setLeonardoEnabled(enabled) {
       'utf8'
     );
   } catch {}
-  return PIPELINE_CONFIG.enableLeonardo;
+  return false;
 }
 
 /**
@@ -162,8 +186,8 @@ export const DEFAULT_AGENT_ACTIVITIES = {
   agent1: 'baixando e enquadrando fotos oficiais',
   agent6: 'criando foto ambientada e tratando estúdio 1200x1200',
   agent2: 'gerando título SEO, descrição e atributos',
-  agent3: 'preenchendo ficha técnica na Magis5',
-  agent4: 'auditando título, fotos e regras Shopee',
+  agent4: 'auditando título, preço, medidas e duplicidade pré-Magis5',
+  agent3: 'salvando rascunho local no Hub Magis5',
   agent5: 'sincronizando anúncio na Shopee'
 };
 
@@ -179,8 +203,28 @@ const pendingPublishApprovals = new Map();
 const pendingLeonardoApprovals = new Map();
 
 /**
- * Mutex para recursos que utilizam navegador (RPA / Playwright)
+ * Mutex FIFO para recursos que utilizam navegador (RPA / Playwright)
  */
+export const BROWSER_MUTEX_TIMEOUT_MS = 900000;
+const browserMutexWaitQueue = [];
+
+function clearBrowserWaiterTimers(entry) {
+  if (entry.timer) {
+    clearTimeout(entry.timer);
+    entry.timer = null;
+  }
+  if (entry.cancelPoll) {
+    clearInterval(entry.cancelPoll);
+    entry.cancelPoll = null;
+  }
+}
+
+function createOperatorCancelError() {
+  const err = new Error('Interrompido pelo operador');
+  err.isOperatorCancelled = true;
+  return err;
+}
+
 export function isBrowserResourceLocked() {
   return isBrowserMutexLocked;
 }
@@ -189,24 +233,214 @@ export function getBrowserResourceOwner() {
   return browserMutexOwner;
 }
 
-export async function acquireBrowserMutex(owner, timeoutMs = 20000) {
-  const start = Date.now();
-  while (isBrowserMutexLocked && browserMutexOwner !== owner) {
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`Recurso de navegador em uso por: ${browserMutexOwner}`);
-    }
-    await sleep(400);
+export async function acquireBrowserMutex(owner, timeoutMs = BROWSER_MUTEX_TIMEOUT_MS) {
+  if (isPipelineCancelled) {
+    throw createOperatorCancelError();
   }
-  isBrowserMutexLocked = true;
-  browserMutexOwner = owner;
-  return true;
+  if (!isBrowserMutexLocked || browserMutexOwner === owner) {
+    isBrowserMutexLocked = true;
+    browserMutexOwner = owner;
+    return true;
+  }
+
+  return new Promise((resolve, reject) => {
+    const entry = {
+      owner,
+      resolve,
+      reject,
+      timer: null,
+      cancelPoll: null,
+      settled: false
+    };
+
+    const removeFromQueue = () => {
+      const idx = browserMutexWaitQueue.indexOf(entry);
+      if (idx !== -1) browserMutexWaitQueue.splice(idx, 1);
+    };
+
+    entry.timer = setTimeout(() => {
+      if (entry.settled) return;
+      entry.settled = true;
+      clearBrowserWaiterTimers(entry);
+      removeFromQueue();
+      reject(new Error(`Recurso de navegador em uso por: ${browserMutexOwner}`));
+    }, timeoutMs);
+    if (typeof entry.timer.unref === 'function') entry.timer.unref();
+
+    entry.cancelPoll = setInterval(() => {
+      if (entry.settled || !isPipelineCancelled) return;
+      entry.settled = true;
+      clearBrowserWaiterTimers(entry);
+      removeFromQueue();
+      reject(createOperatorCancelError());
+    }, 400);
+    if (typeof entry.cancelPoll.unref === 'function') entry.cancelPoll.unref();
+
+    browserMutexWaitQueue.push(entry);
+  });
 }
 
 export function releaseBrowserMutex(owner) {
-  if (browserMutexOwner === owner || !owner) {
+  if (!owner) {
+    isBrowserMutexLocked = false;
+    browserMutexOwner = null;
+    while (browserMutexWaitQueue.length > 0) {
+      const entry = browserMutexWaitQueue.shift();
+      if (!entry || entry.settled) continue;
+      entry.settled = true;
+      clearBrowserWaiterTimers(entry);
+      entry.reject(createOperatorCancelError());
+    }
+    return;
+  }
+
+  if (browserMutexOwner === owner) {
+    while (browserMutexWaitQueue.length > 0) {
+      const next = browserMutexWaitQueue.shift();
+      if (!next || next.settled) continue;
+      next.settled = true;
+      clearBrowserWaiterTimers(next);
+      isBrowserMutexLocked = true;
+      browserMutexOwner = next.owner;
+      next.resolve(true);
+      return;
+    }
     isBrowserMutexLocked = false;
     browserMutexOwner = null;
   }
+}
+
+/**
+ * Emite imediatamente um aviso claro e acionável assim que um SKU trava em qualquer agente (0 a 5):
+ * 1) Atualiza a mensagem da etapa in-place;
+ * 2) Se a mensagem da etapa já tiver ficado para trás no chat da Sala, publica um card vermelho imediato no rodapé;
+ * 3) Espelha no chat 1:1 do agente correspondente e dispara alerta humano no eventBus/Toast.
+ */
+function emitImmediatePipelineStopNotice({
+  runId,
+  agent,
+  sku,
+  stageIdx,
+  errorReason,
+  evidence = null,
+  stageMsgId,
+  stageStartIso,
+  finishedIso,
+  durationMs
+}) {
+  const agentId = agent?.id || 'system';
+  const agentName = agent?.name || agentId;
+  const shortAgentName = agentName.split('•')[0].trim();
+  const diag = explainPipelineFailure(agentId, sku, errorReason);
+  const failureText = getAgentFailureMessage(agentId, sku, errorReason, evidence);
+
+  const uploadTriggerBtnHtml = agentId === 'agent1' ? `
+      <button class="agent1-upload-open-btn" style="background: #0284C7; border: 1px solid #0369A1; border-radius: 7px; color: #fff; font-weight: 700; padding: 6px 12px; font-size: 0.78rem; cursor: pointer;" onclick="openAgent1ManualPhotoUpload('${escapeHtml(sku)}', '${escapeHtml(runId)}', this)">
+        📤 Enviar fotos manualmente
+      </button>
+  ` : '';
+
+  const uploadSlotHtml = agentId === 'agent1'
+    ? `<div id="agent1-upload-slot-${escapeHtml(sku)}-${escapeHtml(runId)}" class="agent1-upload-slot" data-sku="${escapeHtml(sku)}"></div>`
+    : '';
+
+  const stopActionsHtml = `
+    <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      ${uploadTriggerBtnHtml}
+      <button class="btn-action-primary" style="background: #F59E0B; border-color: #D97706; color: #000; font-weight: 700; padding: 5px 12px; font-size: 0.78rem;" onclick="triggerPipelineRetryFailed('${escapeHtml(runId)}')">
+        🔄 Retomar falhos
+      </button>
+      <button class="btn-action-secondary" style="padding: 5px 12px; font-size: 0.78rem;" onclick="switchAgent('${escapeHtml(agentId)}')">
+        💬 Abrir chat de ${escapeHtml(shortAgentName)}
+      </button>
+    </div>
+    ${uploadSlotHtml}
+  `;
+
+  const baseMeta = {
+    runId,
+    sku,
+    stage: stageIdx,
+    senderId: agentId,
+    isStageMessage: true,
+    stageMsgId,
+    stageState: 'failed',
+    errorReason,
+    startedAt: stageStartIso,
+    finishedAt: finishedIso,
+    durationMs,
+    extraHtml: stopActionsHtml
+  };
+
+  if (stageMsgId) {
+    chatRepo.updateMessage(stageMsgId, {
+      content: failureText,
+      status: 'erro',
+      metadata: baseMeta
+    });
+  }
+
+  let targetAlertMessageId = stageMsgId;
+  try {
+    const recentRoom = chatRepo.getMessages(PIPELINE_CONFIG.ROOM_ID, { limit: 1 });
+    const items = Array.isArray(recentRoom?.messages)
+      ? recentRoom.messages
+      : (Array.isArray(recentRoom?.items) ? recentRoom.items : []);
+    const latestRoomMsg = items[items.length - 1];
+    if (!latestRoomMsg || latestRoomMsg.id !== stageMsgId) {
+      const bottomStopId = `stop_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      chatRepo.saveMessage({
+        id: bottomStopId,
+        agentId: PIPELINE_CONFIG.ROOM_ID,
+        role: 'agent',
+        senderId: agentId,
+        type: 'error',
+        content: failureText,
+        metadata: {
+          ...baseMeta,
+          isStageMessage: false,
+          isStopNotice: true
+        },
+        status: 'erro'
+      });
+      targetAlertMessageId = bottomStopId;
+    }
+  } catch (_) {}
+
+  // Espelha no chat 1:1 do agente (exceto agent0/agent1 que já gravam resumo próprio via server.mjs)
+  if (agentId !== 'agent0' && agentId !== 'agent1' && agentId !== 'system') {
+    try {
+      chatRepo.saveMessage({
+        id: `direct_stop_${agentId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        agentId,
+        role: 'agent',
+        senderId: agentId,
+        type: 'error',
+        content: failureText,
+        metadata: {
+          runId,
+          sku,
+          stage: stageIdx,
+          senderId: agentId,
+          stageState: 'failed',
+          errorReason
+        },
+        status: 'erro'
+      });
+    } catch (_) {}
+  }
+
+  eventBus.emitEvent({
+    agentId,
+    type: 'batch_failed',
+    priority: 'URGENT',
+    sku,
+    messageId: targetAlertMessageId,
+    title: agentName,
+    text: diag.plainTextAlert
+  });
+
+  return diag;
 }
 
 /**
@@ -222,8 +456,14 @@ export function parseRoomIntent(userText) {
   if (/^(pausar|pause|parar)\b/i.test(lower)) {
     return { type: 'COMMAND', command: 'pausar', raw: text };
   }
+  if (/^(aprovar\s+todos|aprovar\s+tudo|aprovar\s+lote)\b/i.test(lower)) {
+    return { type: 'COMMAND', command: 'aprovar_todos', raw: text };
+  }
   if (/^(retomar\s+falhos|retomar\s+falhas|retry\s+failed)\b/i.test(lower)) {
     return { type: 'COMMAND', command: 'retomar_falhos', raw: text };
+  }
+  if (/^(retomar\s+interrompido|retomar\s+lote|retomar\s+sessao|retomar\s+sessão)\b/i.test(lower)) {
+    return { type: 'COMMAND', command: 'retomar_interrompido', raw: text };
   }
   if (/^(retomar|resume|continuar)\b/i.test(lower)) {
     return { type: 'COMMAND', command: 'retomar', raw: text };
@@ -323,20 +563,98 @@ export function validateBatchSkus(rawCandidates) {
 
 /**
  * Retorna os agentes da esteira ordenados pelo campo `order` (0 a 4).
- * O Agente 5 (Sonic • Importador Shopee) é um fluxo separado e não faz parte da esteira automática.
+ * Os Agentes 5 (Sonic) e 6 (Leonardo) foram desativados/removidos da esteira.
  */
 export function getOrderedAgents() {
   return Object.values(AGENTS_REGISTRY)
-    .filter(a => typeof a.order === 'number' && a.inPipeline !== false && a.id !== 'agent5')
+    .filter(a => typeof a.order === 'number' && a.inPipeline !== false && a.id !== 'agent5' && a.id !== 'agent6')
     .sort((a, b) => a.order - b.order);
+}
+
+const SHIRT_TEXT_RE =
+  /\b(?:CAMISA|CAMISETA|BABY\s*LOOK|REGATA|POLO|BLUSA|CROPPED|RAGLAN|MANGA\s+LONGA|MANGA\s+CURTA)\b/i;
+
+const NON_SHIRT_LEAD_RE =
+  /^(?:VARA|CARRETILHA|MOLINETE|ISCA|ANZOL|LINHA|FACA|CANIVETE|CUTELO|CHAIRA|LANTERNA|BASTAO|BASTÃO|CHAPEU|CHAPÉU|BONE|BONÉ|BOTA|BOTINA|OCULOS|ÓCULOS|ALICATE|ESTOJO|BOLSA|CAIXA|SUPORTE|BANDANA|BALACLAVA|LUVA|CALCA|CALÇA|BERMUDA|SHORTS|MEIA|CINTO|CARTEIRA|MOCHILA|GARRAFA|COPO|CAPA\s+DE\s+ALMOFADA|ALMOFADA|CAPA\s+DE\s+MALA)\b/i;
+
+const BRK_SHIRT_SKU_PREFIX_RE =
+  /^(?:C0|CAX|FUSION|ADV|CMB|CCPBR|HYB|RAGLAN|SM|CBTML)\d+/i;
+
+/**
+ * Determina se o SKU é uma camisa (vestuário superior BRK) para acionar o Leonardo Da Vinci na esteira.
+ * Consulta metadados locais disponíveis (lote ativo Sankhya, fonte.json do Peter Parker, JSON do Mago e prefixo BRK).
+ */
+export function isShirtProductForLeonardo(sku, extraMeta = null) {
+  const cleanSku = String(sku || '').trim().toUpperCase();
+  if (!cleanSku) return false;
+
+  const titles = [];
+  const categories = [];
+
+  if (extraMeta && typeof extraMeta === 'object') {
+    for (const k of ['titulo', 'titulo_shopee', 'titulo_bruto', 'tituloAnuncio', 'tituloErp']) {
+      if (extraMeta[k]) titles.push(String(extraMeta[k]).trim());
+    }
+    for (const k of ['categoria', 'categoria_sugerida', 'classificacao', 'tipo']) {
+      if (extraMeta[k]) categories.push(String(extraMeta[k]).trim());
+    }
+  } else {
+    try {
+      const batchRows = getActiveBatchRowsForSku(cleanSku);
+      for (const r of batchRows) {
+        if (r?.tituloBruto && !/^Produto\s+/i.test(r.tituloBruto)) {
+          titles.push(String(r.tituloBruto).trim());
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const manifest = findLocalSourceManifestSync(cleanSku, extractParentSku(cleanSku), DOWNLOADS_DIR);
+      const md = manifest?.data;
+      if (md && typeof md === 'object') {
+        if (md.tituloAnuncio && md.tituloAnuncio.toUpperCase() !== cleanSku) titles.push(String(md.tituloAnuncio).trim());
+        if (md.tituloErp && md.tituloErp.toUpperCase() !== cleanSku) titles.push(String(md.tituloErp).trim());
+        if (md.atributosAnuncio?.Tipo) categories.push(String(md.atributosAnuncio.Tipo).trim());
+        if (md.atributosAnuncio?.Tags) categories.push(String(md.atributosAnuncio.Tags).trim());
+      }
+    } catch (_) {}
+
+    try {
+      const jsonPath = resolveProductJsonPath(cleanSku);
+      if (fs.existsSync(jsonPath)) {
+        const prod = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+        if (prod?.titulo_shopee) titles.push(String(prod.titulo_shopee).trim());
+        if (prod?.titulo) titles.push(String(prod.titulo).trim());
+        if (prod?.categoria_sugerida) categories.push(String(prod.categoria_sugerida).trim());
+      }
+    } catch (_) {}
+  }
+
+  for (const t of titles) {
+    if (NON_SHIRT_LEAD_RE.test(t) && !SHIRT_TEXT_RE.test(t)) {
+      return false;
+    }
+  }
+
+  const allText = [...titles, ...categories].join(' ');
+  if (allText && SHIRT_TEXT_RE.test(allText)) {
+    return true;
+  }
+
+  const baseRadical = extractSkuBaseRadical(cleanSku);
+  if (BRK_SHIRT_SKU_PREFIX_RE.test(cleanSku) || BRK_SHIRT_SKU_PREFIX_RE.test(baseRadical)) {
+    return true;
+  }
+
+  return false;
 }
 
 /**
  * Extrai o radical base de um SKU removendo sufixos de modalidade (_FULL) e sufixos de tamanho de vestuário (PP..G4)
  */
 export function extractSkuBaseRadical(sku) {
-  let base = String(sku || '').trim().toUpperCase().replace(/_FULL$/i, '');
-  const sizeMatch = base.match(/^(C\d{3,5}(?:BL|I)?|FUSION\d+(?:BL|I)?|HYB\d+(?:BL|I)?|DRY\d+(?:BL|I)?)(PP|P|M|G|GG|EG|EGG|XG|XGG|G1|G2|G3|G4)$/i);
+  let base = String(sku || '').trim().toUpperCase().replace(/_(?:FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, '');
+  const sizeMatch = base.match(/^((?:C[A-Z]{0,5}|OC|ADV|FUSION|HYB|DRY|UV|REG|RAGLAN|MOLETOM|JARD|SM)\d+(?:BL|I|FEM|MASC)?)(G[1-5]|XXG|EXG|EGG|XG|XGG|EG|GG|PP|[PMG])$/i);
   if (sizeMatch) {
     base = sizeMatch[1].toUpperCase();
   }
@@ -347,32 +665,58 @@ export function extractSkuBaseRadical(sku) {
  * Lê e filtra as linhas correspondentes a um SKU (ou seu radical pai) no lote ativo (lote_d1fae5.csv)
  */
 function getActiveBatchRowsForSku(sku) {
+  const candidateFiles = [];
+  const activeBatchFile = path.resolve(__dirname, '.active_batch.json');
+  if (fs.existsSync(activeBatchFile)) {
+    try {
+      const ab = JSON.parse(fs.readFileSync(activeBatchFile, 'utf8'));
+      if (ab?.path) {
+        const resolvedAb = path.isAbsolute(ab.path) ? ab.path : path.resolve(REPO_ROOT, ab.path);
+        if (fs.existsSync(resolvedAb) && /\.csv$/i.test(resolvedAb)) {
+          candidateFiles.push(resolvedAb);
+        }
+      }
+    } catch (err) {
+      // Se .active_batch.json estiver indisponível, usa lote padrão abaixo
+    }
+  }
   const lotePath = path.resolve(SCRAPER_DIR, 'lote_d1fae5.csv');
-  if (!fs.existsSync(lotePath)) return [];
-  const raw = fs.readFileSync(lotePath, 'utf8');
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (lines.length <= 1) return [];
+  if (fs.existsSync(lotePath) && !candidateFiles.includes(lotePath)) {
+    candidateFiles.push(lotePath);
+  }
 
   const targetUpper = String(sku || '').trim().toUpperCase();
   const baseRadical = extractSkuBaseRadical(targetUpper);
   const rows = [];
+  const seenSkus = new Set();
 
-  for (let i = 1; i < lines.length; i++) {
-    const parts = lines[i].split(',');
-    const rowSku = String(parts[0] || '').trim().toUpperCase();
-    const codSankhya = String(parts[1] || '').trim();
-    const tituloBruto = String(parts[2] || '').trim();
-    const status = String(parts[3] || '').trim();
-    if (!rowSku) continue;
-
-    const rowRadical = extractSkuBaseRadical(rowSku);
-    if (
-      rowSku === targetUpper ||
-      rowRadical === baseRadical ||
-      rowSku.startsWith(baseRadical)
-    ) {
-      rows.push({ sku: rowSku, codSankhya, tituloBruto, status });
+  for (const csvPath of candidateFiles) {
+    let parsedRows = [];
+    try {
+      const raw = fs.readFileSync(csvPath, 'utf8');
+      parsedRows = parseFlexibleCsv(raw);
+    } catch (err) {
+      continue;
     }
+
+    for (const r of parsedRows) {
+      const rowSku = String(r.sku || '').trim().toUpperCase();
+      if (!rowSku || seenSkus.has(rowSku)) continue;
+      const codSankhya = String(r.cod_sankhya || '').trim();
+      const tituloBruto = String(r.titulo_bruto || '').trim();
+      const status = String(r.status || '').trim();
+
+      const rowRadical = extractSkuBaseRadical(rowSku);
+      if (
+        rowSku === targetUpper ||
+        rowRadical === baseRadical ||
+        rowSku.startsWith(baseRadical)
+      ) {
+        seenSkus.add(rowSku);
+        rows.push({ sku: rowSku, codSankhya, tituloBruto, status });
+      }
+    }
+    if (rows.length > 0) break;
   }
   return rows;
 }
@@ -584,6 +928,71 @@ export function inspectLeonardoSkuStatus(sku) {
 }
 
 /**
+ * Valida se o JSON em cache do Agente 2 (Mago) está completo e coerente antes de pular o enriquecimento.
+ * Rejeita variações sem Código Sankhya e categoria infantil atribuída a peça adulta.
+ *
+ * @param {string} sku
+ * @param {object} data
+ * @param {Array<object>} [batchRows]
+ * @returns {{ valid: boolean, reason: string }}
+ */
+export function validateAgent2CacheData(sku, data, batchRows = []) {
+  const title = String(data?.titulo || data?.titulo_shopee || '').trim();
+  const hasDesc = Boolean(data?.descricao && String(data.descricao).trim().length > 0);
+  if (!title || !hasDesc) {
+    return { valid: false, reason: 'JSON de enriquecimento incompleto (sem título ou descrição)' };
+  }
+
+  if (batchRows.length > 1 && (!Array.isArray(data.variacoes) || data.variacoes.length === 0)) {
+    return {
+      valid: false,
+      reason: `JSON existente sem grade de variações (${batchRows.length} variações no Sankhya) — re-sincronizando`
+    };
+  }
+
+  if (Array.isArray(data.variacoes) && data.variacoes.length > 0) {
+    const missingCodes = data.variacoes.filter((v) => !sanitizeSankhyaCode(v?.cod_sankhya));
+    if (missingCodes.length > 0) {
+      return {
+        valid: false,
+        reason: `JSON existente com ${missingCodes.length}/${data.variacoes.length} variação(ões) sem Código Sankhya — re-sincronizando`
+      };
+    }
+  }
+
+  const cat = String(data.categoria_sugerida || '').trim();
+  if (/moda\s+infantil|roupas?\s+infantis/i.test(cat)) {
+    const skuClean = String(sku || data.sku || '')
+      .trim()
+      .toUpperCase()
+      .replace(/_(?:FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, '');
+    const batchTitles = (batchRows || [])
+      .map((r) => r?.tituloBruto || r?.titulo_bruto || r?.descricao || '')
+      .join(' ');
+    const identityText = `${title} ${data.modelo || ''} ${batchTitles}`;
+    const isGenuineInfantilText =
+      /\binfantil\b|\binfantis\b|\bcrian[çc]a\b|\bkids\b|\bjuvenil\b|\bmenino\b|\bmenina\b/i.test(identityText);
+    const isGenuineInfantilSku = /^CI\d|[_-]INF(?:[_-]|$)|(?:^C0\d+|^FUSION\d+|^CAX\d+)I$/i.test(skuClean);
+
+    if (!isGenuineInfantilText && !isGenuineInfantilSku) {
+      const resolved = resolveCorrectShopeeCategory({
+        sku: skuClean,
+        titulo_shopee: title,
+        modelo: data.modelo
+      });
+      if (/Roupas (?:Masculinas|Femininas)/i.test(String(resolved || ''))) {
+        return {
+          valid: false,
+          reason: `Categoria incoerente no cache ("${cat}" para peça adulta; esperado "${resolved}") — re-enriquecendo`
+        };
+      }
+    }
+  }
+
+  return { valid: true, reason: `JSON de conteúdo enriquecido existente (${title.slice(0, 45)}...)` };
+}
+
+/**
  * Verifica se os artefatos de um contrato já foram cumpridos para um SKU (Idempotência e Gate Estrito)
  */
 export async function checkStageContract(agentId, sku) {
@@ -641,24 +1050,25 @@ export async function checkStageContract(agentId, sku) {
     }
 
     case 'agent6': {
-      // Agente 6 (Leonardo Da Vinci • Estúdio & Realismo): Verifica foto ambientada (ai_model) + aprovação humana
+      // Agente 6 (Leonardo Da Vinci • Estúdio & Realismo): Atua na esteira somente quando o produto for camisa
       if (!getLeonardoEnabled()) {
-        return { satisfied: false, skippedByConfig: true, detail: 'Pulado (Leonardo desativado na esteira)' };
+        return { satisfied: false, skippedByConfig: true, skippedReason: 'disabled', detail: 'Pulado (Leonardo desativado na esteira)' };
       }
-      const leoStatus = inspectLeonardoSkuStatus(sku);
-      if (leoStatus.hasAiImage && (leoStatus.aiImageStatus === 'aprovada' || leoStatus.aiImageStatus === 'rejeitada')) {
-        return {
-          satisfied: true,
-          detail: leoStatus.aiImageStatus === 'aprovada'
-            ? `Foto ambientada (${leoStatus.aiImageFile}) aprovada e ${leoStatus.enhancedCount} fotos tratadas (1200x1200)`
-            : `Foto ambientada revisada (mantidas ${leoStatus.enhancedCount} fotos de estúdio 1200x1200)`
-        };
-      }
-      if (leoStatus.hasAiImage && leoStatus.aiImageStatus === 'pendente') {
+      if (!isShirtProductForLeonardo(sku)) {
         return {
           satisfied: false,
-          needsApprovalOnly: true,
-          detail: `Foto ambientada (${leoStatus.aiImageFile}) pronta — aguardando sua aprovação no chat`
+          skippedByConfig: true,
+          skippedReason: 'not_shirt',
+          detail: 'Pulado (Leonardo atua na esteira apenas para camisas)'
+        };
+      }
+      const leoStatus = inspectLeonardoSkuStatus(sku);
+      if (leoStatus.hasAiImage && leoStatus.aiImageStatus !== 'falha') {
+        return {
+          satisfied: true,
+          detail: leoStatus.aiImageStatus === 'rejeitada'
+            ? `Foto ambientada revisada (mantidas ${leoStatus.enhancedCount} fotos de estúdio 1200x1200)`
+            : `Foto ambientada (${leoStatus.aiImageFile}) pronta para envio ao Magis5 e ${leoStatus.enhancedCount} fotos tratadas (1200x1200)`
         };
       }
       return {
@@ -670,17 +1080,19 @@ export async function checkStageContract(agentId, sku) {
     }
 
     case 'agent2': {
-      // Agente 2 (Mago): Verifica se ./agent2-enricher/produtos/{sku}.json existe com títulos e specs
-      const jsonPath = path.resolve(PRODUTOS_DIR, `${sku}.json`);
+      // Agente 2 (Mago): Verifica se ./agent2-enricher/produtos/{sku}.json existe com títulos, specs, grade e categoria válidas
+      const jsonPath = resolveProductJsonPath(sku);
       if (fs.existsSync(jsonPath)) {
         try {
           const raw = fs.readFileSync(jsonPath, 'utf8');
           const data = JSON.parse(raw);
-          const title = data.titulo || data.titulo_shopee || '';
-          const hasTitle = title.trim().length > 0;
-          const hasDesc = data.descricao && data.descricao.trim().length > 0;
-          if (hasTitle && hasDesc) {
-            return { satisfied: true, detail: `JSON de conteúdo enriquecido existente (${title.slice(0, 45)}...)`, data };
+          const batchRows = getActiveBatchRowsForSku(sku);
+          const cacheCheck = validateAgent2CacheData(sku, data, batchRows);
+          if (cacheCheck.valid) {
+            return { satisfied: true, detail: cacheCheck.reason, data };
+          }
+          if (data && (data.titulo || data.titulo_shopee) && data.descricao) {
+            return { satisfied: false, detail: cacheCheck.reason, data };
           }
         } catch (e) {}
       }
@@ -688,13 +1100,45 @@ export async function checkStageContract(agentId, sku) {
     }
 
     case 'agent3': {
-      // Agente 3 (Wall-E): Verifica se há rascunho salvo / comprovante screenshot
+      // Agente 3 (Wall-E): Verifica se o rascunho deste SKU já foi salvo no Hub Magis5 (evita conflito HTTP 400 "SKU já cadastrado" em retentativas de lote)
+      if (!activePipelineRun?.options?.force) {
+        const jsonPath = resolveProductJsonPath(sku);
+        if (fs.existsSync(jsonPath)) {
+          try {
+            const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+            if (data && (data.is_published === true || data.status === 'publicado' || data.status === 'concluido')) {
+              return { satisfied: true, alreadyExists: true, detail: 'Já cadastrado na Magis5 (mantido cadastro existente)', data };
+            }
+          } catch (_) {}
+        }
+      }
       return { satisfied: false, detail: 'Publicação no Hub Magis5 pendente' };
     }
 
     case 'agent4': {
-      // Agente 4 (Sherlock Holmes): Auditoria de integridade
-      return { satisfied: false, detail: 'Auditoria de integridade pendente' };
+      // Agente 4 (Sherlock Holmes): Gatekeeper Pré-Voo Determinístico antes do Wall-E
+      if (!activePipelineRun?.options?.force) {
+        const jsonPath = resolveProductJsonPath(sku);
+        if (fs.existsSync(jsonPath)) {
+          try {
+            const stat = fs.statSync(jsonPath);
+            const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+            const audit = data?.sherlock_audit;
+            if (audit && audit.valid === true && audit.auditedAt) {
+              const auditedMs = Date.parse(audit.auditedAt) || 0;
+              // Válido se o JSON não foi regravado depois da auditoria (margem de 5s)
+              if (auditedMs > 0 && Math.abs(stat.mtimeMs - auditedMs) <= 5000) {
+                return {
+                  satisfied: true,
+                  detail: `Pré-voo validado (${audit.titleLength || 0}/100 chars, ${audit.photoCount || 0} fotos)`,
+                  data
+                };
+              }
+            }
+          } catch (_) {}
+        }
+      }
+      return { satisfied: false, detail: 'Auditoria pré-voo pendente' };
     }
 
     case 'agent5': {
@@ -704,6 +1148,143 @@ export async function checkStageContract(agentId, sku) {
 
     default:
       return { satisfied: false, detail: 'Etapa não verificada' };
+  }
+}
+
+/**
+ * Lista as fotos locais resolvidas de um SKU convertidas para URLs `/downloads/...` para o card interativo.
+ */
+export function listSkuPreviewPhotos(sku, enrichedData = {}) {
+  if (!sku) return [];
+  const hasExplicitManualOverride = Array.isArray(enrichedData?.excluded_images);
+  const excludedSet = new Set(
+    (hasExplicitManualOverride ? enrichedData.excluded_images : [])
+      .map(item => path.basename(String(item || '').replace(/\\/g, '/')).toLowerCase())
+      .filter(Boolean)
+  );
+
+  let photoFlags = {};
+  try {
+    const manifest = findLocalSourceManifestSync(sku, enrichedData?.parent_sku || sku, DOWNLOADS_DIR);
+    if (manifest?.data?.photoFlags && typeof manifest.data.photoFlags === 'object') {
+      photoFlags = manifest.data.photoFlags;
+    }
+  } catch (_) {}
+
+  let absList = [];
+  try {
+    absList = resolveAllProductImages({ ...enrichedData, sku, excluded_images: [] });
+  } catch (_) {}
+
+  const seenNames = new Set();
+  const photos = [];
+  for (const absPath of absList) {
+    if (!absPath || !fs.existsSync(absPath)) continue;
+    const fileName = path.basename(absPath);
+    const key = fileName.toLowerCase();
+    if (seenNames.has(key)) continue;
+    seenNames.add(key);
+
+    const rel = path.relative(DOWNLOADS_DIR, absPath).replace(/\\/g, '/');
+    if (rel.startsWith('..')) continue;
+    const url = '/downloads/' + rel.split('/').map(encodeURIComponent).join('/');
+    const flag = photoFlags[fileName] || photoFlags[key] || {};
+    const suspectedBannerOrTable = Boolean(flag?.suspectedBannerOrTable);
+    const autoExcluded = !hasExplicitManualOverride && suspectedBannerOrTable;
+
+    photos.push({
+      fileName,
+      url,
+      absPath,
+      suspectedBannerOrTable,
+      excluded: hasExplicitManualOverride ? excludedSet.has(key) : autoExcluded
+    });
+  }
+
+  // Nunca pré-desmarca todas as fotos acidentalmente (mantém ao menos a capa marcada)
+  if (photos.length > 0 && photos.every(p => p.excluded)) {
+    photos[0].excluded = false;
+  }
+
+  return photos;
+}
+
+/**
+ * Persiste de forma atômica as edições inline do operador (título, preço e seleção de fotos)
+ * no JSON enriquecido antes de o Wall-E abrir o Magis5.
+ */
+export function applyPublishOverridesToProductJson(sku, overrides = {}) {
+  if (!sku || !overrides || typeof overrides !== 'object') return null;
+  const jsonPath = resolveProductJsonPath(sku);
+  if (!fs.existsSync(jsonPath)) return null;
+
+  try {
+    const prod = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    let changed = false;
+
+    if (typeof overrides.customTitle === 'string' && overrides.customTitle.trim().length > 0) {
+      const clamped = sanitizeAndClampShopeeTitle(overrides.customTitle.trim(), sku, prod.variacoes || [], prod);
+      if (clamped.title && clamped.title !== prod.titulo_shopee) {
+        prod.titulo_shopee = clamped.title;
+        changed = true;
+      }
+    }
+
+    if (overrides.customPrice !== undefined && overrides.customPrice !== null && String(overrides.customPrice).trim() !== '') {
+      const numPrice = typeof overrides.customPrice === 'number'
+        ? overrides.customPrice
+        : parseFloat(String(overrides.customPrice).replace(',', '.'));
+      if (Number.isFinite(numPrice) && numPrice > 0) {
+        const prevRegular = Number(prod.preco?.preco_sem_promocao ?? prod.preco?.preco_atual ?? prod.preco ?? 0);
+        prod.preco = {
+          ...(typeof prod.preco === 'object' && prod.preco !== null ? prod.preco : {}),
+          preco_sem_promocao: Number(numPrice.toFixed(2)),
+          preco_atual: Number(numPrice.toFixed(2)),
+          manual: true
+        };
+        if (Array.isArray(prod.variacoes)) {
+          for (const v of prod.variacoes) {
+            if (!v || typeof v !== 'object') continue;
+            const vReg = Number(v.preco?.preco_sem_promocao ?? v.preco ?? 0);
+            if (!vReg || Math.abs(vReg - prevRegular) < 0.02) {
+              if (typeof v.preco === 'object' && v.preco !== null) {
+                v.preco.preco_sem_promocao = Number(numPrice.toFixed(2));
+                v.preco.preco_atual = Number(numPrice.toFixed(2));
+              } else if (v.preco !== undefined) {
+                v.preco = Number(numPrice.toFixed(2));
+              }
+            }
+          }
+        }
+        if (prod.status === 'aguardando_preco' || prod.status === 'aguardando preço') {
+          prod.status = 'enriched';
+        }
+        changed = true;
+      }
+    }
+
+    if (Array.isArray(overrides.excludedPhotos)) {
+      const cleanExcluded = overrides.excludedPhotos
+        .map(f => path.basename(String(f || '').replace(/\\/g, '/')).trim())
+        .filter(Boolean);
+      prod.excluded_images = cleanExcluded;
+      changed = true;
+    }
+
+    if (changed) {
+      if (prod.sherlock_audit && typeof prod.sherlock_audit === 'object') {
+        prod.sherlock_audit.titleLength = (prod.titulo_shopee || '').length;
+        prod.sherlock_audit.regularPrice = Number(prod.preco?.preco_sem_promocao ?? prod.preco ?? 0) || prod.sherlock_audit.regularPrice;
+        prod.sherlock_audit.auditedAt = new Date().toISOString();
+      }
+      const tmpPath = `${jsonPath}.${Date.now()}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(prod, null, 2), 'utf8');
+      fs.renameSync(tmpPath, jsonPath);
+    }
+    return prod;
+  } catch (err) {
+    console.warn(`[pipeline_runner] Falha ao salvar overrides inline para ${sku}: ${err.message}`);
+    return null;
   }
 }
 
@@ -781,7 +1362,29 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
       const pCount = countPhotos(sku);
       data.photoCount = pCount;
       data.folder = `downloads/${sku}`;
-      data.resolutions = '1200x1200px (1:1 e 3:4)';
+      data.resolutions = '900x1200px (3:4) e 1200x1200px (1:1)';
+      const manifestCandidates = [
+        path.resolve(DOWNLOADS_DIR, sku, 'fonte.json'),
+        path.resolve(DOWNLOADS_DIR, sku.slice(0, 2).toUpperCase(), sku, 'fonte.json'),
+        path.resolve(DOWNLOADS_DIR, sku.slice(0, 1).toUpperCase(), sku, 'fonte.json'),
+      ];
+      for (const mp of manifestCandidates) {
+        if (!fs.existsSync(mp)) continue;
+        try {
+          const parsed = JSON.parse(fs.readFileSync(mp, 'utf8'));
+          if (parsed && typeof parsed === 'object') {
+            data.fonte = parsed.fonte || null;
+            data.itemId = parsed.itemId || null;
+            data.sourceDomain = parsed.dominio || parsed.sourceDomain || null;
+            data.revisarFotos = Boolean(parsed.revisarFotos);
+            const relDir = path.relative(DOWNLOADS_DIR, path.dirname(mp)).replace(/\\/g, '/');
+            if (relDir) data.folder = `downloads/${relDir}`;
+            break;
+          }
+        } catch (err) {
+          console.warn(`[pipeline_runner] Erro ao ler ${mp}: ${err.message}`);
+        }
+      }
       break;
     }
     case 'agent6': {
@@ -804,7 +1407,7 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
       break;
     }
     case 'agent2': {
-      const jsonPath = path.resolve(PRODUTOS_DIR, `${sku}.json`);
+      const jsonPath = resolveProductJsonPath(sku);
       if (fs.existsSync(jsonPath)) {
         try {
           const d = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
@@ -815,18 +1418,46 @@ async function extractRealArtifactData(agentId, sku, stageRes = {}) {
           data.atributos = d.atributos || {};
           data.atributosCount = Object.keys(data.atributos).length;
           data.variacoes = d.variacoes || d.grade;
+          data.seoTituloAuditoria = d.seo_titulo_auditoria || null;
         } catch (e) {}
       }
       break;
     }
     case 'agent3': {
-      data.fieldsCount = 9;
-      data.photosAttached = countPhotos(sku) + ' fotos';
+      const jsonPath = resolveProductJsonPath(sku);
+      let activePhotos = countPhotos(sku);
+      if (fs.existsSync(jsonPath)) {
+        try {
+          const d = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+          const resolved = resolveAllProductImages(d);
+          if (resolved.length > 0) activePhotos = resolved.length;
+        } catch (_) {}
+      }
+      const skuUpper = String(sku || '').trim().toUpperCase();
+      const skuRes = stageRes?.result?.skuResults?.[skuUpper] || stageRes?.skuResults?.[skuUpper] || null;
+      data.fieldsCount = 12;
+      data.photosAttached = activePhotos + ' fotos';
       data.waitingApproval = false;
+      data.alreadyExists = Boolean(stageRes?.alreadyExists || stageRes?.result?.alreadyExists || skuRes?.alreadyExists);
       break;
     }
     case 'agent4': {
+      const jsonPath = resolveProductJsonPath(sku);
       data.inconsistencies = [];
+      data.autoFixes = [];
+      data.warnings = [];
+      if (fs.existsSync(jsonPath)) {
+        try {
+          const d = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+          const audit = d.sherlock_audit || {};
+          data.autoFixes = Array.isArray(audit.autoFixes) ? audit.autoFixes : [];
+          data.warnings = Array.isArray(audit.warnings) ? audit.warnings : [];
+          data.errors = Array.isArray(audit.errors) ? audit.errors : [];
+          data.regularPrice = audit.regularPrice || Number(d.preco?.preco_sem_promocao ?? d.preco ?? 0) || null;
+          data.titleLength = audit.titleLength || (d.titulo_shopee || '').length;
+          data.photoCount = audit.photoCount || countPhotos(sku);
+        } catch (_) {}
+      }
       break;
     }
     case 'agent5': {
@@ -930,6 +1561,37 @@ export async function startPipelineRun(skusList, options = {}, serverStartAgentF
 
   postRoomMessage(startCard, 'esteira', 'status', { runId, isSystemMessage: true, senderId: 'esteira' });
 
+  if (typeof serverStartAgentFn === 'function') {
+    try {
+      const magisSession = inspectMagis5Session();
+      if (!magisSession.valid) {
+        postRoomMessage(
+          `⚠️ **Atenção antes de publicar no Wall-E:** ${magisSession.reason}\n👉 Execute \`Login_Magis5.bat\` para renovar a sessão antes de aprovar os rascunhos.`,
+          'agent3',
+          'status',
+          { runId, isSystemMessage: true, senderId: 'agent3', sessionExpired: true }
+        );
+        eventBus.emitEvent({
+          agentId: 'agent3',
+          type: 'session_expired',
+          priority: 'URGENT',
+          sku: null,
+          title: 'Sessão Magis5 Expirada',
+          text: magisSession.reason
+        });
+      } else if (magisSession.expiringSoon && magisSession.warning) {
+        postRoomMessage(
+          `⏳ **Aviso preventivo do Wall-E:** ${magisSession.warning}`,
+          'agent3',
+          'status',
+          { runId, isSystemMessage: true, senderId: 'agent3' }
+        );
+      }
+    } catch (err) {
+      console.warn('[PipelineRunner] Aviso preventivo de sessão Magis5 falhou (não bloqueante):', err?.message || err);
+    }
+  }
+
   // 2. Criação do Card de Progresso In-Place
   const nextFirstAgent = orderedAgents.length > 1 ? orderedAgents[1] : null;
   const initialProgressHtml = renderProgressBar({
@@ -1009,13 +1671,329 @@ export function touchPipelineActivity(agentId, activityText = null) {
 }
 
 /**
- * Loop principal de execução da esteira (SKU a SKU, Etapa a Etapa)
+ * Dispara a atualização única de `relatorio.html` e `relatorio_esteira.html` em segundo plano ao final do lote,
+ * evitando reconstruir relatórios HTML gigantescos a cada SKU individual.
+ */
+function triggerEndOfBatchReports() {
+  try {
+    const enricherReport = path.resolve(__dirname, 'report.mjs');
+    if (fs.existsSync(enricherReport)) {
+      const child = spawn(process.execPath, [enricherReport], {
+        cwd: __dirname,
+        stdio: 'ignore',
+        windowsHide: true
+      });
+      child.unref();
+    }
+    const diagReport = path.resolve(REPO_ROOT, 'agent4-diagnostician', 'pipeline_reporter.mjs');
+    if (fs.existsSync(diagReport)) {
+      const child2 = spawn(process.execPath, [diagReport], {
+        cwd: path.dirname(diagReport),
+        stdio: 'ignore',
+        windowsHide: true
+      });
+      child2.unref();
+    }
+  } catch (_) {}
+}
+
+/**
+ * Posta ou atualiza o card de aprovação rápida em lote quando há 2+ SKUs validados aguardando decisão humana
+ */
+function upsertBatchFastApproveCard(runId) {
+  const validatedPending = [];
+  const fallbackPending = [];
+  for (const [sku, entry] of pendingPublishApprovals.entries()) {
+    if (entry.runId !== runId) continue;
+    if (entry.isFallback) fallbackPending.push(sku);
+    else validatedPending.push(sku);
+  }
+  const batchMsgId = `pipeline_batch_approve_${runId}`;
+  if (validatedPending.length < 2) return;
+
+  const extraHtml = `
+    <div class="chat-approval-card" id="card-${batchMsgId}" style="border-left: 4px solid #10B981; background: rgba(6, 78, 59, 0.28); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 12px; padding: 12px 14px; margin-top: 6px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+        <div style="font-size: 0.8rem; font-weight: 800; color: #34D399;">
+          ⚡ APROVAÇÃO EM LOTE (1 SESSÃO CHROMIUM MAGIS5)
+        </div>
+        <span style="font-size: 0.7rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">
+          ${validatedPending.length} SKUs VALIDADOS PRONTOS
+        </span>
+      </div>
+      <div style="font-size: 0.8rem; color: #D1FAE5; margin-bottom: 10px; line-height: 1.45;">
+        SKUs auditados pelo Sherlock prontos para rascunho: <code>${validatedPending.map(escapeHtml).join('</code>, <code>')}</code>.
+        ${fallbackPending.length > 0 ? `<br/><span style="color:#FCD34D;">⚠️ ${fallbackPending.length} SKU(s) com alerta continuam exigindo revisão individual.</span>` : ''}
+      </div>
+      <button class="btn-action-primary" style="background: #10B981; border-color: #059669; color: #000; font-weight: 800; padding: 8px 16px; font-size: 0.82rem; width: 100%; cursor: pointer;" onclick="approveAllValidatedPipelineSkus(this)">
+        ✓ Aprovar Todos os Validados (${validatedPending.length} SKUs) e Salvar em 1 Sessão Magis5
+      </button>
+    </div>
+  `;
+
+  try {
+    const existing = chatRepo.getDatabase().prepare('SELECT id FROM messages WHERE id = ?').get(batchMsgId);
+    const content = `⚡ **Esteira em Ondas:** Já existem **${validatedPending.length} SKUs** auditados e prontos para o Wall-E enquanto o restante do lote avança.`;
+    if (existing) {
+      chatRepo.updateMessage(batchMsgId, {
+        content,
+        status: 'enviada',
+        metadata: { extraHtml, runId, isBatchApproveCard: true, senderId: 'agent3' }
+      });
+    } else {
+      chatRepo.saveMessage({
+        id: batchMsgId,
+        agentId: PIPELINE_CONFIG.ROOM_ID,
+        role: 'agent',
+        senderId: 'agent3',
+        type: 'status',
+        content,
+        status: 'enviada',
+        metadata: { extraHtml, runId, isBatchApproveCard: true, senderId: 'agent3' }
+      });
+    }
+  } catch (_) {}
+}
+
+/**
+ * Loop principal de execução da esteira em 2 Ondas (Wave Batch Execution):
+ * - Onda 1 (Preparação Contínua): Avança todos os SKUs por Indiana → Peter → Leonardo → Mago → Sherlock
+ *   sem travar o SKU #2 enquanto o SKU #1 aguarda aprovação humana no card do Wall-E.
+ * - Onda 2 (Salvamento Coalescido no Magis5): Agrupa SKUs aprovados simultaneamente em uma única
+ *   sessão Chromium (`--skus SKU1,SKU2,...`), mantendo latência zero para lotes de 1 SKU.
  */
 async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
   const runRef = activePipelineRun;
   if (!runRef) return;
   const orderedAgents = getOrderedAgents();
   const totalUnits = runRef.skus.length * orderedAgents.length;
+  const agent3Idx = orderedAgents.findIndex(a => a.id === 'agent3');
+  const agent3Obj = agent3Idx >= 0 ? orderedAgents[agent3Idx] : null;
+
+  const readyPublishQueue = [];
+  const wave2ApprovalPromises = [];
+  let wave2DrainPromise = null;
+  let wave2Timer = null;
+
+  const finalizeSkuWallEResult = async (item, ok, errReason = null, evidence = null, extraInfo = {}) => {
+    const { sku, stageIdx, stageMsgId, stageStartIso, stageStartMs } = item;
+    const skuState = runRef.stage_results.skuProgress[sku];
+    const finishedIso = new Date().toISOString();
+    const durationMs = Math.max(0, Date.now() - stageStartMs);
+
+    if (isPipelineCancelled) {
+      skuState.status = 'interrupted';
+      skuState.finishedAt = finishedIso;
+      skuState.stages.agent3.state = 'interrupted';
+      skuState.stages.agent3.finishedAt = finishedIso;
+      skuState.stages.agent3.durationMs = durationMs;
+      skuState.stages.agent3.lastActivityAt = finishedIso;
+      skuState.stages.agent3.activityText = 'Interrompido pelo operador';
+      chatRepo.updateMessage(stageMsgId, {
+        content: `⏹️ **${agent3Obj.name}:** Atividade interrompida pelo operador para o SKU \`${sku}\`.`,
+        status: 'respondida',
+        metadata: {
+          runId,
+          sku,
+          stage: stageIdx,
+          senderId: 'agent3',
+          isStageMessage: true,
+          stageMsgId,
+          stageState: 'interrupted',
+          startedAt: stageStartIso,
+          finishedAt: finishedIso,
+          durationMs
+        }
+      });
+      chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+      return;
+    }
+
+    if (ok) {
+      const alreadyExists = Boolean(extraInfo?.alreadyExists);
+      const realData = await extractRealArtifactData('agent3', sku, { success: true, alreadyExists });
+      const successMsg = getAgentSuccessMessage('agent3', sku, realData, null);
+      const activityDetail = alreadyExists
+        ? 'Já cadastrado na Magis5 (mantido cadastro existente)'
+        : 'Rascunho salvo no Hub Magis5';
+      skuState.stages.agent3.state = 'completed';
+      skuState.stages.agent3.finishedAt = finishedIso;
+      skuState.stages.agent3.durationMs = durationMs;
+      skuState.stages.agent3.lastActivityAt = finishedIso;
+      skuState.stages.agent3.activityText = activityDetail;
+      skuState.stagesCompleted.push({
+        stage: stageIdx,
+        agentId: 'agent3',
+        status: 'completed',
+        startedAt: stageStartIso,
+        finishedAt: finishedIso,
+        durationMs,
+        detail: activityDetail
+      });
+      skuState.status = 'completed';
+      skuState.finishedAt = finishedIso;
+      runRef.stage_results.summary.completed++;
+
+      chatRepo.updateMessage(stageMsgId, {
+        content: successMsg,
+        status: 'respondida',
+        metadata: {
+          runId,
+          sku,
+          stage: stageIdx,
+          senderId: 'agent3',
+          isStageMessage: true,
+          stageState: 'completed',
+          startedAt: stageStartIso,
+          finishedAt: finishedIso,
+          durationMs
+        }
+      });
+
+      eventBus.emitEvent({
+        agentId: 'group_room',
+        type: 'sku_completed',
+        priority: 'NORMAL',
+        sku,
+        text: `SKU ${sku} concluído com sucesso na esteira`
+      });
+    } else {
+      const finalReason = errReason || 'Falha ao salvar rascunho na Magis5';
+      skuState.status = 'failed';
+      skuState.finishedAt = finishedIso;
+      skuState.stages.agent3.state = 'failed';
+      skuState.stages.agent3.finishedAt = finishedIso;
+      skuState.stages.agent3.durationMs = durationMs;
+      skuState.stages.agent3.lastActivityAt = finishedIso;
+      skuState.stages.agent3.activityText = finalReason;
+      skuState.stages.agent3.errorReason = finalReason;
+      runRef.stage_results.summary.failed++;
+
+      const diag = emitImmediatePipelineStopNotice({
+        runId,
+        agent: agent3Obj,
+        sku,
+        stageIdx,
+        errorReason: finalReason,
+        evidence,
+        stageMsgId,
+        stageStartIso,
+        finishedIso,
+        durationMs
+      });
+
+      skuState.error = {
+        stage: stageIdx,
+        agentId: 'agent3',
+        agentName: agent3Obj.name,
+        reason: diag.cleanReason || finalReason,
+        directSentence: diag.directSentence,
+        evidence,
+        stageMsgId,
+        suggestedAction: diag.howToFix
+      };
+    }
+
+    chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+  };
+
+  const drainWave2PublishQueue = async () => {
+    if (wave2DrainPromise) return wave2DrainPromise;
+    wave2DrainPromise = (async () => {
+      while (readyPublishQueue.length > 0 && !isPipelineCancelled) {
+        while (isPipelinePaused && !isPipelineCancelled) {
+          await sleep(800);
+        }
+        if (isPipelineCancelled) break;
+
+        await acquireBrowserMutex('agent3', BROWSER_MUTEX_TIMEOUT_MS);
+        try {
+          if (readyPublishQueue.length === 0 || isPipelineCancelled) break;
+          const batchItems = readyPublishQueue.splice(0, readyPublishQueue.length);
+          const batchSkus = batchItems.map(b => b.sku);
+          const nowIso = new Date().toISOString();
+
+          for (const item of batchItems) {
+            const st = runRef.stage_results.skuProgress[item.sku]?.stages?.agent3;
+            if (st) {
+              st.state = 'running';
+              st.lastActivityAt = nowIso;
+              st.activityText = batchItems.length > 1
+                ? `salvando lote de ${batchItems.length} rascunhos em 1 sessão Magis5`
+                : 'salvando rascunho aprovado na Magis5';
+            }
+          }
+
+          updateProgressCard(progressMsgId, {
+            curSku: batchItems[0].skuIdx + 1,
+            totalSkus: runRef.skus.length,
+            curStage: batchItems[0].stageIdx + 1,
+            totalStages: orderedAgents.length,
+            skuName: batchItems.length > 1 ? `${batchSkus[0]} +${batchItems.length - 1}` : batchSkus[0],
+            agent: agent3Obj,
+            nextAgent: null,
+            stateId: 'running',
+            completedUnits: countCompletedStageUnits(runRef, orderedAgents),
+            totalUnits,
+            activityText: batchItems.length > 1
+              ? `Salvando ${batchItems.length} rascunhos aprovados em 1 única sessão Chromium`
+              : `Salvando rascunho aprovado de ${batchSkus[0]} na Magis5`,
+            startedAt: nowIso
+          });
+          chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+
+          if (batchItems.length === 1) {
+            const singleItem = batchItems[0];
+            const stageRes = await runAgentStage('agent3', singleItem.sku, serverStartAgentFn);
+            const skuUpper = singleItem.sku.toUpperCase();
+            const singleExplicit = stageRes?.result?.skuResults?.[skuUpper] || stageRes?.result?.skuResults?.[singleItem.sku];
+            const singleAlreadyExists = Boolean(stageRes?.result?.alreadyExists || singleExplicit?.alreadyExists);
+            await finalizeSkuWallEResult(singleItem, stageRes.success, stageRes.error, stageRes.evidence, { alreadyExists: singleAlreadyExists });
+          } else {
+            const batchRes = await runWallEBatchStage(batchSkus, serverStartAgentFn);
+            for (const item of batchItems) {
+              const skuUpper = item.sku.toUpperCase();
+              const explicitRes = batchRes.skuResults?.[skuUpper] || batchRes.skuResults?.[item.sku];
+              let skuOk = false;
+              let skuErr = null;
+              let skuAlreadyExists = Boolean(explicitRes?.alreadyExists);
+              if (explicitRes) {
+                skuOk = Boolean(explicitRes.success);
+                skuErr = explicitRes.error || null;
+              } else if (typeof serverStartAgentFn === 'function') {
+                try {
+                  const pData = JSON.parse(fs.readFileSync(resolveProductJsonPath(item.sku), 'utf8'));
+                  skuOk = Boolean(pData.is_published === true || pData.status === 'publicado' || pData.status === 'concluido');
+                } catch (_) {}
+                if (!skuOk && batchRes.success) skuOk = true;
+                if (!skuOk) skuErr = batchRes.error || 'Não confirmado pelo lote do Wall-E';
+              } else {
+                skuOk = Boolean(batchRes.success);
+                skuErr = batchRes.error || null;
+              }
+              await finalizeSkuWallEResult(item, skuOk, skuErr, null, { alreadyExists: skuAlreadyExists });
+            }
+          }
+        } finally {
+          releaseBrowserMutex('agent3');
+        }
+      }
+    })().finally(() => {
+      wave2DrainPromise = null;
+    });
+    return wave2DrainPromise;
+  };
+
+  const scheduleWave2Drain = () => {
+    if (wave2Timer) clearTimeout(wave2Timer);
+    const delayMs = runRef.skus.length <= 1 ? 60 : 900;
+    wave2Timer = setTimeout(() => {
+      wave2Timer = null;
+      drainWave2PublishQueue().catch(err => {
+        console.error('[PipelineRunner] Erro na Onda 2 do Wall-E:', err.message);
+      });
+    }, delayMs);
+  };
 
   for (let skuIdx = 0; skuIdx < runRef.skus.length; skuIdx++) {
     if (isPipelineCancelled) {
@@ -1050,6 +2028,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
     });
 
     let skuFailed = false;
+    let deferredToWave2 = false;
 
     for (let stageIdx = 0; stageIdx < orderedAgents.length; stageIdx++) {
       if (isPipelineCancelled) break;
@@ -1149,8 +2128,12 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           detail: contract.detail
         });
 
+        const skipText = contract.skippedReason === 'not_shirt'
+          ? `⏭️ 🎨 **${agent.name}** pulado para \`${currentSku}\` (produto não é camisa) — seguindo diretamente para o **${nextAgent ? nextAgent.name.split('•')[0].trim() : 'próximo agente'}** com as fotos originais.`
+          : `⏭️ 🎨 **${agent.name}** desativado na esteira para \`${currentSku}\` — seguindo diretamente para o **${nextAgent ? nextAgent.name.split('•')[0].trim() : 'próximo agente'}** com as fotos originais.`;
+
         chatRepo.updateMessage(stageMsgId, {
-          content: `⏭️ 🎨 **${agent.name}** desativado na esteira para \`${currentSku}\` — seguindo diretamente para o **${nextAgent ? nextAgent.name.split('•')[0].trim() : 'próximo agente'}** com as fotos originais.`,
+          content: skipText,
           status: 'respondida',
           metadata: {
             runId,
@@ -1217,145 +2200,162 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         continue;
       }
 
-      // 3. CHECKPOINT DE APROVAÇÃO (Etapa 3 - Wall-E / Publicação Externa)
-      if (agent.id === 'agent3' && activePipelineRun.options.requireApprovalBeforePublish) {
-        const waitIso = new Date().toISOString();
-        skuState.stages[agent.id].state = 'waiting_user';
-        skuState.stages[agent.id].lastActivityAt = waitIso;
-        skuState.stages[agent.id].activityText = 'esperando você aprovar a publicação';
+      // 3. ONDA 2 (Wall-E / RPA Magis5): Desacopla o checkpoint para não travar a preparação dos próximos SKUs!
+      if (agent.id === 'agent3') {
+        deferredToWave2 = true;
+        if (activePipelineRun.options.requireApprovalBeforePublish) {
+          const waitIso = new Date().toISOString();
+          skuState.stages.agent3.state = 'waiting_user';
+          skuState.stages.agent3.lastActivityAt = waitIso;
+          skuState.stages.agent3.activityText = 'esperando você aprovar o rascunho';
 
-        updateProgressCard(progressMsgId, {
-          curSku: skuIdx + 1,
-          totalSkus: activePipelineRun.skus.length,
-          curStage: stageIdx + 1,
-          totalStages: orderedAgents.length,
-          skuName: currentSku,
-          agent,
-          nextAgent,
-          stateId: 'waiting_user',
-          completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
-          totalUnits,
-          activityText: 'Esperando você aprovar a publicação',
-          startedAt: stageStartIso
-        });
-
-        const approved = await requestPublishApproval(runId, currentSku, agent, stageMsgId);
-
-        // Limpa estado waitingUser ao receber resposta
-        runRef.stage_results.waitingUser = null;
-
-        if (isPipelineCancelled) {
-          const cancelIso = new Date().toISOString();
-          const durationMs = Math.max(0, Date.now() - stageStartMs);
-          skuState.status = 'interrupted';
-          skuState.finishedAt = cancelIso;
-          skuState.stages[agent.id].state = 'interrupted';
-          skuState.stages[agent.id].finishedAt = cancelIso;
-          skuState.stages[agent.id].durationMs = durationMs;
-          skuState.stages[agent.id].lastActivityAt = cancelIso;
-          skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
-
-          chatRepo.updateMessage(stageMsgId, {
-            content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
-            status: 'respondida',
-            metadata: {
-              runId,
-              sku: currentSku,
-              stage: stageIdx,
-              senderId: agent.id,
-              isStageMessage: true,
-              stageMsgId,
-              stageState: 'interrupted',
-              startedAt: stageStartIso,
-              finishedAt: cancelIso,
-              durationMs
-            }
-          });
-          chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
-          break;
-        }
-
-        if (!approved) {
-          const rejIso = new Date().toISOString();
-          const durationMs = Math.max(0, Date.now() - stageStartMs);
-          skuFailed = true;
-          skuState.status = 'failed';
-          skuState.finishedAt = rejIso;
-          skuState.stages[agent.id].state = 'skipped';
-          skuState.stages[agent.id].finishedAt = rejIso;
-          skuState.stages[agent.id].durationMs = durationMs;
-          skuState.stages[agent.id].activityText = 'Publicação pulada pelo operador';
-          skuState.stages[agent.id].errorReason = 'Publicação pulada por você no checkpoint';
-
-          // Marca etapas seguintes do mesmo SKU como puladas
-          for (let rem = stageIdx + 1; rem < orderedAgents.length; rem++) {
-            const remAg = orderedAgents[rem];
-            skuState.stages[remAg.id].state = 'skipped';
-            skuState.stages[remAg.id].activityText = 'Pulado (SKU não publicado)';
+          if (runRef.skus.length === 1 || skuIdx === runRef.skus.length - 1) {
+            updateProgressCard(progressMsgId, {
+              curSku: skuIdx + 1,
+              totalSkus: activePipelineRun.skus.length,
+              curStage: stageIdx + 1,
+              totalStages: orderedAgents.length,
+              skuName: currentSku,
+              agent,
+              nextAgent,
+              stateId: 'waiting_user',
+              completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
+              totalUnits,
+              activityText: 'Esperando você aprovar o rascunho no card interativo',
+              startedAt: stageStartIso
+            });
           }
 
-          skuState.error = {
-            stage: stageIdx,
-            agentId: agent.id,
-            agentName: agent.name,
-            reason: 'Publicação pulada pelo operador no checkpoint',
-            suggestedAction: 'Revise o conteúdo no chat do Mago ou publique manualmente no chat do Wall-E',
-            stageMsgId
-          };
-
-          chatRepo.updateMessage(stageMsgId, {
-            content: getAgentFailureMessage(agent.id, currentSku, 'Publicação pulada pelo operador no checkpoint de segurança.'),
-            status: 'erro',
-            metadata: {
-              runId,
-              sku: currentSku,
-              stage: stageIdx,
-              senderId: agent.id,
-              isStageMessage: true,
-              stageMsgId,
-              stageState: 'skipped',
-              startedAt: stageStartIso,
-              finishedAt: rejIso,
-              durationMs
+          const approvalPromise = requestPublishApproval(runId, currentSku, agent, stageMsgId).then((approved) => {
+            if (runRef.stage_results.waitingUser?.sku === currentSku.toUpperCase() || runRef.stage_results.waitingUser?.sku === currentSku) {
+              const nextWaiting = pendingPublishApprovals.values().next().value;
+              runRef.stage_results.waitingUser = nextWaiting
+                ? {
+                    sku: nextWaiting.sku,
+                    agentId: 'agent3',
+                    agentName: agent.name,
+                    approvalId: nextWaiting.approvalId,
+                    messageId: nextWaiting.approvalId,
+                    stageMsgId: nextWaiting.stageMsgId,
+                    since: nextWaiting.since,
+                    reason: 'Esperando você aprovar a publicação'
+                  }
+                : null;
             }
+
+            if (isPipelineCancelled) {
+              const cancelIso = new Date().toISOString();
+              const durationMs = Math.max(0, Date.now() - stageStartMs);
+              skuState.status = 'interrupted';
+              skuState.finishedAt = cancelIso;
+              skuState.stages.agent3.state = 'interrupted';
+              skuState.stages.agent3.finishedAt = cancelIso;
+              skuState.stages.agent3.durationMs = durationMs;
+              skuState.stages.agent3.lastActivityAt = cancelIso;
+              skuState.stages.agent3.activityText = 'Interrompido pelo operador';
+              chatRepo.updateMessage(stageMsgId, {
+                content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
+                status: 'respondida',
+                metadata: {
+                  runId,
+                  sku: currentSku,
+                  stage: stageIdx,
+                  senderId: 'agent3',
+                  isStageMessage: true,
+                  stageMsgId,
+                  stageState: 'interrupted',
+                  startedAt: stageStartIso,
+                  finishedAt: cancelIso,
+                  durationMs
+                }
+              });
+              chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+              return;
+            }
+
+            if (!approved) {
+              const rejIso = new Date().toISOString();
+              const durationMs = Math.max(0, Date.now() - stageStartMs);
+              skuState.status = 'failed';
+              skuState.finishedAt = rejIso;
+              skuState.stages.agent3.state = 'skipped';
+              skuState.stages.agent3.finishedAt = rejIso;
+              skuState.stages.agent3.durationMs = durationMs;
+              skuState.stages.agent3.activityText = 'Publicação pulada pelo operador';
+              skuState.stages.agent3.errorReason = 'Publicação pulada por você no checkpoint';
+              runRef.stage_results.summary.failed++;
+
+              skuState.error = {
+                stage: stageIdx,
+                agentId: 'agent3',
+                agentName: agent.name,
+                reason: 'Publicação pulada pelo operador no checkpoint',
+                suggestedAction: 'Revise o conteúdo no chat do Mago ou publique manualmente no chat do Wall-E',
+                stageMsgId
+              };
+
+              chatRepo.updateMessage(stageMsgId, {
+                content: getAgentFailureMessage('agent3', currentSku, 'Publicação pulada pelo operador no checkpoint de segurança.'),
+                status: 'erro',
+                metadata: {
+                  runId,
+                  sku: currentSku,
+                  stage: stageIdx,
+                  senderId: 'agent3',
+                  isStageMessage: true,
+                  stageMsgId,
+                  stageState: 'skipped',
+                  startedAt: stageStartIso,
+                  finishedAt: rejIso,
+                  durationMs
+                }
+              });
+              chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+              return;
+            }
+
+            readyPublishQueue.push({
+              sku: currentSku,
+              skuIdx,
+              stageIdx,
+              stageMsgId,
+              stageStartIso,
+              stageStartMs: Date.now()
+            });
+            scheduleWave2Drain();
           });
+
+          wave2ApprovalPromises.push(approvalPromise);
+          upsertBatchFastApproveCard(runId);
           chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
-          break; // Avança para o próximo SKU
+          break; // Onda 1 segue imediatamente para preparar o próximo SKU!
+        } else {
+          readyPublishQueue.push({
+            sku: currentSku,
+            skuIdx,
+            stageIdx,
+            stageMsgId,
+            stageStartIso,
+            stageStartMs
+          });
+          scheduleWave2Drain();
+          break;
         }
-
-        // Se aprovado, volta para running enquanto Wall-E salva na Magis5
-        const resumeIso = new Date().toISOString();
-        skuState.stages[agent.id].state = 'running';
-        skuState.stages[agent.id].lastActivityAt = resumeIso;
-        skuState.stages[agent.id].activityText = 'salvando anúncio aprovado na Magis5';
-
-        updateProgressCard(progressMsgId, {
-          curSku: skuIdx + 1,
-          totalSkus: runRef.skus.length,
-          curStage: stageIdx + 1,
-          totalStages: orderedAgents.length,
-          skuName: currentSku,
-          agent,
-          nextAgent,
-          stateId: 'running',
-          completedUnits: countCompletedStageUnits(runRef, orderedAgents),
-          totalUnits,
-          activityText: 'Salvando anúncio aprovado na Magis5',
-          startedAt: stageStartIso
-        });
-        chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
       }
 
-      // 4. Execução da etapa via subprocesso / motor de agentes
-      const needsBrowser = (agent.id === 'agent0' || agent.id === 'agent3' || agent.id === 'agent6');
+      // 4. Execução da etapa da Onda 1 via subprocesso / motor de agentes
+      const needsBrowser = (agent.id === 'agent0' || agent.id === 'agent6');
       try {
         let stageRes;
         if (agent.id === 'agent6' && contract.needsApprovalOnly) {
           stageRes = { success: true, detail: contract.detail || 'Foto criada pelo Leonardo pronta para aprovação' };
         } else {
-          if (needsBrowser) await acquireBrowserMutex(agent.id, 30000);
-          stageRes = await runAgentStage(agent.id, currentSku, serverStartAgentFn);
-          if (needsBrowser) releaseBrowserMutex(agent.id);
+          if (needsBrowser) await acquireBrowserMutex(agent.id, BROWSER_MUTEX_TIMEOUT_MS);
+          try {
+            stageRes = await runAgentStage(agent.id, currentSku, serverStartAgentFn);
+          } finally {
+            if (needsBrowser) releaseBrowserMutex(agent.id);
+          }
         }
 
         let finishedIso = new Date().toISOString();
@@ -1391,73 +2391,81 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         }
 
         // Gate estrito pós-execução: verifica se o artefato real foi cumprido antes de liberar o próximo agente
-        if (stageRes.success && (agent.id === 'agent0' || agent.id === 'agent1' || agent.id === 'agent2')) {
+        if (stageRes.success && (agent.id === 'agent0' || agent.id === 'agent1' || agent.id === 'agent2' || agent.id === 'agent4')) {
           const postContract = await checkStageContract(agent.id, currentSku);
-          if (!postContract.satisfied) {
+          if (!postContract.satisfied && typeof serverStartAgentFn === 'function') {
             stageRes.success = false;
             stageRes.error = `Etapa incompleta: ${postContract.detail}`;
           }
         }
 
-        // 4.1 CHECKPOINT DE APROVAÇÃO DO LEONARDO DA VINCI (envia a foto criada no chat e aguarda aprovação antes de seguir para o Mago)
+        // Se o Sherlock (agent4) barrou o SKU, extrai os motivos exatos gravados em sherlock_audit.errors
+        if (!stageRes.success && agent.id === 'agent4') {
+          try {
+            const pJson = JSON.parse(fs.readFileSync(resolveProductJsonPath(currentSku), 'utf8'));
+            if (Array.isArray(pJson?.sherlock_audit?.errors) && pJson.sherlock_audit.errors.length > 0) {
+              stageRes.error = pJson.sherlock_audit.errors.join(' | ');
+            }
+          } catch (_) {}
+        }
+
+        // 4.1 PROMOÇÃO AUTOMÁTICA DO LEONARDO DA VINCI: Garante cópia em ai_model/approved/ e segue sem pausar para aprovação.
         if (stageRes.success && agent.id === 'agent6') {
           const leoCheck = inspectLeonardoSkuStatus(currentSku);
-          if (leoCheck.hasAiImage || leoCheck.studioPhotoUrl) {
-            const waitIso = new Date().toISOString();
-            skuState.stages[agent.id].state = 'waiting_user';
-            skuState.stages[agent.id].lastActivityAt = waitIso;
-            skuState.stages[agent.id].activityText = 'esperando você aprovar a foto criada';
-
-            updateProgressCard(progressMsgId, {
-              curSku: skuIdx + 1,
-              totalSkus: activePipelineRun.skus.length,
-              curStage: stageIdx + 1,
-              totalStages: orderedAgents.length,
-              skuName: currentSku,
-              agent,
-              nextAgent,
-              stateId: 'waiting_user',
-              completedUnits: countCompletedStageUnits(activePipelineRun, orderedAgents),
-              totalUnits,
-              activityText: 'Esperando você aprovar a foto criada pelo Leonardo Da Vinci',
-              startedAt: stageStartIso
-            });
-
-            await requestLeonardoApproval(runId, currentSku, agent, stageMsgId);
-            runRef.stage_results.waitingUser = null;
-
-            finishedIso = new Date().toISOString();
-            durationMs = Math.max(0, Date.now() - stageStartMs);
-
-            if (isPipelineCancelled) {
-              skuState.status = 'interrupted';
-              skuState.finishedAt = finishedIso;
-              skuState.stages[agent.id].state = 'interrupted';
-              skuState.stages[agent.id].finishedAt = finishedIso;
-              skuState.stages[agent.id].durationMs = durationMs;
-              skuState.stages[agent.id].lastActivityAt = finishedIso;
-              skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
-
-              chatRepo.updateMessage(stageMsgId, {
-                content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
-                status: 'respondida',
-                metadata: {
-                  runId,
-                  sku: currentSku,
-                  stage: stageIdx,
-                  senderId: agent.id,
-                  isStageMessage: true,
-                  stageMsgId,
-                  stageState: 'interrupted',
-                  startedAt: stageStartIso,
-                  finishedAt: finishedIso,
-                  durationMs
+          if (
+            leoCheck.hasAiImage &&
+            leoCheck.dirPath &&
+            leoCheck.aiImageFile &&
+            leoCheck.aiImageStatus !== 'rejeitada' &&
+            leoCheck.aiImageStatus !== 'falha'
+          ) {
+            try {
+              const aiDir = path.join(leoCheck.dirPath, 'ai_model');
+              const srcAi = path.join(aiDir, leoCheck.aiImageFile);
+              const approvedDir = path.join(aiDir, 'approved');
+              const dstAi = path.join(approvedDir, leoCheck.aiImageFile);
+              if (fs.existsSync(srcAi)) {
+                if (!fs.existsSync(approvedDir)) fs.mkdirSync(approvedDir, { recursive: true });
+                if (!fs.existsSync(dstAi)) {
+                  fs.copyFileSync(srcAi, dstAi);
                 }
-              });
-              chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
-              break;
+              }
+            } catch (promoErr) {
+              console.warn(`[PipelineRunner] Aviso ao auto-promover foto do Leonardo para ${currentSku}:`, promoErr.message);
             }
           }
+        }
+
+        finishedIso = new Date().toISOString();
+        durationMs = Math.max(0, Date.now() - stageStartMs);
+
+        if (isPipelineCancelled) {
+          skuState.status = 'interrupted';
+          skuState.finishedAt = finishedIso;
+          skuState.stages[agent.id].state = 'interrupted';
+          skuState.stages[agent.id].finishedAt = finishedIso;
+          skuState.stages[agent.id].durationMs = durationMs;
+          skuState.stages[agent.id].lastActivityAt = finishedIso;
+          skuState.stages[agent.id].activityText = 'Interrompido pelo operador';
+
+          chatRepo.updateMessage(stageMsgId, {
+            content: `⏹️ **${agent.name}:** Atividade interrompida pelo operador para o SKU \`${currentSku}\`.`,
+            status: 'respondida',
+            metadata: {
+              runId,
+              sku: currentSku,
+              stage: stageIdx,
+              senderId: agent.id,
+              isStageMessage: true,
+              stageMsgId,
+              stageState: 'interrupted',
+              startedAt: stageStartIso,
+              finishedAt: finishedIso,
+              durationMs
+            }
+          });
+          chatRepo.updatePipelineRun(runId, { status: 'cancelled', stage_results: runRef.stage_results });
+          break;
         }
 
         if (stageRes.success) {
@@ -1512,8 +2520,6 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           });
           chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
         } else if (agent.id === 'agent6') {
-          // Fallback Seguro (Leonardo Da Vinci): Se o tratamento Sharp falhar, registra o erro na etapa mas NÃO interrompe a esteira!
-          // Mago e Wall-E seguem normalmente utilizando as fotos originais do Peter Parker.
           const errorReason = stageRes.error || 'Falha no tratamento de estúdio';
           const evidence = stageRes.evidence || null;
 
@@ -1543,7 +2549,7 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           });
 
           chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
-          continue; // Prossegue para o Mago com as fotos originais!
+          continue;
         } else {
           skuFailed = true;
           skuState.status = 'failed';
@@ -1564,45 +2570,31 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
             skuState.stages[remAg.id].activityText = `Pulado por falha em ${agent.name.split('•')[0].trim()}`;
           }
 
-          chatRepo.updateMessage(stageMsgId, {
-            content: getAgentFailureMessage(agent.id, currentSku, errorReason, evidence),
-            status: 'erro',
-            metadata: {
-              runId,
-              sku: currentSku,
-              stage: stageIdx,
-              senderId: agent.id,
-              isStageMessage: true,
-              stageMsgId,
-              stageState: 'failed',
-              errorReason,
-              startedAt: stageStartIso,
-              finishedAt: finishedIso,
-              durationMs
-            }
-          });
-
-          eventBus.emitEvent({
-            agentId: agent.id,
-            type: 'batch_failed',
-            priority: 'URGENT',
+          const diag = emitImmediatePipelineStopNotice({
+            runId,
+            agent,
             sku: currentSku,
-            messageId: stageMsgId,
-            title: agent.name,
-            text: `Falhou na etapa do SKU ${currentSku}: ${errorReason}`
+            stageIdx,
+            errorReason,
+            evidence,
+            stageMsgId,
+            stageStartIso,
+            finishedIso,
+            durationMs
           });
 
           skuState.error = {
             stage: stageIdx,
             agentId: agent.id,
             agentName: agent.name,
-            reason: errorReason,
+            reason: diag.cleanReason || errorReason,
+            directSentence: diag.directSentence,
             evidence,
             stageMsgId,
-            suggestedAction: getSuggestedAction(agent.id, errorReason)
+            suggestedAction: diag.howToFix
           };
           chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
-          break; // Falha no SKU: avança para o próximo
+          break;
         }
       } catch (err) {
         releaseBrowserMutex(agent.id);
@@ -1639,7 +2631,6 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
         }
 
         if (agent.id === 'agent6') {
-          // Fallback Seguro (Leonardo Da Vinci): exceção não interrompe o SKU; segue com fotos originais
           skuState.stages[agent.id].state = 'failed';
           skuState.stages[agent.id].finishedAt = finishedIso;
           skuState.stages[agent.id].durationMs = durationMs;
@@ -1685,43 +2676,30 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
           skuState.stages[remAg.id].activityText = `Pulado por falha em ${agent.name.split('•')[0].trim()}`;
         }
 
-        chatRepo.updateMessage(stageMsgId, {
-          content: getAgentFailureMessage(agent.id, currentSku, err.message, null),
-          status: 'erro',
-          metadata: {
-            runId,
-            sku: currentSku,
-            stage: stageIdx,
-            senderId: agent.id,
-            isStageMessage: true,
-            stageMsgId,
-            stageState: 'failed',
-            errorReason: err.message,
-            startedAt: stageStartIso,
-            finishedAt: finishedIso,
-            durationMs
-          }
+        const catchDiag = emitImmediatePipelineStopNotice({
+          runId,
+          agent,
+          sku: currentSku,
+          stageIdx,
+          errorReason: err.message,
+          evidence: err?.screenshot || null,
+          stageMsgId,
+          stageStartIso,
+          finishedIso,
+          durationMs
         });
         skuState.error = {
           stage: stageIdx,
           agentId: agent.id,
           agentName: agent.name,
-          reason: err.message,
-          evidence: null,
+          reason: catchDiag.cleanReason || err.message,
+          directSentence: catchDiag.directSentence,
+          evidence: err?.screenshot || null,
           stageMsgId,
-          suggestedAction: `Abra o chat do ${agent.name} para inspecionar os logs de conexão.`
+          suggestedAction: catchDiag.howToFix
         };
-        eventBus.emitEvent({
-          agentId: agent.id,
-          type: 'batch_failed',
-          priority: 'URGENT',
-          sku: currentSku,
-          messageId: stageMsgId,
-          title: agent.name,
-          text: `Falhou na etapa do SKU ${currentSku}: ${err.message}`
-        });
         chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
-        break; // Falha no SKU: avança para o próximo
+        break;
       }
     }
 
@@ -1734,21 +2712,56 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
       break;
     }
 
-    if (!skuFailed) {
-      skuState.status = 'completed';
-      skuState.finishedAt = new Date().toISOString();
-      runRef.stage_results.summary.completed++;
-      eventBus.emitEvent({
-        agentId: 'group_room',
-        type: 'sku_completed',
-        priority: 'NORMAL',
-        sku: currentSku,
-        text: `SKU ${currentSku} concluído com sucesso na esteira`
-      });
-    } else {
-      runRef.stage_results.summary.failed++;
+    if (!deferredToWave2) {
+      if (!skuFailed) {
+        skuState.status = 'completed';
+        skuState.finishedAt = new Date().toISOString();
+        runRef.stage_results.summary.completed++;
+        eventBus.emitEvent({
+          agentId: 'group_room',
+          type: 'sku_completed',
+          priority: 'NORMAL',
+          sku: currentSku,
+          text: `SKU ${currentSku} concluído com sucesso na esteira`
+        });
+      } else {
+        runRef.stage_results.summary.failed++;
+      }
+      chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
     }
-    chatRepo.updatePipelineRun(runId, { stage_results: runRef.stage_results });
+  }
+
+  // Se houver aprovações pendentes na Onda 2 após concluir a preparação da Onda 1, atualiza o card de progresso e aguarda
+  if (!isPipelineCancelled && wave2ApprovalPromises.length > 0) {
+    if (pendingPublishApprovals.size > 0 && agent3Obj) {
+      const firstPending = pendingPublishApprovals.values().next().value;
+      upsertBatchFastApproveCard(runId);
+      updateProgressCard(progressMsgId, {
+        curSku: runRef.skus.length,
+        totalSkus: runRef.skus.length,
+        curStage: orderedAgents.length,
+        totalStages: orderedAgents.length,
+        skuName: pendingPublishApprovals.size > 1
+          ? `${pendingPublishApprovals.size} SKUs aguardando aprovação`
+          : (firstPending?.sku || runRef.skus[0]),
+        agent: agent3Obj,
+        nextAgent: null,
+        stateId: 'waiting_user',
+        completedUnits: countCompletedStageUnits(runRef, orderedAgents),
+        totalUnits,
+        activityText: `Onda 1 concluída! Aguardando sua aprovação de ${pendingPublishApprovals.size} SKU(s) para abrir o Magis5`,
+        startedAt: firstPending?.since || new Date().toISOString()
+      });
+    }
+    await Promise.all(wave2ApprovalPromises);
+  }
+
+  if (wave2Timer) {
+    clearTimeout(wave2Timer);
+    wave2Timer = null;
+  }
+  if (!isPipelineCancelled && (readyPublishQueue.length > 0 || wave2DrainPromise)) {
+    await drainWave2PublishQueue();
   }
 
   // Finalização da esteira
@@ -1776,6 +2789,11 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
   // Atualiza card de progresso final
   updateProgressCardFinal(progressMsgId, runRef.stage_results.summary);
 
+  // Reconstrói relatorio.html e relatorio_esteira.html UMA única vez ao final do lote!
+  if (typeof serverStartAgentFn === 'function') {
+    triggerEndOfBatchReports();
+  }
+
   eventBus.emitEvent({
     agentId: 'group_room',
     type: 'batch_completed',
@@ -1786,6 +2804,42 @@ async function executePipelineLoop(runId, progressMsgId, serverStartAgentFn) {
   // Emite relatório final detalhado na Sala dos Agentes
   emitPipelineFinalReport(runId, runRef);
   activePipelineRun = null;
+}
+
+/**
+ * Executa lote de múltiplos SKUs aprovados no Wall-E em 1 única sessão Chromium (`--skus SKU1,SKU2,...`)
+ */
+async function runWallEBatchStage(skus, serverStartAgentFn) {
+  if (typeof serverStartAgentFn === 'function') {
+    const magisSession = inspectMagis5Session();
+    if (!magisSession.valid) {
+      return {
+        success: false,
+        error: `[MAGIS5_SESSION_EXPIRED] ${magisSession.reason}`,
+        skuResults: null
+      };
+    }
+    try {
+      const res = await serverStartAgentFn('agent3', {
+        skus,
+        publish: true,
+        dryRun: false
+      });
+      return {
+        success: true,
+        skuResults: res?.skuResults || null,
+        result: res
+      };
+    } catch (e) {
+      return {
+        success: false,
+        error: e.message,
+        skuResults: e?.skuResults || null
+      };
+    }
+  }
+  await sleep(300);
+  return { success: true, skuResults: null };
 }
 
 /**
@@ -1807,13 +2861,26 @@ async function runAgentStage(agentId, sku, serverStartAgentFn) {
   // Se houver função de startAgent injetada pelo server.mjs, executa
   if (typeof serverStartAgentFn === 'function') {
     try {
+      if (agentId === 'agent3') {
+        const magisSession = inspectMagis5Session();
+        if (!magisSession.valid) {
+          return {
+            success: false,
+            error: `[MAGIS5_SESSION_EXPIRED] ${magisSession.reason}`,
+            evidence: null
+          };
+        }
+      }
       const options = { sku };
       if (agentId === 'agent3') {
         // Após checkpoint de aprovação, executa o salvamento real do rascunho na Magis5
         options.publish = true;
         options.dryRun = false;
       }
-      if (agentId === 'agent2') options.force = true;
+      if (agentId === 'agent2') {
+        options.force = true;
+        options.skipReport = true;
+      }
 
       const res = await serverStartAgentFn(agentId, options);
       if (isPipelineCancelled) {
@@ -1824,27 +2891,73 @@ async function runAgentStage(agentId, sku, serverStartAgentFn) {
       if (e?.isOperatorCancelled || isPipelineCancelled || /interrompid[oa] pelo operador/i.test(e?.message || '')) {
         return { success: false, cancelled: true, error: 'Interrompido pelo operador' };
       }
-      return { success: false, error: e.message, evidence: `logs/error_${agentId}_${sku}.log` };
+      return { success: false, error: e.message, evidence: e?.screenshot || null };
     }
   }
 
   // Fallback de simulação segura para testes unitários ou standalone
-  await sleep(1000);
+  await sleep(200);
   return { success: true, detail: `Etapa ${agentId} processada com sucesso para ${sku}` };
 }
 
 /**
- * Solicita aprovação para publicação (Checkpoint)
+ * Solicita aprovação interativa para publicação (Edição Inline de Título/Preço + Seletor de Fotos)
  */
 function requestPublishApproval(runId, sku, agent = null, stageMsgId = null) {
   return new Promise((resolve) => {
-    const approvalId = 'approval_publish_' + sku + '_' + Date.now();
+    const safeSku = String(sku || '').trim().toUpperCase();
+    const approvalId = 'approval_publish_' + safeSku + '_' + Date.now();
     const waitSinceIso = new Date().toISOString();
-    pendingPublishApprovals.set(sku, { resolve, approvalId, runId, since: waitSinceIso });
+
+    // Puxa dados do produto gerado pelo Mago e auditado pelo Sherlock
+    const jsonPath = resolveProductJsonPath(safeSku);
+    let enrichedData = {};
+    if (fs.existsSync(jsonPath)) {
+      try {
+        enrichedData = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      } catch (_) {}
+    }
+
+    const audit = enrichedData.sherlock_audit || {};
+    const title = enrichedData.titulo_shopee || enrichedData.titulo || `Anúncio BRK — ${safeSku}`;
+    const regularPrice = Number(
+      enrichedData.preco?.preco_sem_promocao ??
+      enrichedData.preco?.preco_atual ??
+      enrichedData.preco ??
+      audit.regularPrice ??
+      0
+    );
+    const codSankhya = enrichedData.cod_sankhya || 'Não vinculado';
+    const brand = enrichedData.marca || 'BRK';
+    const model = enrichedData.modelo || 'Técnico';
+    const category = enrichedData.categoria_sugerida || enrichedData.categoria || 'Não informada';
+    const previewPhotos = listSkuPreviewPhotos(safeSku, enrichedData);
+    const photosCount = previewPhotos.length || countPhotos(safeSku);
+    const variations = enrichedData.variacoes?.length || enrichedData.grade?.length || 1;
+    const peso = enrichedData.medidas?.peso_kg ?? enrichedData.medidas?.peso ?? 0.25;
+    const largura = enrichedData.medidas?.largura_cm ?? enrichedData.medidas?.largura ?? 20;
+    const altura = enrichedData.medidas?.altura_cm ?? enrichedData.medidas?.altura ?? 5;
+    const comprimento = enrichedData.medidas?.comprimento_cm ?? enrichedData.medidas?.comprimento ?? 25;
+
+    // Detecção de Fallback / Alertas especiais
+    const isTitleFallback = !title || title.startsWith('Anúncio BRK —') || title.length < 20;
+    const isCategoryFallback = !category || category === 'Não informada' || category.trim().length === 0;
+    const isPriceMissing = !Number.isFinite(regularPrice) || regularPrice <= 0;
+    const isFallback = isTitleFallback || isCategoryFallback || isPriceMissing || Boolean(audit.alreadyInMagis5);
+
+    pendingPublishApprovals.set(safeSku, {
+      sku: safeSku,
+      resolve,
+      approvalId,
+      stageMsgId,
+      runId,
+      isFallback,
+      since: waitSinceIso
+    });
 
     if (activePipelineRun && activePipelineRun.run_id === runId) {
       activePipelineRun.stage_results.waitingUser = {
-        sku,
+        sku: safeSku,
         agentId: 'agent3',
         agentName: agent?.name || 'Wall-E • RPA Magis5',
         approvalId,
@@ -1863,79 +2976,127 @@ function requestPublishApproval(runId, sku, agent = null, stageMsgId = null) {
       agentId: 'agent3',
       type: 'approval_pending',
       priority: 'URGENT',
-      sku,
+      sku: safeSku,
       messageId: approvalId,
       title: 'Wall-E • RPA Magis5',
-      text: `Wall-E: pronto para publicar SKU ${sku}, aprove o anúncio`
+      text: `Wall-E: pronto para salvar rascunho de ${safeSku}, confira título, preço e fotos`
     });
 
-    // Puxa dados do produto gerado pelo Mago
-    const jsonPath = path.resolve(PRODUTOS_DIR, `${sku}.json`);
-    let enrichedData = {};
-    if (fs.existsSync(jsonPath)) {
-      try {
-        enrichedData = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-      } catch (e) {}
-    }
-
-    const title = enrichedData.titulo_shopee || enrichedData.titulo || `Anúncio BRK — ${sku}`;
-    const brand = enrichedData.marca || 'BRK';
-    const model = enrichedData.modelo || 'Técnico';
-    const category = enrichedData.categoria_sugerida || enrichedData.categoria || 'Não informada';
-    const photosCount = countPhotos(sku);
-    const variations = enrichedData.variacoes?.length || enrichedData.grade?.length || 1;
-    const peso = enrichedData.medidas?.peso_kg ?? enrichedData.medidas?.peso ?? 0.25;
-    const largura = enrichedData.medidas?.largura_cm ?? enrichedData.medidas?.largura ?? 20;
-    const altura = enrichedData.medidas?.altura_cm ?? enrichedData.medidas?.altura ?? 5;
-    const comprimento = enrichedData.medidas?.comprimento_cm ?? enrichedData.medidas?.comprimento ?? 25;
-
-    // Detecção de Fallback / Placeholders
-    const isTitleFallback = !title || title.startsWith('Anúncio BRK —') || title.length < 25;
-    const isCategoryFallback = !category || category === 'Não informada' || category.trim().length === 0;
-    const isFallback = isTitleFallback || isCategoryFallback;
-
-    const fallbackWarningHtml = isFallback ? `
-      <div style="background: rgba(245, 158, 11, 0.15); border: 1.5px solid #F59E0B; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 8px;">
-        <span style="font-size: 1.1rem; line-height: 1;">⚠️</span>
-        <div style="font-size: 0.82rem; color: #FCD34D; line-height: 1.4;">
-          <strong>AVISO DE PLACEHOLDER / DADOS INCOMPLETOS:</strong><br/>
-          ${isTitleFallback ? '• O título gerado parece padrão/genérico.<br/>' : ''}
+    const fallbackWarningHtml = (isTitleFallback || isCategoryFallback || isPriceMissing) ? `
+      <div style="background: rgba(245, 158, 11, 0.15); border: 1.5px solid #F59E0B; border-radius: 8px; padding: 9px 11px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 8px;">
+        <span style="font-size: 1.05rem; line-height: 1;">⚠️</span>
+        <div style="font-size: 0.79rem; color: #FCD34D; line-height: 1.4;">
+          <strong>REVISÃO OBRIGATÓRIA NOS CAMPOS ABAIXO:</strong><br/>
+          ${isTitleFallback ? '• O título gerado parece genérico — ajuste diretamente no campo editável.<br/>' : ''}
+          ${isPriceMissing ? '• O preço oficial não foi encontrado — digite o valor em R$ abaixo.<br/>' : ''}
           ${isCategoryFallback ? '• A categoria Shopee não foi informada.<br/>' : ''}
-          <em>É necessária confirmação extra do operador para aprovar a publicação.</em>
         </div>
       </div>
     ` : '';
 
+    const magisDupHtml = audit.alreadyInMagis5 ? `
+      <div style="background: rgba(239, 68, 68, 0.16); border: 1.5px solid rgba(239, 68, 68, 0.55); border-radius: 8px; padding: 9px 11px; margin-bottom: 10px; font-size: 0.79rem; color: #FECACA; line-height: 1.4;">
+        🚨 <strong>DUPLICIDADE DETECTADA NO MAGIS5:</strong> O SKU <code>${escapeHtml(safeSku)}</code> já aparece no canal <strong>${escapeHtml(audit.magisChannel || 'Shopee')}</strong>. Confirme apenas se desejar atualizar/recriar rascunho.
+      </div>
+    ` : '';
+
+    const photoReviewHtml = audit.photoReviewNeeded ? `
+      <div style="background: rgba(56, 189, 248, 0.13); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 8px 11px; margin-bottom: 10px; font-size: 0.78rem; color: #BAE6FD; line-height: 1.4;">
+        📸 <strong>Curadoria de Fotos Recomendada:</strong> ${escapeHtml(audit.photoReviewReason || 'Verifique as miniaturas abaixo e desmarque fotos ambientadas ou tabelas indesejadas.')}
+      </div>
+    ` : '';
+
+    const sherlockFixesHtml = Array.isArray(audit.autoFixes) && audit.autoFixes.length > 0 ? `
+      <div style="background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(16, 185, 129, 0.32); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; font-size: 0.75rem; color: #A7F3D0; line-height: 1.35;">
+        🔍 <strong>Auto-ajustes do Sherlock (${audit.autoFixes.length}):</strong> ${audit.autoFixes.map(escapeHtml).join(' &bull; ')}
+      </div>
+    ` : '';
+
+    const photoGridHtml = previewPhotos.length > 0 ? `
+      <div style="margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.75rem; color: #94A3B8;">
+          <span><strong>Fotos para o Magis5 (${previewPhotos.length}):</strong> clique para marcar/desmarcar</span>
+          <span style="color: #64748B;">1ª marcada = Capa</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          ${previewPhotos.map((p, idx) => `
+            <label style="position: relative; width: 76px; background: rgba(0,0,0,0.35); border: 1.5px solid ${p.suspectedBannerOrTable ? 'rgba(245, 158, 11, 0.7)' : (audit.photoReviewNeeded ? 'rgba(56, 189, 248, 0.5)' : 'rgba(148, 163, 184, 0.3)')}; border-radius: 8px; padding: 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; user-select: none;">
+              <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 0.64rem; color: #CBD5E1; font-weight: 700;">
+                <input type="checkbox" class="pub-photo-cb" data-sku="${escapeHtml(safeSku)}" value="${escapeHtml(p.fileName)}" ${p.excluded ? '' : 'checked'} style="accent-color: #10B981; cursor: pointer; margin: 0;" />
+                <span>#${idx + 1}</span>
+                <a href="${escapeHtml(p.url)}" target="_blank" onclick="event.stopPropagation()" title="Abrir foto original em nova aba" style="color: #38BDF8; text-decoration: none;">🔍</a>
+              </div>
+              <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.fileName)}" style="width: 66px; height: 66px; object-fit: contain; border-radius: 5px; background: #fff;" />
+              ${p.suspectedBannerOrTable ? '<span title="Possível tabela/banner detectado automaticamente — marque acima se quiser incluir" style="font-size: 0.56rem; font-weight: 800; color: #92400E; background: #FEF3C7; padding: 1px 4px; border-radius: 4px; line-height: 1.2;">Tabela/Banner?</span>' : ''}
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const titleLen = title.length;
     const cardHtml = `
-      <div class="chat-approval-card" id="card-${approvalId}" data-is-fallback="${isFallback}" style="border-left: 4px solid #F59E0B; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
+      <div class="chat-approval-card" id="card-${approvalId}" data-sku="${escapeHtml(safeSku)}" data-is-fallback="${isFallback}" style="border-left: 4px solid ${isFallback ? '#F59E0B' : '#10B981'}; background: rgba(15, 23, 42, 0.95); border: 1px solid ${isFallback ? 'rgba(245, 158, 11, 0.38)' : 'rgba(16, 185, 129, 0.35)'}; border-radius: 12px; padding: 14px; margin-top: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
           <div style="font-size: 0.76rem; font-weight: 800; color: #FBBF24; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px;">
-            <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RPA MAGIS5)
+            <span>✋</span> AGUARDANDO VOCÊ &bull; WALL-E (RASCUNHO MAGIS5)
           </div>
-          ${isFallback ? '<span style="font-size: 0.68rem; font-weight: 800; background: #F59E0B; color: #000; padding: 2px 8px; border-radius: 999px;">DADOS INCOMPLETOS</span>' : '<span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">DADOS VALIDADOS</span>'}
+          ${isFallback ? '<span style="font-size: 0.68rem; font-weight: 800; background: #F59E0B; color: #000; padding: 2px 8px; border-radius: 999px;">REVISÃO SOLICITADA</span>' : '<span style="font-size: 0.68rem; font-weight: 800; background: #10B981; color: #000; padding: 2px 8px; border-radius: 999px;">AUDITADO PELO SHERLOCK ✓</span>'}
         </div>
 
+        ${magisDupHtml}
         ${fallbackWarningHtml}
+        ${photoReviewHtml}
+        ${sherlockFixesHtml}
 
-        <div style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-bottom: 8px;">
-          ${escapeHtml(title)}
+        <div style="display: grid; grid-template-columns: 1fr 135px; gap: 8px; margin-bottom: 10px; align-items: end;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #94A3B8; margin-bottom: 3px;">
+              <label for="pub-title-${escapeHtml(safeSku)}" style="font-weight: 700; color: #E2E8F0;">Título Shopee (editável):</label>
+              <span id="pub-title-count-${escapeHtml(safeSku)}" style="font-weight: 800; color: ${titleLen > 100 ? '#EF4444' : '#34D399'};">${titleLen}/100</span>
+            </div>
+            <input
+              id="pub-title-${escapeHtml(safeSku)}"
+              type="text"
+              maxlength="100"
+              value="${escapeHtml(title)}"
+              oninput="window.updatePubTitleCounter && window.updatePubTitleCounter('${escapeHtml(safeSku)}', this.value)"
+              style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.42); border: 1px solid rgba(148, 163, 184, 0.38); border-radius: 7px; padding: 7px 9px; color: #F8FAFC; font-size: 0.85rem; font-weight: 600;"
+            />
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; font-weight: 700; color: #E2E8F0; margin-bottom: 3px;">
+              <label for="pub-price-${escapeHtml(safeSku)}">Preço Regular (R$):</label>
+            </div>
+            <input
+              id="pub-price-${escapeHtml(safeSku)}"
+              type="number"
+              step="0.01"
+              min="1"
+              placeholder="Ex: 199.90"
+              value="${regularPrice > 0 ? Number(regularPrice).toFixed(2) : ''}"
+              style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.42); border: 1px solid rgba(148, 163, 184, 0.38); border-radius: 7px; padding: 7px 9px; color: #34D399; font-size: 0.86rem; font-weight: 800;"
+            />
+          </div>
         </div>
 
-        <div style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px;">
-          <div><strong>SKU:</strong> <code style="color: #38BDF8;">${escapeHtml(sku)}</code></div>
+        ${photoGridHtml}
+
+        <div style="font-size: 0.79rem; color: #CBD5E1; line-height: 1.45; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: rgba(0,0,0,0.25); padding: 9px 10px; border-radius: 8px;">
+          <div><strong>SKU:</strong> <code style="color: #38BDF8;">${escapeHtml(safeSku)}</code></div>
+          <div><strong>Cód. Sankhya:</strong> <code style="color: #A78BFA;">${escapeHtml(String(codSankhya))}</code></div>
           <div><strong>Marca/Modelo:</strong> ${escapeHtml(brand)} • ${escapeHtml(model)}</div>
+          <div><strong>Variações / Fotos:</strong> ${variations} var. • ${photosCount} foto(s)</div>
           <div style="grid-column: span 2;"><strong>Categoria Shopee:</strong> ${escapeHtml(category)}</div>
-          <div><strong>Fotos Oficiais:</strong> ${photosCount} coletadas</div>
-          <div><strong>Variações:</strong> ${variations} cadastradas</div>
-          <div style="grid-column: span 2;"><strong>Dimensões & Peso:</strong> ${peso}kg | ${comprimento}x${largura}x${altura}cm</div>
+          <div style="grid-column: span 2;"><strong>Embalagem & Peso:</strong> ${peso}kg | ${comprimento}x${largura}x${altura}cm</div>
         </div>
 
         <div style="display: flex; gap: 8px;">
-          <button class="btn-action-primary" style="background: ${isFallback ? '#F59E0B' : '#10B981'}; border-color: ${isFallback ? '#D97706' : '#059669'}; color: ${isFallback ? '#000' : '#fff'}; font-weight: 700; padding: 7px 16px; font-size: 0.82rem; flex: 1;" onclick="approvePipelinePublish('${escapeHtml(sku)}', true, ${isFallback})">
-            ✓ ${isFallback ? 'Confirmar & Publicar com Alerta' : 'Aprovar e Publicar na Magis5'}
+          <button class="btn-action-primary" style="background: ${isFallback ? '#F59E0B' : '#10B981'}; border-color: ${isFallback ? '#D97706' : '#059669'}; color: ${isFallback ? '#000' : '#fff'}; font-weight: 700; padding: 8px 16px; font-size: 0.82rem; flex: 1; cursor: pointer;" onclick="approvePipelinePublish('${escapeHtml(safeSku)}', true, ${isFallback}, this)">
+            ✓ ${isFallback ? 'Confirmar Ajustes & Salvar Rascunho' : 'Aprovar e Salvar Rascunho na Magis5'}
           </button>
-          <button class="btn-action-secondary" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 7px 16px; font-size: 0.82rem;" onclick="approvePipelinePublish('${escapeHtml(sku)}', false, false)">
-            ✕ Pular este SKU
+          <button class="btn-action-secondary" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 8px 14px; font-size: 0.82rem; cursor: pointer;" onclick="approvePipelinePublish('${escapeHtml(safeSku)}', false, false, this)">
+            ✕ Pular SKU
           </button>
         </div>
       </div>
@@ -1947,10 +3108,10 @@ function requestPublishApproval(runId, sku, agent = null, stageMsgId = null) {
       role: 'agent',
       senderId: 'agent3',
       type: 'approval',
-      content: `🤖 **Wall-E reportando:** Chegamos à etapa de publicação para o SKU **${sku}**. Verifique a ficha técnica e decida a publicação:`,
+      content: `🤖 **Wall-E reportando:** O SKU **${safeSku}** passou pelo pré-voo do Sherlock! Confira ou edite título, preço e fotos antes de salvar o rascunho na Magis5:`,
       metadata: {
         extraHtml: cardHtml,
-        sku,
+        sku: safeSku,
         runId,
         isPipelineCheckpoint: true,
         senderId: 'agent3',
@@ -1964,21 +3125,127 @@ function requestPublishApproval(runId, sku, agent = null, stageMsgId = null) {
 }
 
 /**
- * Responde a uma aprovação de checkpoint
+ * Gera o HTML padronizado do cartão de aprovação de publicação após decisão do operador
  */
-export function resolvePublishApproval(sku, isApproved) {
-  const pending = pendingPublishApprovals.get(sku);
-  if (pending) {
-    pendingPublishApprovals.delete(sku);
-    eventBus.resolveEvent(pending.approvalId);
+export function buildResolvedPublishApprovalCardHtml(sku, isApproved, title = '') {
+  const safeSku = escapeHtml(String(sku || '').trim().toUpperCase());
+  const safeTitle = title ? escapeHtml(String(title).trim()) : '';
+
+  if (isApproved) {
+    return `<div class="chat-approval-card" data-sku="${safeSku}" data-approval-status="approved" style="border-left: 4px solid #10B981; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 12px 14px; margin-top: 6px;">
+         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+           <div style="font-size: 0.78rem; font-weight: 800; color: #10B981; letter-spacing: 0.03em;">✅ APROVADO &bull; WALL-E (RASCUNHO MAGIS5)</div>
+           <span style="font-size: 0.7rem; font-weight: 800; background: #15803D; color: #FFFFFF; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em;">✓ APROVADO</span>
+         </div>
+         <div style="font-size: 0.82rem; font-weight: 600; line-height: 1.45;">Rascunho de <code>${safeSku}</code> aprovado pelo operador${safeTitle ? ` — "${safeTitle}"` : ''}. Wall-E prosseguindo no Magis5...</div>
+       </div>`;
+  }
+
+  return `<div class="chat-approval-card" data-sku="${safeSku}" data-approval-status="skipped" style="border-left: 4px solid #EF4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; padding: 12px 14px; margin-top: 6px;">
+       <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+         <div style="font-size: 0.78rem; font-weight: 800; color: #EF4444; letter-spacing: 0.03em;">✕ PULADO &bull; WALL-E (RASCUNHO MAGIS5)</div>
+         <span style="font-size: 0.7rem; font-weight: 800; background: #B91C1C; color: #FFFFFF; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em;">✕ PULADO</span>
+       </div>
+       <div style="font-size: 0.82rem; font-weight: 600; line-height: 1.45;">Publicação de <code>${safeSku}</code> pulada pelo operador.</div>
+     </div>`;
+}
+
+/**
+ * Responde a uma aprovação de checkpoint (persistindo edições inline de título, preço e fotos excluídas)
+ */
+export function resolvePublishApproval(sku, isApproved, overrides = {}) {
+  const safeSku = String(sku || '').trim().toUpperCase();
+  const pending = pendingPublishApprovals.get(safeSku) || pendingPublishApprovals.get(sku);
+  if (!pending) return false;
+
+  pendingPublishApprovals.delete(pending.sku || safeSku);
+  eventBus.resolveEvent(pending.approvalId);
+
+  let updatedProd = null;
+  if (isApproved && overrides && typeof overrides === 'object') {
+    updatedProd = applyPublishOverridesToProductJson(pending.sku || safeSku, overrides);
+  }
+
+  const resolvedTitle = updatedProd?.titulo_shopee || overrides?.customTitle || '';
+  const resolvedSummaryHtml = buildResolvedPublishApprovalCardHtml(safeSku, Boolean(isApproved), resolvedTitle);
+  const resolvedContent = isApproved
+    ? `✅ **Aprovado:** Rascunho de \`${safeSku}\` aprovado pelo operador — Wall-E prosseguindo no Magis5.`
+    : `✕ **Pulado:** Publicação de \`${safeSku}\` pulada pelo operador.`;
+
+  try {
     chatRepo.updateApproval(pending.approvalId, {
       decision: isApproved ? 'aprovado' : 'rejeitado',
-      metadata: { decidedSku: sku, approved: isApproved }
+      metadata: {
+        decidedSku: safeSku,
+        approved: Boolean(isApproved),
+        overridesApplied: Boolean(updatedProd)
+      }
     });
-    pending.resolve(Boolean(isApproved));
-    return true;
+    chatRepo.updateMessage(pending.approvalId, {
+      content: resolvedContent,
+      status: 'respondida',
+      metadata: {
+        sku: safeSku,
+        runId: pending.runId,
+        isPipelineCheckpoint: true,
+        senderId: 'agent3',
+        stageState: isApproved ? 'completed' : 'skipped',
+        startedAt: pending.since,
+        isFallback: Boolean(pending.isFallback),
+        approved: Boolean(isApproved),
+        extraHtml: resolvedSummaryHtml
+      }
+    });
+  } catch (_) {}
+
+  pending.resolve(Boolean(isApproved));
+  return true;
+}
+
+/**
+ * Aprova em 1 clique todos os SKUs validados (sem alerta impeditivo de fallback/duplicidade)
+ * atualmente aguardando aprovação na Onda 2, disparando 1 única sessão Chromium do Wall-E!
+ */
+export function approveAllPendingPublishSkus(includeFallbacks = false) {
+  const approvedSkus = [];
+  const skippedFallbackSkus = [];
+  const entries = Array.from(pendingPublishApprovals.values());
+
+  for (const entry of entries) {
+    if (entry.isFallback && !includeFallbacks) {
+      skippedFallbackSkus.push(entry.sku);
+      continue;
+    }
+    const ok = resolvePublishApproval(entry.sku, true, {});
+    if (ok) approvedSkus.push(entry.sku);
   }
-  return false;
+
+  if (approvedSkus.length > 0 && activePipelineRun?.run_id) {
+    const batchMsgId = `pipeline_batch_approve_${activePipelineRun.run_id}`;
+    const batchApprovedHtml = `<div class="chat-approval-card" data-approval-status="approved" style="border-left: 4px solid #10B981; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 12px 14px; margin-top: 6px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+            <div style="font-size: 0.78rem; font-weight: 800; color: #10B981; letter-spacing: 0.03em;">✅ APROVADO EM LOTE &bull; WALL-E (1 SESSÃO MAGIS5)</div>
+            <span style="font-size: 0.7rem; font-weight: 800; background: #15803D; color: #FFFFFF; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em;">✓ APROVADO</span>
+          </div>
+          <div style="font-size: 0.82rem; font-weight: 600; line-height: 1.45;">${approvedSkus.length} SKU(s) aprovados em lote (${approvedSkus.map(escapeHtml).join(', ')}) — Wall-E executando em sessão compartilhada!</div>
+        </div>`;
+    try {
+      chatRepo.updateMessage(batchMsgId, {
+        content: `✅ **Aprovado em Lote:** ${approvedSkus.length} SKU(s) aprovados e enviados juntos para 1 única sessão do Wall-E no Magis5!`,
+        status: 'respondida',
+        metadata: {
+          runId: activePipelineRun.run_id,
+          isBatchApproveCard: true,
+          senderId: 'agent3',
+          stageState: 'completed',
+          approved: true,
+          extraHtml: batchApprovedHtml
+        }
+      });
+    } catch (_) {}
+  }
+
+  return { approvedSkus, skippedFallbackSkus };
 }
 
 /**
@@ -2045,13 +3312,13 @@ export function requestLeonardoApproval(runId, sku, agent = null, stageMsgId = n
         <div style="font-size: 0.85rem; color: #E2E8F0; margin-bottom: 10px; line-height: 1.45;">
           SKU <code style="color: #38BDF8; font-weight: 700;">${escapeHtml(sku)}</code>${leoStatus.descricao ? ` &bull; <strong>${escapeHtml(leoStatus.descricao)}</strong>` : ''}
           <div style="font-size: 0.76rem; color: #94A3B8; margin-top: 2px;">
-            Compare a peça original com a foto ${isAi ? 'ambientada criada pelo Leonardo' : 'tratada em estúdio 1200x1200'} e aprove antes de seguir para o Mago:
+            Compare a foto original do item com a ${isAi ? 'foto humanizada criada pelo Leonardo' : 'foto tratada em estúdio 1200x1200'} e aprove antes de seguir para o Mago:
           </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
           <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 8px; text-align: center;">
-            <div style="font-size: 0.68rem; font-weight: 800; color: #94A3B8; margin-bottom: 6px; letter-spacing: 0.04em;">1. PEÇA ORIGINAL (SITE BRK)</div>
+            <div style="font-size: 0.68rem; font-weight: 800; color: #94A3B8; margin-bottom: 6px; letter-spacing: 0.04em;">1. FOTO ORIGINAL (SITE BRK)</div>
             <a href="${escapeHtml(refImgUrl)}" target="_blank" title="Clique para abrir em tamanho real" style="display: block;">
               <img src="${escapeHtml(refImgUrl)}" alt="Original ${escapeHtml(sku)}" style="width: 100%; height: 220px; object-fit: contain; border-radius: 8px; background: #0f172a;" />
             </a>
@@ -2153,7 +3420,7 @@ export function resolveLeonardoApproval(sku, isApproved) {
             if (isApproved && fs.existsSync(srcFile)) {
               fs.copyFileSync(srcFile, dstFile);
               try {
-                const prodJsonPath = path.resolve(PRODUTOS_DIR, `${safeSku}.json`);
+                const prodJsonPath = resolveProductJsonPath(safeSku);
                 if (fs.existsSync(prodJsonPath)) {
                   const prodData = JSON.parse(fs.readFileSync(prodJsonPath, 'utf8'));
                   if (Array.isArray(prodData.imagens) && !prodData.imagens.includes(dstFile)) {
@@ -2165,7 +3432,7 @@ export function resolveLeonardoApproval(sku, isApproved) {
             } else if (!isApproved && fs.existsSync(dstFile)) {
               try { fs.unlinkSync(dstFile); } catch (_) {}
               try {
-                const prodJsonPath = path.resolve(PRODUTOS_DIR, `${safeSku}.json`);
+                const prodJsonPath = resolveProductJsonPath(safeSku);
                 if (fs.existsSync(prodJsonPath)) {
                   const prodData = JSON.parse(fs.readFileSync(prodJsonPath, 'utf8'));
                   if (Array.isArray(prodData.imagens)) {
@@ -2415,12 +3682,11 @@ function emitPipelineFinalReport(runId, run) {
     report += `### ⚠️ Detalhamento dos SKUs com Pendência:\n\n`;
     for (const [sku, st] of failedSkus) {
       const err = st.error || {};
+      const diag = explainPipelineFailure(err.agentId || 'system', sku, err.reason || 'Erro não detalhado');
       report += `--- \n` +
-        `📦 **SKU \`${sku}\`** • Parou no **${err.agentName || 'Agente'}** (Etapa ${err.stage + 1})\n` +
-        `• **Onde parou:** Etapa ${err.stage + 1} (${err.agentName || 'Agente'})\n` +
-        `• **Motivo da Falha:** \`${err.reason || 'Erro não detalhado'}\`\n` +
+        `📦 **SKU \`${sku}\`** • ${err.directSentence || diag.directSentence}\n` +
         (err.evidence ? `• **Evidência:** \`${err.evidence}\`\n` : '') +
-        `• **Próximo Passo Sugerido:** ${err.suggestedAction || 'Verificar dados no ERP'}\n\n`;
+        `• **Como resolver:** ${err.suggestedAction || diag.howToFix}\n\n`;
     }
   }
 
@@ -2433,10 +3699,25 @@ function emitPipelineFinalReport(runId, run) {
   }
 
   // Ações de encerramento
+  const agent1UploadButtons = failedSkus
+    .filter(([_, st]) => st?.error?.agentId === 'agent1')
+    .map(([sku]) => `
+      <button class="agent1-upload-open-btn" style="background: #0284C7; border: 1px solid #0369A1; border-radius: 7px; color: #fff; font-weight: 700; padding: 6px 12px; font-size: 0.8rem; cursor: pointer;" onclick="openAgent1ManualPhotoUpload('${escapeHtml(sku)}', '${escapeHtml(runId)}', this)">
+        📤 Enviar fotos (${escapeHtml(sku)})
+      </button>
+    `)
+    .join('');
+
+  const agent1UploadSlots = failedSkus
+    .filter(([_, st]) => st?.error?.agentId === 'agent1')
+    .map(([sku]) => `<div id="agent1-upload-slot-${escapeHtml(sku)}-${escapeHtml(runId)}" class="agent1-upload-slot" data-sku="${escapeHtml(sku)}"></div>`)
+    .join('');
+
   const actionCard = `
     <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+      ${agent1UploadButtons}
       ${summary.failed > 0 ? `
-        <button class="btn-action-primary" style="background: #F59E0B; border-color: #D97706; padding: 6px 14px; font-size: 0.82rem;" onclick="triggerPipelineRetryFailed()">
+        <button class="btn-action-primary" style="background: #F59E0B; border-color: #D97706; padding: 6px 14px; font-size: 0.82rem;" onclick="triggerPipelineRetryFailed('${escapeHtml(runId)}')">
           🔄 Retomar Apenas SKUs Falhos
         </button>
       ` : ''}
@@ -2444,40 +3725,48 @@ function emitPipelineFinalReport(runId, run) {
         📊 Abrir Relatório Geral
       </button>
     </div>
+    ${agent1UploadSlots}
   `;
 
   postRoomMessage(report, 'agent4', 'text', { extraHtml: actionCard, runId });
 }
 
-function getSuggestedAction(agentId, errorMsg = '') {
-  switch (agentId) {
-    case 'agent0':
-      return 'Verifique se o SKU existe no Sankhya ou efetue login no chat do Indiana Jones.';
-    case 'agent1':
-      return 'Verifique se o produto está publicado no Shopify da BRK ou adicione fotos manualmente no chat do Peter Parker.';
-    case 'agent2':
-      return 'Abra o chat do Mago para verificar o limite de cota Gemini/Groq ou gerar título manual.';
-    case 'agent3':
-      return 'Abra o chat do Wall-E e utilize a opção "Navegador Visível" para diagnosticar o seletor da Magis5.';
-    case 'agent4':
-      return 'Rode a auditoria SKU a SKU no chat do Sherlock Holmes para avaliar a divergência de categoria.';
-    case 'agent5':
-      return 'Verifique se o ID numérico da Shopee foi gerado no chat do Sonic.';
-    default:
-      return 'Inspecione os logs no chat individual do agente.';
-  }
+function getSuggestedAction(agentId, errorMsg = '', sku = 'SKU') {
+  return explainPipelineFailure(agentId, sku, errorMsg).howToFix;
 }
 
 /**
- * Retoma apenas os SKUs que falharam na última esteira
+ * Retoma apenas os SKUs que falharam no lote mais recente (ou no runId explicitamente informado),
+ * nunca resgatando lotes órfãos antigos de dias anteriores.
  */
-export async function retryFailedSkus(serverStartAgentFn) {
-  const lastRun = chatRepo.getActivePipelineRun() || chatRepo.getLatestPipelineRun();
-  if (!lastRun || !lastRun.stageResults?.skuProgress) {
+export async function retryFailedSkus(serverStartAgentFn, targetRunId = null) {
+  let targetRun = null;
+
+  if (targetRunId) {
+    targetRun = chatRepo.getPipelineRun(targetRunId);
+  } else if (activePipelineRun?.run_id) {
+    targetRun = chatRepo.getPipelineRun(activePipelineRun.run_id);
+  } else {
+    const recentRuns = typeof chatRepo.getRecentPipelineRuns === 'function'
+      ? chatRepo.getRecentPipelineRuns(3)
+      : [chatRepo.getLatestPipelineRun()].filter(Boolean);
+
+    targetRun = recentRuns[0] || null;
+    // Se o lote imediatamente anterior foi cancelado pelo operador sem SKUs marcados como 'failed',
+    // olha 1 lote atrás para recuperar os SKUs que acabaram de falhar antes do cancelamento.
+    if (targetRun && targetRun.status === 'cancelled') {
+      const hasFailedInCancelled = Object.values(targetRun.stageResults?.skuProgress || {}).some(st => st?.status === 'failed');
+      if (!hasFailedInCancelled && recentRuns[1]) {
+        targetRun = recentRuns[1];
+      }
+    }
+  }
+
+  if (!targetRun || !targetRun.stageResults?.skuProgress) {
     return { success: false, error: 'Nenhuma esteira anterior com falhas encontrada' };
   }
 
-  const failedSkus = Object.entries(lastRun.stageResults.skuProgress)
+  const failedSkus = Object.entries(targetRun.stageResults.skuProgress)
     .filter(([_, st]) => st.status === 'failed')
     .map(([sku]) => sku);
 
@@ -2486,8 +3775,132 @@ export async function retryFailedSkus(serverStartAgentFn) {
     return { success: true, count: 0 };
   }
 
-  postRoomMessage(`🔄 **Retomando esteira para os ${failedSkus.length} SKU(s) que falharam...**`, 'system', 'status');
-  return startPipelineRun(failedSkus, lastRun.options || {}, serverStartAgentFn);
+  postRoomMessage(
+    `🔄 **Retomando esteira para os ${failedSkus.length} SKU(s) que falharam no último lote (\`${failedSkus.join(', ')}\`)...**`,
+    'system',
+    'status'
+  );
+  return startPipelineRun(failedSkus, targetRun.options || {}, serverStartAgentFn);
+}
+
+/**
+ * Retoma os SKUs pendentes/interrompidos de uma esteira encerrada inesperadamente (queda/restart)
+ */
+export async function resumeInterruptedRun(serverStartAgentFn) {
+  const targetRun = chatRepo.getLatestIncompletePipelineRun() || chatRepo.getLatestPipelineRun();
+  if (!targetRun || !Array.isArray(targetRun.skus) || targetRun.skus.length === 0) {
+    return { success: false, error: 'Nenhuma esteira interrompida encontrada para retomada.' };
+  }
+
+  const skuProgress = targetRun.stageResults?.skuProgress || {};
+  const remainingSkus = targetRun.skus.filter(sku => {
+    const st = skuProgress[sku]?.status;
+    return st !== 'completed';
+  });
+
+  if (remainingSkus.length === 0) {
+    postRoomMessage('✅ **Todos os SKUs do último lote já estavam concluídos.**', 'esteira', 'status', { senderId: 'esteira' });
+    return { success: true, count: 0 };
+  }
+
+  postRoomMessage(
+    `🔄 **Recuperação de Sessão:** Retomando automaticamente os **${remainingSkus.length} SKU(s)** pendentes (\`${remainingSkus.join(', ')}\`)...`,
+    'esteira',
+    'status',
+    { senderId: 'esteira' }
+  );
+  return startPipelineRun(remainingSkus, targetRun.options || {}, serverStartAgentFn);
+}
+
+/**
+ * Reidrata no boot do servidor qualquer esteira que tenha ficado com status 'running' de processo encerrado,
+ * limpando cards órfãos e oferecendo retomada em 1 clique na Sala dos Agentes.
+ */
+export function rehydrateInterruptedPipelineOnBoot() {
+  if (activePipelineRun) return { recovered: false, reason: 'already_active' };
+
+  let orphanRun = null;
+  try {
+    orphanRun = chatRepo.getLatestIncompletePipelineRun();
+  } catch (_) {}
+
+  // Invalida eventuais cards de aprovação órfãos da sessão anterior para evitar clique sem handler em memória
+  try {
+    const unresolved = chatRepo.getUnresolvedApprovalMessages(PIPELINE_CONFIG.ROOM_ID);
+    for (const msg of unresolved) {
+      const meta = msg.metadata || {};
+      if (!meta.isPipelineCheckpoint && !meta.isBatchApproveCard) continue;
+      chatRepo.updateMessage(msg.id, {
+        status: 'respondida',
+        metadata: {
+          ...meta,
+          stageState: 'interrupted',
+          extraHtml: `<div class="chat-approval-card" style="border-left: 4px solid #F59E0B; background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 10px 12px; margin-top: 6px; color: #FDE68A; font-size: 0.8rem;">⚠️ <strong>Sessão reiniciada:</strong> utilize o card de <em>Retomar Lote Interrompido</em> abaixo para continuar este SKU.</div>`
+        }
+      });
+    }
+  } catch (_) {}
+
+  if (!orphanRun || orphanRun.status !== 'running') {
+    return { recovered: false };
+  }
+
+  const nowIso = new Date().toISOString();
+  const stageResults = orphanRun.stageResults || {};
+  const skuProgress = stageResults.skuProgress || {};
+  const remainingSkus = [];
+  let completedBeforeCrash = 0;
+
+  for (const sku of (orphanRun.skus || [])) {
+    const sp = skuProgress[sku];
+    if (sp?.status === 'completed') {
+      completedBeforeCrash++;
+      continue;
+    }
+    remainingSkus.push(sku);
+    if (sp) {
+      if (sp.status === 'running') sp.status = 'interrupted';
+      if (sp.stages) {
+        for (const cell of Object.values(sp.stages)) {
+          if (cell && (cell.state === 'running' || cell.state === 'waiting_user')) {
+            cell.state = 'interrupted';
+            cell.finishedAt = nowIso;
+            cell.activityText = 'Sessão reiniciada antes da conclusão';
+          }
+        }
+      }
+    }
+  }
+
+  stageResults.waitingUser = null;
+  chatRepo.updatePipelineRun(orphanRun.runId, {
+    status: 'paused',
+    stage_results: stageResults
+  });
+
+  if (remainingSkus.length > 0) {
+    const recoveryHtml = `
+      <div class="chat-approval-card" style="border-left: 4px solid #F59E0B; background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(245, 158, 11, 0.42); border-radius: 12px; padding: 12px 14px; margin-top: 8px;">
+        <div style="font-size: 0.76rem; font-weight: 800; color: #FBBF24; margin-bottom: 6px;">
+          🔄 RECUPERAÇÃO DE LOTE INTERROMPIDO &bull; ${remainingSkus.length} SKU(s) PENDENTE(S)
+        </div>
+        <div style="font-size: 0.82rem; color: #CBD5E1; margin-bottom: 10px; line-height: 1.45;">
+          O servidor foi reiniciado com o lote <code>${escapeHtml(orphanRun.runId.slice(-6))}</code> em andamento (${completedBeforeCrash} concluído(s), <strong>${remainingSkus.length} pendente(s)</strong>: <code>${escapeHtml(remainingSkus.join(', '))}</code>). Os artefatos já salvos em disco serão reaproveitados.
+        </div>
+        <button class="btn-action-primary" style="background: #F59E0B; border-color: #D97706; color: #000; font-weight: 800; padding: 8px 16px; font-size: 0.82rem; cursor: pointer; border-radius: 8px;" onclick="resumeInterruptedPipeline(this)">
+          ▶️ Retomar Lote Interrompido (${remainingSkus.length} SKU${remainingSkus.length > 1 ? 's' : ''})
+        </button>
+      </div>
+    `;
+    postRoomMessage(
+      `⚠️ **Esteira recuperada após reinicialização:** ${remainingSkus.length} SKU(s) aguardam retomada.`,
+      'esteira',
+      'status',
+      { senderId: 'esteira', runId: orphanRun.runId, isRecoveryCard: true, extraHtml: recoveryHtml }
+    );
+  }
+
+  return { recovered: true, runId: orphanRun.runId, remainingSkus };
 }
 
 /**
@@ -2789,6 +4202,9 @@ function normalizeRunRecord(rawRun, orderedAgents, telemetry = null) {
       if (!getLeonardoEnabled()) {
         leoState = 'skipped';
         leoText = 'Pulado (Leonardo desativado na esteira)';
+      } else if (!isShirtProductForLeonardo(sku) && leo.enhancedCount === 0) {
+        leoState = 'skipped';
+        leoText = 'Pulado (não é camisa)';
       } else if (leo.enhancedCount > 0) {
         leoState = 'completed';
         leoText = `${leo.enhancedCount} fotos tratadas, 0 erros`;
@@ -2880,6 +4296,65 @@ function normalizeRunRecord(rawRun, orderedAgents, telemetry = null) {
   };
 }
 
+const skuShortTitleCache = new Map();
+
+function resolveSkuShortTitles(skus = []) {
+  const titles = {};
+  if (!Array.isArray(skus) || skus.length === 0) return titles;
+
+  for (const rawSku of skus) {
+    const sku = String(rawSku || '').trim();
+    if (!sku) continue;
+    const safeFile = sku.replace(/[^A-Za-z0-9_-]/g, '');
+    if (!safeFile) continue;
+
+    const prodPath = resolveProductJsonPath(safeFile);
+    try {
+      if (fs.existsSync(prodPath)) {
+        const stat = fs.statSync(prodPath);
+        const cached = skuShortTitleCache.get(sku);
+        if (cached && cached.mtimeMs === stat.mtimeMs) {
+          if (cached.title) titles[sku] = cached.title;
+          continue;
+        }
+        const parsed = JSON.parse(fs.readFileSync(prodPath, 'utf8'));
+        const rawTitle = String(
+          parsed?.titulo_shopee ||
+          parsed?.titulo ||
+          parsed?.nome ||
+          parsed?.produto?.descricao ||
+          parsed?.descricao ||
+          ''
+        ).replace(/\s+/g, ' ').trim();
+        const shortTitle = rawTitle.length > 76 ? `${rawTitle.slice(0, 75).trim()}…` : rawTitle;
+        skuShortTitleCache.set(sku, { mtimeMs: stat.mtimeMs, title: shortTitle });
+        if (shortTitle) titles[sku] = shortTitle;
+      }
+    } catch {}
+  }
+  return titles;
+}
+
+/**
+ * Limpa a exibição do último lote na Sala dos Agentes quando o usuário executa "Limpar Sala"
+ */
+export function clearRoomPipelineDisplay() {
+  if (activePipelineRun) return { cleared: false, reason: 'running' };
+  const rawLatest = chatRepo.getLatestPipelineRun();
+  const latestId = rawLatest?.runId || rawLatest?.run_id;
+  if (!rawLatest || !latestId) return { cleared: true };
+  const baseStageResults = rawLatest.stageResults || rawLatest.stage_results || {};
+  const updatedStageResults = {
+    ...baseStageResults,
+    clearedFromRoom: true,
+    clearedAt: new Date().toISOString()
+  };
+  chatRepo.updatePipelineRun(latestId, {
+    stage_results: updatedStageResults
+  });
+  return { cleared: true, runId: latestId };
+}
+
 /**
  * Retorna o snapshot completo da esteira para a Barra de Topo, Matriz de Lote, Sidebar e Perfil
  */
@@ -2887,21 +4362,42 @@ export function getPipelineSnapshot(telemetry = null) {
   const orderedAgents = getOrderedAgents();
   const rawActive = activePipelineRun;
   const rawLatest = chatRepo.getLatestPipelineRun();
+  const latestStageResults = rawLatest?.stageResults || rawLatest?.stage_results || {};
+  const isLatestCleared = Boolean(!rawActive && latestStageResults.clearedFromRoom);
 
   const normalizedActive = rawActive ? normalizeRunRecord(rawActive, orderedAgents, telemetry) : null;
-  const normalizedLatest = rawLatest ? normalizeRunRecord(rawLatest, orderedAgents, telemetry) : null;
+  const normalizedLatest = (!isLatestCleared && rawLatest) ? normalizeRunRecord(rawLatest, orderedAgents, telemetry) : null;
 
-  // Se o último run do SQLite ficou com status 'running' de um processo anterior mas activePipelineRun é null, trata como finalizado/interrompido no histórico
-  if (!normalizedActive && normalizedLatest && normalizedLatest.status === 'running') {
-    normalizedLatest.status = 'completed';
+  // Se o último run do SQLite ficou com status 'running' de um processo anterior mas activePipelineRun é null, trata como interrompido
+  if (!normalizedActive && normalizedLatest && (normalizedLatest.status === 'running' || normalizedLatest.status === 'paused')) {
+    normalizedLatest.status = 'interrupted';
+    for (const s of (normalizedLatest.skus || [])) {
+      const sp = normalizedLatest.skuProgress?.[s];
+      if (!sp) continue;
+      if (sp.status === 'running') sp.status = 'interrupted';
+      if (sp.stages) {
+        for (const cell of Object.values(sp.stages)) {
+          if (cell && (cell.state === 'running' || cell.state === 'waiting_user' || cell.state === 'paused')) {
+            cell.state = 'interrupted';
+            cell.activityText = 'Interrompido (sessão anterior encerrada)';
+          }
+        }
+      }
+    }
+  }
+  if (!normalizedActive && normalizedLatest && normalizedLatest.status === 'cancelled') {
+    normalizedLatest.status = 'interrupted';
   }
 
   const currentRun = normalizedActive;
   const lastRun = normalizedActive ? null : normalizedLatest;
-
-  // Calcula o estado atual de cada um dos 6 agentes (para a lista da esquerda e painel de perfil "Agora")
-  const agentStates = {};
   const sourceRun = currentRun || lastRun;
+  const skuTitles = resolveSkuShortTitles(sourceRun?.skus || []);
+  if (currentRun) currentRun.skuTitles = skuTitles;
+  if (lastRun) lastRun.skuTitles = skuTitles;
+
+  // Calcula o estado atual de cada um dos agentes (para a lista da esquerda e painel de perfil "Agora")
+  const agentStates = {};
 
   for (const ag of Object.values(AGENTS_REGISTRY)) {
     let state = 'waiting';
@@ -3017,7 +4513,21 @@ export function getPipelineSnapshot(telemetry = null) {
     };
   }
 
-  const pendingApprovalsCount = currentRun?.waitingUser ? 1 : 0;
+  if (pendingPublishApprovals.size > 0 && agentStates.agent3 && agentStates.agent3.state !== 'running') {
+    const firstPending = pendingPublishApprovals.values().next().value;
+    agentStates.agent3.state = 'waiting_user';
+    agentStates.agent3.vocabulary = PIPELINE_STATUS_VOCABULARY.waiting_user;
+    agentStates.agent3.needsUserAction = true;
+    agentStates.agent3.sku = firstPending?.sku || agentStates.agent3.sku;
+    agentStates.agent3.messageId = firstPending?.approvalId || agentStates.agent3.messageId;
+    agentStates.agent3.activityText = `Aguardando sua aprovação (${pendingPublishApprovals.size} SKU${pendingPublishApprovals.size > 1 ? 's' : ''})`;
+    agentStates.agent3.lastActionText = agentStates.agent3.activityText;
+  }
+
+  const pendingApprovalsCount = Math.max(
+    pendingPublishApprovals.size + pendingLeonardoApprovals.size,
+    currentRun?.waitingUser ? 1 : 0
+  );
 
   const allRegistryAgents = Object.values(AGENTS_REGISTRY)
     .filter(a => typeof a.order === 'number')
@@ -3034,6 +4544,15 @@ export function getPipelineSnapshot(telemetry = null) {
       id: a.id,
       order: a.order,
       inPipeline: a.inPipeline !== false,
+      isOptional: Boolean(a.inPipeline === false || a.id === 'agent6'),
+      isEnabled: a.inPipeline === false ? false : (a.id === 'agent6' ? getLeonardoEnabled() : true),
+      hasApprovalCheckpoint: Boolean(
+        (a.id === 'agent3' && PIPELINE_CONFIG.requireApprovalBeforePublish) ||
+        (a.id === 'agent6' && getLeonardoEnabled())
+      ),
+      checkpointLabel: a.id === 'agent3'
+        ? 'Checkpoint de publicação'
+        : (a.id === 'agent6' ? 'Revisão de foto (quando aplicável)' : null),
       name: a.name,
       shortName: a.name.split('•')[0].trim(),
       role: a.name.includes('•') ? a.name.split('•')[1].trim() : a.role,
@@ -3041,6 +4560,7 @@ export function getPipelineSnapshot(telemetry = null) {
       avatarIcon: a.avatarIcon,
       color: a.color
     })),
+    skuTitles,
     vocabulary: PIPELINE_STATUS_VOCABULARY,
     run: currentRun,
     lastRun,

@@ -7,6 +7,7 @@
 
 import { resolveCorrectShopeeCategory } from "../agent4-diagnostician/rules.mjs";
 import { getCategoryRule } from "./category_rules.mjs";
+import { sanitizeSeoTitle, auditSeoTitle } from "./seo_title_rules.mjs";
 
 // Medidas fixas de embalagem (definidas no plano original)
 const MEDIDAS_FIXAS = {
@@ -149,6 +150,28 @@ export function generateFriendlyModel(sku = "", title = "", estampa = "", curren
 const EMOJI_REGEX = /[\u{1F300}-\u{1FAD6}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{2600}-\u{27BF}\u{1F900}-\u{1F9FF}\u{1F1E0}-\u{1F1FF}\u{FE00}-\u{FE0F}\u{1FA00}-\u{1FAFF}\u{200D}\u{2300}-\u{23FF}\u{2B50}\u{2B55}\u{203C}\u{2049}\u{2122}\u{2139}\u{2194}-\u{21AA}\u{2934}\u{2935}\u{3030}\u{303D}\u{3297}\u{3299}]/gu;
 
 /**
+ * Identifica se uma camisa/camiseta é de algodão (ex.: linha APC / Premium Algodão),
+ * evitando aplicar tecido sintético XTech-Pro ou proteção UV50+ indevidamente.
+ */
+export function isCottonShirtProduct(context = {}) {
+  const normText = String(
+    `${context.title || context.titulo_shopee || ""} ${context.modelo || ""} ${context.categoria || context.categoria_sugerida || ""}`
+  )
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const sku = String(context.sku || "").trim().toUpperCase();
+
+  if (/^APC\d/i.test(sku)) {
+    return true;
+  }
+  if (/\b(?:xtech|uv\s*50|dry\s*fit|poliamida)\b/i.test(normText) || /\bcolheita\s+de\s+algodao\b/i.test(normText)) {
+    return false;
+  }
+  return /\balgodao\b/i.test(normText);
+}
+
+/**
  * Sanitiza a descrição para o padrão estrito exigido na Shopee:
  * 1. NUNCA colocar emojis (zero emojis na descrição).
  * 2. NUNCA colocar asteriscos (*) ou negrito markdown (**).
@@ -224,26 +247,70 @@ export function sanitizeDescription(desc, context = {}) {
         ));
 
   if (isCamisa) {
+    const isAlgodao = isCottonShirtProduct(context);
+
+    if (isAlgodao) {
+      // Remove eventual bloco legado de XTech Pro / UV50+ injetado em camisas de algodão
+      cleaned = cleaned
+        .replace(
+          /\n*Cuidados\s*para\s*Conserva[çc][ãa]o\s*:[\s\S]*?(?=\n*(?:Diferenciais\s*da\s*(?:Camisa|Linha)\s*Brk|Tabela\s*de\s*Medidas|Nossa\s*Estampa)|$)/gi,
+          (match) => (/xtech|uv\s*50/i.test(match) ? "" : match)
+        )
+        .replace(
+          /\n*Diferenciais\s*da\s*(?:Camisa|Linha)\s*Brk\s*:[\s\S]*?(?=\n*(?:Tabela\s*de\s*Medidas|Nossa\s*Estampa)|$)/gi,
+          (match) => (/xtech|uv\s*50/i.test(match) ? "" : match)
+        )
+        .trim();
+    }
+
+    const insertBeforeTableOrEnd = (text, block) => {
+      const tableMatch = text.match(/\n*Tabela\s*de\s*Medidas\b/i);
+      if (tableMatch && typeof tableMatch.index === "number") {
+        const before = text.slice(0, tableMatch.index).trimEnd();
+        const after = text.slice(tableMatch.index).trimStart();
+        return `${before}${block}\n\n${after}`;
+      }
+      return `${text.trimEnd()}${block}`;
+    };
+
     // 4.1. Cuidados para Conservação
     if (!/cuidados\s*para\s*conserva[çc][ãa]o/i.test(cleaned)) {
-      cleaned += `\n\nCuidados para Conservação:\n` +
-        `As Camisas Brk são uma inovação no segmento, unindo qualidade, estilo e performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n` +
-        `Para preservar as propriedades do tecido e a eficácia da tecnologia utilizada, atente-se aos seguintes cuidados:\n` +
-        `- Lave em água fria com detergente líquido.\n` +
-        `- Após a lavagem, deixe secar na sombra.\n` +
-        `- Não utilize máquina de secar e nem lavagem a seco.\n` +
-        `- Não passe sua camisa com ferro elétrico.`;
+      const cuidadosBlock = isAlgodao
+        ? `\n\nCuidados para Conservação:\n` +
+          `As Camisetas em Algodão BRK são produzidas com malha de algodão macia e respirável, garantindo conforto térmico e ótimo caimento no uso diário.\n` +
+          `Para preservar a maciez do tecido, a cor e a estampa por muito mais tempo, atente-se aos seguintes cuidados:\n` +
+          `- Lave em água fria ou morna com sabão neutro ou detergente líquido.\n` +
+          `- Seque à sombra e evite o uso de alvejantes à base de cloro.\n` +
+          `- Evite secadora em alta temperatura para prevenir encolhimento.\n` +
+          `- Ao passar, utilize temperatura adequada para algodão e evite passar diretamente sobre a estampa.`
+        : `\n\nCuidados para Conservação:\n` +
+          `As Camisas Brk são uma inovação no segmento, unindo qualidade, estilo e performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n` +
+          `Para preservar as propriedades do tecido e a eficácia da tecnologia utilizada, atente-se aos seguintes cuidados:\n` +
+          `- Lave em água fria com detergente líquido.\n` +
+          `- Após a lavagem, deixe secar na sombra.\n` +
+          `- Não utilize máquina de secar e nem lavagem a seco.\n` +
+          `- Não passe sua camisa com ferro elétrico.`;
+      cleaned = insertBeforeTableOrEnd(cleaned, cuidadosBlock);
     }
 
     // 4.2. Diferenciais da Camisa Brk
     if (!/diferenciais\s*da\s*camisa\s*brk|diferenciais\s*da\s*linha\s*brk/i.test(cleaned)) {
-      cleaned += `\n\nDiferenciais da Camisa Brk:\n` +
-        `- Costura reforçada com tecnologia.\n` +
-        `- Tecido XTech Pro® exclusivo.\n` +
-        `- Proteção solar UV50+ homologada.\n` +
-        `- Estampas exclusivas.\n` +
-        `- Garantia de 1 ano contra defeitos de fábrica.\n` +
-        `- Troca fácil.`;
+      const diferenciaisBlock = isAlgodao
+        ? `\n\nDiferenciais da Camisa Brk:\n` +
+          `- Tecido em algodão com toque macio e alta respirabilidade.\n` +
+          `- Costura reforçada para maior resistência e durabilidade.\n` +
+          `- Modelagem confortável ideal para uso diário, casual e eventos agro.\n` +
+          `- Estampas exclusivas com ótima definição.\n` +
+          `- Garantia de 1 ano contra defeitos de fábrica.\n` +
+          `- Troca fácil.`
+        : `\n\nDiferenciais da Camisa Brk:\n` +
+          `- Costura reforçada com tecnologia.\n` +
+          `- Tecido XTech Pro® exclusivo.\n` +
+          `- Proteção solar UV50+ homologada.\n` +
+          `- Estampas exclusivas.\n` +
+          `- Garantia de 1 ano contra defeitos de fábrica.\n` +
+          `- Troca fácil.`;
+      cleaned = insertBeforeTableOrEnd(cleaned, diferenciaisBlock);
     }
 
     // 4.3. Tabela de Medidas Total (Masculino, Feminino Baby Look, Infantil)
@@ -302,9 +369,10 @@ export function sanitizeDescription(desc, context = {}) {
  * @param {object} data - JSON parseado do Gemini
  * @param {string} sku - SKU esperado (para garantir consistência)
  * @param {string} parentSku - SKU Pai opcional
+ * @param {object} options - Opções adicionais ({ tituloBruto })
  * @returns {{ valid: boolean, data: object|null, errors: string[] }}
  */
-export function validateAndNormalize(data, sku, parentSku = null) {
+export function validateAndNormalize(data, sku, parentSku = null, options = {}) {
   const errors = [];
 
   // Normalizações pré-validação
@@ -343,7 +411,7 @@ export function validateAndNormalize(data, sku, parentSku = null) {
   // 2. Normalizar SKU
   data.sku = sku; // Sempre sobrescrever com o SKU real (LLM pode ter alterado)
 
-  // 3. Validar e limpar SKU do título (REGRA: Nunca colocar SKU no título)
+  // 3. Validar, sanitizar e padronizar título com as regras SEO (@Analista)
   const allSkus = [
     sku,
     parentSku,
@@ -352,15 +420,26 @@ export function validateAndNormalize(data, sku, parentSku = null) {
     ...(Array.isArray(data.skus_componentes) ? data.skus_componentes : []),
   ].filter(Boolean);
 
+  const seoContext = {
+    sku: data.sku,
+    parentSku: data.parent_sku || parentSku,
+    parent_sku: data.parent_sku || parentSku,
+    cod_sankhya: data.cod_sankhya,
+    skus: allSkus,
+    titulo_bruto: options.tituloBruto || data.titulo_bruto || "",
+    modelo: data.modelo,
+    categoria_sugerida: data.categoria_sugerida,
+    marca: data.marca,
+    descricao: data.descricao,
+  };
+
   if (data.titulo_shopee) {
-    data.titulo_shopee = stripSkusFromTitle(data.titulo_shopee, allSkus);
-    data.titulo_shopee = data.titulo_shopee.trim();
-    if (data.titulo_shopee.length > MAX_TITULO_CHARS) {
-      // Trunca no último espaço antes do limite
-      const truncated = data.titulo_shopee.substring(0, MAX_TITULO_CHARS);
-      const lastSpace = truncated.lastIndexOf(" ");
-      data.titulo_shopee = lastSpace > 80 ? truncated.substring(0, lastSpace) : truncated;
-      errors.push(`Título truncado para ${MAX_TITULO_CHARS} chars (era ${data.titulo_shopee.length})`);
+    const titleSeo = sanitizeSeoTitle(data.titulo_shopee, seoContext);
+    data.titulo_shopee = titleSeo.title;
+    for (const fixMsg of titleSeo.fixes) {
+      if (/ajustado de \d+ para \d+/i.test(fixMsg)) {
+        errors.push(fixMsg);
+      }
     }
   }
 
@@ -413,18 +492,23 @@ export function validateAndNormalize(data, sku, parentSku = null) {
   }
   normalizeShopeeAttributes(data);
 
-  // 10. Validar títulos alternativos (para testes A/B) - NUNCA colocar SKU
+  // 10. Validar títulos alternativos (para testes A/B) - Regras @Analista sem SKU
   if (Array.isArray(data.titulos_alternativos)) {
+    const altContext = {
+      ...seoContext,
+      modelo: data.modelo,
+      categoria_sugerida: data.categoria_sugerida,
+      marca: data.marca,
+    };
     data.titulos_alternativos = data.titulos_alternativos
-      .map((t) => (typeof t === "string" ? stripSkusFromTitle(t.trim(), allSkus) : ""))
-      .filter(Boolean)
-      .map((t) => (t.length > MAX_TITULO_CHARS ? t.substring(0, MAX_TITULO_CHARS) : t));
+      .map((t) => (typeof t === "string" ? sanitizeSeoTitle(t.trim(), altContext).title : ""))
+      .filter(Boolean);
   } else {
     data.titulos_alternativos = [];
   }
 
-  // 11. Auditoria e Score SEO Automático
-  const seoAudit = calculateSeoAudit(data);
+  // 11. Auditoria e Score SEO Automático (@Analista)
+  const seoAudit = calculateSeoAudit(data, options);
   data.seo_score = seoAudit.score;
   data.seo_checklist = seoAudit.checklist;
 
@@ -441,35 +525,38 @@ export function validateAndNormalize(data, sku, parentSku = null) {
 }
 
 /**
- * Calcula auditoria e pontuação de SEO (0-100) baseada nos princípios do seo-content-writer.
+ * Calcula auditoria e pontuação de SEO (0-100) baseada na pesquisa @Analista e seo-content-writer.
  */
-export function calculateSeoAudit(data) {
+export function calculateSeoAudit(data, options = {}) {
   const checklist = [];
   let score = 0;
 
-  // 1. Título SEO (0-25 pontos)
-  const titleLen = (data.titulo_shopee || "").length;
-  if (titleLen >= 60 && titleLen <= 120) {
-    score += 25;
-    checklist.push({
-      item: "Tamanho do Título",
-      passed: true,
-      score: 25,
-      maxScore: 25,
-      reason: `${titleLen}/120 caracteres (faixa ideal: 60-120)`,
-    });
-  } else if (titleLen > 0 && titleLen < 60) {
-    score += 15;
-    checklist.push({
-      item: "Tamanho do Título",
-      passed: false,
-      score: 15,
-      maxScore: 25,
-      reason: `${titleLen}/120 caracteres (muito curto, adicione termos)`,
-    });
+  // 1. Título SEO @Analista (0-25 pontos)
+  const seoTitleResult = auditSeoTitle(data.titulo_shopee || "", {
+    sku: data.sku,
+    parentSku: data.parent_sku,
+    parent_sku: data.parent_sku,
+    titulo_bruto: options.tituloBruto || data.titulo_bruto || "",
+    modelo: data.modelo,
+    categoria_sugerida: data.categoria_sugerida,
+    marca: data.marca,
+  });
+  data.seo_titulo_auditoria = {
+    perfil: seoTitleResult.profile,
+    caracteres: seoTitleResult.length,
+    faixa_ideal: `${seoTitleResult.limits.minIdeal}-${seoTitleResult.limits.maxIdeal}`,
+    teto_maximo: seoTitleResult.limits.maxHard,
+    aprovado: seoTitleResult.passed,
+    erros: seoTitleResult.errors,
+    avisos: seoTitleResult.warnings,
+    referencia: seoTitleResult.reference,
+  };
+  score += seoTitleResult.score;
+  if (seoTitleResult.checklist.length > 0) {
+    checklist.push(...seoTitleResult.checklist);
   } else {
     checklist.push({
-      item: "Tamanho do Título",
+      item: "Tamanho & Estrutura @Analista",
       passed: false,
       score: 0,
       maxScore: 25,
@@ -792,8 +879,15 @@ export function normalizeShopeeAttributes(data) {
   }
 
   // Normalização específica para Sandálias e Chinelos Masculinos (conforme Ficha Técnica da Shopee)
-  const fullTextCalcado = `${data.titulo_shopee || ""} ${data.modelo || ""} ${data.descricao || ""} ${data.sku || ""}`.toLowerCase();
-  const isFootwear = /sand[aá]lia|chinelo|babuche|croc|clog|tamanco|\bslides?\b|colt|brave|adventure|flow|star/i.test(fullTextCalcado);
+  const headerTextCalcado = `${data.titulo_shopee || ""} ${data.modelo || ""} ${data.sku || ""}`.toLowerCase();
+  const fullTextCalcado = `${headerTextCalcado} ${data.descricao || ""}`.toLowerCase();
+  const isFootwear =
+    rule?.id !== "camisas" &&
+    (
+      /sand[aá]lia|chinelo|babuche|croc|clog|tamanco|\bslides?\b/i.test(headerTextCalcado) ||
+      /\b(?:colt|brave|adventure|flow|star|starfem|flowf)\b/i.test(headerTextCalcado) ||
+      Boolean(data.categoria_sugerida && /Sapatos|Cal[cç]ados/i.test(data.categoria_sugerida))
+    );
   const isFem = /feminin|mulher|starfem|flowf/i.test(fullTextCalcado);
   const isSandaliaMasculina = (data.categoria_sugerida && data.categoria_sugerida.includes("Sapatos Masculinos")) || (isFootwear && !isFem);
 
@@ -970,14 +1064,15 @@ export function normalizeShopeeAttributes(data) {
     delete attrs.estilo_do_sapato;
     delete attrs.ajuste_amplo;
 
-    // Ficha Técnica oficial da Shopee para Camisas (padrão XTech-Pro para tecidos):
+    // Ficha Técnica oficial da Shopee para Camisas (respeitando Algodão vs XTech-Pro UV50+):
+    const isAlgodao = isCottonShirtProduct(data);
     attrs.pais_de_origem = "Brasil";
-    attrs.material = "XTech-Pro";
+    attrs.material = isAlgodao ? "Algodão" : "XTech-Pro";
     attrs.gola = attrs.gola || (
       /gola\s*padre/i.test(fullTextCamisa) ? "Gola Padre" :
       /gola\s*v/i.test(fullTextCamisa) ? "Gola V" :
       /gola\s*redonda/i.test(fullTextCamisa) ? "Gola Redonda" :
-      "Gola Alta"
+      (isAlgodao ? "Gola Redonda" : "Gola Alta")
     );
     attrs.ocasiao = attrs.ocasiao || "Fazenda";
     attrs.estampa = attrs.estampa || (
@@ -990,7 +1085,9 @@ export function normalizeShopeeAttributes(data) {
       "Estampada"
     );
     attrs.comprimento_da_manga = attrs.comprimento_da_manga || (
-      /manga\s*curta/i.test(fullTextCamisa) ? "Manga Curta" : "Manga Comprida"
+      isAlgodao && !/manga\s*(?:longa|comprida)/i.test(fullTextCamisa)
+        ? "Manga Curta"
+        : (/manga\s*curta/i.test(fullTextCamisa) ? "Manga Curta" : "Manga Comprida")
     );
     attrs.compimento_da_manga = attrs.comprimento_da_manga;
     attrs.estilo = attrs.estilo || (

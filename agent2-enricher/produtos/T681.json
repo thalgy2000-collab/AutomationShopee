@@ -1,14 +1,14 @@
 {
   "sku": "T681",
-  "titulo_shopee": "Bandana Tubeneck Brk Big Nose Preta Protecao Solar Uv50+",
+  "titulo_shopee": "Bandana Tubeneck Brk Big Nose Preta Proteção Solar Uv50",
   "titulos_alternativos": [
-    "Tubeneck Mascara Bandana Pesca Uv50 Brk Big Nose Divertida",
-    "Bandana Pesca Esportiva Tubeneck Brk Big Nose Com Uv50"
+    "Bandana Tubeneck Pesca Esportiva Brk Big Nose Uv50+",
+    "Tubeneck Mascara Proteção Uv50+ Brk Big Nose Preta"
   ],
   "marca": "BRK",
-  "modelo": "Big Nose",
+  "modelo": "Big Nose Preta",
   "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
-  "descricao": "Bandana Tubeneck Brk Big Nose Preta com Protecao Uv50+\n\nA Bandana Tubeneck Brk Big Nose e desenvolvida para pescadores e entusiastas de atividades ao ar livre que buscam protecao solar avancada com muito estilo e diversao. Com design anatomico e estampa exclusiva de grande impacto visual, garante conforto termico e protecao eficiente durante longas jornadas sob o sol.\n\nPor que escolher este produto:\n- Protecao solar UV50+ homologada: bloqueia os raios ultravioleta nocivos durante a exposicao prolongada ao sol\n- Tecido de alta performance: toque suave na pele, alta respirabilidade e secagem ultra rapida\n- Design tubeneck versatil: pode ser utilizada de diversas formas como mascara, gola, touca ou faixa\n- Estampa exclusiva com alta durabilidade: nao desbota com facilidade e mantem as cores vivas por muito mais tempo\n- Conforto termico superior: ajuda a manter a regulação da temperatura e protege contra poeira e vento\n\nIndicado para pescar:\nPescaria esportiva em rios, represas e mar, além de atividades como trilhas, ciclismo, moto e esportes ao ar livre em geral.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Big Nose\n- Material: Poliéster com elastano\n- Tipo: Tubeneck / Bandana tubular\n- Proteção: UV50+\n- Cor: Preta com estampa personalizada",
+  "descricao": "Bandana Tubeneck Brk Big Nose Preta com Protecao UV50+\n\nA Bandana Tubeneck Brk Big Nose Preta com Proteção UV50+ foi desenvolvida para pescadores e entusiastas de atividades ao ar livre que buscam o máximo de proteção solar e estilo. Com um design inovador e descontraído, oferece excelente cobertura para o rosto e o pescoço durante suas pescarias e aventuras sob o sol.\n\nPor que escolher este produto:\n- Proteção solar UV50+ certificada: bloqueia os raios ultravioleta nocivos durante a exposição prolongada ao sol\n- Tecido leve e respirável: garante conforto térmico e evita o acúmulo de suor\n- Secagem ultra rápida: mantém a pele seca e confortável mesmo nos dias mais quentes\n- Modelagem tubeneck versátil: pode ser usada de diversas formas como máscara, gola ou touca\n- Estampa exclusiva e divertida: design de rosto sorridente com nariz grande para descontrair na pescaria\n\nIndicado para pescar:\nIdeal para pescarias em geral, esportes náuticos, trilhas, ciclismo, camping e atividades ao ar livre sob forte incidência solar.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Big Nose Preta\n- Material: Tecido de alta performance com proteção UV\n- Peso: Leve e compacta\n- Tipo: Bandana Tubeneck / Máscara de Proteção\n- Cor: Preta com estampa frontal\n\nDicas de uso:\nUtilize ajustada ao pescoço ou puxada cobrindo o nariz e as orelhas para garantir proteção completa contra o sol e o vento durante suas jornadas de pesca.",
   "atributos": {
     "genero": "Unissex",
     "pais_de_origem": "Brasil",
@@ -27,9 +27,9 @@
   "palavras_chave": [
     "bandana pesca",
     "tubeneck brk",
-    "bandana uv50",
-    "mascara pesca",
-    "tubeneck pesca"
+    "mascara protecao uv50",
+    "bandana com protecao solar",
+    "acessorios pesca brk"
   ],
   "medidas": {
     "altura_cm": 3,
@@ -37,7 +37,7 @@
     "comprimento_cm": 30,
     "peso_kg": 0.25
   },
-  "seo_score": 85,
+  "seo_score": 90,
   "seo_checklist": [
     {
       "item": "Tamanho do Título",
@@ -49,9 +49,9 @@
     {
       "item": "Estrutura Persuasiva",
       "passed": true,
-      "score": 20,
+      "score": 25,
       "maxScore": 25,
-      "reason": "20/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ❌)"
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
     },
     {
       "item": "Atributos Técnicos",
@@ -75,21 +75,49 @@
       "reason": "11 marcadores/bullet points com quebras de linha"
     }
   ],
+  "parent_sku": "T681",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "92070",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681_FULL\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681_FULL\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681_FULL\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681_FULL\\04.jpg"
+  ],
+  "status": "concluido",
   "preco": {
     "preco_sem_promocao": 34.9,
     "preco_com_promocao": null,
     "preco_atual": 34.9,
     "em_promocao": false,
     "desconto_percentual": 0,
-    "manual": false
+    "manual": true,
+    "origem": "https://brkfishing.com.br"
   },
-  "parent_sku": "T681",
-  "is_parent": false,
-  "cod_sankhya": "90773",
-  "imagens": [
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\01.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\02.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\03.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T681\\1x1\\04.jpg"
-  ]
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-16T17:45:48.381Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 34.9,
+    "titleLength": 55
+  },
+  "excluded_images": [],
+  "is_published": true,
+  "tipo_estoque": "revenda",
+  "sonic_updated_at": "2026-11-16T20:09:28.131Z",
+  "deposito_magis5": "sankhya - ESTOQUE REVENDA",
+  "vendido_forma_diversa": "Não",
+  "shopee_product_id": "54671742706"
 }

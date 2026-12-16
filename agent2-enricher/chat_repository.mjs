@@ -143,8 +143,8 @@ function initSchema(db) {
     VALUES ('group_room', 'group', 'Sala dos agentes', 'idle', 0, 6, datetime('now'), datetime('now'), datetime('now'), datetime('now'))
   `).run();
 
-  // Inicializa conversas padrão para os 7 agentes da plataforma
-  const defaultAgents = ['agent0', 'agent1', 'agent6', 'agent2', 'agent3', 'agent4', 'agent5'];
+  // Inicializa conversas padrão para os 5 agentes ativos da plataforma
+  const defaultAgents = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4'];
   const insertConv = db.prepare(`
     INSERT OR IGNORE INTO conversations (agent_id, type, last_read_at, last_activity_at, created_at, updated_at)
     VALUES (?, 'direct', datetime('now'), datetime('now'), datetime('now'), datetime('now'))
@@ -152,6 +152,14 @@ function initSchema(db) {
   for (const ag of defaultAgents) {
     insertConv.run(ag);
   }
+
+  // Remove conversas 1:1 legadas dos agentes desativados (preserva histórico da group_room)
+  db.prepare(`DELETE FROM conversations WHERE agent_id IN ('agent5', 'agent6')`).run();
+  db.prepare(`
+    UPDATE agent_events
+    SET resolved_at = datetime('now')
+    WHERE agent_id IN ('agent5', 'agent6') AND resolved_at IS NULL
+  `).run();
 }
 
 /**
@@ -218,6 +226,7 @@ export function getConversationsSummary() {
         LIMIT 1
       ) as last_sender_id
     FROM conversations c
+    WHERE c.agent_id NOT IN ('agent5', 'agent6')
     ORDER BY 
       CASE WHEN c.agent_id = 'group_room' THEN 0 ELSE 1 END ASC,
       c.agent_id ASC
@@ -311,6 +320,13 @@ export function getMessages(agentId, { limit = 50, before = null } = {}) {
   };
 }
 
+export const ALLOWED_MESSAGE_TYPES = new Set(['text', 'approval', 'status', 'error']);
+
+export function normalizeMessageType(type = 'text') {
+  const t = String(type || 'text').trim().toLowerCase();
+  return ALLOWED_MESSAGE_TYPES.has(t) ? t : 'status';
+}
+
 /**
  * Gravação idempotente de mensagem (usa o id fornecido pelo cliente)
  */
@@ -323,6 +339,7 @@ export function saveMessage({ id, agentId, senderId = null, round = 0, role, typ
   const now = createdAt || new Date().toISOString();
   const metaStr = metadata ? JSON.stringify(metadata) : null;
   const sId = senderId || (role === 'agent' ? agentId : role);
+  const safeType = normalizeMessageType(type);
 
   // Garante que a conversa existe
   db.prepare(`
@@ -342,7 +359,7 @@ export function saveMessage({ id, agentId, senderId = null, round = 0, role, typ
       status = excluded.status
   `);
 
-  upsert.run(id, agentId, sId, round, role, type, content, metaStr, status, now);
+  upsert.run(id, agentId, sId, round, role, safeType, content, metaStr, status, now);
 
   // Atualiza timestamp da conversa
   db.prepare(`
@@ -357,7 +374,7 @@ export function saveMessage({ id, agentId, senderId = null, round = 0, role, typ
     senderId: sId,
     round,
     role,
-    type,
+    type: safeType,
     content,
     metadata,
     status,
@@ -538,6 +555,28 @@ export function updateRoomState(roomId, { status = null, currentRound = null, ma
 }
 
 /**
+ * Busca uma única mensagem pelo seu ID
+ */
+export function getMessageById(messageId) {
+  if (!messageId) return null;
+  const db = getDatabase();
+  const row = db.prepare('SELECT * FROM messages WHERE id = ?').get(messageId);
+  if (!row) return null;
+  return {
+    id: row.id,
+    agentId: row.agent_id,
+    senderId: row.sender_id || (row.role === 'agent' ? row.agent_id : row.role),
+    round: Number(row.round) || 0,
+    role: row.role,
+    type: row.type,
+    content: row.content,
+    metadata: row.metadata ? JSON.parse(row.metadata) : null,
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+/**
  * Atualiza o status de aprovação de um card (ex: checkpoint aprovado ou rejeitado)
  */
 export function updateApproval(messageId, { decision, decidedAt = null, metadata = null }) {
@@ -562,7 +601,14 @@ export function updateApproval(messageId, { decision, decidedAt = null, metadata
   `).run(JSON.stringify(updatedMeta), messageId);
 
   // Se o card foi decidido, resolve os eventos associados
-  if (decision === 'aprovado' || decision === 'rejeitado' || decision === 'aprovada' || decision === 'rejeitada') {
+  if (
+    decision === 'aprovado' ||
+    decision === 'rejeitado' ||
+    decision === 'aprovada' ||
+    decision === 'rejeitada' ||
+    decision === 'orientacao_manual' ||
+    decision === 'erro_execucao'
+  ) {
     resolveAgentEvent(messageId);
   }
 
@@ -704,6 +750,13 @@ export function updateMessage(messageId, updates = {}) {
  */
 export function createPipelineRun(runData) {
   const db = getDatabase();
+  // Encerra eventuais execuções anteriores órfãs (running/paused/pending) para nunca contaminar retomadas futuras
+  db.prepare(`
+    UPDATE pipeline_runs
+    SET status = 'cancelled', updated_at = datetime('now')
+    WHERE status IN ('running', 'paused', 'pending')
+  `).run();
+
   const stmt = db.prepare(`
     INSERT INTO pipeline_runs (
       run_id, skus, status, current_sku_index, current_stage, stage_results, options, error_message, created_at, updated_at
@@ -750,15 +803,15 @@ export function getPipelineRun(runId) {
 }
 
 /**
- * Busca a execução ativa atual (running ou paused ou pending)
+ * Busca a execução ativa atual SOMENTE se a execução mais recente ainda estiver running/paused/pending
  */
 export function getActivePipelineRun() {
   const db = getDatabase();
   const row = db.prepare(`
-    SELECT * FROM pipeline_runs 
+    SELECT * FROM (
+      SELECT * FROM pipeline_runs ORDER BY rowid DESC LIMIT 1
+    )
     WHERE status IN ('running', 'paused', 'pending')
-    ORDER BY created_at DESC 
-    LIMIT 1
   `).get();
   if (!row) return null;
   return {
@@ -782,7 +835,7 @@ export function getLatestPipelineRun() {
   const db = getDatabase();
   const row = db.prepare(`
     SELECT * FROM pipeline_runs 
-    ORDER BY created_at DESC 
+    ORDER BY rowid DESC 
     LIMIT 1
   `).get();
   if (!row) return null;
@@ -798,6 +851,31 @@ export function getLatestPipelineRun() {
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
+}
+
+/**
+ * Lista as últimas N execuções da esteira em ordem estritamente cronológica reversa
+ */
+export function getRecentPipelineRuns(limit = 5) {
+  const db = getDatabase();
+  const safeLimit = Math.min(Math.max(Number(limit) || 5, 1), 20);
+  const rows = db.prepare(`
+    SELECT * FROM pipeline_runs
+    ORDER BY rowid DESC
+    LIMIT ?
+  `).all(safeLimit);
+  return rows.map((row) => ({
+    runId: row.run_id,
+    skus: row.skus ? JSON.parse(row.skus) : [],
+    status: row.status,
+    currentSkuIndex: Number(row.current_sku_index) || 0,
+    currentStage: Number(row.current_stage) || 0,
+    stageResults: row.stage_results ? JSON.parse(row.stage_results) : {},
+    options: row.options ? JSON.parse(row.options) : {},
+    errorMessage: row.error_message || '',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  }));
 }
 
 /**
@@ -839,4 +917,54 @@ export function updatePipelineRun(runId, updates = {}) {
   const res = stmt.run(...params);
   return res.changes > 0;
 }
+
+/**
+ * Busca a última execução interrompida/incompleta ('running' ou 'paused') para reidratação no boot
+ */
+export function getLatestIncompletePipelineRun() {
+  const db = getDatabase();
+  const row = db.prepare(`
+    SELECT * FROM (
+      SELECT * FROM pipeline_runs ORDER BY rowid DESC LIMIT 1
+    )
+    WHERE status IN ('running', 'paused')
+  `).get();
+  if (!row) return null;
+  return {
+    runId: row.run_id,
+    skus: row.skus ? JSON.parse(row.skus) : [],
+    status: row.status,
+    currentSkuIndex: Number(row.current_sku_index) || 0,
+    currentStage: Number(row.current_stage) || 0,
+    stageResults: row.stage_results ? JSON.parse(row.stage_results) : {},
+    options: row.options ? JSON.parse(row.options) : {},
+    errorMessage: row.error_message || '',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
+
+/**
+ * Lista cards de aprovação ainda abertos (status = 'enviada') na Sala dos Agentes
+ */
+export function getUnresolvedApprovalMessages(roomId = 'group_room') {
+  const db = getDatabase();
+  const rows = db.prepare(`
+    SELECT * FROM messages
+    WHERE agent_id = ? AND type = 'approval' AND status = 'enviada'
+    ORDER BY created_at ASC
+  `).all(roomId);
+  return rows.map(r => ({
+    id: r.id,
+    agentId: r.agent_id,
+    senderId: r.sender_id,
+    role: r.role,
+    type: r.type,
+    content: r.content,
+    metadata: r.metadata ? JSON.parse(r.metadata) : {},
+    status: r.status,
+    createdAt: r.created_at
+  }));
+}
+
 

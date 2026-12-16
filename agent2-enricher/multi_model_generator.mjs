@@ -16,7 +16,9 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import { stripSkusFromTitle, sanitizeDescription } from "./schemas.mjs";
+import { sanitizeSeoTitle, auditSeoTitle } from "./seo_title_rules.mjs";
 import { getProductPrices } from "./shopify_prices.mjs";
+import { findLocalSourceManifestSync, findInMercadoLivreMap } from "../agent1-scraper/mercadolivre.mjs";
 import xlsx from "xlsx";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -151,6 +153,39 @@ export function findLocalPhotos(sku) {
  * @param {string} [params.titulo] - Título personalizado (opcional, será sanitizado para não conter SKUs)
  * @param {string} [params.genero] - 'Feminino', 'Masculino' ou 'Unissex' (padrão detectado por BL)
  */
+function stripKnifeBoilerplate(text) {
+  let cleaned = String(text || '')
+    .replace(/\bde\s+ca[çc]a\s+e\s+pesca\b|\bde\s+(?:pesca|ca[çc]a|cozinha)\b/gi, ' ')
+    .replace(/\b(?:facas?|artesanal|campeira|ga[úu]ch[ao]|esportiv[ao]|pesca|ca[çc]a|cozinha|agro|brk)\b/gi, ' ')
+    .replace(/\b\d+\s*(?:cm|mm|pol(?:egadas?)?)\b/gi, ' ')
+    .replace(/\b10["”']/gi, ' ')
+    .replace(/\bcom\s+abridor(?:\s+de\s+garrafa)?\b|\babridor(?:\s+de\s+garrafa)?\b/gi, ' ')
+    .replace(/\b(?:com\s+|em\s+|e\s+)?bainha(?:\s+(?:em|de)\s+couro(?:\s+leg[ií]timo)?)?\b/gi, ' ')
+    .replace(/\bcabo(?:\s+de)?\s+(?:(?:madeira|resina|osso|chifre)(?:\s*(?:,|\/|\be\b|com)\s*(?:madeira|resina|osso|chifre))*)\b/gi, ' ')
+    .replace(/\b(?:couro(?:\s+leg[ií]timo)?|a[çc]o(?:\s+inox(?:id[áa]vel)?)?|inox)\b/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  // Remove conectores órfãos nas pontas após remoção do boilerplate
+  cleaned = cleaned.replace(/^(?:e|em|de|com)\s+|\s+(?:e|em|de|com)$/gi, '').replace(/\s{2,}/g, ' ').trim();
+  return cleaned;
+}
+
+function mergeDistinctWords(primary, secondary) {
+  const seen = new Set();
+  const out = [];
+  for (const rawPart of [primary, secondary]) {
+    const cleaned = stripKnifeBoilerplate(rawPart);
+    for (const token of cleaned.split(/\s+/).filter(Boolean)) {
+      const key = token.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(token);
+      }
+    }
+  }
+  return out.join(' ');
+}
+
 /**
  * Formata e encurta o nome do modelo/variação para NO MÁXIMO 10 caracteres
  * Mantém apenas a parte distintiva da estampa (ex: 'Amazon Escamas...' -> 'Escamas', 'Boto-cor-de-rosa' -> 'Boto Rosa')
@@ -163,8 +198,18 @@ export function sanitizeModelName10(name, sku = '') {
     .replace(/\s{2,}/g, ' ')
     .trim();
 
-  // Tratamentos específicos das estampas mais comuns BRK
+  if (/^(?:FACA|KITFACA|CUTELO|CANIVETE)/i.test(String(sku || '')) || /\b(?:faca|bainha|abridor|cabo\s+(?:de\s+)?(?:madeira|resina))\b/i.test(clean)) {
+    const knifeCleaned = stripKnifeBoilerplate(clean);
+    if (knifeCleaned.length >= 2) {
+      clean = knifeCleaned;
+    }
+  }
+
+  // Tratamentos específicos das estampas e facas mais comuns BRK
   clean = clean
+    .replace(/espingarda.*\bazul\b/i, 'Esping Az')
+    .replace(/rev[oó]lver.*\bbrasil\b/i, 'Rev Brasil')
+    .replace(/rifle.*\bazul\b/i, 'Rifle Azul')
     .replace(/boto[\s-]*(?:cor[\s-]*)?de[\s-]*rosa/i, 'Boto Rosa')
     .replace(/escamas?\s*(?:de\s*)?tucunar[eé]/i, 'Escamas')
     .replace(/tucunar[eé]\s*rei(?:\s*dos\s*rios)?/i, 'Tucunaré')
@@ -197,6 +242,33 @@ export function sanitizeModelName10(name, sku = '') {
   return clean.slice(0, 10).trim();
 }
 
+async function resolveNameFromLocalJson(cleanSku, isKnifeSku = false) {
+  try {
+    const candidates = [
+      join(PRODUTOS_DIR, `${cleanSku}.json`),
+      join(PRODUTOS_DIR, `${cleanSku.replace(/BL$/i, '')}.json`),
+    ];
+    for (const p of candidates) {
+      if (!existsSync(p)) continue;
+      const j = JSON.parse(await readFile(p, 'utf-8'));
+      let rawName = isKnifeSku
+        ? mergeDistinctWords(j.modelo || '', j.titulo_shopee || j.titulo || '')
+        : (j.modelo || j.titulo_shopee || j.titulo || '');
+      rawName = stripSkusFromTitle(rawName)
+        .replace(/camisa(?:\s+de\s+motociclismo)?(?:\s+feminina|\s+masculina)?(?:\s+baby\s+look)?/gi, "")
+        .replace(/\bbrk\b/gi, "")
+        .replace(/com\s+prote[çc][aã]o.*$/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      if (isKnifeSku) rawName = stripKnifeBoilerplate(rawName);
+      if (rawName.length >= 2) {
+        return { sku: cleanSku, nome: sanitizeModelName10(rawName, cleanSku) };
+      }
+    }
+  } catch {}
+  return null;
+}
+
 /**
  * Resolve o nome comercial do modelo (limitado estritamente a 10 caracteres) via Shopify ou objeto
  */
@@ -215,6 +287,14 @@ export async function resolveModelCommercialName(skuOrObj) {
   }
 
   const cleanSku = str.toUpperCase();
+  const isKnifeSku = /^(?:FACA|KITFACA|CUTELO|CANIVETE)/i.test(cleanSku);
+
+  // Para facas/cutelaria, prioriza JSON local antes da Shopify (Shopify costuma devolver título genérico "Faca 10\"")
+  if (isKnifeSku) {
+    const localHit = await resolveNameFromLocalJson(cleanSku, true);
+    if (localHit) return localHit;
+  }
+
   const domains = [
     "https://www.brkmotors.com.br",
     "https://brkfishing.com.br",
@@ -241,7 +321,10 @@ export async function resolveModelCommercialName(skuOrObj) {
           .replace(/\s{2,}/g, " ")
           .trim();
         name = stripSkusFromTitle(name);
-        name = name.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ").trim();
+        if (isKnifeSku || /\b(?:faca|cutelo|canivete|chaira)\b/i.test(name)) {
+          name = stripKnifeBoilerplate(name);
+        }
+        name = name.split(" ").filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ").trim();
         if (name.length >= 3) {
           return { sku: cleanSku, nome: sanitizeModelName10(name, cleanSku) };
         }
@@ -250,24 +333,30 @@ export async function resolveModelCommercialName(skuOrObj) {
   }
 
   // Fallback 1: Verifica se existe JSON em produtos/
+  if (!isKnifeSku) {
+    const localHit = await resolveNameFromLocalJson(cleanSku, false);
+    if (localHit) return localHit;
+  }
+
+  // Fallback 1.5: Manifesto fonte.json ou mercadolivre_map.csv (produtos vindos do Mercado Livre)
   try {
-    const candidates = [
-      join(PRODUTOS_DIR, `${cleanSku}.json`),
-      join(PRODUTOS_DIR, `${cleanSku.replace(/BL$/i, '')}.json`),
-    ];
-    for (const p of candidates) {
-      if (existsSync(p)) {
-        const j = JSON.parse(await readFile(p, 'utf-8'));
-        let rawName = j.modelo || j.titulo_shopee || j.titulo || '';
-        rawName = stripSkusFromTitle(rawName)
-          .replace(/camisa(?:\s+de\s+motociclismo)?(?:\s+feminina|\s+masculina)?(?:\s+baby\s+look)?/gi, "")
-          .replace(/\bbrk\b/gi, "")
-          .replace(/com\s+prote[çc][aã]o.*$/gi, "")
-          .replace(/\s{2,}/g, " ")
-          .trim();
-        if (rawName.length >= 3) {
-          return { sku: cleanSku, nome: sanitizeModelName10(rawName, cleanSku) };
-        }
+    const mlManifest = findLocalSourceManifestSync(cleanSku);
+    const mlMapHit = !mlManifest ? await findInMercadoLivreMap(cleanSku) : null;
+    const rawMlTitle =
+      mlManifest?.data?.modeloAnuncio ||
+      mlManifest?.data?.tituloAnuncio ||
+      mlMapHit?.title ||
+      "";
+    if (rawMlTitle) {
+      let cleanedMl = stripSkusFromTitle(rawMlTitle)
+        .replace(/bandana(?:\s+tubeneck)?(?:\s+face\s+funny)?/gi, "")
+        .replace(/camisa(?:\s+de\s+motociclismo)?(?:\s+feminina|\s+masculina)?(?:\s+baby\s+look)?/gi, "")
+        .replace(/\bbrk\b/gi, "")
+        .replace(/com\s+prote[çc][aã]o.*$/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      if (cleanedMl.length >= 3) {
+        return { sku: cleanSku, nome: sanitizeModelName10(cleanedMl, cleanSku) };
       }
     }
   } catch {}
@@ -298,6 +387,7 @@ export async function generateMultiModelProduct(params) {
     preco: customPrice = null,
     titulo: customTitle = "",
     genero: customGender = null,
+    skipReportUpdate = false,
   } = params;
 
   if (!parentSku || !parentSku.trim()) {
@@ -326,36 +416,94 @@ export async function generateMultiModelProduct(params) {
     modelosInfo.push(info);
   }
 
+  // Evita valores duplicados no eixo "Modelo" (exige nomes únicos na Magis5/Shopee)
+  const seenNames = new Map();
+  for (const info of modelosInfo) {
+    const base = String(info.nome || info.sku || "Modelo").trim();
+    const normKey = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const count = (seenNames.get(normKey) || 0) + 1;
+    seenNames.set(normKey, count);
+    if (count > 1) {
+      const suffix = ` ${count}`;
+      info.nome = `${base.slice(0, Math.max(1, 20 - suffix.length)).trim()}${suffix}`;
+    }
+  }
+
   const cleanModelos = modelosInfo.map(m => m.sku);
   const cleanModelosNomes = modelosInfo.map(m => m.nome);
 
-  // Detecta se o lote é de Bandanas/Tubenecks (ex: SKUs iniciados em T ou títulos de bandana)
+  // Detecta o tipo de produto do lote (Bandanas/Tubenecks vs Facas/Cutelaria vs Camisas)
   const isBandana = cleanModelos.some(m => /^T\d+/i.test(m)) || cleanModelos.some(m => {
     const info = modelosInfo.find(mi => mi.sku === m);
     return info && /bandana|tubeneck|smile|grandpa|dentist|nose/i.test(info.nome);
   });
+  const isFaca = !isBandana && (
+    cleanModelos.some(m => /^(?:FACA|KITFACA|CUTELO|CANIVETE)/i.test(m)) ||
+    cleanModelos.some(m => {
+      const info = modelosInfo.find(mi => mi.sku === m);
+      return info && /\b(faca|cutelo|canivete|chaira)\b/i.test(info.nome || "");
+    })
+  );
+  const isSingleAxis = isBandana || isFaca;
 
-  // Tamanhos efetivos: se for bandana e tamanhos não foi especificado explicitamente, usa ['Único']
-  const effectiveTamanhos = isBandana && (!params.tamanhos || params.tamanhos === DEFAULT_SIZES)
+  // Carrega JSONs individuais já existentes uma única vez para reaproveitar categoria, preço e cod_sankhya
+  const existingModelJsonMap = new Map();
+  for (const m of cleanModelos) {
+    const p = join(PRODUTOS_DIR, `${m}.json`);
+    if (existsSync(p)) {
+      try {
+        existingModelJsonMap.set(m, JSON.parse(await readFile(p, "utf-8")));
+      } catch {}
+    }
+  }
+
+  // Tamanhos efetivos: produtos de eixo único (bandana/faca) usam ['Único'] quando tamanhos não for especificado
+  const effectiveTamanhos = isSingleAxis && (!params.tamanhos || params.tamanhos === DEFAULT_SIZES)
     ? ['Único']
     : tamanhos;
 
   // Detecta características gerais pelos modelos
-  const isBabyLook = cleanModelos.some(m => m.includes("BL"));
-  const genero = customGender || (isBandana ? "Unissex" : (isBabyLook ? "Feminino" : "Masculino"));
-  const categoria = isBandana
-    ? "Acessórios de Moda > Bonés, Chapéus e Toucas"
-    : (isBabyLook
+  const isBabyLook = !isSingleAxis && cleanModelos.some(m => m.includes("BL"));
+  const genero = customGender || (isSingleAxis ? "Unissex" : (isBabyLook ? "Feminino" : "Masculino"));
+  const defaultFacaCategory = "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência";
+  let categoria;
+  if (isBandana) {
+    categoria = "Acessórios de Moda > Bonés, Chapéus e Toucas";
+  } else if (isFaca) {
+    const existingKnifeCat = cleanModelos
+      .map(m => existingModelJsonMap.get(m)?.categoria_sugerida)
+      .find(c => c && !/roupas|camisa|blusa/i.test(c));
+    categoria = existingKnifeCat || defaultFacaCategory;
+  } else {
+    categoria = isBabyLook
       ? "Roupas Femininas > Blusas > Camisas e Blusas"
-      : "Roupas Masculinas > Blusas > Camisas");
+      : "Roupas Masculinas > Blusas > Camisas";
+  }
 
   // Resolve preços
-  let precoSemPromo = customPrice || (isBandana ? 34.90 : 139.90);
-  for (const m of cleanModelos) {
-    const pInfo = getProductPrices(m);
-    if (pInfo && pInfo.preco_sem_promocao) {
-      precoSemPromo = pInfo.preco_sem_promocao;
-      break;
+  let precoSemPromo = customPrice || (isBandana ? 34.90 : (isFaca ? 149.90 : 139.90));
+  if (!customPrice) {
+    let resolvedFromJson = false;
+    if (isFaca) {
+      for (const m of cleanModelos) {
+        const jPrice = existingModelJsonMap.get(m)?.preco;
+        const val = Number(jPrice?.preco_sem_promocao ?? jPrice?.preco_atual ?? 0);
+        if (val > 0) {
+          precoSemPromo = val;
+          resolvedFromJson = true;
+          break;
+        }
+      }
+    }
+    if (!resolvedFromJson) {
+      const priceContext = isBandana ? "bandana" : (isFaca ? "faca" : "camisa");
+      for (const m of cleanModelos) {
+        const pInfo = getProductPrices(null, m, priceContext);
+        if (pInfo && pInfo.preco_sem_promocao) {
+          precoSemPromo = pInfo.preco_sem_promocao;
+          break;
+        }
+      }
     }
   }
 
@@ -375,16 +523,21 @@ export async function generateMultiModelProduct(params) {
   // Carrega mapeamento de Códigos Sankhya das planilhas importadas
   const sankhyaMap = loadSankhyaCodeMap();
 
-  // Gera as variações filhas na ordem exata combinada de Magis5 (Modelos x Tamanhos = Ex: 3 x 7 = 21)
+  // Gera as variações filhas na ordem exata combinada de Magis5
   const variacoes = [];
+  const isUniqueSize = effectiveTamanhos.length === 1 && effectiveTamanhos[0] === 'Único';
   for (const modInfo of modelosInfo) {
     const modSku = modInfo.sku;
     const modNome = modInfo.nome;
     const mainPhoto = modInfo.foto || "";
 
     for (const tam of effectiveTamanhos) {
-      const childSku = (effectiveTamanhos.length === 1 && effectiveTamanhos[0] === 'Único') ? modSku : `${modSku}${tam}`;
-      const realCodSankhya = sankhyaMap[childSku] || sankhyaMap[childSku.toUpperCase()] || childSku;
+      const childSku = isUniqueSize ? modSku : `${modSku}${tam}`;
+      const mappedCod = sankhyaMap[childSku] || sankhyaMap[childSku.toUpperCase()];
+      const jsonFallbackCod = isUniqueSize ? existingModelJsonMap.get(modSku)?.cod_sankhya : null;
+      const realCodSankhya = /^\d+$/.test(String(mappedCod || ""))
+        ? String(mappedCod)
+        : (mappedCod || (/^\d+$/.test(String(jsonFallbackCod || "")) ? String(jsonFallbackCod) : (jsonFallbackCod || childSku)));
       variacoes.push({
         sku: childSku,
         cod_sankhya: realCodSankhya,
@@ -404,23 +557,32 @@ export async function generateMultiModelProduct(params) {
     }
   }
 
-  // Gera título persuasivo de SEO SEM SKU
+  // Gera título persuasivo de SEO @Analista SEM SKU
   let finalTitle = customTitle;
   if (!finalTitle) {
     if (isBandana) {
-      finalTitle = "Bandana Tubeneck Com Proteção Solar UV50+ Várias Estampas BRK";
+      finalTitle = "Bandana Balaclava Tubeneck BRK Várias Estampas Pesca Moto com Proteção Solar UV50+";
+    } else if (isFaca) {
+      finalTitle = "Faca Artesanal BRK Vários Modelos Cabo Madeira e Resina Abridor Bainha de Couro Churrasco";
     } else {
-      const tipoVestuario = isBabyLook ? "Camisa Baby Look Feminina" : "Camisa Manga Longa Masculina";
-      finalTitle = `${tipoVestuario} Proteção Solar UV50+ Térmica Várias Estampas BRK Agro`;
+      const genderLabel = isBabyLook ? "Feminina Baby Look" : "Masculina";
+      finalTitle = `Camisa Camiseta Agro ${genderLabel} BRK Básica Várias Estampas Fazenda com Proteção Solar UV50+`;
     }
   }
-  // Aplica estritamente a remoção de SKUs
-  finalTitle = stripSkusFromTitle(finalTitle);
+  const coreModelKeyword = isBandana
+    ? "Tubeneck UV50+"
+    : (isFaca ? "Faca Artesanal Cabo Madeira e Resina" : (isBabyLook ? "Baby Look UV50+" : "Manga Longa UV50+"));
+  const multiModelContext = {
+    sku: cleanParentSku,
+    parentSku: cleanParentSku,
+    skus: [...cleanModelos, cleanParentSku],
+    categoria_sugerida: categoria,
+    marca: "BRK",
+    modelo: coreModelKeyword,
+  };
+  finalTitle = sanitizeSeoTitle(finalTitle, multiModelContext).title;
 
-  // Palavra-chave core compartilhada em todos os modelos para a Ficha Técnica
-  const coreModelKeyword = isBandana ? "Tubeneck UV50+" : (isBabyLook ? "Baby Look UV50+" : "Manga Longa UV50+");
-
-  // Descrição estruturada (Regras Shopee: 0 emojis, 0 *, 0 SKU, SEM nome dos modelos na descrição, com tabela de medidas)
+  // Descrição estruturada (Regras Shopee: 0 emojis, 0 *, 0 SKU, SEM tabela de medidas de vestuário em itens não-vestuário)
   let rawDescricao = "";
   if (isBandana) {
     rawDescricao = `${finalTitle}\n\n` +
@@ -438,6 +600,22 @@ export async function generateMultiModelProduct(params) {
       `- Secar à sombra.\n` +
       `- Não passar ferro.\n\n` +
       `Nossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!`;
+  } else if (isFaca) {
+    rawDescricao = `${finalTitle}\n\n` +
+      `Faca artesanal BRK projetada para churrasco, caça, pesca, cozinha e lida no campo, unindo excelente poder de corte, resistência e acabamento detalhado.\n\n` +
+      `Conta com lâmina resistente, cabo ergonômico em madeira e resina com ótimo apoio na mão e acompanha bainha em couro para proteção da lâmina e transporte seguro no cinto.\n\n` +
+      `Escolha o modelo desejado diretamente no seletor de variações acima antes de finalizar a compra.\n\n` +
+      `Diferenciais:\n` +
+      `- Lâmina com ótimo fio e alta durabilidade para cortes precisos.\n` +
+      `- Cabo anatômico em madeira e resina com encaixe firme.\n` +
+      `- Acompanha bainha em couro para guarda e transporte no cinto.\n` +
+      `- Ideal para churrasco, acampamento, pescaria e uso rural.\n` +
+      `- Garantia de 1 mês contra defeitos de fabricação.\n\n` +
+      `Cuidados e Conservação:\n` +
+      `- Lave a lâmina após o uso com sabão neutro e seque completamente em seguida.\n` +
+      `- Guarde sempre limpa e seca fora de umidade para preservar o fio e a bainha.\n` +
+      `- Utilize sobre tábua de madeira ou polietileno ao cortar alimentos.\n` +
+      `- Mantenha fora do alcance de crianças.`;
   } else {
     rawDescricao = `${finalTitle}\n\n` +
       `Alta performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n\n` +
@@ -486,9 +664,67 @@ export async function generateMultiModelProduct(params) {
     sku: cleanParentSku,
     skus: [...cleanModelos, cleanParentSku],
     title: finalTitle,
-    isCamisa: !isBandana,
+    modelo: coreModelKeyword,
+    isCamisa: !isSingleAxis,
     isBabyLook,
   });
+
+  const altTitlesRaw = isBandana
+    ? [
+        "Bandana Balaclava Tubeneck BRK Estampada Pesca Motociclismo com Proteção Solar UV50+",
+        "Bandana Tubeneck Térmica BRK Várias Estampas Trilha Agro Sol com Proteção Solar UV50+",
+      ]
+    : (isFaca
+      ? [
+          "Faca Artesanal Campeira BRK Vários Modelos Cabo Madeira e Resina Bainha de Couro Caça Pesca",
+          "Faca Artesanal Temática BRK Cabo Madeira e Resina Abridor Bainha de Couro Churrasco Presente",
+        ]
+      : [
+          `Camisa Agro ${genero === "Feminino" ? "Feminina Baby Look" : "Masculina"} BRK Várias Estampas Fazenda Pesca com Proteção Solar UV50+`,
+          `Camisa Camiseta de Pesca ${genero === "Feminino" ? "Feminina Baby Look" : "Masculina"} BRK Várias Estampas Agro com Proteção Solar UV50+`,
+        ]);
+
+  const atributos = isBandana
+    ? {
+        modelo: coreModelKeyword,
+        genero,
+        pais_de_origem: "Brasil",
+        material: "Poliéster com Proteção UV50+",
+        estilo_de_chapeu: "Bandana",
+        condicao: "Novo",
+        quantidade_da_embalagem: 1,
+        quantidade_por_pacote: 1,
+        produto_personalizado: "Não",
+      }
+    : (isFaca
+      ? {
+          pais_de_origem: "Brasil",
+          peso_do_produto: "350g",
+          duracao_da_garantia: "1 Mês",
+          material: "Aço Inoxidável, Madeira e Resina",
+          condicao: "Novo",
+          comprimento: "26 cm",
+          dimensoes_do_produto: "4 x 5 x 26 cm",
+          quantidade_da_embalagem: 1,
+          tamanho_do_pacote: "5 x 10 x 32 cm",
+          quantidade_por_pacote: 1,
+          produto_personalizado: "Não",
+        }
+      : {
+          modelo: coreModelKeyword,
+          genero,
+          pais_de_origem: "Brasil",
+          material: "Poliéster",
+          manga_comprida: "Manga Longa",
+          estilo: "Esportivo / Country / Pesca",
+          protecao_uv: "UV50+",
+          quantidade_da_embalagem: 1,
+          quantidade_por_pacote: 1,
+          blusa_cropped: "Não",
+          plus_size: "Não",
+          condicao: "Novo",
+          produto_personalizado: "Não",
+        });
 
   const productData = {
     sku: cleanParentSku,          // VAI NO CAMPO "Dados gerais > SKU" da Magis5
@@ -497,7 +733,7 @@ export async function generateMultiModelProduct(params) {
     is_multi_model: true,
     modelos_inclusos: cleanModelos,
     modelos_info: modelosInfo,
-    atributos_magis5: isBandana ? [
+    atributos_magis5: isSingleAxis ? [
       {
         nome: "Modelo",
         valores: cleanModelosNomes,
@@ -514,13 +750,7 @@ export async function generateMultiModelProduct(params) {
     ],
     total_variacoes: variacoes.length,
     titulo_shopee: finalTitle,
-    titulos_alternativos: isBandana ? [
-      stripSkusFromTitle(`Bandana Tubeneck Proteção Solar UV50+ Várias Estampas BRK`),
-      stripSkusFromTitle(`Bandana Multifuncional Térmica UV50+ Estampada BRK Pesca e Moto`),
-    ] : [
-      stripSkusFromTitle(`Camiseta ${genero} Manga Longa UV50+ Vários Modelos e Estampas BRK`),
-      stripSkusFromTitle(`Camisa Térmica Solar UV50+ ${genero} Estampada BRK Agro e Pesca`),
-    ],
+    titulos_alternativos: altTitlesRaw.map((t) => sanitizeSeoTitle(t, multiModelContext).title),
     marca: "BRK",
     modelo: coreModelKeyword,
     categoria_sugerida: categoria,
@@ -532,31 +762,7 @@ export async function generateMultiModelProduct(params) {
       desconto_percentual: 0,
     },
     descricao,
-    atributos: isBandana ? {
-      modelo: coreModelKeyword,
-      genero,
-      pais_de_origem: "Brasil",
-      material: "Poliéster com Proteção UV50+",
-      estilo_de_chapeu: "Bandana",
-      condicao: "Novo",
-      quantidade_da_embalagem: 1,
-      quantidade_por_pacote: 1,
-      produto_personalizado: "Não",
-    } : {
-      modelo: coreModelKeyword,
-      genero,
-      pais_de_origem: "Brasil",
-      material: "Poliéster",
-      manga_comprida: "Manga Longa",
-      estilo: "Esportivo / Country / Pesca",
-      protecao_uv: "UV50+",
-      quantidade_da_embalagem: 1,
-      quantidade_por_pacote: 1,
-      blusa_cropped: "Não",
-      plus_size: "Não",
-      condicao: "Novo",
-      produto_personalizado: "Não",
-    },
+    atributos,
     variacoes,
     imagens: allImages,
     medidas: {
@@ -566,6 +772,19 @@ export async function generateMultiModelProduct(params) {
       peso_kg: 0.25,
     },
     seo_score: 95,
+    seo_titulo_auditoria: (() => {
+      const aud = auditSeoTitle(finalTitle, multiModelContext);
+      return {
+        perfil: aud.profile,
+        caracteres: aud.length,
+        faixa_ideal: `${aud.limits.minIdeal}-${aud.limits.maxIdeal}`,
+        teto_maximo: aud.limits.maxHard,
+        aprovado: aud.passed,
+        erros: aud.errors,
+        avisos: aud.warnings,
+        referencia: aud.reference,
+      };
+    })(),
     data_criacao: new Date().toISOString(),
   };
 
@@ -575,13 +794,15 @@ export async function generateMultiModelProduct(params) {
   console.log(`\n✅ Produto Estrutura 1 criado com sucesso: ${filePath}`);
   console.log(`   SKU Pai: ${cleanParentSku}`);
   console.log(`   Modelos: ${cleanModelos.join(", ")}`);
-  console.log(`   Total de Variações: ${variacoes.length} (${cleanModelos.length} modelos x ${tamanhos.length} tamanhos)`);
+  console.log(`   Total de Variações: ${variacoes.length} (${cleanModelos.length} modelos x ${effectiveTamanhos.length} tamanhos)`);
 
   // Atualiza relatório HTML em background (não bloqueia a resposta da API)
-  import("./report.mjs")
-    .then(({ generateReport }) => generateReport(PRODUTOS_DIR, DOWNLOADS_DIR))
-    .then(() => console.log("✅ Relatório HTML atualizado com o produto Estrutura 1."))
-    .catch((err) => console.error("Erro ao atualizar relatório:", err));
+  if (!skipReportUpdate) {
+    import("./report.mjs")
+      .then(({ generateReport }) => generateReport(PRODUTOS_DIR, DOWNLOADS_DIR))
+      .then(() => console.log("✅ Relatório HTML atualizado com o produto Estrutura 1."))
+      .catch((err) => console.error("Erro ao atualizar relatório:", err));
+  }
 
   return productData;
 }

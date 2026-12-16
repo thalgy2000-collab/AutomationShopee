@@ -1,0 +1,124 @@
+{
+  "sku": "7908137907670",
+  "titulo_shopee": "Faca De Pesca Marine Sports Fillet Knife Mfk4t 10cm Inox",
+  "titulos_alternativos": [
+    "Faca Para Filetagem Pesca Marine Sports 10cm Lâmina Inox Antiaderente",
+    "Faca De Pesca Esportiva Marine Sports Com Bainha E Afiador De Anzóis"
+  ],
+  "marca": "Marine Sports",
+  "modelo": "Fillet Knife MFK4T",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca De Pesca Marine Sports Fillet Knife Mfk4t 10cm Inox Com Bainha E Afiador\n\nA Faca Marine Sports Fillet Knife Mfk4t 10cm é o acessório essencial para quem busca precisão, resistência e segurança na filetagem de peixes. Compacta e funcional, é fabricada com materiais de alta durabilidade, atendendo às exigências de pescadores que valorizam qualidade em cada detalhe.\n\nPor que escolher este produto:\n- Lâmina em aço inoxidável com revestimento antiaderente: proporciona cortes limpos e evita que resíduos grudem durante o uso\n- Ponta forte e flexível: permite filetagens delicadas e precisas para diferentes tipos de peixe\n- Cabo emborrachado antiderrapante: garante empunhadura firme e confortável, mesmo em ambientes molhados\n- Acompanha afiador de facas e anzóis: praticidade para manter o corte sempre afiado na beira da água\n- Bainha com trava de segurança: oferece proteção e segurança no transporte e armazenamento\n\nIndicado para pescar:\nPreparação de iscas e filetagem de peixes em pescarias de água doce e salgada, além de atividades outdoor e camping.\n\nEspecificações:\n- Marca: Marine Sports\n- Modelo: Fillet Knife MFK4T\n- Material: Aço inoxidável com revestimento antiaderente e cabo emborrachado\n- Tipo / Ação: Faca para filetagem com lâmina flexível\n- Cor / Variação: Preto e Azul\n\nDicas de uso:\nA Pós o uso, lave a faca com água doce e sabão neutro, seque bem antes de guardar na bainha para prolongar a vida útil do fio e evitar corrosão.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "150g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "comprimento": "10 cm",
+    "dimensoes_do_produto": "3 x 5 x 24 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 30 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "Acessório de Pesca",
+    "flutuabilidade": "Não aplicável"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca de pesca",
+    "faca marine sports",
+    "faca para filetagem",
+    "faca com bainha e afiador",
+    "faca inox pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "77/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "10 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7908137907670",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "53884",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907670\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907670\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907670\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907670\\04.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 38.06,
+    "preco_com_promocao": null,
+    "preco_atual": 38.06,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "brkfishing.com.br"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T16:43:43.281Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 77 para 56 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [
+      "Contém foto ambientada — confira a seleção de fotos no card"
+    ],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": true,
+    "photoReviewReason": "Contém foto ambientada — confira a seleção de fotos no card",
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 38.06,
+    "titleLength": 56
+  },
+  "excluded_images": [],
+  "is_published": true
+}

@@ -1,35 +1,41 @@
 {
   "sku": "T678",
-  "titulo_shopee": "Bandana Tubeneck Brk Smoking Old Man Com Protecao Uv50 Preta",
+  "titulo_shopee": "Banda Tubeneck BRK Smokey Old Man Preta Proteção UV50",
   "titulos_alternativos": [
-    "Bandana Tubeneck Pesca Esportiva Brk Protecao Solar Uv50 Preta",
-    "Tubeneck Mascara Para Pesca Brk Smoking Old Man Com Uv50"
+    "Banda Tubeneck BRK Preta Smokey Old Man UV50+ Pesca e Caça",
+    "Banda Tubeneck BRK Smokey Old Man Preto Proteção Solar UV50+"
   ],
   "marca": "BRK",
-  "modelo": "Smoking Old Man Preta",
+  "modelo": "Tubeneck Smokey Old Man",
   "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
-  "descricao": "Bandana Tubeneck Brk Smoking Old Man Com Protecao Uv50 Preta\n\nA Bandana Tubeneck Brk Smoking Old Man é projetada para atender às mais altas expectativas dos pescadores e aventureiros. Com design ergonômico e tecido de alta tecnologia, oferece conforto incomparável e proteção solar superior para suas pescarias e atividades ao ar livre.\n\nPor que escolher este produto:\n- Proteção solar UV50+ certificada: bloqueia os raios ultravioleta nocivos durante a exposição prolongada ao sol\n- Tecido leve e de secagem rápida: mantém a pele seca e fresca mesmo nos dias mais quentes\n- Estampa digital de alta resolução Smoking Old Man: visual moderno e exclusivo para sua pescaria\n- Alta respirabilidade: facilita a respiração sem abafar durante o uso contínuo\n- Versatilidade de uso: pode ser utilizada como bandana, cachecol, touca ou máscara de proteção\n\nIndicado para pescar:\nProteção essencial para pescadores em pescarias de Tucunaré, Traíra, Robalo, Dourado e demais predadores, além de uso em trilhas, camping, ciclismo e pilotagem.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Smoking Old Man Preta\n- Material: Poliéster com Elastano\n\n- Tipo / Ação: Bandana Tubeneck de Proteção Solar\n- Cor / Variação: Preta com Estampa\n\nDicas de uso:\nUtilize cobrindo o pescoço, orelhas, nariz e boca em dias de sol intenso para garantir proteção total contra queimaduras. Pode ser combinada com camisas de proteção UV e chapéus da marca BRK.",
+  "descricao": "A Banda Tubeneck BRK Smokey Old Man é a escolha ideal para quem busca proteção e conforto em atividades ao ar livre. Desenvolvida com tecnologia de ponta, esta banda oferece proteção UV50+, garantindo a segurança da sua pele contra os raios solares nocivos. Seu tecido leve e respirável proporciona secagem rápida, mantendo você confortável mesmo em dias quentes e úmidos. O design versátil permite múltiplos usos, podendo ser utilizada como gola, máscara ou bandana, adaptando-se às suas necessidades. Perfeita para pescadores, caçadores e entusiastas de esportes radicais, a Tubeneck BRK oferece durabilidade e estilo. Adquira a sua e experimente a diferença que a qualidade BRK faz na sua rotina.",
   "atributos": {
-    "genero": "Unissex",
     "pais_de_origem": "Brasil",
-    "material": "Poliéster com Proteção UV50+",
-    "estampa": "Smoking Old Man",
+    "condicao": "Novo",
+    "material": "Poliéster",
+    "quantidade_por_pacote": 1,
+    "quantidade_da_embalagem": 1,
+    "produto_personalizado": "Não",
+    "estilo": "Esporte / Outdoor",
+    "ocasiao": "Pesca / Caça / Trilha",
+    "genero": "Unissex",
+    "estampa": "Amazon",
     "estilo_de_chapeu": "Bandana",
     "tipo_de_couro": "",
-    "condicao": "Novo",
     "numero_de_registro_da_fda": "",
-    "quantidade_da_embalagem": 1,
-    "tamanho_do_pacote": "",
-    "produto_personalizado": "Não",
-    "quantidade_por_pacote": 1
+    "tamanho_do_pacote": ""
   },
   "variacoes": [],
   "palavras_chave": [
-    "bandana pesca",
-    "tubeneck brk",
-    "mascara pesca uv50",
-    "bandana com protecao solar",
-    "acessórios pesca brk"
+    "banda tubeneck",
+    "brk",
+    "protecao uv50",
+    "pesca",
+    "caça",
+    "bandana",
+    "gola",
+    "preta",
+    "smokey old man"
   ],
   "medidas": {
     "altura_cm": 3,
@@ -37,59 +43,93 @@
     "comprimento_cm": 30,
     "peso_kg": 0.25
   },
-  "seo_score": 100,
+  "seo_score": 70,
   "seo_checklist": [
     {
       "item": "Tamanho do Título",
       "passed": true,
       "score": 25,
       "maxScore": 25,
-      "reason": "60/120 caracteres (faixa ideal: 60-120)"
+      "reason": "69/120 caracteres (faixa ideal: 60-120)"
     },
     {
       "item": "Estrutura Persuasiva",
-      "passed": true,
-      "score": 25,
+      "passed": false,
+      "score": 5,
       "maxScore": 25,
-      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+      "reason": "5/25 pts (Intro: ✅, Benefícios: ❌, Indicado: ❌, Especificações: ❌, Dicas: ❌)"
     },
     {
       "item": "Atributos Técnicos",
       "passed": true,
       "score": 20,
       "maxScore": 20,
-      "reason": "12 atributos mapeados (meta: 3+)"
+      "reason": "14 atributos mapeados (meta: 3+)"
     },
     {
       "item": "Palavras-chave SEO",
       "passed": true,
       "score": 15,
       "maxScore": 15,
-      "reason": "5 palavras-chave identificadas (meta: 4+)"
+      "reason": "9 palavras-chave identificadas (meta: 4+)"
     },
     {
       "item": "Escaneabilidade & E-E-A-T",
-      "passed": true,
-      "score": 15,
+      "passed": false,
+      "score": 5,
       "maxScore": 15,
-      "reason": "10 marcadores/bullet points com quebras de linha"
+      "reason": "1 marcadores/bullet points com quebras de linha"
     }
   ],
+  "ia_provedor": "Groq / LLaMA",
+  "ia_etiqueta": "🦙 Gerado com LLaMA / Groq",
+  "ia_modelo": "qwen/qwen3.8-27b (Groq)",
+  "ia_data": "2026-11-16T16:46:17.504Z",
+  "parent_sku": "T678",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "92067",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678_FULL\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678_FULL\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678_FULL\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678_FULL\\04.jpg"
+  ],
+  "status": "concluido",
   "preco": {
     "preco_sem_promocao": 34.9,
     "preco_com_promocao": null,
     "preco_atual": 34.9,
     "em_promocao": false,
     "desconto_percentual": 0,
-    "manual": false
+    "manual": true,
+    "origem": "https://brkfishing.com.br"
   },
-  "parent_sku": "T678",
-  "is_parent": false,
-  "cod_sankhya": "90770",
-  "imagens": [
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678\\1x1\\01.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678\\1x1\\02.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678\\1x1\\03.jpg",
-    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T678\\1x1\\04.jpg"
-  ]
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-16T17:44:53.827Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 69 para 53 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 34.9,
+    "titleLength": 53
+  },
+  "excluded_images": [],
+  "is_published": true,
+  "tipo_estoque": "revenda",
+  "sonic_updated_at": "2026-11-16T20:09:27.326Z",
+  "deposito_magis5": "sankhya - ESTOQUE REVENDA",
+  "vendido_forma_diversa": "Não",
+  "shopee_product_id": "56271732858"
 }

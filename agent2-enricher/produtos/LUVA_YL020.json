@@ -1,0 +1,135 @@
+{
+  "sku": "LUVA_YL020",
+  "titulo_shopee": "Luva De Pesca Albatroz Antiderrapante Proteção Tática",
+  "titulos_alternativos": [
+    "Luva Para Pesca Esportiva Albatroz Proteção E Conforto",
+    "Luva Tática Albatroz Antiderrapante Para Pesca E Aventura"
+  ],
+  "marca": "Albatroz",
+  "modelo": "LUVA DE PESCA",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Acessórios Esportivos e Atividades ao Ar Livre > Luvas Esportivas",
+  "descricao": "Luva de Pesca Albatroz Antiderrapante Proteção Tática\n\nA Luva de Pesca Albatroz é um acessório essencial para pescadores que buscam conforto, proteção e desempenho durante suas atividades. Com um design moderno e construção robusta, essa luva combina estilo e funcionalidade para garantir uma experiência de pesca segura e inesquecível.\n\nPor que escolher este produto:\n- Confeccionada em nylon de alta resistência: material leve e durável para longas jornadas de pesca\n- Palma antiderrapante: revestimento que garante pegada firme no manuseio de varas e equipamentos\n- Secagem rápida: tecido perfeito para ambientes aquáticos, mantendo o conforto e evitando umidade\n- Fecho ajustável em velcro no punho: proporciona um ajuste seguro e personalizado sem escorregar\n- Proteção tática integrada: reforços estratégicos que protegem as mãos contra impactos e atritos\n\nIndicado para pescar:\nAtividades de pesca esportiva em geral, manuseio de varas, carretilhas, molinetes e outras modalidades ao ar livre como ciclismo.\n\nEspecificações:\n- Marca: Albatroz\n- Modelo: Técnico\n- Material: Nylon\n- Peso: 100g\n- Tipo / Ação: Luva tática de proteção para pesca\n- Fecho: Velcro ajustável\n- Cor: Preto e Azul\n\nDicas de uso:\nAjuste o velcro firmemente no punho antes de iniciar a pescaria para garantir total firmeza e mobilidade ao manusear seu equipamento.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "100g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Nylon",
+    "estampa": "Lisa",
+    "condicao": "Novo",
+    "comprimento": "22 cm",
+    "dimensoes_do_produto": "2 x 12 x 22 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "3 x 15 x 25 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [
+    {
+      "sku": "LUVA_YL020_PRETAECINZA",
+      "cod_sankhya": "73823",
+      "nome": "PRETAECINZA",
+      "preco_sem_promocao": 46.9,
+      "preco_com_promocao": null,
+      "preco_atual": 46.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL020\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL020\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL020\\03.jpg"
+      ]
+    }
+  ],
+  "palavras_chave": [
+    "luva de pesca",
+    "luva albatroz",
+    "luva tática pesca",
+    "luva antiderrapante pesca",
+    "acessórios pesca esportiva"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "53/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "LUVA_YL020",
+  "is_parent": true,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "73823",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL020\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL020\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\LUVA_YL020\\03.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 46.9,
+    "preco_com_promocao": null,
+    "preco_atual": 46.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "shopify"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T16:43:21.724Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 3,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 46.9,
+    "titleLength": 53
+  },
+  "excluded_images": [],
+  "is_published": true
+}

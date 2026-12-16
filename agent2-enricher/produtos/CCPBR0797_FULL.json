@@ -1,7 +1,7 @@
 {
   "sku": "CCPBR0797_FULL",
-  "cod_sankhya": 66033,
-  "titulo_shopee": "Camisa com Capuz BRK Maori Azul Marinho com Proteção UV50+",
+  "cod_sankhya": "66033",
+  "titulo_shopee": "Camisa com Capuz BRK Maori Azul Marinho com Proteção UV50",
   "marca": "BRK",
   "modelo": "Maori Azul Marinho Capuz",
   "descricao": "Camisa BRK Agro com Proteção UV50+ As Camisas UV50 da BRK Agro foram desenvolvidas para oferecer o máximo de resistência, conforto e proteção para quem vive a rotina do campo e da pesca esportiva. Produzidas com o exclusivo tecido XTech Pro, elas entregam a performance necessária para enfrentar longas jornadas de trabalho e exposição solar. Leves e de secagem ultrarrápida, mantêm o corpo protegido e com sensação térmica agradável mesmo sob sol intenso.\n\nPrincipais características:\n- Proteção UV50+ que bloqueia até 98 por cento dos raios solares, essencial para o dia a dia.\n- Tecnologia Dry que evapora o suor rapidamente, evitando o desconforto da roupa úmida.\n- Tecido XTech Pro desenvolvido para alta durabilidade e conforto térmico em ambientes externos.\n- Proteção solar permanente que não sai na lavagem.\n- Modelagem anatômica que garante total liberdade de movimentos.\n- Capuz integrado para proteção adicional de pescoço, nuca e cabeça.\n- Estampas e cores exclusivas com alta definição.\n\nCuidados e lavagem:\n- Lavar em água fria utilizando sabão neutro.\n- Secagem rápida à sombra.\n- Não utilizar amaciantes ou alvejantes à base de cloro.\n- Dispensa o uso de ferro de passar.",
@@ -11,7 +11,8 @@
     "preco_com_promocao": null,
     "preco_atual": 169.9,
     "em_promocao": false,
-    "desconto_percentual": 0
+    "desconto_percentual": 0,
+    "manual": true
   },
   "atributos": {
     "marca": "BRK",
@@ -68,5 +69,32 @@
       "preco": 169.9,
       "preco_sem_promocao": 169.9
     }
-  ]
+  ],
+  "medidas": {
+    "peso_kg": 0.25,
+    "comprimento_cm": 25,
+    "largura_cm": 20,
+    "altura_cm": 5
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 25,
+  "largura_cm": 20,
+  "altura_cm": 5,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-27T16:39:55.882Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 6,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 169.9,
+    "titleLength": 57
+  },
+  "excluded_images": [],
+  "is_published": false,
+  "status": "enriched"
 }

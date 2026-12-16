@@ -21,17 +21,13 @@ const FILTER_FULL_ENUM = new Set(['all', 'full', 'standard']);
 const ALLOWED_AGENTS = new Set([
   'agent0',
   'agent1',
-  'agent1b',
-  'leonardo',
   'agent2',
   'agent3',
   'agent4',
-  'agent5',
-  'agent6',
-  'agent-import',
   'sync-report',
 ]);
 const ALLOWED_CHANNELS = new Set(['matriz', 'filial', 'all', 'ambos']);
+const ALLOWED_AGENT1_SOURCES = new Set(['auto', 'shopify', 'mercadolivre', 'ml']);
 const SAFE_ID_LIST_REGEX = /^[A-Za-z0-9_,\s-]{1,500}$/;
 const SAFE_MODEL_REGEX = /^[A-Za-z0-9._/-]{1,80}$/;
 const SAFE_ACTION_REGEX = /^[A-Za-z0-9_-]{1,40}$/;
@@ -246,6 +242,15 @@ export function validateAgentOptions(agentId, rawOptions = {}, uploadsDir) {
     sanitized.channel = ch;
   }
 
+  const rawSourceOpt = rawOptions.fonte ?? rawOptions.source;
+  if (rawSourceOpt !== undefined && rawSourceOpt !== null && rawSourceOpt !== '') {
+    const srcNorm = String(rawSourceOpt).trim().toLowerCase();
+    if (!ALLOWED_AGENT1_SOURCES.has(srcNorm)) {
+      throw new ValidationError('Parâmetro fonte inválido (use auto, shopify ou mercadolivre).');
+    }
+    sanitized.fonte = srcNorm === 'ml' ? 'mercadolivre' : srcNorm;
+  }
+
   if (rawOptions.ids !== undefined && rawOptions.ids !== null && rawOptions.ids !== '') {
     if (typeof rawOptions.ids !== 'string' || !SAFE_ID_LIST_REGEX.test(rawOptions.ids.trim())) {
       throw new ValidationError('Parâmetro ids inválido.');
@@ -306,8 +311,13 @@ export function validateAgentOptions(agentId, rawOptions = {}, uploadsDir) {
     'all',
     'lastAgent3',
     'restore',
+    'reframe',
     'forceAsk',
     'skipDownload',
+    'skipReport',
+    'onlySharp',
+    'disableMercadoLivre',
+    'semMercadoLivre',
   ]) {
     if (rawOptions[flag] !== undefined) {
       sanitized[flag] = Boolean(rawOptions[flag]);

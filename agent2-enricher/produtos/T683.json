@@ -1,0 +1,125 @@
+{
+  "sku": "T683",
+  "titulo_shopee": "Bandana Tubeneck Brk Grandpa Preta Protecao Uv50 Pesca",
+  "titulos_alternativos": [
+    "Bandana Tubeneck Pesca Brk Grandpa Protecao Solar Uv50 Frio Sol",
+    "Tubeneck Protecao Solar Uv50 Brk Grandpa Estampa Bigodes Pesca"
+  ],
+  "marca": "BRK",
+  "modelo": "Grandpa Preta",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "descricao": "Bandana Tubeneck Brk Grandpa Preta Com Protecao Uv50+\n\nA Bandana Tubeneck Brk Grandpa oferece proteção completa contra os raios solares e o vento durante suas pescarias, acampamentos e atividades ao ar livre. Desenvolvida com tecido de alta performance, garante conforto térmico e respirabilidade o dia todo.\n\nPor que escolher esta bandana:\n- Tecido de alta tecnologia com toque suave e secagem ultra rápida\n- Proteção solar UV50+ certificada contra raios UVA e UVB\n- Design tubeneck versátil que pode ser usado de diversas formas no pescoço ou rosto\n- Estampa digital de alta definição que não desbota com as lavagens\n- Protege o pescoço, nuca e face contra o vento, poeira e sol forte\n\nIndicado para pescar:\nAtividades ao ar livre, pesca esportiva em rios, represas e mar, trilhas, ciclismo e uso tático.\n\nEspecificações:\n- Marca: BRK\n- Modelo: Grandpa Preta\n- Material: Poliéster e Elastano\n- Proteção UV: FPU 50+\n- Tipo: Tubeneck / Bandana tubular\n- Cor: Preta com estampa frontal\n\nDicas de uso:\nUtilize ajustada ao pescoço para proteger a nuca e a gola, ou puxe cobrindo o nariz e as orelhas nos dias de sol intenso para máxima proteção.",
+  "atributos": {
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster com Proteção UV50+",
+    "estampa": "Grandpa",
+    "estilo_de_chapeu": "Bandana",
+    "tipo_de_couro": "",
+    "condicao": "Novo",
+    "numero_de_registro_da_fda": "",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "bandana pesca",
+    "tubeneck brk",
+    "bandana uv50",
+    "protecao solar pesca",
+    "tubeneck pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "64/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "12 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "T683",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "92072",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T683_FULL\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T683_FULL\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T683_FULL\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\T683_FULL\\04.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 34.9,
+    "preco_com_promocao": null,
+    "preco_atual": 34.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "https://brkfishing.com.br"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-16T17:46:27.713Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 64 para 54 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 34.9,
+    "titleLength": 54
+  },
+  "excluded_images": [],
+  "is_published": true,
+  "tipo_estoque": "revenda",
+  "sonic_updated_at": "2026-11-16T20:09:31.361Z",
+  "deposito_magis5": "sankhya - ESTOQUE REVENDA",
+  "vendido_forma_diversa": "Não",
+  "shopee_product_id": "52621701394"
+}

@@ -1,0 +1,103 @@
+{
+  "sku": "7899675817586",
+  "titulo_shopee": "Molinete Albatroz Canário 100 Amarelo Carretel Alumínio Pesca",
+  "titulos_alternativos": [
+    "Molinete Para Pesca Leve Albatroz Canário 100 Carretel Alumínio",
+    "Molinete Ultraleve Albatroz Canário 100 Amarelo 3 Rolamentos"
+  ],
+  "marca": "Albatroz",
+  "modelo": "Canário 100",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Molinete Albatroz Canário 100 Amarelo Carretel Alumínio Pesca\n\nO Molinete Albatroz Canário 100 é uma opção leve, ágil e versátil para pescas delicadas e de precisão. Com relação de recolhimento de 5,2:1, manivela bilateral, corpo em grafite e carretel de alumínio, ele combina desempenho fluido com robustez para suas pescarias.\n\nPor que escolher este produto:\n- Carretel em alumínio: maior durabilidade e leveza para arremessos precisos\n- Corpo em grafite de alta resistência: estrutura leve que evita fadiga no uso prolongado\n- Manivela bilateral intercambiável: versatilidade para uso com a mão direita ou esquerda\n- Freio frontal de alto desempenho: controle seguro e regulagem precisa durante a briga com o peixe\n- Sistema anti-reverso: maior firmeza e eficiência nas fisgadas\n\nIndicado para pescar:\nIdeal para modalidades ultraleves e leves em água doce, como pesca de tilápias, piaparas, piabas e pequenos bagres em rios e lagos.\n\nEspecificações:\n- Marca: Albatroz\n- Modelo: Canário 100\n- Material do corpo: Grafite\n- Material do carretel: Alumínio\n- Peso aproximado: 140g\n- Relação de recolhimento: 5,2:1\n- Sistema de freio: Freio frontal\n- Cor: Amarelo e Prata\n\nDicas de uso:\nUtilize linhas finas compatíveis com a capacidade do carretel para obter arremessos mais longos e precisos em pescarias de barranco ou embarcada.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "140g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Amarelo",
+    "condicao": "Novo",
+    "comprimento": "12",
+    "dimensoes_do_produto": "10 x 8 x 12 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": "",
+    "tipo_de_pesca": "",
+    "tipo_de_garantia": "",
+    "modelo": "Canário 100"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "molinete albatroz",
+    "molinete canario 100",
+    "molinete pesca leve",
+    "molinete carretel aluminio",
+    "molinete para tilapia"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "61/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "17 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "14 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7899675817586",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "54638",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675817586\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675817586\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675817586\\03.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 65.99,
+    "preco_com_promocao": null,
+    "preco_atual": 65.99,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "shopify"
+  },
+  "is_published": true
+}

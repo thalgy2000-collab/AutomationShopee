@@ -1,0 +1,101 @@
+{
+  "sku": "7899675830332",
+  "titulo_shopee": "Linha De Pesca Multifilamento Vision X8 150m Dark Green",
+  "titulos_alternativos": [
+    "Linha Multifilamento 8X Vision 150m Verde Escuro Para Pesca",
+    "Linha De Pesca 8 Fios Vision 150m Dark Green Alta Resistência"
+  ],
+  "marca": "Vision",
+  "modelo": "Vision X8 Dark Green",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Acessórios de Pesca",
+  "descricao": "Linha De Pesca Multifilamento Vision X8 150m Dark Green\n\nA Linha De Pesca Multifilamento Vision X8 150m Dark Green foi desenvolvida para pescadores que exigem máxima resistência e confiabilidade em suas pescarias. Composta por 8 fios trançados de alta qualidade, oferece excelente durabilidade, menor elasticidade e arremessos extremamente longos e precisos.\n\nPor que escolher essa linha:\n- Construção em 8 fios trançados: maior resistência à tração e nós firmes\n- Perfil circular uniforme: desliza suavemente pelos passadores da vara, garantindo arremessos mais longos\n- Zero elasticidade: fisgadas mais rápidas e sensibilidade extrema para sentir cada toque do peixe\n- Alta resistência à abrasão: ideal para estruturas difíceis, galhadas e pedrais\n- Cor Dark Green discreta: excelente camuflagem na água, perfeita para predadores desconfiados\n\nIndicado para pescar:\nPeixes predadores de água doce e salgada como Tucunaré, Traíra, Robalo, Dourado, Black Bass e Tambaqui.\n\nEspecificações:\n- Marca: Vision\n- Modelo: Vision X8 Dark Green\n- Material: Polietileno de alta performance (PE)\n- Metragem: 150 metros\n- Tipo: Linha multifilamento 8X\n- Cor: Verde Escuro (Dark Green)\n\nDicas de uso:\nUtilize nós adequados para linhas de multifilamento, como o nó FG ou PR, para garantir 100% da resistência da linha. Ideal para carretilhas e molinetes na pesca esportiva com iscas artificiais ou naturais.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "100g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Polietileno",
+    "estampa": "Dark Green",
+    "condicao": "Novo",
+    "comprimento": "150 m",
+    "dimensoes_do_produto": "10 x 10 x 3 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "3 x 12 x 12 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "Linha Multifilamento",
+    "flutuabilidade": "Sinking"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "linha multifilamento",
+    "linha de pesca",
+    "vision x8",
+    "linha 8 fios",
+    "pesca esportiva"
+  ],
+  "revisao_categoria": true,
+  "motivo_revisao_categoria": "Classificador não encontrou correspondência exata de categoria. Requer revisão manual em rascunho.",
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "55/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7899675830332",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "54610",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675830332\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7899675830332\\02.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 79.9,
+    "preco_com_promocao": 57.64,
+    "preco_atual": 57.64,
+    "em_promocao": true,
+    "desconto_percentual": 28,
+    "manual": false,
+    "origem": "https://brkfishing.com.br"
+  },
+  "is_published": true
+}

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRK Analytics — Estoque Parado de Camisas vs Shopee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #080c17;
+      --bg-glow: radial-gradient(900px 420px at 12% -5%, rgba(16, 185, 129, 0.14), transparent 60%),
+                 radial-gradient(800px 380px at 88% -8%, rgba(99, 102, 241, 0.14), transparent 60%);
+      --surface: #0f1629;
+      --surface-2: #141d36;
+      --surface-hover: #1a2544;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --sky: #38bdf8;
+      --shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.7);
+    }
+    :root[data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-glow: radial-gradient(900px 420px at 10% -10%, rgba(16, 185, 129, 0.10), transparent 60%),
+                 radial-gradient(800px 380px at 90% -10%, rgba(99, 102, 241, 0.09), transparent 60%);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #94a3b8;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.11);
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+      --sky: #0284c7;
+      --shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 24px 24px 56px; }
+
+    /* Topbar */
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
+      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-top: 2px; flex-wrap: wrap; }
+    .live-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); display: inline-block; }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #fff;
+      box-shadow: 0 6px 18px -6px rgba(16, 185, 129, 0.5);
+    }
+    .btn-primary:hover { filter: brightness(1.07); background: linear-gradient(135deg, #10b981, #059669); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+
+    /* Filter Dock */
+    .filter-dock { padding: 16px 18px; margin-bottom: 18px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1100px) { .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .field select, .field input {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px;
+      font-weight: 500; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field select:focus, .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .chips-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-right: 4px; }
+    .chip {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active { background: var(--indigo); color: #fff; border-color: var(--indigo); box-shadow: 0 4px 12px -4px rgba(99, 102, 241, 0.55); }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 1000px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi { padding: 18px 20px; position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--kpi-accent, var(--accent)); opacity: 0.85; }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .kpi-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; background: var(--kpi-bg, var(--accent-soft)); color: var(--kpi-accent, var(--accent)); }
+    .kpi-val { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .quick-link { font-size: 11px; font-weight: 600; color: var(--rose); background: var(--rose-soft); border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+    .quick-link:hover { filter: brightness(1.1); }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: 1.45fr 1fr 0.85fr; gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 1120px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .panel { padding: 18px 20px; display: flex; flex-direction: column; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .panel-title { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .panel-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--text-muted); }
+    .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+    .seg button { border: 0; background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 7px; cursor: pointer; transition: all 0.15s; }
+    .seg button.active { background: var(--indigo); color: #fff; }
+
+    /* Cohort / Monthly Bars */
+    .m-bars { display: flex; align-items: flex-end; gap: 6px; height: 195px; padding: 16px 2px 4px; overflow-x: auto; }
+    .m-col {
+      flex: 1; min-width: 44px; height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-end; gap: 6px; background: transparent; border: 1px solid transparent;
+      border-radius: 10px; padding: 6px 3px; cursor: pointer; transition: all 0.15s;
+    }
+    .m-col:hover { background: var(--surface-hover); }
+    .m-col.active { background: var(--indigo-soft); border-color: var(--indigo); }
+    .m-val { font-size: 10.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .m-track { width: 100%; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+    .m-fill { width: 100%; max-width: 38px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #818cf8, #4f46e5); transition: height 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.2s; }
+    .m-fill.sales { background: linear-gradient(180deg, #34d399, #059669); }
+    .m-col.dim .m-fill { opacity: 0.28; }
+    .m-col.active .m-fill { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .m-lbl { font-size: 10.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .m-col.active .m-lbl { color: var(--text); }
+    .footnote { font-size: 11px; color: var(--text-soft); margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* Donut & Status Legend */
+    .donut-wrap { display: flex; align-items: center; gap: 16px; margin: 4px 0 8px; }
+    @media (max-width: 520px) { .donut-wrap { flex-direction: column; } }
+    .status-list { flex: 1; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .st-btn {
+      width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; cursor: pointer; transition: all 0.15s; color: var(--text);
+    }
+    .st-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .st-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .st-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .st-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 7px; }
+    .st-bar-bg { height: 5px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .st-bar-fg { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Size Curve */
+    .size-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+    .sz-row { display: grid; grid-template-columns: 36px 1fr 56px; align-items: center; gap: 10px; font-size: 12px; }
+    .sz-tag { font-weight: 700; text-align: center; padding: 3px 0; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; }
+    .sz-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .sz-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #38bdf8); transition: width 0.35s ease; }
+    .sz-qty { text-align: right; font-weight: 600; color: var(--text-muted); }
+
+    /* Table */
+    .table-card { overflow: hidden; }
+    .table-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      background: var(--surface-2); color: var(--text-muted); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; padding: 11px 13px; text-align: left;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    thead th.right, tbody td.right { text-align: right; }
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: var(--text); }
+    tbody tr.main-row { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.12s; }
+    tbody tr.main-row:hover { background: var(--surface-hover); }
+    tbody td { padding: 11px 13px; vertical-align: middle; }
+
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .badge-fora { background: var(--rose-soft); color: var(--rose); }
+    .badge-prazo { background: var(--amber-soft); color: var(--amber); }
+    .badge-full { background: var(--accent-soft); color: var(--accent); }
+
+    .pub-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text); white-space: nowrap;
+    }
+    .pub-pill.none { color: var(--text-soft); border-style: dashed; }
+
+    .desc-main { font-weight: 600; color: var(--text); max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .desc-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .seller-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 7px;
+      background: var(--indigo-soft); color: var(--indigo); text-decoration: none; font-size: 11.5px; font-weight: 600;
+    }
+    .seller-link:hover { filter: brightness(1.15); }
+
+    tr.drawer-row td { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 16px 22px; }
+    .drawer-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+    @media (max-width: 820px) { .drawer-grid { grid-template-columns: 1fr; } }
+    .drawer-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 10px; }
+    .size-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .size-pill { padding: 6px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; }
+    .month-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 640px) { .month-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .m-mini { padding: 9px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+    .m-mini-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .m-mini-rev { font-size: 13px; font-weight: 700; margin-top: 3px; }
+    .m-mini-sub { font-size: 10.5px; color: var(--text-soft); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BRK</div>
+        <div>
+          <h1>Estoque Parado de Camisas &times; Shopee</h1>
+          <div class="brand-sub">
+            <span class="live-dot"></span>
+            <span>71 modelos &bull; 161 SKUs <span class="mono">_FULL</span> &bull; 908 pe&ccedil;as paradas</span>
+            <span>&bull;</span>
+            <span>Datas de publica&ccedil;&atilde;o ao vivo (2024&ndash;2026)</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnTheme" class="btn">&#9788; Modo Claro</button>
+        <button id="btnReset" class="btn">&#8634; Limpar filtros</button>
+        <button id="btnExport" class="btn btn-primary">&#8681; Exportar CSV</button>
+      </div>
+    </header>
+
+    <!-- Filter Dock -->
+    <section class="card filter-dock">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="fPubYear">Ano de Publica&ccedil;&atilde;o</label>
+          <select id="fPubYear">
+            <option value="ALL">Todos os anos</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="NONE">N&atilde;o publicados (17)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fPubMonth">M&ecirc;s de Publica&ccedil;&atilde;o</label>
+          <select id="fPubMonth">
+            <option value="ALL">Todos os meses</option>
+            <option value="1">Janeiro</option>
+            <option value="2">Fevereiro</option>
+            <option value="3">Mar&ccedil;o</option>
+            <option value="4">Abril</option>
+            <option value="5">Maio</option>
+            <option value="6">Junho</option>
+            <option value="7">Julho</option>
+            <option value="8">Agosto</option>
+            <option value="9">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11">Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fStatus">Status na Shopee</label>
+          <select id="fStatus">
+            <option value="ALL">Todos os status</option>
+            <option value="FORA">Totalmente Fora (17)</option>
+            <option value="SO_PRAZO">S&oacute; Prazo / Sem _FULL (7)</option>
+            <option value="SEM_FULL">Urgentes: Sem _FULL (24)</option>
+            <option value="COM_FULL">J&aacute; com _FULL (47)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fLine">Linha / Cole&ccedil;&atilde;o</label>
+          <select id="fLine">
+            <option value="ALL">Todas as linhas</option>
+            <option value="Agro">Agro</option>
+            <option value="Pesca / Capuz">Pesca / Capuz</option>
+            <option value="Infantil / Kids">Infantil / Kids</option>
+            <option value="Outros / Casual">Outros / Casual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fGender">Modelagem</label>
+          <select id="fGender">
+            <option value="ALL">Todas</option>
+            <option value="Masculina">Masculina</option>
+            <option value="Feminina">Feminina (BL)</option>
+            <option value="Infantil">Infantil</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fSearch">Buscar SKU ou Nome</label>
+          <input id="fSearch" type="text" placeholder="Ex: FUSION22BL, C02686..." />
+        </div>
+      </div>
+
+      <div class="chips-row">
+        <span class="chips-label">Ano de publica&ccedil;&atilde;o:</span>
+        <div id="yearChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card kpi" style="--kpi-accent:#6366f1;--kpi-bg:var(--indigo-soft)">
+        <div class="kpi-top">
+          <span class="kpi-label">Pe&ccedil;as Paradas (Filtro)</span>
+          <span class="kpi-icon">&#128230;</span>
+        </div>
+        <div id="kPecas" class="kpi-val num">&mdash;</div>
+        <div id="kModelos" class="kpi-sub">&mdash;</div>
+      </div>
+
+      <div class="card kpi" style="--kpi-accent:#f43f5e;--kpi-bg:var(--rose-soft)">
+        <div class="kpi-top">
+          <span class="kpi-label">Sem An&uacute;ncio _FULL (A&ccedil;&atilde;o)</span>
+          <span class="kpi-icon">&#9888;</span>
+        </div>
+        <div id="kSemFull" class="kpi-val num" style="color:var(--rose)">&mdash;</div>
+        <div class="kpi-sub">
+          <span id="kSemFullSub">&mdash;</span>
+          <button id="btnUrgent" class="quick-link">Filtrar</button>
+        </div>
+      </div>
+
+      <div class="card kpi" style="--kpi-accent:#10b981;--kpi-bg:var(--accent-soft)">
+        <div class="kpi-top">
+          <span class="kpi-label">Vendas Pagas (Mai&ndash;Out/2026)</span>
+          <span class="kpi-icon">&#36;</span>
+        </div>
+        <div id="kRev" class="kpi-val num" style="color:var(--accent)">&mdash;</div>
+        <div id="kRevSub" class="kpi-sub">&mdash;</div>
+      </div>
+
+      <div class="card kpi" style="--kpi-accent:#38bdf8;--kpi-bg:rgba(56,189,248,0.14)">
+        <div class="kpi-top">
+          <span class="kpi-label">Cliques &amp; CTR (Mai&ndash;Out/2026)</span>
+          <span class="kpi-icon">&#9889;</span>
+        </div>
+        <div id="kClicks" class="kpi-val num">&mdash;</div>
+        <div id="kCtr" class="kpi-sub">&mdash;</div>
+      </div>
+    </section>
+
+    <!-- Visual Analytics Row -->
+    <section class="charts-grid">
+      <!-- Publication Cohort / Sales Chart -->
+      <div class="card panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="mainChartTitle" class="panel-title">Publica&ccedil;&atilde;o dos An&uacute;ncios por M&ecirc;s/Ano</h2>
+            <p id="mainChartSub" class="panel-sub">Clique em uma barra para filtrar o Ano e M&ecirc;s de publica&ccedil;&atilde;o</p>
+          </div>
+          <div class="seg">
+            <button data-mode="pub_pecas" class="c-mode active">Pub. (Pe&ccedil;as)</button>
+            <button data-mode="pub_modelos" class="c-mode">Pub. (Modelos)</button>
+            <button data-mode="sales_2026" class="c-mode">Vendas 2026</button>
+          </div>
+        </div>
+        <div id="mainChart" class="m-bars"></div>
+        <div id="mainChartFoot" class="footnote">
+          Mostra a data real de cria&ccedil;&atilde;o dos an&uacute;ncios na Shopee. Os 17 modelos fora da Shopee aparecem no filtro "N&atilde;o publicados".
+        </div>
+      </div>
+
+      <!-- Status Donut -->
+      <div class="card panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Cobertura na Shopee</h2>
+            <p class="panel-sub">Clique em um status para filtrar</p>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <div id="donutSvg"></div>
+          <div id="statusLegend" class="status-list"></div>
+        </div>
+      </div>
+
+      <!-- Size Curve -->
+      <div class="card panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Curva de Tamanhos Parados</h2>
+            <p class="panel-sub">Concentra&ccedil;&atilde;o do estoque no filtro atual</p>
+          </div>
+        </div>
+        <div id="sizeCurve" class="size-bars"></div>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="card table-card">
+      <div class="table-head">
+        <div>
+          <h2 class="panel-title">Detalhamento por Modelo / Estampa</h2>
+          <p class="panel-sub">Clique em uma linha para abrir a grade exata de tamanhos e o hist&oacute;rico mensal de 2026</p>
+        </div>
+        <span id="tableCount" class="mono" style="font-size:12px;color:var(--text-muted)"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="base">SKU Base</th>
+              <th class="sortable" data-sort="desc">Camisa / Linha</th>
+              <th class="sortable" data-sort="pubDate">Publicado em</th>
+              <th class="sortable" data-sort="status">Status Shopee</th>
+              <th class="sortable right" data-sort="qtd">Pe&ccedil;as</th>
+              <th class="sortable right" data-sort="rev">Vendas 2026</th>
+              <th class="sortable right" data-sort="clicks">Cliques</th>
+              <th class="right">An&uacute;ncio</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = {"generatedAt":"25/11/2026","months":[{"key":"2026-05","year":2026,"month":5,"label":"Mai/2026","shortLabel":"Mai"},{"key":"2026-07","year":2026,"month":7,"label":"Jul/2026","shortLabel":"Jul"},{"key":"2026-08","year":2026,"month":8,"label":"Ago/2026","shortLabel":"Ago"},{"key":"2026-09","year":2026,"month":9,"label":"Set/2026 (01-27)","shortLabel":"Set*"},{"key":"2026-10","year":2026,"month":10,"label":"Out/2026","shortLabel":"Out"}],"items":[{"base":"C02706","desc":"CAMISA AGRO BRK FORCA DO AGRO MILHO VERDE COM PROTECAO UV50+ VERDE BANDEIRA","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":59,"sizes":[{"sku":"C02706G_FULL","size":"G","qtd":35},{"sku":"C02706P_FULL","size":"P","qtd":24}],"shopeeId":"51720072153","shopeeStock":68,"monthly":{},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-28","pubLabel":"28/10/2026"},{"base":"C0599","desc":"CAMISA AGRO BRK CAVALGADA AZUL COM UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":34,"sizes":[{"sku":"C0599G_FULL","size":"G","qtd":22},{"sku":"C0599G2_FULL","size":"G2","qtd":12}],"shopeeId":"28196175772","shopeeStock":72,"monthly":{"2026-05":{"rev":0,"clicks":84,"impr":3052},"2026-07":{"rev":168.65,"clicks":82,"impr":2532},"2026-08":{"rev":0,"clicks":0,"impr":3},"2026-10":{"rev":0,"clicks":2,"impr":47}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-30","pubLabel":"30/10/2026"},{"base":"C01452","desc":"CAMISA AGRO BRK MESCLA AZUL ROYAL COM UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":21,"sizes":[{"sku":"C01452G2_FULL","size":"G2","qtd":21}],"shopeeId":"20199602903","shopeeStock":270,"monthly":{"2026-05":{"rev":2803.38,"clicks":2323,"impr":71390},"2026-07":{"rev":2682.84,"clicks":3829,"impr":106079},"2026-08":{"rev":4129.88,"clicks":2105,"impr":92195},"2026-09":{"rev":1584.31,"clicks":924,"impr":45485},"2026-10":{"rev":2809.66,"clicks":1275,"impr":56578}},"pubYear":2025,"pubMonth":2,"pubYM":"2025-02","pubDate":"2025-02-17","pubLabel":"17/02/2025"},{"base":"C02493BL","desc":"CAMISA DE PESCA FEMININA BRK AMAZON CASAL DE ARARAS COM PROTECAO UV50","status":"COM_FULL","line":"Pesca / Capuz","gender":"Feminina","qtd":19,"sizes":[{"sku":"C02493BLG2_FULL","size":"G2","qtd":19}],"shopeeId":"58255367442","shopeeStock":142,"monthly":{"2026-09":{"rev":134.81,"clicks":17,"impr":355}},"pubYear":2026,"pubMonth":2,"pubYM":"2026-02","pubDate":"2026-02-18","pubLabel":"18/02/2026"},{"base":"C01647BL","desc":"CAMISA FEMININA AGRO BRK ROXA CLEAN COM UV50+","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":18,"sizes":[{"sku":"C01647BLG2_FULL","size":"G2","qtd":18}],"shopeeId":"22094231027","shopeeStock":5180,"monthly":{"2026-05":{"rev":156.31,"clicks":79,"impr":2826},"2026-07":{"rev":0,"clicks":9,"impr":347},"2026-08":{"rev":0,"clicks":120,"impr":3234},"2026-09":{"rev":169.9,"clicks":76,"impr":2776},"2026-10":{"rev":0,"clicks":90,"impr":3503}},"pubYear":2025,"pubMonth":7,"pubYM":"2025-07","pubDate":"2025-07-11","pubLabel":"11/07/2025"},{"base":"C01845BL","desc":"CAMISA AGRO FEMININA BRK BASICA FLORAL ROSA COM UV50+","status":"SO_PRAZO","line":"Agro","gender":"Feminina","qtd":38,"sizes":[{"sku":"C01845BLGG_FULL","size":"GG","qtd":18},{"sku":"C01845BLG1_FULL","size":"G1","qtd":12},{"sku":"C01845BLG2_FULL","size":"G2","qtd":8}],"shopeeId":"51270020857","shopeeStock":7000,"monthly":{},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-27","pubLabel":"27/10/2026"},{"base":"FUSION08BL","desc":"CAMISA FUSIONX FEMININA BRK AZUL CELESTE ESTRELAS COM CAPUZ E PROTECAO UV50+  -","status":"FORA","line":"Pesca / Capuz","gender":"Feminina","qtd":35,"sizes":[{"sku":"FUSION08BLGG_FULL","size":"GG","qtd":18},{"sku":"FUSION08BLG2_FULL","size":"G2","qtd":10},{"sku":"FUSION08BLG1_FULL","size":"G1","qtd":7}],"shopeeId":"","shopeeStock":0,"monthly":{"2026-05":{"rev":0,"clicks":31,"impr":789},"2026-07":{"rev":0,"clicks":1,"impr":72},"2026-08":{"rev":369.8,"clicks":104,"impr":1413},"2026-09":{"rev":0,"clicks":3,"impr":18},"2026-10":{"rev":0,"clicks":0,"impr":3}},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"FUSION13","desc":"CAMISA FUSIONX BRK MARINE CAMUFLADA AZUL BRANCO COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":51,"sizes":[{"sku":"FUSION13M_FULL","size":"M","qtd":16},{"sku":"FUSION13P_FULL","size":"P","qtd":11},{"sku":"FUSION13G1_FULL","size":"G1","qtd":9},{"sku":"FUSION13G2_FULL","size":"G2","qtd":9},{"sku":"FUSION13G_FULL","size":"G","qtd":6}],"shopeeId":"23194139764","shopeeStock":66,"monthly":{"2026-05":{"rev":0,"clicks":2,"impr":222},"2026-07":{"rev":0,"clicks":4,"impr":223},"2026-08":{"rev":0,"clicks":8,"impr":217},"2026-09":{"rev":0,"clicks":0,"impr":1},"2026-10":{"rev":0,"clicks":0,"impr":2}},"pubYear":2025,"pubMonth":6,"pubYM":"2025-06","pubDate":"2025-06-11","pubLabel":"11/06/2025"},{"base":"FUSION22BL","desc":"CAMISA FUSIONX FEMININA BRK DEEP AZUL CRISTAL COM CAPUZ E UV50+","status":"FORA","line":"Pesca / Capuz","gender":"Feminina","qtd":36,"sizes":[{"sku":"FUSION22BLP_FULL","size":"P","qtd":16},{"sku":"FUSION22BLG2_FULL","size":"G2","qtd":8},{"sku":"FUSION22BLG1_FULL","size":"G1","qtd":7},{"sku":"FUSION22BLG_FULL","size":"G","qtd":5}],"shopeeId":"","shopeeStock":0,"monthly":{"2026-07":{"rev":0,"clicks":0,"impr":0},"2026-08":{"rev":0,"clicks":0,"impr":0},"2026-09":{"rev":0,"clicks":0,"impr":0},"2026-10":{"rev":0,"clicks":0,"impr":0}},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C02492BL","desc":"CAMISA DE PESCA FEMININA BRK AMAZON CAPIVARA FLORAL COM PROTECAO UV50","status":"COM_FULL","line":"Pesca / Capuz","gender":"Feminina","qtd":15,"sizes":[{"sku":"C02492BLGG_FULL","size":"GG","qtd":15}],"shopeeId":"58255362492","shopeeStock":138,"monthly":{"2026-05":{"rev":462.13,"clicks":182,"impr":6499},"2026-07":{"rev":479.7,"clicks":311,"impr":9545},"2026-08":{"rev":1416.66,"clicks":468,"impr":12859},"2026-09":{"rev":1003.52,"clicks":355,"impr":10646},"2026-10":{"rev":278.53,"clicks":272,"impr":12944}},"pubYear":2026,"pubMonth":2,"pubYM":"2026-02","pubDate":"2026-02-18","pubLabel":"18/02/2026"},{"base":"C01033","desc":"CAMISA AGRO BRK CULTIVO DE CACAU COM UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":14,"sizes":[{"sku":"C01033G1_FULL","size":"G1","qtd":14}],"shopeeId":"23893982849","shopeeStock":128,"monthly":{"2026-05":{"rev":767.95,"clicks":452,"impr":24699},"2026-07":{"rev":641.11,"clicks":348,"impr":15029},"2026-08":{"rev":459.76,"clicks":293,"impr":12254},"2026-09":{"rev":452.82,"clicks":132,"impr":3663},"2026-10":{"rev":769.6,"clicks":160,"impr":5197}},"pubYear":2025,"pubMonth":11,"pubYM":"2025-11","pubDate":"2025-11-17","pubLabel":"17/11/2025"},{"base":"C02256","desc":"CAMISA BRK MESCLA AZUL ROYAL COM UV50+","status":"SO_PRAZO","line":"Outros / Casual","gender":"Masculina","qtd":27,"sizes":[{"sku":"C02256G1_FULL","size":"G1","qtd":14},{"sku":"C02256P_FULL","size":"P","qtd":13}],"shopeeId":"22998748514","shopeeStock":35000,"monthly":{"2026-05":{"rev":0,"clicks":1,"impr":150},"2026-07":{"rev":0,"clicks":3,"impr":196},"2026-08":{"rev":0,"clicks":0,"impr":0},"2026-10":{"rev":0,"clicks":0,"impr":4}},"pubYear":2025,"pubMonth":7,"pubYM":"2025-07","pubDate":"2025-07-23","pubLabel":"23/07/2025"},{"base":"C02687BL","desc":"CAMISA AGRO FEMININA BRK PECUARIA COW PRINT CINZA COM UV50+","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":38,"sizes":[{"sku":"C02687BLG_FULL","size":"G","qtd":14},{"sku":"C02687BLGG_FULL","size":"GG","qtd":9},{"sku":"C02687BLG1_FULL","size":"G1","qtd":6},{"sku":"C02687BLG2_FULL","size":"G2","qtd":5},{"sku":"C02687BLP_FULL","size":"P","qtd":4}],"shopeeId":"56670134804","shopeeStock":29,"monthly":{},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-29","pubLabel":"29/10/2026"},{"base":"C01046BL","desc":"CAMISA FEMININA BRK BASIC CINZA CLARO COM UV50","status":"COM_FULL","line":"Outros / Casual","gender":"Feminina","qtd":13,"sizes":[{"sku":"C01046BLG2_FULL","size":"G2","qtd":13}],"shopeeId":"22694144209","shopeeStock":49,"monthly":{"2026-05":{"rev":2906.41,"clicks":4813,"impr":107620},"2026-07":{"rev":1129.3,"clicks":931,"impr":23589},"2026-08":{"rev":1386.74,"clicks":1584,"impr":26077},"2026-09":{"rev":1365.03,"clicks":1251,"impr":21931},"2026-10":{"rev":1474.85,"clicks":1456,"impr":25238}},"pubYear":2025,"pubMonth":6,"pubYM":"2025-06","pubDate":"2025-06-11","pubLabel":"11/06/2025"},{"base":"C02351","desc":"CAMISA AGRO BRK EU SOU DO AGRO NOSSA SENHORA COM PROTECAO UV50 -","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":14,"sizes":[{"sku":"C02351GG_FULL","size":"GG","qtd":12},{"sku":"C02351G2_FULL","size":"G2","qtd":2}],"shopeeId":"23794316955","shopeeStock":108,"monthly":{"2026-05":{"rev":0,"clicks":1,"impr":259},"2026-07":{"rev":0,"clicks":69,"impr":2148},"2026-08":{"rev":0,"clicks":37,"impr":1721},"2026-09":{"rev":0,"clicks":14,"impr":1008},"2026-10":{"rev":138.96,"clicks":21,"impr":1124}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-15","pubLabel":"15/08/2025"},{"base":"C02447","desc":"CAMISA BRK MINAS GERAIS BRASIL COM UV50+","status":"SO_PRAZO","line":"Outros / Casual","gender":"Masculina","qtd":17,"sizes":[{"sku":"C02447M_FULL","size":"M","qtd":12},{"sku":"C02447P_FULL","size":"P","qtd":5}],"shopeeId":"22494548794","shopeeStock":7000,"monthly":{"2026-05":{"rev":575.64,"clicks":325,"impr":10895},"2026-07":{"rev":644.6,"clicks":285,"impr":7947},"2026-08":{"rev":649.6,"clicks":244,"impr":7098},"2026-09":{"rev":161.41,"clicks":210,"impr":4887},"2026-10":{"rev":587.05,"clicks":256,"impr":5124}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-17","pubLabel":"17/10/2025"},{"base":"C02237","desc":"CAMISA DE PESCA BRK BASICA AZUL MARINHO COM UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":15,"sizes":[{"sku":"C02237GG_FULL","size":"GG","qtd":10},{"sku":"C02237G1_FULL","size":"G1","qtd":5}],"shopeeId":"48220345992","shopeeStock":22,"monthly":{"2026-10":{"rev":0,"clicks":1,"impr":34}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-29","pubLabel":"29/10/2026"},{"base":"C02574","desc":"CAMISA AGRO BRK FORCA DO AGRO COM PROTECAO UV50","status":"SO_PRAZO","line":"Agro","gender":"Masculina","qtd":19,"sizes":[{"sku":"C02574GG_FULL","size":"GG","qtd":10},{"sku":"C02574G2_FULL","size":"G2","qtd":5},{"sku":"C02574P_FULL","size":"P","qtd":4}],"shopeeId":"50319994340","shopeeStock":7000,"monthly":{"2026-10":{"rev":0,"clicks":2,"impr":59}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-27","pubLabel":"27/10/2026"},{"base":"CCPBR0784","desc":"CAMISA DE PESCA COM CAPUZ BRK GARATEIA CLEAN BRASIL COM UV50 -","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":10,"sizes":[{"sku":"CCPBR0784G2_FULL","size":"G2","qtd":10}],"shopeeId":"22398824004","shopeeStock":30,"monthly":{"2026-05":{"rev":0,"clicks":20,"impr":1429},"2026-07":{"rev":0,"clicks":7,"impr":393},"2026-08":{"rev":321.1,"clicks":57,"impr":1594},"2026-09":{"rev":0,"clicks":0,"impr":18},"2026-10":{"rev":0,"clicks":0,"impr":2}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-15","pubLabel":"15/08/2025"},{"base":"CI067","desc":"CAMISA AGRO KIDS BRK VERDE MENINO DO AGRO COM PROTECAO UV50","status":"FORA","line":"Infantil / Kids","gender":"Infantil","qtd":16,"sizes":[{"sku":"CI067G2_FULL","size":"G2","qtd":10},{"sku":"CI067G1_FULL","size":"G1","qtd":6}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C01060BL","desc":"CAMISA FEMININA AGRO BRK O AGRO NAO PARA PRETA COM UV50+","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":9,"sizes":[{"sku":"C01060BLG1_FULL","size":"G1","qtd":9}],"shopeeId":"22799168020","shopeeStock":91,"monthly":{"2026-05":{"rev":0,"clicks":82,"impr":4699},"2026-07":{"rev":0,"clicks":46,"impr":3080},"2026-08":{"rev":0,"clicks":67,"impr":3327},"2026-09":{"rev":0,"clicks":61,"impr":2938},"2026-10":{"rev":0,"clicks":67,"impr":3867}},"pubYear":2025,"pubMonth":11,"pubYM":"2025-11","pubDate":"2025-11-06","pubLabel":"06/11/2025"},{"base":"C01966BL","desc":"CAMISA AGRO FEMININA BRK CAMUFLADA PRETA E ROSA COM UV50+","status":"SO_PRAZO","line":"Agro","gender":"Feminina","qtd":24,"sizes":[{"sku":"C01966BLGG_FULL","size":"GG","qtd":9},{"sku":"C01966BLG1_FULL","size":"G1","qtd":5},{"sku":"C01966BLG2_FULL","size":"G2","qtd":5},{"sku":"C01966BLP_FULL","size":"P","qtd":5}],"shopeeId":"23399037001","shopeeStock":7000,"monthly":{"2026-05":{"rev":156.31,"clicks":334,"impr":8544},"2026-07":{"rev":159.9,"clicks":276,"impr":6260},"2026-08":{"rev":294.9,"clicks":326,"impr":6905},"2026-09":{"rev":430.18,"clicks":181,"impr":4322},"2026-10":{"rev":973.34,"clicks":330,"impr":7999}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-21","pubLabel":"21/10/2025"},{"base":"C02695","desc":"CAMISA AGRO BRK FORCA DO AGRO CAFE COM PROTECAO UV50+ MARROM","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":14,"sizes":[{"sku":"C02695GG_FULL","size":"GG","qtd":9},{"sku":"C02695P_FULL","size":"P","qtd":5}],"shopeeId":"47320149163","shopeeStock":18,"monthly":{"2026-10":{"rev":0,"clicks":0,"impr":24}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-29","pubLabel":"29/10/2026"},{"base":"FUSION04","desc":"CAMISA FUSIONX BRK CAMO DISTORCAES AZUL COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":19,"sizes":[{"sku":"FUSION04G2_FULL","size":"G2","qtd":9},{"sku":"FUSION04G1_FULL","size":"G1","qtd":7},{"sku":"FUSION04GG_FULL","size":"GG","qtd":2},{"sku":"FUSION04G_FULL","size":"G","qtd":1}],"shopeeId":"23798635904","shopeeStock":24,"monthly":{"2026-05":{"rev":0,"clicks":9,"impr":232},"2026-07":{"rev":0,"clicks":0,"impr":0},"2026-08":{"rev":0,"clicks":16,"impr":301},"2026-09":{"rev":0,"clicks":0,"impr":17},"2026-10":{"rev":0,"clicks":0,"impr":27}},"pubYear":2025,"pubMonth":6,"pubYM":"2025-06","pubDate":"2025-06-11","pubLabel":"11/06/2025"},{"base":"FUSION59","desc":"CAMISA FUSIONX BRK DISCOVERY AREIA COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":9,"sizes":[{"sku":"FUSION59G2_FULL","size":"G2","qtd":9}],"shopeeId":"23598829869","shopeeStock":48,"monthly":{"2026-05":{"rev":0,"clicks":1,"impr":224},"2026-07":{"rev":0,"clicks":24,"impr":470},"2026-08":{"rev":0,"clicks":28,"impr":600},"2026-09":{"rev":0,"clicks":0,"impr":12},"2026-10":{"rev":0,"clicks":0,"impr":3}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-20","pubLabel":"20/08/2025"},{"base":"CCPBR013","desc":"CAMISA DE PESCA COM CAPUZ BRK BRANCO COM UV50","status":"FORA","line":"Pesca / Capuz","gender":"Masculina","qtd":13,"sizes":[{"sku":"CCPBR013P_FULL","size":"P","qtd":8},{"sku":"CCPBR013G_FULL","size":"G","qtd":5}],"shopeeId":"","shopeeStock":0,"monthly":{"2026-05":{"rev":0,"clicks":18,"impr":2063},"2026-07":{"rev":0,"clicks":2,"impr":73},"2026-08":{"rev":0,"clicks":0,"impr":1}},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"CI060","desc":"CAMISA AGRO KIDS BRK O AGRO NAO PARA COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":19,"sizes":[{"sku":"CI060G2_FULL","size":"G2","qtd":8},{"sku":"CI060G1_FULL","size":"G1","qtd":7},{"sku":"CI060GG_FULL","size":"GG","qtd":2},{"sku":"CI060G_FULL","size":"G","qtd":2}],"shopeeId":"23394620432","shopeeStock":20,"monthly":{"2026-05":{"rev":0,"clicks":0,"impr":322},"2026-07":{"rev":0,"clicks":2,"impr":64},"2026-08":{"rev":0,"clicks":1,"impr":107},"2026-09":{"rev":0,"clicks":0,"impr":3},"2026-10":{"rev":0,"clicks":0,"impr":2}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-27","pubLabel":"27/10/2025"},{"base":"CI065","desc":"CAMISA AGRO KIDS BRK AMARELA MENINA DA PECUARIA COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":23,"sizes":[{"sku":"CI065G2_FULL","size":"G2","qtd":8},{"sku":"CI065G_FULL","size":"G","qtd":7},{"sku":"CI065M_FULL","size":"M","qtd":5},{"sku":"CI065G1_FULL","size":"G1","qtd":3}],"shopeeId":"23394620888","shopeeStock":60,"monthly":{"2026-05":{"rev":0,"clicks":4,"impr":606},"2026-07":{"rev":0,"clicks":3,"impr":118},"2026-08":{"rev":0,"clicks":3,"impr":207},"2026-09":{"rev":0,"clicks":0,"impr":1},"2026-10":{"rev":0,"clicks":0,"impr":3}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-28","pubLabel":"28/10/2025"},{"base":"CI070","desc":"CAMISA AGRO KIDS BRK AZUL MADE IN ROCA COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":21,"sizes":[{"sku":"CI070G2_FULL","size":"G2","qtd":8},{"sku":"CI070GG_FULL","size":"GG","qtd":7},{"sku":"CI070G1_FULL","size":"G1","qtd":6}],"shopeeId":"23899123073","shopeeStock":42,"monthly":{"2026-08":{"rev":0,"clicks":8,"impr":347},"2026-09":{"rev":0,"clicks":0,"impr":2},"2026-10":{"rev":0,"clicks":0,"impr":1}},"pubYear":2025,"pubMonth":11,"pubYM":"2025-11","pubDate":"2025-11-07","pubLabel":"07/11/2025"},{"base":"C02574BL","desc":"CAMISA AGRO FEMININA BRK FORCA DO AGRO COM PROTECAO UV50","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":10,"sizes":[{"sku":"C02574BLGG_FULL","size":"GG","qtd":7},{"sku":"C02574BLG1_FULL","size":"G1","qtd":2},{"sku":"C02574BLG2_FULL","size":"G2","qtd":1}],"shopeeId":"47320147821","shopeeStock":16,"monthly":{"2026-10":{"rev":0,"clicks":2,"impr":33}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-29","pubLabel":"29/10/2026"},{"base":"C0999","desc":"CAMISA AGRO BRK O AGRO NAO PARA TRATOR VERDE COM UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":7,"sizes":[{"sku":"C0999P_FULL","size":"P","qtd":7}],"shopeeId":"20099310479","shopeeStock":45,"monthly":{"2026-05":{"rev":0,"clicks":41,"impr":2071},"2026-07":{"rev":0,"clicks":6,"impr":236},"2026-08":{"rev":303.2,"clicks":39,"impr":1791},"2026-09":{"rev":0,"clicks":45,"impr":2258},"2026-10":{"rev":156.41,"clicks":70,"impr":3297}},"pubYear":2024,"pubMonth":8,"pubYM":"2024-08","pubDate":"2024-08-08","pubLabel":"08/08/2024"},{"base":"C02000BL","desc":"CAMISA FEMININA AGRO BRK MADE IN ROCA COM UV50+","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":16,"sizes":[{"sku":"C02000BLG_FULL","size":"G","qtd":6},{"sku":"C02000BLG2_FULL","size":"G2","qtd":3},{"sku":"C02000BLGG_FULL","size":"GG","qtd":3},{"sku":"C02000BLM_FULL","size":"M","qtd":2},{"sku":"C02000BLP_FULL","size":"P","qtd":2}],"shopeeId":"40235566379","shopeeStock":8,"monthly":{"2026-10":{"rev":0,"clicks":2,"impr":74}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-28","pubLabel":"28/10/2026"},{"base":"C02682BL","desc":"CAMISA AGRO FEMININA BRK PECUARIA COW PRINT BEGE COM UV50+","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":15,"sizes":[{"sku":"C02682BLG_FULL","size":"G","qtd":6},{"sku":"C02682BLG2_FULL","size":"G2","qtd":4},{"sku":"C02682BLP_FULL","size":"P","qtd":3},{"sku":"C02682BLG1_FULL","size":"G1","qtd":2}],"shopeeId":"56220137759","shopeeStock":13,"monthly":{},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-29","pubLabel":"29/10/2026"},{"base":"CCPBR0799","desc":"CAMISA COM CAPUZ BRK MAORI CINZA COM PRETO COM UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":21,"sizes":[{"sku":"CCPBR0799GG_FULL","size":"GG","qtd":6},{"sku":"CCPBR0799M_FULL","size":"M","qtd":6},{"sku":"CCPBR0799G1_FULL","size":"G1","qtd":5},{"sku":"CCPBR0799P_FULL","size":"P","qtd":4}],"shopeeId":"22494541141","shopeeStock":69,"monthly":{"2026-05":{"rev":0,"clicks":19,"impr":626},"2026-07":{"rev":159.9,"clicks":10,"impr":1032},"2026-08":{"rev":0,"clicks":0,"impr":33}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-16","pubLabel":"16/10/2025"},{"base":"CI062","desc":"CAMISA AGRO KIDS BRK LARANJA ANIMAIS DO CAMPO COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":10,"sizes":[{"sku":"CI062G2_FULL","size":"G2","qtd":6},{"sku":"CI062G1_FULL","size":"G1","qtd":4}],"shopeeId":"22899132604","shopeeStock":20,"monthly":{"2026-05":{"rev":0,"clicks":13,"impr":557},"2026-07":{"rev":0,"clicks":5,"impr":214},"2026-08":{"rev":0,"clicks":53,"impr":1159},"2026-09":{"rev":0,"clicks":1,"impr":7},"2026-10":{"rev":0,"clicks":0,"impr":1}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-28","pubLabel":"28/10/2025"},{"base":"CI071","desc":"CAMISA AGRO KIDS BRK VERDE MADE IN ROCA COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":6,"sizes":[{"sku":"CI071G2_FULL","size":"G2","qtd":6}],"shopeeId":"58250117545","shopeeStock":8,"monthly":{},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-28","pubLabel":"28/10/2025"},{"base":"FUSION40","desc":"CAMISA FUSIONX BRK GALAXY BRANCA E PRETA COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":7,"sizes":[{"sku":"FUSION40G2_FULL","size":"G2","qtd":6},{"sku":"FUSION40G_FULL","size":"G","qtd":1}],"shopeeId":"19399868400","shopeeStock":10,"monthly":{"2026-05":{"rev":233.91,"clicks":16,"impr":655},"2026-07":{"rev":0,"clicks":12,"impr":437},"2026-08":{"rev":0,"clicks":22,"impr":585},"2026-09":{"rev":0,"clicks":0,"impr":3},"2026-10":{"rev":0,"clicks":0,"impr":5}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-20","pubLabel":"20/08/2025"},{"base":"C01058BL","desc":"CAMISA AGRO FEMININA BRK PRETA O AGRO MOVE O BRASIL TRATOR COM UV50+","status":"FORA","line":"Agro","gender":"Feminina","qtd":18,"sizes":[{"sku":"C01058BLM_FULL","size":"M","qtd":5},{"sku":"C01058BLG_FULL","size":"G","qtd":4},{"sku":"C01058BLGG_FULL","size":"GG","qtd":3},{"sku":"C01058BLG1_FULL","size":"G1","qtd":2},{"sku":"C01058BLG2_FULL","size":"G2","qtd":2},{"sku":"C01058BLP_FULL","size":"P","qtd":2}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C02254","desc":"CAMISA BRK MESCLA AREIA ESVERDEADA COM UV50+","status":"COM_FULL","line":"Outros / Casual","gender":"Masculina","qtd":5,"sizes":[{"sku":"C02254G2_FULL","size":"G2","qtd":5}],"shopeeId":"58200288772","shopeeStock":38,"monthly":{"2026-05":{"rev":465.53,"clicks":100,"impr":3752},"2026-07":{"rev":319.8,"clicks":138,"impr":4879},"2026-08":{"rev":605.92,"clicks":94,"impr":4246},"2026-09":{"rev":141.46,"clicks":71,"impr":2548},"2026-10":{"rev":169.6,"clicks":92,"impr":3146}},"pubYear":2025,"pubMonth":11,"pubYM":"2025-11","pubDate":"2025-11-03","pubLabel":"03/11/2025"},{"base":"C02686BL","desc":"CAMISA AGRO FEMININA BRK PECUARIA COW PRINT PRETA COM UV50+","status":"FORA","line":"Agro","gender":"Feminina","qtd":20,"sizes":[{"sku":"C02686BLGG_FULL","size":"GG","qtd":5},{"sku":"C02686BLG_FULL","size":"G","qtd":4},{"sku":"C02686BLM_FULL","size":"M","qtd":4},{"sku":"C02686BLG1_FULL","size":"G1","qtd":3},{"sku":"C02686BLP_FULL","size":"P","qtd":3},{"sku":"C02686BLG2_FULL","size":"G2","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C0994","desc":"CAMISA AGRO BRK TECNICO AGRICOLA COM UV50+","status":"SO_PRAZO","line":"Agro","gender":"Masculina","qtd":5,"sizes":[{"sku":"C0994M_FULL","size":"M","qtd":5}],"shopeeId":"42185230707","shopeeStock":7000,"monthly":{"2026-05":{"rev":0,"clicks":0,"impr":2},"2026-10":{"rev":165.48,"clicks":21,"impr":774}},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-16","pubLabel":"16/10/2026"},{"base":"C02723","desc":"CAMISA AGRO BRK FORCA DO AGRO COLHEITA DE ALGODAO COM PROTECAO UV50+ PRETA - TAM","status":"FORA","line":"Agro","gender":"Masculina","qtd":16,"sizes":[{"sku":"C02723G_FULL","size":"G","qtd":4},{"sku":"C02723GG_FULL","size":"GG","qtd":3},{"sku":"C02723M_FULL","size":"M","qtd":3},{"sku":"C02723G1_FULL","size":"G1","qtd":2},{"sku":"C02723G2_FULL","size":"G2","qtd":2},{"sku":"C02723P_FULL","size":"P","qtd":2}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C0744","desc":"CAMISA AGRO BRK BRASIL E AGRO VERDE COM UV50+","status":"FORA","line":"Agro","gender":"Masculina","qtd":4,"sizes":[{"sku":"C0744P_FULL","size":"P","qtd":4}],"shopeeId":"","shopeeStock":0,"monthly":{"2026-05":{"rev":0,"clicks":34,"impr":1755},"2026-07":{"rev":0,"clicks":9,"impr":537},"2026-08":{"rev":0,"clicks":0,"impr":0},"2026-09":{"rev":0,"clicks":0,"impr":0},"2026-10":{"rev":0,"clicks":0,"impr":0}},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"CCPBR0796","desc":"CAMISA COM CAPUZ BRK MAORI AMARELO COM UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":5,"sizes":[{"sku":"CCPBR0796G1_FULL","size":"G1","qtd":4},{"sku":"CCPBR0796G2_FULL","size":"G2","qtd":1}],"shopeeId":"22494541141","shopeeStock":121,"monthly":{"2026-05":{"rev":0,"clicks":7,"impr":381},"2026-07":{"rev":0,"clicks":4,"impr":249},"2026-08":{"rev":0,"clicks":2,"impr":171},"2026-09":{"rev":0,"clicks":0,"impr":10},"2026-10":{"rev":0,"clicks":0,"impr":3}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-16","pubLabel":"16/10/2025"},{"base":"ADV126","desc":"CAMISA EXPEDICAO USHUAIA BIG TRAIL COM UV50+","status":"COM_FULL","line":"Outros / Casual","gender":"Masculina","qtd":3,"sizes":[{"sku":"ADV126G2_FULL","size":"G2","qtd":3}],"shopeeId":"22498218941","shopeeStock":62,"monthly":{"2026-05":{"rev":156.31,"clicks":139,"impr":4464},"2026-07":{"rev":0,"clicks":104,"impr":3315},"2026-08":{"rev":0,"clicks":105,"impr":2350},"2026-09":{"rev":581.31,"clicks":135,"impr":2979},"2026-10":{"rev":731.27,"clicks":194,"impr":5328}},"pubYear":2025,"pubMonth":2,"pubYM":"2025-02","pubDate":"2025-02-17","pubLabel":"17/02/2025"},{"base":"C02327","desc":"CAMISA AGRO BRK EU SOU DO AGRO LOGISTICA DA COLHEITA COM PROTECAO UV50 -  - TAMA","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":12,"sizes":[{"sku":"C02327GG_FULL","size":"GG","qtd":3},{"sku":"C02327G_FULL","size":"G","qtd":3},{"sku":"C02327G1_FULL","size":"G1","qtd":2},{"sku":"C02327M_FULL","size":"M","qtd":2},{"sku":"C02327P_FULL","size":"P","qtd":2}],"shopeeId":"22694316051","shopeeStock":12,"monthly":{"2026-05":{"rev":0,"clicks":0,"impr":131},"2026-07":{"rev":0,"clicks":0,"impr":30},"2026-08":{"rev":0,"clicks":2,"impr":188},"2026-09":{"rev":0,"clicks":0,"impr":1},"2026-10":{"rev":0,"clicks":0,"impr":4}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-14","pubLabel":"14/08/2025"},{"base":"C02662BL","desc":"CAMISA AGRO FEMININA BRK CORSELET FLORAL ROSA COM UV50+","status":"COM_FULL","line":"Agro","gender":"Feminina","qtd":11,"sizes":[{"sku":"C02662BLGG_FULL","size":"GG","qtd":3},{"sku":"C02662BLM_FULL","size":"M","qtd":3},{"sku":"C02662BLG1_FULL","size":"G1","qtd":2},{"sku":"C02662BLG2_FULL","size":"G2","qtd":2},{"sku":"C02662BLP_FULL","size":"P","qtd":1}],"shopeeId":"51820076758","shopeeStock":7,"monthly":{},"pubYear":2026,"pubMonth":10,"pubYM":"2026-10","pubDate":"2026-10-28","pubLabel":"28/10/2026"},{"base":"C0961","desc":"CAMISA BRK AGRO PECUARIA COM PROTECAO UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":3,"sizes":[{"sku":"C0961G2_FULL","size":"G2","qtd":3}],"shopeeId":"23098209857","shopeeStock":34,"monthly":{"2026-05":{"rev":0,"clicks":9,"impr":653},"2026-07":{"rev":0,"clicks":3,"impr":106},"2026-08":{"rev":0,"clicks":10,"impr":900},"2026-09":{"rev":0,"clicks":8,"impr":686},"2026-10":{"rev":0,"clicks":20,"impr":1123}},"pubYear":2025,"pubMonth":2,"pubYM":"2025-02","pubDate":"2025-02-17","pubLabel":"17/02/2025"},{"base":"FUSION48BL","desc":"CAMISA FUSIONX FEMININA BRK MARINE MARROM COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Feminina","qtd":4,"sizes":[{"sku":"FUSION48BLG1_FULL","size":"G1","qtd":3},{"sku":"FUSION48BLG2_FULL","size":"G2","qtd":1}],"shopeeId":"23098831386","shopeeStock":4,"monthly":{"2026-05":{"rev":0,"clicks":54,"impr":1181},"2026-07":{"rev":0,"clicks":5,"impr":146},"2026-08":{"rev":0,"clicks":56,"impr":956},"2026-09":{"rev":0,"clicks":39,"impr":717},"2026-10":{"rev":0,"clicks":38,"impr":724}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-21","pubLabel":"21/08/2025"},{"base":"FUSION48","desc":"CAMISA FUSIONX BRK MARINE MARROM COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":3,"sizes":[{"sku":"FUSION48P_FULL","size":"P","qtd":3}],"shopeeId":"23898843574","shopeeStock":3,"monthly":{"2026-08":{"rev":0,"clicks":6,"impr":385},"2026-09":{"rev":0,"clicks":0,"impr":9},"2026-10":{"rev":0,"clicks":0,"impr":3}},"pubYear":2025,"pubMonth":8,"pubYM":"2025-08","pubDate":"2025-08-29","pubLabel":"29/08/2025"},{"base":"FUSION61BL","desc":"CAMISA FUSIONX FEMININA BRK DISCOVERY CINZA COM CAPUZ E PROTECAO UV50+ - TAMANHO","status":"FORA","line":"Pesca / Capuz","gender":"Feminina","qtd":5,"sizes":[{"sku":"FUSION61BLG1_FULL","size":"G1","qtd":3},{"sku":"FUSION61BLG2_FULL","size":"G2","qtd":2}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"FUSION62BL","desc":"CAMISA FUSIONX FEMININA BRK DISCOVERY CINZA E PRETA COM CAPUZ E PROTECAO UV50+ -","status":"FORA","line":"Pesca / Capuz","gender":"Feminina","qtd":9,"sizes":[{"sku":"FUSION62BLGG_FULL","size":"GG","qtd":3},{"sku":"FUSION62BLG1_FULL","size":"G1","qtd":2},{"sku":"FUSION62BLG2_FULL","size":"G2","qtd":2},{"sku":"FUSION62BLG_FULL","size":"G","qtd":2}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"ADV137","desc":"CAMISA EXPEDICAO BRK ATACAMA CHILE AZUL E DOURADO COM UV50","status":"COM_FULL","line":"Outros / Casual","gender":"Masculina","qtd":2,"sizes":[{"sku":"ADV137P_FULL","size":"P","qtd":2}],"shopeeId":"18098128005","shopeeStock":12,"monthly":{"2026-05":{"rev":0,"clicks":85,"impr":3136},"2026-07":{"rev":168.65,"clicks":176,"impr":3718},"2026-08":{"rev":319.8,"clicks":174,"impr":3726},"2026-09":{"rev":0,"clicks":106,"impr":2900},"2026-10":{"rev":451.78,"clicks":137,"impr":2905}},"pubYear":2025,"pubMonth":1,"pubYM":"2025-01","pubDate":"2025-01-29","pubLabel":"29/01/2025"},{"base":"C0609","desc":"CAMISA AGRO BRK PECUARIA UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":3,"sizes":[{"sku":"C0609G2_FULL","size":"G2","qtd":2},{"sku":"C0609M_FULL","size":"M","qtd":1}],"shopeeId":"22294084066","shopeeStock":25,"monthly":{"2026-05":{"rev":0,"clicks":146,"impr":5359},"2026-07":{"rev":329.8,"clicks":88,"impr":3179},"2026-08":{"rev":286.6,"clicks":76,"impr":4047},"2026-09":{"rev":276.27,"clicks":73,"impr":3108},"2026-10":{"rev":138.96,"clicks":83,"impr":2900}},"pubYear":2025,"pubMonth":6,"pubYM":"2025-06","pubDate":"2025-06-04","pubLabel":"04/06/2025"},{"base":"CCPBR0800","desc":"CAMISA COM CAPUZ BRK MAORI VERDE MUSGO COM UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":4,"sizes":[{"sku":"CCPBR0800G2_FULL","size":"G2","qtd":2},{"sku":"CCPBR0800P_FULL","size":"P","qtd":2}],"shopeeId":"22494541141","shopeeStock":85,"monthly":{"2026-05":{"rev":0,"clicks":13,"impr":703},"2026-07":{"rev":0,"clicks":11,"impr":398},"2026-08":{"rev":0,"clicks":5,"impr":444},"2026-09":{"rev":0,"clicks":0,"impr":13},"2026-10":{"rev":0,"clicks":0,"impr":4}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-16","pubLabel":"16/10/2025"},{"base":"CI068","desc":"CAMISA AGRO KIDS BRK AZUL MENINO DO AGRO COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":2,"sizes":[{"sku":"CI068G1_FULL","size":"G1","qtd":2}],"shopeeId":"58200113526","shopeeStock":2,"monthly":{"2026-08":{"rev":0,"clicks":13,"impr":411},"2026-09":{"rev":0,"clicks":0,"impr":5}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-28","pubLabel":"28/10/2025"},{"base":"FUSION02","desc":"CAMISA FUSIONX BRK DEEP CAMUFLADA PARCIAL CINZA COM CAPUZ E PROTECAO UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":2,"sizes":[{"sku":"FUSION02G_FULL","size":"G","qtd":2}],"shopeeId":"22294152560","shopeeStock":11,"monthly":{"2026-05":{"rev":0,"clicks":7,"impr":314},"2026-07":{"rev":0,"clicks":11,"impr":418},"2026-08":{"rev":0,"clicks":24,"impr":629},"2026-09":{"rev":259.9,"clicks":34,"impr":310},"2026-10":{"rev":0,"clicks":0,"impr":3}},"pubYear":2025,"pubMonth":6,"pubYM":"2025-06","pubDate":"2025-06-10","pubLabel":"10/06/2025"},{"base":"FUSION46","desc":"CAMISA FUSIONX BRK CLEAN AREIA COM CAPUZ E PROTECAO UV50+","status":"FORA","line":"Pesca / Capuz","gender":"Masculina","qtd":2,"sizes":[{"sku":"FUSION46G1_FULL","size":"G1","qtd":2}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C01625","desc":"CAMISA AGRO BRK FORCA DO AGRO SOJA COM UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":1,"sizes":[{"sku":"C01625G1_FULL","size":"G1","qtd":1}],"shopeeId":"22694077088","shopeeStock":72,"monthly":{"2026-05":{"rev":0,"clicks":1,"impr":540},"2026-07":{"rev":0,"clicks":2,"impr":595},"2026-08":{"rev":0,"clicks":7,"impr":648},"2026-09":{"rev":0,"clicks":1,"impr":780},"2026-10":{"rev":0,"clicks":6,"impr":1150}},"pubYear":2025,"pubMonth":6,"pubYM":"2025-06","pubDate":"2025-06-04","pubLabel":"04/06/2025"},{"base":"C01626","desc":"CAMISA AGRO BRK FORCA DO AGRO COLHEITADEIRA COM PROTECAO UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":1,"sizes":[{"sku":"C01626G2_FULL","size":"G2","qtd":1}],"shopeeId":"58202025417","shopeeStock":122,"monthly":{"2026-09":{"rev":0,"clicks":0,"impr":129}},"pubYear":2025,"pubMonth":12,"pubYM":"2025-12","pubDate":"2025-12-16","pubLabel":"16/12/2025"},{"base":"C01823I","desc":"CAMISA AGRO BRK BANDEIRA BRASIL ESTADOS UNIDOS COM UV50+","status":"FORA","line":"Infantil / Kids","gender":"Infantil","qtd":2,"sizes":[{"sku":"C01823IGG_FULL","size":"GG","qtd":1},{"sku":"C01823IPP_FULL","size":"PP","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C01850I","desc":"CAMISA AGRO BRK CAMU VERDE LONG HORN COM UV50+","status":"FORA","line":"Infantil / Kids","gender":"Infantil","qtd":2,"sizes":[{"sku":"C01850IG1_FULL","size":"G1","qtd":1},{"sku":"C01850IG_FULL","size":"G","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C01999","desc":"CAMISA AGRO BRK PRODUTOR RURAL COM UV50+","status":"COM_FULL","line":"Agro","gender":"Masculina","qtd":2,"sizes":[{"sku":"C01999G_FULL","size":"G","qtd":1},{"sku":"C01999P_FULL","size":"P","qtd":1}],"shopeeId":"20199893590","shopeeStock":2,"monthly":{"2026-05":{"rev":0,"clicks":14,"impr":389},"2026-07":{"rev":0,"clicks":5,"impr":434},"2026-08":{"rev":0,"clicks":4,"impr":330},"2026-09":{"rev":0,"clicks":0,"impr":2},"2026-10":{"rev":0,"clicks":0,"impr":2}},"pubYear":2025,"pubMonth":9,"pubYM":"2025-09","pubDate":"2025-09-25","pubLabel":"25/09/2025"},{"base":"C02323","desc":"CAMISA AGRO BRK EU SOU DO AGRO IRRIGACAO AZUL COM PROTECAO UV50 -","status":"FORA","line":"Agro","gender":"Masculina","qtd":1,"sizes":[{"sku":"C02323P_FULL","size":"P","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{"2026-05":{"rev":0,"clicks":25,"impr":1002},"2026-07":{"rev":0,"clicks":0,"impr":67},"2026-08":{"rev":0,"clicks":0,"impr":1},"2026-09":{"rev":0,"clicks":0,"impr":16},"2026-10":{"rev":0,"clicks":0,"impr":10}},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C02427","desc":"CAMISA AGRO BRK BRASIL VERDE COM UV50+","status":"SO_PRAZO","line":"Agro","gender":"Masculina","qtd":1,"sizes":[{"sku":"C02427G1_FULL","size":"G1","qtd":1}],"shopeeId":"58255362459","shopeeStock":7000,"monthly":{"2026-07":{"rev":143.3,"clicks":28,"impr":1192},"2026-08":{"rev":589.8,"clicks":69,"impr":2321},"2026-10":{"rev":608.2,"clicks":431,"impr":11349}},"pubYear":2026,"pubMonth":2,"pubYM":"2026-02","pubDate":"2026-02-18","pubLabel":"18/02/2026"},{"base":"C0492I","desc":"CAMISA BRK AGRO INFANTIL BRASIL COM UV50+","status":"FORA","line":"Infantil / Kids","gender":"Infantil","qtd":3,"sizes":[{"sku":"C0492IGG_FULL","size":"GG","qtd":1},{"sku":"C0492IG_FULL","size":"G","qtd":1},{"sku":"C0492IM_FULL","size":"M","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"C0620I","desc":"CAMISA BRK AGRO INFANTIL O AGRO NAO PARA AZUL UV50+","status":"FORA","line":"Infantil / Kids","gender":"Infantil","qtd":1,"sizes":[{"sku":"C0620IP_FULL","size":"P","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"},{"base":"CCPBR0798","desc":"CAMISA COM CAPUZ BRK MAORI BEGE COM UV50+","status":"COM_FULL","line":"Pesca / Capuz","gender":"Masculina","qtd":1,"sizes":[{"sku":"CCPBR0798P_FULL","size":"P","qtd":1}],"shopeeId":"22494541141","shopeeStock":73,"monthly":{"2026-05":{"rev":0,"clicks":25,"impr":999},"2026-07":{"rev":159.9,"clicks":42,"impr":971},"2026-08":{"rev":0,"clicks":57,"impr":1980},"2026-09":{"rev":0,"clicks":0,"impr":11},"2026-10":{"rev":0,"clicks":0,"impr":9}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-16","pubLabel":"16/10/2025"},{"base":"CI061","desc":"CAMISA AGRO KIDS BRK AGROGIRL COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":1,"sizes":[{"sku":"CI061G2_FULL","size":"G2","qtd":1}],"shopeeId":"22194654451","shopeeStock":2,"monthly":{"2026-05":{"rev":0,"clicks":34,"impr":1043},"2026-07":{"rev":0,"clicks":0,"impr":39},"2026-08":{"rev":109.9,"clicks":100,"impr":1916},"2026-09":{"rev":0,"clicks":0,"impr":2},"2026-10":{"rev":0,"clicks":0,"impr":1}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-27","pubLabel":"27/10/2025"},{"base":"CI066","desc":"CAMISA AGRO KIDS BRK ROSA MENINA DA PECUARIA COM PROTECAO UV50","status":"COM_FULL","line":"Infantil / Kids","gender":"Infantil","qtd":1,"sizes":[{"sku":"CI066GG_FULL","size":"GG","qtd":1}],"shopeeId":"58250073555","shopeeStock":8,"monthly":{"2026-08":{"rev":119.9,"clicks":112,"impr":1512},"2026-09":{"rev":0,"clicks":7,"impr":108}},"pubYear":2025,"pubMonth":10,"pubYM":"2025-10","pubDate":"2025-10-27","pubLabel":"27/10/2025"},{"base":"CI105","desc":"CAMISA UV50 AGRO INFANTIL BRK PECUARIA","status":"FORA","line":"Infantil / Kids","gender":"Infantil","qtd":1,"sizes":[{"sku":"CI105P_FULL","size":"P","qtd":1}],"shopeeId":"","shopeeStock":0,"monthly":{},"pubYear":null,"pubMonth":null,"pubYM":null,"pubDate":null,"pubLabel":"Não publicado"}],"pubYears":[2024,2025,2026],"pubYMs":["2024-08","2025-01","2025-02","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-02","2026-10"]};
+
+    const MONTH_NAMES = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const SIZE_ORDER = ['PP', 'P', 'M', 'G', 'GG', 'G1', 'G2'];
+
+    const state = {
+      pubYear: 'ALL',
+      pubMonth: 'ALL',
+      status: 'ALL',
+      line: 'ALL',
+      gender: 'ALL',
+      search: '',
+      chartMode: 'pub_pecas',
+      sortBy: 'qtd',
+      sortDir: 'desc',
+      expanded: new Set(),
+    };
+
+    const STATUS_META = {
+      FORA: { label: 'Fora da Shopee', cls: 'badge-fora', color: '#f43f5e' },
+      SO_PRAZO: { label: 'Só Prazo (Sem _FULL)', cls: 'badge-prazo', color: '#f59e0b' },
+      COM_FULL: { label: 'Já com _FULL', cls: 'badge-full', color: '#10b981' },
+    };
+
+    const fmtBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+    const fmtBRLShort = (v) => v >= 1000 ? 'R$ ' + (v / 1000).toFixed(1).replace('.', ',') + 'k' : fmtBRL(v);
+    const fmtInt = (v) => new Intl.NumberFormat('pt-BR').format(Math.round(v || 0));
+    const fmtPct = (v) => (v || 0).toFixed(2).replace('.', ',') + '%';
+
+    function getTotal2026Stats(item) {
+      let rev = 0, clicks = 0, impr = 0;
+      for (const m of DATA.months) {
+        const d = item.monthly[m.key];
+        if (d) { rev += d.rev || 0; clicks += d.clicks || 0; impr += d.impr || 0; }
+      }
+      return { rev, clicks, impr, ctr: impr > 0 ? (clicks / impr) * 100 : 0 };
+    }
+
+    function getFiltered(opts = {}) {
+      const { ignoreStatus = false, ignorePubDate = false } = opts;
+      const q = state.search.trim().toUpperCase();
+      return DATA.items.filter((it) => {
+        if (!ignorePubDate) {
+          if (state.pubYear === 'NONE') {
+            if (it.pubYear !== null) return false;
+          } else if (state.pubYear !== 'ALL') {
+            if (String(it.pubYear) !== state.pubYear) return false;
+          }
+          if (state.pubMonth !== 'ALL') {
+            if (String(it.pubMonth) !== state.pubMonth) return false;
+          }
+        }
+        if (!ignoreStatus) {
+          if (state.status === 'SEM_FULL') {
+            if (it.status === 'COM_FULL') return false;
+          } else if (state.status !== 'ALL' && it.status !== state.status) {
+            return false;
+          }
+        }
+        if (state.line !== 'ALL' && it.line !== state.line) return false;
+        if (state.gender !== 'ALL' && it.gender !== state.gender) return false;
+        if (q) {
+          const hay = (it.base + ' ' + it.desc + ' ' + it.shopeeId + ' ' + (it.pubLabel || '') + ' ' + it.sizes.map(s => s.sku).join(' ')).toUpperCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderYearChips() {
+      const base = getFiltered({ ignorePubDate: true });
+      const countYear = (y) => y === 'ALL' ? base.length : y === 'NONE' ? base.filter(x => x.pubYear === null).length : base.filter(x => String(x.pubYear) === String(y)).length;
+      const chips = [
+        { key: 'ALL', label: 'Todos (' + countYear('ALL') + ')' },
+        ...DATA.pubYears.map(y => ({ key: String(y), label: y + ' (' + countYear(y) + ')' })),
+        { key: 'NONE', label: 'Não publicados (' + countYear('NONE') + ')' },
+      ];
+      const el = document.getElementById('yearChips');
+      el.innerHTML = chips.map(c =>
+        '<button class="chip ' + (state.pubYear === c.key ? 'active' : '') + '" data-y="' + c.key + '">' + c.label + '</button>'
+      ).join('');
+      el.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+        state.pubYear = b.dataset.y;
+        if (state.pubYear === 'NONE') { state.pubMonth = 'ALL'; document.getElementById('fPubMonth').value = 'ALL'; }
+        document.getElementById('fPubYear').value = state.pubYear;
+        render();
+      }));
+    }
+
+    function renderKPIs(items) {
+      const totalPecas = items.reduce((s, x) => s + x.qtd, 0);
+      const totalSkus = items.reduce((s, x) => s + x.sizes.length, 0);
+      const semFull = items.filter(x => x.status !== 'COM_FULL');
+      const semFullPecas = semFull.reduce((s, x) => s + x.qtd, 0);
+      const foraN = items.filter(x => x.status === 'FORA').length;
+      const prazoN = items.filter(x => x.status === 'SO_PRAZO').length;
+
+      let rev = 0, clicks = 0, impr = 0, withSales = 0;
+      for (const it of items) {
+        const st = getTotal2026Stats(it);
+        rev += st.rev; clicks += st.clicks; impr += st.impr;
+        if (st.rev > 0) withSales++;
+      }
+      const ctr = impr > 0 ? (clicks / impr) * 100 : 0;
+
+      document.getElementById('kPecas').textContent = fmtInt(totalPecas) + ' pçs';
+      document.getElementById('kModelos').textContent = items.length + ' modelos • ' + totalSkus + ' SKUs _FULL';
+      document.getElementById('kSemFull').textContent = fmtInt(semFullPecas) + ' pçs';
+      document.getElementById('kSemFullSub').textContent = foraN + ' fora + ' + prazoN + ' só prazo';
+      document.getElementById('kRev').textContent = fmtBRL(rev);
+      document.getElementById('kRevSub').textContent = withSales + ' de ' + items.length + ' modelos venderam em 2026';
+      document.getElementById('kClicks').textContent = fmtInt(clicks);
+      document.getElementById('kCtr').textContent = fmtInt(impr) + ' impressões • CTR ' + fmtPct(ctr);
+    }
+
+    function renderMainChart(filteredItems) {
+      const el = document.getElementById('mainChart');
+      const titleEl = document.getElementById('mainChartTitle');
+      const subEl = document.getElementById('mainChartSub');
+      const footEl = document.getElementById('mainChartFoot');
+
+      if (state.chartMode === 'sales_2026') {
+        titleEl.textContent = 'Evolução de Vendas Pagas (2026)';
+        subEl.textContent = 'Faturamento mensal na Shopee dos modelos atualmente filtrados';
+        footEl.textContent = '* Set/2026 cobre 01/09 a 27/09 (relatório disponível). Jun/2026 sem exportação individual.';
+        const series = DATA.months.map(m => ({
+          label: m.shortLabel,
+          fullLabel: m.label,
+          val: filteredItems.reduce((s, x) => s + (x.monthly[m.key]?.rev || 0), 0),
+        }));
+        const maxV = Math.max(...series.map(s => s.val), 1);
+        el.innerHTML = series.map(s => {
+          const pct = Math.max((s.val / maxV) * 100, s.val > 0 ? 6 : 2);
+          return '<div class="m-col" style="cursor:default" title="' + s.fullLabel + ': ' + fmtBRL(s.val) + '">' +
+            '<span class="m-val num">' + fmtBRLShort(s.val) + '</span>' +
+            '<div class="m-track"><div class="m-fill sales" style="height:' + pct + '%"></div></div>' +
+            '<span class="m-lbl">' + s.label + '</span>' +
+          '</div>';
+        }).join('');
+        return;
+      }
+
+      // Publication Date Cohort Chart!
+      const isPecas = state.chartMode === 'pub_pecas';
+      titleEl.textContent = isPecas ? 'Peças Paradas por Mês de Publicação' : 'Modelos Publicados por Mês/Ano';
+      subEl.textContent = 'Clique em qualquer barra para filtrar o Ano e Mês de publicação';
+      footEl.textContent = 'Data real de publicação (create_time) na Shopee. Clique na mesma barra novamente para voltar a todos os períodos.';
+
+      // Use items ignoring pubDate so all bars stay visible for clicking (respecting status/line/gender/search)
+      const cohortBase = getFiltered({ ignorePubDate: true }).filter(x => x.pubYM !== null);
+      const yms = DATA.pubYMs.filter(ym => state.pubYear === 'ALL' || state.pubYear === 'NONE' || ym.startsWith(state.pubYear + '-'));
+
+      const series = yms.map(ym => {
+        const [y, m] = ym.split('-');
+        const sub = cohortBase.filter(x => x.pubYM === ym);
+        const val = isPecas ? sub.reduce((s, x) => s + x.qtd, 0) : sub.length;
+        return { ym, y, mNum: String(Number(m)), label: MONTH_NAMES[Number(m)] + '/' + y.slice(2), val, modelos: sub.length, pecas: sub.reduce((s, x) => s + x.qtd, 0) };
+      });
+      const maxV = Math.max(...series.map(s => s.val), 1);
+
+      el.innerHTML = series.map(s => {
+        const pct = Math.max((s.val / maxV) * 100, s.val > 0 ? 6 : 2);
+        const active = state.pubYear === s.y && state.pubMonth === s.mNum;
+        const dim = (state.pubYear !== 'ALL' || state.pubMonth !== 'ALL') && !active;
+        return '<button class="m-col ' + (active ? 'active' : '') + (dim ? ' dim' : '') + '" data-py="' + s.y + '" data-pm="' + s.mNum + '" title="' + s.label + ': ' + s.modelos + ' modelos (' + s.pecas + ' pçs)">' +
+          '<span class="m-val num">' + fmtInt(s.val) + '</span>' +
+          '<div class="m-track"><div class="m-fill" style="height:' + pct + '%"></div></div>' +
+          '<span class="m-lbl">' + s.label + '</span>' +
+        '</button>';
+      }).join('');
+
+      el.querySelectorAll('.m-col').forEach(b => b.addEventListener('click', () => {
+        const py = b.dataset.py, pm = b.dataset.pm;
+        if (state.pubYear === py && state.pubMonth === pm) {
+          state.pubYear = 'ALL'; state.pubMonth = 'ALL';
+        } else {
+          state.pubYear = py; state.pubMonth = pm;
+        }
+        document.getElementById('fPubYear').value = state.pubYear;
+        document.getElementById('fPubMonth').value = state.pubMonth;
+        render();
+      }));
+    }
+
+    function renderStatus() {
+      const base = getFiltered({ ignoreStatus: true });
+      const total = base.reduce((s, x) => s + x.qtd, 0) || 1;
+      const groups = ['FORA', 'SO_PRAZO', 'COM_FULL'].map(k => {
+        const sub = base.filter(x => x.status === k);
+        const pecas = sub.reduce((s, x) => s + x.qtd, 0);
+        return { key: k, count: sub.length, pecas, pct: (pecas / total) * 100, ...STATUS_META[k] };
+      });
+
+      const r = 48, cx = 62, cy = 62, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segs = groups.map(g => {
+        const len = (g.pct / 100) * circ;
+        const s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + g.color + '" stroke-width="15" stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')" style="cursor:pointer" data-st="' + g.key + '" />';
+        offset += len;
+        return s;
+      }).join('');
+
+      document.getElementById('donutSvg').innerHTML =
+        '<svg width="124" height="124" viewBox="0 0 124 124">' +
+          '<circle cx="62" cy="62" r="48" fill="none" stroke="var(--surface-2)" stroke-width="15" />' +
+          segs +
+          '<text x="62" y="58" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="800" class="num">' + fmtInt(base.reduce((s, x) => s + x.qtd, 0)) + '</text>' +
+          '<text x="62" y="74" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-weight="600">peças</text>' +
+        '</svg>';
+
+      const leg = document.getElementById('statusLegend');
+      leg.innerHTML = groups.map(g =>
+        '<button class="st-btn ' + (state.status === g.key ? 'active' : '') + '" data-st="' + g.key + '">' +
+          '<div class="st-row"><span><span class="st-dot" style="background:' + g.color + '"></span>' + g.label + '</span><span class="num">' + fmtInt(g.pecas) + ' pçs (' + g.count + ')</span></div>' +
+          '<div class="st-bar-bg"><div class="st-bar-fg" style="width:' + g.pct.toFixed(1) + '%;background:' + g.color + '"></div></div>' +
+        '</button>'
+      ).join('');
+
+      document.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => {
+        const k = el.dataset.st;
+        state.status = state.status === k ? 'ALL' : k;
+        document.getElementById('fStatus').value = state.status;
+        render();
+      }));
+    }
+
+    function renderSizeCurve(items) {
+      const map = {};
+      for (const s of SIZE_ORDER) map[s] = 0;
+      for (const it of items) {
+        for (const sz of it.sizes) {
+          const k = SIZE_ORDER.includes(sz.size) ? sz.size : 'Outro';
+          map[k] = (map[k] || 0) + sz.qtd;
+        }
+      }
+      const rows = SIZE_ORDER.map(s => ({ size: s, qtd: map[s] || 0 }));
+      const maxQ = Math.max(...rows.map(r => r.qtd), 1);
+
+      document.getElementById('sizeCurve').innerHTML = rows.map(r => {
+        const pct = (r.qtd / maxQ) * 100;
+        return '<div class="sz-row">' +
+          '<span class="sz-tag mono">' + r.size + '</span>' +
+          '<div class="sz-track"><div class="sz-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<span class="sz-qty num">' + fmtInt(r.qtd) + ' pçs</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderTable(items) {
+      const enriched = items.map(it => ({ ...it, st: getTotal2026Stats(it) }));
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      enriched.sort((a, b) => {
+        if (state.sortBy === 'base') return a.base.localeCompare(b.base) * dir;
+        if (state.sortBy === 'desc') return a.desc.localeCompare(b.desc) * dir;
+        if (state.sortBy === 'status') return a.status.localeCompare(b.status) * dir;
+        if (state.sortBy === 'pubDate') {
+          const da = a.pubDate || '0000-00-00';
+          const db = b.pubDate || '0000-00-00';
+          return da.localeCompare(db) * dir;
+        }
+        const va = state.sortBy === 'qtd' ? a.qtd : a.st[state.sortBy];
+        const vb = state.sortBy === 'qtd' ? b.qtd : b.st[state.sortBy];
+        return (va - vb) * dir;
+      });
+
+      document.getElementById('tableCount').textContent = enriched.length + ' de ' + DATA.items.length + ' modelos';
+      const tb = document.getElementById('tbody');
+
+      if (!enriched.length) {
+        tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">Nenhuma camisa encontrada para esses filtros.</td></tr>';
+        return;
+      }
+
+      tb.innerHTML = enriched.map(it => {
+        const meta = STATUS_META[it.status];
+        const open = state.expanded.has(it.base);
+        const link = it.shopeeId
+          ? '<a class="seller-link mono" href="https://seller.shopee.com.br/portal/product/' + it.shopeeId + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir &nearr;</a>'
+          : '<span style="color:var(--text-soft)">&mdash;</span>';
+
+        const pubBadge = it.pubDate
+          ? '<span class="pub-pill mono">' + it.pubLabel + '</span>'
+          : '<span class="pub-pill none">Não publicado</span>';
+
+        let htmlRow = '<tr class="main-row" data-b="' + it.base + '">' +
+          '<td class="mono" style="font-weight:700;white-space:nowrap"><span style="display:inline-block;width:14px;color:var(--text-soft)">' + (open ? '▾' : '▸') + '</span>' + it.base + '</td>' +
+          '<td><div class="desc-main" title="' + it.desc + '">' + it.desc + '</div><div class="desc-meta">' + it.line + ' &bull; ' + it.gender + '</div></td>' +
+          '<td>' + pubBadge + '</td>' +
+          '<td><span class="badge ' + meta.cls + '"><span style="width:7px;height:7px;border-radius:99px;background:' + meta.color + '"></span>' + meta.label + '</span></td>' +
+          '<td class="right num" style="font-weight:700">' + fmtInt(it.qtd) + '</td>' +
+          '<td class="right num" style="font-weight:600;color:' + (it.st.rev > 0 ? 'var(--accent)' : 'var(--text-soft)') + '">' + fmtBRL(it.st.rev) + '</td>' +
+          '<td class="right num">' + fmtInt(it.st.clicks) + '</td>' +
+          '<td class="right">' + link + '</td>' +
+        '</tr>';
+
+        if (open) {
+          const pills = it.sizes.map(s => '<span class="size-pill mono">' + s.sku + ': <strong>' + s.qtd + ' pçs</strong></span>').join('');
+          const mCards = DATA.months.map(m => {
+            const md = it.monthly[m.key] || { rev: 0, clicks: 0, impr: 0 };
+            return '<div class="m-mini">' +
+              '<div class="m-mini-lbl">' + m.label + '</div>' +
+              '<div class="m-mini-rev num" style="color:' + (md.rev > 0 ? 'var(--accent)' : 'var(--text-muted)') + '">' + fmtBRL(md.rev) + '</div>' +
+              '<div class="m-mini-sub num">' + fmtInt(md.clicks) + ' clq &bull; ' + fmtInt(md.impr) + ' imp</div>' +
+            '</div>';
+          }).join('');
+
+          htmlRow += '<tr class="drawer-row"><td colspan="8"><div class="drawer-grid">' +
+            '<div><div class="drawer-title">Grade Parada (' + it.qtd + ' peças)</div><div class="size-pills">' + pills + '</div></div>' +
+            '<div><div class="drawer-title">Histórico Mensal na Shopee (2026)</div><div class="month-cards">' + mCards + '</div></div>' +
+          '</div></td></tr>';
+        }
+        return htmlRow;
+      }).join('');
+
+      tb.querySelectorAll('.main-row').forEach(r => r.addEventListener('click', () => {
+        const b = r.dataset.b;
+        if (state.expanded.has(b)) state.expanded.delete(b); else state.expanded.add(b);
+        renderTable(items);
+      }));
+    }
+
+    function exportCSV() {
+      const items = getFiltered();
+      const header = ['SKU_Base','Descricao','Data_Publicacao_Shopee','Ano_Publicacao','Mes_Publicacao','Status_Shopee','Linha','Modelagem','Pecas_Paradas','Grade_Tamanhos','Vendas_2026_RS','Cliques_2026','ID_Shopee'];
+      const lines = [header.join(';')];
+      for (const it of items) {
+        const st = getTotal2026Stats(it);
+        lines.push([
+          it.base,
+          '"' + it.desc.replace(/"/g, '""') + '"',
+          it.pubLabel || '',
+          it.pubYear || '',
+          it.pubMonth || '',
+          STATUS_META[it.status].label,
+          it.line,
+          it.gender,
+          it.qtd,
+          '"' + it.sizes.map(s => s.size + '(' + s.qtd + ')').join(', ') + '"',
+          st.rev.toFixed(2).replace('.', ','),
+          st.clicks,
+          it.shopeeId || ''
+        ].join(';'));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'brk_estoque_parado_pub_' + state.pubYear + '_' + state.pubMonth + '.csv';
+      a.click();
+      URL.revokeObjectURL(u);
+    }
+
+    function render() {
+      renderYearChips();
+      const filtered = getFiltered();
+      renderKPIs(filtered);
+      renderMainChart(filtered);
+      renderStatus();
+      renderSizeCurve(filtered);
+      renderTable(filtered);
+    }
+
+    // Bindings
+    document.getElementById('fPubYear').addEventListener('change', e => {
+      state.pubYear = e.target.value;
+      if (state.pubYear === 'NONE') { state.pubMonth = 'ALL'; document.getElementById('fPubMonth').value = 'ALL'; }
+      render();
+    });
+    document.getElementById('fPubMonth').addEventListener('change', e => {
+      state.pubMonth = e.target.value;
+      if (state.pubMonth !== 'ALL' && state.pubYear === 'NONE') {
+        state.pubYear = 'ALL';
+        document.getElementById('fPubYear').value = 'ALL';
+      }
+      render();
+    });
+    document.getElementById('fStatus').addEventListener('change', e => { state.status = e.target.value; render(); });
+    document.getElementById('fLine').addEventListener('change', e => { state.line = e.target.value; render(); });
+    document.getElementById('fGender').addEventListener('change', e => { state.gender = e.target.value; render(); });
+    document.getElementById('fSearch').addEventListener('input', e => { state.search = e.target.value; render(); });
+
+    document.getElementById('btnUrgent').addEventListener('click', () => {
+      state.status = state.status === 'SEM_FULL' ? 'ALL' : 'SEM_FULL';
+      document.getElementById('fStatus').value = state.status;
+      render();
+    });
+
+    document.querySelectorAll('.c-mode').forEach(b => b.addEventListener('click', () => {
+      state.chartMode = b.dataset.mode;
+      document.querySelectorAll('.c-mode').forEach(x => x.classList.toggle('active', x.dataset.mode === state.chartMode));
+      render();
+    }));
+
+    document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortBy === k) state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+      else { state.sortBy = k; state.sortDir = (k === 'base' || k === 'desc') ? 'asc' : 'desc'; }
+      render();
+    }));
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.pubYear = 'ALL'; state.pubMonth = 'ALL'; state.status = 'ALL'; state.line = 'ALL'; state.gender = 'ALL'; state.search = '';
+      document.getElementById('fPubYear').value = 'ALL';
+      document.getElementById('fPubMonth').value = 'ALL';
+      document.getElementById('fStatus').value = 'ALL';
+      document.getElementById('fLine').value = 'ALL';
+      document.getElementById('fGender').value = 'ALL';
+      document.getElementById('fSearch').value = '';
+      render();
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', (e) => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      e.target.innerHTML = isDark ? '&#9790; Modo Escuro' : '&#9788; Modo Claro';
+    });
+
+    document.getElementById('btnExport').addEventListener('click', exportCSV);
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,8 +1,8 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync, readFileSync } from "node:fs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, basename, dirname } from "node:path";
 import { DOWNLOADS_DIR } from "./config.mjs";
-import { enquadrar1x1, sharp } from "../../agent1-scraper/image3x4.mjs";
+import { enquadrar3x4, enquadrar1x1, sharp, SHOPEE_3X4_WIDTH, SHOPEE_3X4_HEIGHT } from "../../agent1-scraper/image3x4.mjs";
 
 let _cachedSubdirs = null;
 function getSubdirs() {
@@ -12,7 +12,14 @@ function getSubdirs() {
     if (existsSync(DOWNLOADS_DIR)) {
       const entries = readdirSync(DOWNLOADS_DIR, { withFileTypes: true });
       for (const entry of entries) {
-        if (entry.isDirectory() && !subs.includes(entry.name)) {
+        if (
+          entry.isDirectory() &&
+          entry.name !== "originals" &&
+          entry.name !== "1x1" &&
+          entry.name !== "3x4" &&
+          !entry.name.startsWith(".") &&
+          !subs.includes(entry.name)
+        ) {
           subs.push(entry.name);
         }
       }
@@ -23,52 +30,63 @@ function getSubdirs() {
 }
 
 /**
- * Garante que a imagem esteja estritamente na proporção 1:1 (quadrada, 1200x1200).
- * Se a imagem já for 1:1 ou já existir na subpasta 1x1/, retorna o caminho 1:1.
- * Se a imagem estiver em outra proporção (ex: 3:4), enquadra com fundo inteligente
- * (branco em estúdio ou blur artístico) e salva na subpasta 1x1/ para upload.
+ * Garante que a imagem esteja no padrão oficial Shopee 3:4 (900x1200 #FFFFFF) ou 1:1 (1200x1200).
+ * Se a imagem já for 900x1200 (3:4) ou 1200x1200 (1:1), retorna o próprio caminho sem recriar.
+ * Caso contrário, enquadra no padrão 3:4 (900x1200 #FFFFFF) sem desfoque e sem sombra.
  *
  * @param {string} filePath - Caminho físico da imagem no disco
- * @returns {Promise<string>} Caminho da imagem 1:1
+ * @returns {Promise<string>} Caminho da imagem pronta para upload
  */
 export async function ensure1x1Image(filePath) {
   if (!filePath || !existsSync(filePath)) return filePath;
 
   const dir = dirname(filePath);
   const file = basename(filePath);
+  const isAiPhoto =
+    /[\\/]ai_model[\\/]/i.test(filePath) ||
+    /_ai_\d+\.(?:png|jpe?g|webp)$/i.test(file);
 
-  // Se o caminho já for da subpasta 1x1, retorna direto
-  if (basename(dir) === "1x1") {
-    return filePath;
-  }
-
-  // Se já existe a versão na subpasta 1x1, valida proporção e retorna
-  const target1x1 = join(dir, "1x1", file);
-  if (existsSync(target1x1)) {
-    try {
-      const meta1x1 = await sharp(target1x1).metadata();
-      if (meta1x1.width === meta1x1.height) {
-        return target1x1;
-      }
-    } catch {}
-  }
-
-  // Verifica as dimensões da imagem de origem
+  // Verifica se o arquivo apontado (ou equivalente na raiz/3x4) já é 900x1200 (3:4) ou 1:1
   try {
     const metaOrig = await sharp(filePath).metadata();
-    if (metaOrig.width === metaOrig.height) {
+    if (
+      (metaOrig.width === SHOPEE_3X4_WIDTH && metaOrig.height === SHOPEE_3X4_HEIGHT) ||
+      metaOrig.width === metaOrig.height
+    ) {
       return filePath;
     }
 
-    // A imagem não é quadrada (ex: é 3:4 ou outra) -> Enquadra em 1:1 (1200x1200)
     const buf = await readFile(filePath);
-    const { buffer: buf1x1 } = await enquadrar1x1(buf);
-    await mkdir(join(dir, "1x1"), { recursive: true });
-    await writeFile(target1x1, buf1x1);
-    console.log(`  🖼️ [1:1 Auto-Frame] Foto enquadrada em 1:1 (1200x1200): ${file}`);
-    return target1x1;
+    const outJpgFile = /\.(?:png|webp|jpe?g)$/i.test(file)
+      ? file.replace(/\.(?:png|webp|jpe?g)$/i, ".jpg")
+      : `${file}.jpg`;
+    const target3x4 = basename(dir) === "3x4"
+      ? join(dir, outJpgFile)
+      : join(dir, "3x4", outJpgFile);
+
+    let outBuf;
+    if (isAiPhoto) {
+      outBuf = await sharp(buf)
+        .rotate()
+        .resize(SHOPEE_3X4_WIDTH, SHOPEE_3X4_HEIGHT, {
+          fit: "cover",
+          position: "north",
+          kernel: sharp.kernel.lanczos3,
+        })
+        .jpeg({ quality: 92, mozjpeg: true })
+        .toBuffer();
+      console.log(`  🖼️ [3:4 IA Full-Bleed] Foto humanizada enquadrada em 900x1200 (.jpg): ${outJpgFile}`);
+    } else {
+      const framed = await enquadrar3x4(buf);
+      outBuf = framed.buffer;
+      console.log(`  🖼️ [3:4 Auto-Frame] Foto enquadrada em 3:4 (900x1200 #FFFFFF): ${outJpgFile}`);
+    }
+
+    await mkdir(dirname(target3x4), { recursive: true });
+    await writeFile(target3x4, outBuf);
+    return target3x4;
   } catch (err) {
-    console.warn(`  ⚠️ [1:1 Auto-Frame] Falha ao enquadrar ${file} em 1:1: ${err.message}. Mantendo original.`);
+    console.warn(`  ⚠️ [Auto-Frame] Falha ao validar/enquadrar ${file}: ${err.message}. Mantendo original.`);
     return filePath;
   }
 }
@@ -76,7 +94,7 @@ export async function ensure1x1Image(filePath) {
 /**
  * Normaliza e localiza um arquivo de imagem física no disco de maneira resiliente.
  * Suporta caminhos salvos antigos, divergências de subpastas e barras Windows/Unix.
- * Prioriza automaticamente versões na subpasta 1x1/.
+ * Prioriza a foto 900x1200 (3:4 #FFFFFF) na raiz do SKU ou em 3x4/.
  *
  * @param {string} declaredPath - Caminho declarado no JSON
  * @param {string} [parentSku] - SKU pai opcional para fallback
@@ -87,38 +105,47 @@ export function resolveLocalImage(declaredPath, parentSku = null) {
 
   const clean = declaredPath.replace(/\\/g, "/");
   const fileName = basename(clean);
-  const folderName = basename(dirname(clean));
+  const rawDirName = basename(dirname(clean));
+  const folderName = (rawDirName === "1x1" || rawDirName === "3x4" || rawDirName === "originals")
+    ? basename(dirname(dirname(clean)))
+    : rawDirName;
 
   const subdirs = getSubdirs();
 
-  // Se o caminho declarado for um arquivo que está ou possui versão na subpasta 1x1/
-  const direct1x1 = join(dirname(declaredPath), "1x1", fileName);
-  if (existsSync(direct1x1)) return resolve(direct1x1);
+  // Se o caminho declarado apontava para 1x1/01.jpg mas existe 01.jpg na raiz do SKU (900x1200 3:4), prioriza a raiz
+  if (rawDirName === "1x1" || rawDirName === "3x4") {
+    const parentRootCandidate = join(dirname(dirname(declaredPath)), fileName);
+    if (existsSync(parentRootCandidate)) return resolve(parentRootCandidate);
+  }
 
-  // Se o próprio caminho declarado existe (ex: já aponta para 1x1/)
+  // Se o próprio caminho declarado existe na raiz do SKU
   if (existsSync(declaredPath)) {
     return resolve(declaredPath);
   }
 
-  // 1. Tenta correspondência com folderName/fileName em todas as subpastas conhecidas (prioriza 1x1)
+  // 1. Tenta correspondência com folderName/fileName em todas as subpastas conhecidas (prioriza raiz 900x1200, depois 3x4/, depois 1x1/, depois originals/)
   for (const sub of subdirs) {
-    const cand1x1 = join(DOWNLOADS_DIR, sub, folderName, "1x1", fileName);
-    if (existsSync(cand1x1)) return resolve(cand1x1);
-    const cand3x4 = join(DOWNLOADS_DIR, sub, folderName, "3x4", fileName);
-    if (existsSync(cand3x4)) return resolve(cand3x4);
     const cand = join(DOWNLOADS_DIR, sub, folderName, fileName);
     if (existsSync(cand)) return resolve(cand);
+    const cand3x4 = join(DOWNLOADS_DIR, sub, folderName, "3x4", fileName);
+    if (existsSync(cand3x4)) return resolve(cand3x4);
+    const cand1x1 = join(DOWNLOADS_DIR, sub, folderName, "1x1", fileName);
+    if (existsSync(cand1x1)) return resolve(cand1x1);
+    const candOrig = join(DOWNLOADS_DIR, sub, folderName, "originals", fileName);
+    if (existsSync(candOrig)) return resolve(candOrig);
   }
 
-  // 2. Tenta com parentSku/fileName (prioriza 1x1)
+  // 2. Tenta com parentSku/fileName (prioriza raiz 900x1200, depois 3x4/, depois 1x1/, depois originals/)
   if (parentSku) {
     for (const sub of subdirs) {
-      const cand1x1 = join(DOWNLOADS_DIR, sub, parentSku, "1x1", fileName);
-      if (existsSync(cand1x1)) return resolve(cand1x1);
-      const cand3x4 = join(DOWNLOADS_DIR, sub, parentSku, "3x4", fileName);
-      if (existsSync(cand3x4)) return resolve(cand3x4);
       const cand = join(DOWNLOADS_DIR, sub, parentSku, fileName);
       if (existsSync(cand)) return resolve(cand);
+      const cand3x4 = join(DOWNLOADS_DIR, sub, parentSku, "3x4", fileName);
+      if (existsSync(cand3x4)) return resolve(cand3x4);
+      const cand1x1 = join(DOWNLOADS_DIR, sub, parentSku, "1x1", fileName);
+      if (existsSync(cand1x1)) return resolve(cand1x1);
+      const candOrig = join(DOWNLOADS_DIR, sub, parentSku, "originals", fileName);
+      if (existsSync(candOrig)) return resolve(candOrig);
     }
   }
 
@@ -128,11 +155,11 @@ export function resolveLocalImage(declaredPath, parentSku = null) {
     const relPart = dMatch[1];
     for (const sub of subdirs) {
       const cand = join(DOWNLOADS_DIR, sub, relPart);
-      const cand1x1 = join(dirname(cand), "1x1", basename(cand));
-      if (existsSync(cand1x1)) return resolve(cand1x1);
+      if (existsSync(cand)) return resolve(cand);
       const cand3x4 = join(dirname(cand), "3x4", basename(cand));
       if (existsSync(cand3x4)) return resolve(cand3x4);
-      if (existsSync(cand)) return resolve(cand);
+      const cand1x1 = join(dirname(cand), "1x1", basename(cand));
+      if (existsSync(cand1x1)) return resolve(cand1x1);
     }
   }
 
@@ -148,6 +175,63 @@ export function resolveLocalImage(declaredPath, parentSku = null) {
 export function resolveAllProductImages(product) {
   const images = new Set();
   const sku = product.sku;
+  const subdirs = getSubdirs();
+
+  // 0. Inclui fotos ambientadas IA em ai_model/approved/ e diretamente em ai_model/ (exceto rejeitadas/falhas)
+  const targetSkusForAi = [sku, ...(product.variacoes || []).map(v => v.sku)].filter(Boolean);
+  const addedAiFiles = new Set();
+  for (const s of targetSkusForAi) {
+    for (const sub of subdirs) {
+      const aiBaseDir = join(DOWNLOADS_DIR, sub, s, "ai_model");
+      const approvedDir = join(aiBaseDir, "approved");
+      if (existsSync(approvedDir)) {
+        try {
+          const afs = readdirSync(approvedDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort();
+          for (const f of afs) {
+            const lower = f.toLowerCase();
+            if (addedAiFiles.has(lower)) continue;
+            addedAiFiles.add(lower);
+            images.add(resolve(join(approvedDir, f)));
+          }
+        } catch {}
+      }
+
+      if (existsSync(aiBaseDir)) {
+        try {
+          const blockedAiFiles = new Set();
+          const manifestPath = join(aiBaseDir, "ai_manifest.json");
+          if (existsSync(manifestPath)) {
+            try {
+              const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+              if (Array.isArray(manifest?.images)) {
+                for (const item of manifest.images) {
+                  if (item?.file && (item.status === "rejeitada" || item.status === "falha")) {
+                    blockedAiFiles.add(String(item.file).toLowerCase());
+                  }
+                }
+              }
+            } catch {}
+          }
+
+          const rawAiFiles = readdirSync(aiBaseDir)
+            .filter(f => /\.(jpe?g|png|webp)$/i.test(f))
+            .sort();
+          for (const f of rawAiFiles) {
+            const lower = f.toLowerCase();
+            if (addedAiFiles.has(lower) || blockedAiFiles.has(lower)) continue;
+            const fullCandidate = join(aiBaseDir, f);
+            try {
+              if (!statSync(fullCandidate).isFile()) continue;
+            } catch {
+              continue;
+            }
+            addedAiFiles.add(lower);
+            images.add(resolve(fullCandidate));
+          }
+        } catch {}
+      }
+    }
+  }
 
   // 1. Imagens declaradas na raiz
   if (Array.isArray(product.imagens)) {
@@ -169,7 +253,7 @@ export function resolveAllProductImages(product) {
     }
   }
 
-  // 3. Varredura direta em pastas vinculadas aos SKUs
+  // 3. Varredura direta em pastas vinculadas aos SKUs (prioriza raiz 900x1200 3:4 #FFFFFF)
   if (images.size === 0) {
     const targetSkus = [sku, ...(product.variacoes || []).map(v => v.sku)].filter(Boolean);
     const subdirs = getSubdirs();
@@ -179,16 +263,18 @@ export function resolveAllProductImages(product) {
         if (existsSync(targetDir)) {
           try {
             if (statSync(targetDir).isDirectory()) {
-              const dir1x1 = join(targetDir, "1x1");
-              if (existsSync(dir1x1)) {
-                const files1x1 = readdirSync(dir1x1).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
-                for (const f of files1x1) {
-                  images.add(resolve(join(dir1x1, f)));
-                }
-              } else {
-                const files = readdirSync(targetDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
+              const files = readdirSync(targetDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort();
+              if (files.length > 0) {
                 for (const f of files) {
                   images.add(resolve(join(targetDir, f)));
+                }
+              } else {
+                const dir3x4 = join(targetDir, "3x4");
+                if (existsSync(dir3x4)) {
+                  const files3x4 = readdirSync(dir3x4).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort();
+                  for (const f of files3x4) {
+                    images.add(resolve(join(dir3x4, f)));
+                  }
                 }
               }
             }
@@ -198,11 +284,37 @@ export function resolveAllProductImages(product) {
     }
   }
 
-  return Array.from(images);
+  return filterExcludedImages(Array.from(images), product);
 }
 
 /**
- * Resolve a imagem oficial de uma variação (priorizando 01.jpg da própria variação).
+ * Filtra imagens excluídas pelo operador no card interativo (`product.excluded_images`),
+ * garantindo pelo menos 1 imagem de fallback caso todas tenham sido desmarcadas acidentalmente.
+ */
+export function filterExcludedImages(imgList, productOrExcluded) {
+  if (!Array.isArray(imgList) || imgList.length === 0) return [];
+  const excludedRaw = Array.isArray(productOrExcluded)
+    ? productOrExcluded
+    : (Array.isArray(productOrExcluded?.excluded_images) ? productOrExcluded.excluded_images : []);
+  if (excludedRaw.length === 0) return imgList;
+
+  const excludedSet = new Set(
+    excludedRaw
+      .map(item => basename(String(item || "").replace(/\\/g, "/")).toLowerCase())
+      .filter(Boolean)
+  );
+  if (excludedSet.size === 0) return imgList;
+
+  const filtered = imgList.filter(imgPath => {
+    const base = basename(String(imgPath || "").replace(/\\/g, "/")).toLowerCase();
+    return !excludedSet.has(base);
+  });
+
+  return filtered.length > 0 ? filtered : [imgList[0]];
+}
+
+/**
+ * Resolve a imagem oficial de uma variação (priorizando 01.jpg 900x1200 na raiz da própria variação).
  *
  * @param {object} product
  * @param {object} variant
@@ -210,33 +322,44 @@ export function resolveAllProductImages(product) {
  * @returns {string|null}
  */
 export function resolveVariantImage(product, variant, productImages = []) {
-  // 1. Primeira foto das imagens da variação
+  const excludedSet = new Set(
+    (Array.isArray(product?.excluded_images) ? product.excluded_images : [])
+      .map(item => basename(String(item || "").replace(/\\/g, "/")).toLowerCase())
+      .filter(Boolean)
+  );
+  const isAllowed = (p) => !p || !excludedSet.has(basename(String(p).replace(/\\/g, "/")).toLowerCase());
+
+  // 1. Primeira foto das imagens da variação (que não tenha sido excluída)
   if (Array.isArray(variant?.imagens) && variant.imagens.length > 0) {
     for (const p of variant.imagens) {
       const found = resolveLocalImage(p, product.sku);
-      if (found) return found;
+      if (found && isAllowed(found)) return found;
     }
   }
 
-  // 2. Se a variação tem pasta própria no disco, busca a 01.jpg (priorizando subpasta 1x1/)
+  // 2. Se a variação tem pasta própria no disco, busca a 01.jpg na raiz (900x1200 3:4 #FFFFFF)
   if (variant?.sku) {
     const subdirs = getSubdirs();
     for (const sub of subdirs) {
       const targetDir = join(DOWNLOADS_DIR, sub, variant.sku);
       if (existsSync(targetDir)) {
         try {
-          const dir1x1 = join(targetDir, "1x1");
-          if (existsSync(dir1x1)) {
-            const files1x1 = readdirSync(dir1x1).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
-            if (files1x1.length > 0) {
-              const first1x1 = files1x1.find(f => f.startsWith("01")) || files1x1[0];
-              return resolve(join(dir1x1, first1x1));
-            }
-          }
-          const files = readdirSync(targetDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
+          const files = readdirSync(targetDir)
+            .filter(f => /\.(jpe?g|png|webp)$/i.test(f) && !excludedSet.has(f.toLowerCase()))
+            .sort();
           if (files.length > 0) {
             const first = files.find(f => f.startsWith("01")) || files[0];
             return resolve(join(targetDir, first));
+          }
+          const dir3x4 = join(targetDir, "3x4");
+          if (existsSync(dir3x4)) {
+            const files3x4 = readdirSync(dir3x4)
+              .filter(f => /\.(jpe?g|png|webp)$/i.test(f) && !excludedSet.has(f.toLowerCase()))
+              .sort();
+            if (files3x4.length > 0) {
+              const first3x4 = files3x4.find(f => f.startsWith("01")) || files3x4[0];
+              return resolve(join(dir3x4, first3x4));
+            }
           }
         } catch {}
       }

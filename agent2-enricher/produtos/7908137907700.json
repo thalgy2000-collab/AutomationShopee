@@ -1,0 +1,121 @@
+{
+  "sku": "7908137907700",
+  "titulo_shopee": "Faca De Pesca Marine Sports Fillet Knife Mfk9t 22cm Inox",
+  "titulos_alternativos": [
+    "Faca Fileteira Marine Sports Mfk9t 22cm Para Pesca E Cozinha",
+    "Faca De Filé Marine Sports 22cm Com Bainha E Cortador De Linha"
+  ],
+  "marca": "Marine Sports",
+  "modelo": "MFK9T",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Faca De Pesca Marine Sports Fillet Knife Mfk9t 22cm\n\nA Faca Marine Sports Fillet Knife Mfk9t de 22cm é a ferramenta indispensável para pescadores que buscam precisão e eficiência ao filetar peixes ou realizar cortes em suas pescarias e acampamentos. Desenvolvida com alto padrão de qualidade, oferece durabilidade e um corte extremamente afiado.\n\nPor que escolher esta faca:\n- Lâmina de alta performance: corte preciso e resistente à corrosão em ambientes de pesca\n- Cabo anatômico emborrachado: firmeza e segurança mesmo com as mãos molhadas\n- Acompanha bainha protetora: transporte seguro e prático na sua caixa de pesca\n- Cortador de linha integrado na bainha: facilidade e rapidez durante a pescaria\n- Design ergonômico: reduz a fadiga durante o manuseio prolongado\n\nIndicado para pescar:\nIdeal para limpezas de peixes, filetagem de espécies de água doce e salgada, além de uso geral em camping e lazer.\n\nEspecificações:\n- Marca: Marine Sports\n- Modelo: Mfk9t\n- Material da lâmina: Aço inoxidável\n- Comprimento da lâmina: 22cm\n- Tipo de faca: Fileteira / Pesca\n- Acessórios inclusos: Bainha com cortador de linha\n- Cor: Preto e Azul\n\nDicas de uso:\nApós o uso em ambiente de água salgada, lave a lâmina com água doce e seque bem antes de guardar na bainha para garantir maior durabilidade e evitar oxidação.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "150g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "comprimento": "22 cm",
+    "dimensoes_do_produto": "3 x 5 x 35 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "5 x 10 x 40 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "faca de pesca",
+    "faca marine sports",
+    "faca fileteira",
+    "faca 22cm",
+    "faca para peixe"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "67/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "12 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7908137907700",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "53882",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907700\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907700\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908137907700\\03.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 99.9,
+    "preco_com_promocao": null,
+    "preco_atual": 99.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "brkfishing.com.br"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T17:43:21.435Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 67 para 56 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 3,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 99.9,
+    "titleLength": 56
+  },
+  "excluded_images": [],
+  "is_published": true
+}

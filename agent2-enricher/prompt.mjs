@@ -5,18 +5,29 @@
  * para o Gemini analisar e retornar um JSON estruturado.
  */
 
+import {
+  getAnalistaSeoSystemBlock,
+  getAnalistaSeoUserBlock,
+  getAnalistaSeoCompactBlock,
+  detectSeoTitleProfile,
+  getSeoTitleLimits,
+} from "./seo_title_rules.mjs";
+
 /**
  * Gera o prompt de sistema (system instruction) para o Gemini.
  */
 export function getSystemPrompt() {
-  return `Você é um especialista em cadastro de produtos e copywriting de alta conversão para e-commerce de pesca esportiva na Shopee Brasil.
+  return `Você é um especialista em cadastro de produtos e copywriting de alta conversão para e-commerce de pesca esportiva, agro e vestuário técnico na Shopee Brasil.
 
-Sua tarefa é analisar imagens de produtos e o título original do fornecedor para gerar um JSON estruturado profissional, com descrições altamente persuasivas e orgaREGRAS IMPORTANTES:
-1. O título para a Shopee DEVE ter no máximo 120 caracteres.
-1b. REGRA CRÍTICA DE TÍTULO: NUNCA, SOB NENHUMA HIPÓTESE, COLOQUE O SKU OU CÓDIGO DO PRODUTO NO TÍTULO. Títulos contendo códigos como "BRK T346", "C02820", "T266", etc. são terminantemente proibidos! Use apenas termos comerciais, marca, tipo de produto, estampa, diferenciais e benefícios de SEO.
-2. O título deve ser otimizado para SEO: inclua termos de busca reais (ex: espécie de peixe, tipo de isca/anzol, tamanho, peso, tipo de estampa, proteção solar).
-3. Use capitalização correta (Title Case), nunca TUDO EM MAIÚSCULAS.
-4. Extraia a marca do título original ou identifique-a nas imagens (logo, embalagem). Se não encontrar, use o contexto ou "Deyu" / "Marine Sports" / "BRK" se visível.
+Sua tarefa é analisar imagens de produtos e o título original do fornecedor para gerar um JSON estruturado profissional, com títulos otimizados pela pesquisa empírica de vendas (@Analista) e descrições altamente persuasivas e organizadas.
+
+${getAnalistaSeoSystemBlock()}
+
+REGRAS GERAIS DE CADASTRO:
+1. Utilize os moldes e limites de caracteres da pesquisa @Analista acima para o título principal e os títulos alternativos (NUNCA coloque SKU ou códigos internos e NUNCA resuma artificialmente em 60 caracteres).
+2. Use Title Case, preservando BRK e UV50+ em maiúsculas; nunca escreva o título inteiro em CAIXA ALTA.
+3. Extraia a marca do título original ou identifique-a nas imagens (logo, embalagem). Se não encontrar, use o contexto ou "Deyu" / "Marine Sports" / "BRK" se visível.
+4. Extraia sempre apenas palavras-chave reais de busca na Shopee para o produto.
 5. REGRA CRÍTICA DE MODELO: O campo "modelo" DEVE ser uma característica comercial e visual do produto (ex: "FUSION AZUL", "FUSION CAMUFLADA", "BRK SÃO BENTO"). NUNCA, SOB NENHUMA HIPÓTESE, COLOQUE O CÓDIGO SKU OU NÚMEROS DE SKU NO CAMPO MODELO!
 6. Sugira a categoria mais adequada da Shopee no formato "Nível1 > Nível2 > Nível3".
 7. REGRAS OBRIGATÓRIAS PARA A DESCRIÇÃO ("descricao"):
@@ -120,16 +131,17 @@ O objeto "atributos" DEVE conter obrigatoriamente os campos exigidos pela Shopee
 8b. ATRIBUTOS OBRIGATÓRIOS DA FICHA TÉCNICA SHOPEE (Para Camisas / Vestuário):
 Quando o produto for Camisa, Camiseta ou Vestuário (Agro ou Pesca), o objeto "atributos" DEVE conter exatamente os seguintes campos:
 - "pais_de_origem": "Brasil"
-- "material": "XTech-Pro" (OBRIGATÓRIO: tecido de alta performance padrão BRK)
-- "gola": "Gola Alta" (ou "Gola Padre", "Gola V", "Gola Redonda", conforme o produto)
+- "material": "Algodão" se for camiseta 100% algodão (ex.: linha APC* / Algodão); caso contrário use "XTech-Pro" (camisas técnicas UV50+ BRK)
+- "gola": "Gola Redonda" (padrão para algodão) ou "Gola Alta" / "Gola Padre" / "Gola V" conforme o produto UV50+
 - "ocasiao": "Fazenda" (ou "Esportiva", "Pesca")
-- "estampa": Nome da estampa do produto (ex: "São Bento", "Camuflada Brasil", "Nossa Senhora", "Estampada")
-- "comprimento_da_manga": "Manga Comprida" (ou "Manga Curta")
+- "estampa": Nome da estampa do produto (ex: "São Bento", "Camuflada Brasil", "Nossa Senhora", "Trigo", "Estampada")
+- "comprimento_da_manga": "Manga Curta" (para camisetas 100% algodão APC*) ou "Manga Comprida" (para camisas UV50+ manga longa)
 - "estilo": "Agro" (ou "Esportivo")
 - "condicao": "Novo"
 - "quantidade_da_embalagem": 1 (número inteiro)
 - "quantidade_por_pacote": 1 (número inteiro puro)
-- "modelo": Característica comercial e visual da peça (ex: "FUSION AZUL", "FUSION CAMUFLADA", "BRK AGRO VERDE"). PROIBIDO colocar o código SKU ou números de SKU.
+- "modelo": Característica comercial e visual da peça (ex: "FUSION AZUL", "FUSION CAMUFLADA", "Camisa Algodão"). PROIBIDO colocar o código SKU ou números de SKU.
+- IMPORTANTE: Se o produto for 100% Algodão (APC* / Algodão), NÃO mencione "XTech Pro" nem "UV50+" no título, atributos ou descrição.
 
 8c. ATRIBUTOS OBRIGATÓRIOS DA FICHA TÉCNICA SHOPEE (Para Bandanas / Tubeneck / Toucas):
 Quando o produto for Bandana, Tubeneck, Balaclava ou Lenço, o objeto "atributos" DEVE conter exatamente os seguintes campos:
@@ -198,6 +210,36 @@ RESPONDA EXCLUSIVAMENTE com o JSON, sem markdown em volta do JSON, sem explicaç
 }
 
 
+function buildReferenceContextBlock(referenceContext) {
+  if (!referenceContext) return "";
+  const lines = [];
+  if (referenceContext.title) {
+    lines.push(`- Título do anúncio oficial (${referenceContext.sourceLabel || "Mercado Livre"}): "${referenceContext.title}"`);
+  }
+  if (referenceContext.brand) {
+    lines.push(`- Marca informada: ${referenceContext.brand}`);
+  }
+  if (referenceContext.model) {
+    lines.push(`- Modelo informado: ${referenceContext.model}`);
+  }
+  if (referenceContext.attributes && typeof referenceContext.attributes === "object") {
+    const attrEntries = Object.entries(referenceContext.attributes)
+      .filter(([k, v]) => k && v)
+      .map(([k, v]) => `  • ${k}: ${v}`);
+    if (attrEntries.length > 0) {
+      lines.push(`- Ficha técnica oficial:\n${attrEntries.join("\n")}`);
+    }
+  }
+  if (referenceContext.description) {
+    const cleanDesc = String(referenceContext.description).trim().slice(0, 2200);
+    if (cleanDesc) {
+      lines.push(`- Descrição de referência do anúncio oficial:\n"""\n${cleanDesc}\n"""`);
+    }
+  }
+  if (lines.length === 0) return "";
+  return `\n\nDADOS TÉCNICOS REAIS DO ANÚNCIO OFICIAL BRK (use medidas, peso, materiais e características reais abaixo, adaptando para as regras da Shopee — SEM SKU, SEM emojis, SEM asteriscos e SEM tabela de tamanhos de roupa na descrição):\n${lines.join("\n")}`;
+}
+
 /**
  * Gera o prompt do usuário para um produto específico ou produto pai.
  *
@@ -205,18 +247,28 @@ RESPONDA EXCLUSIVAMENTE com o JSON, sem markdown em volta do JSON, sem explicaç
  * @param {string} tituloBruto - Título original do fornecedor
  * @param {number} imageCount - Quantidade de imagens sendo enviadas
  * @param {Array<string>} variacoesList - Lista de variações se for produto pai
+ * @param {object|null} [referenceContext=null] - Dados reais coletados do anúncio oficial (Mercado Livre)
  * @returns {string} Prompt formatado
  */
-export function getUserPrompt(sku, tituloBruto, imageCount, variacoesList = []) {
+export function getUserPrompt(sku, tituloBruto, imageCount, variacoesList = [], referenceContext = null) {
   const varInfo =
     variacoesList.length > 0
       ? `\nATENÇÃO - PRODUTO PAI: Este anúncio agrupa ${variacoesList.length} variações (sufixos: ${variacoesList.join(", ")}).\nO título gerado para a Shopee DEVE ser exclusivo do produto pai, SEM fixar nenhuma cor ou sufixo específico no título.`
       : "";
+  const refBlock = buildReferenceContextBlock(referenceContext);
+  const seoContext = {
+    sku,
+    titulo_bruto: tituloBruto,
+    title: referenceContext?.title || "",
+    modelo: referenceContext?.model || "",
+  };
+  const seoLimits = getSeoTitleLimits(seoContext);
+  const seoAnalistaBlock = getAnalistaSeoUserBlock(seoContext);
 
   return `Analise ${imageCount > 1 ? `estas ${imageCount} imagens` : "esta imagem"} do produto e o título original abaixo.
 
 Título original do fornecedor: "${tituloBruto}"
-Código SKU / Pai: "${sku}"${varInfo}
+Código SKU / Pai: "${sku}"${varInfo}${refBlock}${seoAnalistaBlock}
 
 REGRA CRÍTICA: NUNCA COLOQUE O SKU ("${sku}") NO TÍTULO PRINCIPAL OU ALTERNATIVOS!
 REGRA CRÍTICA DE DESCRIÇÃO: NUNCA coloque emojis, NUNCA use asteriscos (* ou **), NUNCA coloque SKU na descrição, e NUNCA coloque tamanho nem tabela de medidas na descrição (o cliente escolhe o tamanho exclusivamente na seleção de variações)!
@@ -258,10 +310,10 @@ Gere um JSON com esta estrutura EXATA:
 
 {
   "sku": "${sku}",
-  "titulo_shopee": "Título principal otimizado para SEO na Shopee (max 120 chars, Title Case)",
+  "titulo_shopee": "Título principal seguindo fórmula e faixa @Analista (${seoLimits.minIdeal} a ${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard}, Title Case)",
   "titulos_alternativos": [
-    "Opção 2 de título focando em outras espécies de peixes/termos de busca (max 120 chars)",
-    "Opção 3 de título focando em diferenciais técnicos/especificações (max 120 chars)"
+    "Opção 2 de título seguindo fórmula @Analista focando em outro uso/busca (${seoLimits.minIdeal}-${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard})",
+    "Opção 3 de título seguindo fórmula @Analista focando em variação de nicho (${seoLimits.minIdeal}-${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard})"
   ],
   "marca": "Nome da marca extraída",
   "modelo": "Código ou nome do modelo",
@@ -293,7 +345,7 @@ Gere um JSON com esta estrutura EXATA:
 }
 
 NOTAS sobre este produto:
-- O array "titulos_alternativos" DEVE conter exatamente 2 títulos complementares para testes A/B, cada um com ≤ 120 chars
+- O array "titulos_alternativos" DEVE conter exatamente 2 títulos complementares para testes A/B, seguindo as regras @Analista (${seoLimits.minIdeal}-${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard})
 - Se não houver variações visíveis, use "variacoes": []
 - Extraia QUANTIDADE do título se houver (ex: "QUANTIDADE:10" → "quantidade": "10 unidades")
 - Extraia CORES do título se houver (ex: "CORES:A" ou "CORES:SAKURA PEARL" → usar como variação)
@@ -310,17 +362,19 @@ export function getKitSystemPrompt() {
 
 Sua missão é analisar imagens e informações de MÚLTIPLOS produtos que serão vendidos juntos como um KIT / COMBO (ex: Kit Casal, Kit 2 Camisas, Kit Pai e Filho, Combo Isca + Snap, etc.), e gerar um anúncio consolidado impecável, persuasivo e em conformidade rigorosa com as diretrizes da Shopee.
 
-DIRETRIZES FUNDAMENTAIS PARA KITS SHOPEE:
+DIRETRIZES FUNDAMENTAIS PARA KITS SHOPEE (PESQUISA @ANALISTA):
 
 1. TÍTULO PRINCIPAL SHOPEE ("titulo_shopee"):
-- DEVE destacar imediatamente que se trata de um KIT ou COMBO (ex: "Kit Casal 2 Camisas...", "Kit 3 Peças Bandanas Tubeneck...", "Combo...").
-- REGRA CRÍTICA E INEGOCIÁVEL: NUNCA, SOB NENHUMA HIPÓTESE, COLOQUE O SKU OU CÓDIGO DE NENHUM PRODUTO NO TÍTULO (ex: NUNCA coloque T346, T266, T184, C02820, etc.). O título deve conter apenas o nome comercial, tipo do produto, marca BRK, estampas/temas e diferenciais de SEO.
-- Mencione os itens inclusos e os diferenciais mais buscados (ex: Marca BRK, Estampa, Proteção UV50+, Conforto Térmico).
-- Mantenha clareza, alta taxa de clique (CTR) e SEO otimizado para o algoritmo da Shopee (máximo 120 caracteres).
+- DEVE destacar no início que se trata de um KIT ou COMBO pelo termo de busca do comprador (ex: "Kit Faca e Chaira...", "Kit 3 Bandanas Tubeneck BRK...", "Kit Casal 2 Camisas Agro BRK...").
+- REGRA CRÍTICA E INEGOCIÁVEL: NUNCA, SOB NENHUMA HIPÓTESE, COLOQUE O SKU OU CÓDIGO DE NENHUM PRODUTO NO TÍTULO (ex: NUNCA coloque T346, T266, T184, C02820, FACA19, etc.).
+- NUNCA use barras verticais (|), asteriscos (*), "+" (fora de UV50+), emojis ou caixa alta total. Use apenas Title Case limpo preservando BRK e UV50+.
+- Limites e fórmulas @Analista por tipo de Kit (teto geral títulos qualificados Shopee: **100 caracteres**):
+  • Kit Faca + Chaira / Cutelaria: **80 a 100 caracteres (TETO RÍGIDO 100)**. Fórmula: Kit Faca e Chaira [Estilo] BRK Bainha Dupla Couro [Material] [Cabo] [Uso]
+  • Kit Camisas UV50+: **80 a 99 caracteres (teto 100)**, com gênero e fechando exatamente com "com Proteção Solar UV50+" (PROIBIDO escrever "Manga Longa").
+  • Kit Bandanas: **80 a 100 caracteres (teto 100)**, fechando com "com Proteção Solar UV50+".
 
 2. TÍTULOS ALTERNATIVOS ("titulos_alternativos"):
-- Forneça exatamente 2 títulos adicionais para testes A/B focando em diferentes apelos (ex: um mais focado em 'Kit Presente Casal Agro', outro mais focado em 'Combo 3 Bandanas Proteção Solar UV50+').
-- TAMBÉM NUNCA COLOQUE SKUS nos títulos alternativos.
+- Forneça exatamente 2 títulos adicionais para testes A/B seguindo os mesmos limites e fórmula @Analista do kit (sem SKU, sem "|" e respeitando teto máximo de 100 caracteres).
 
 3. DESCRIÇÃO RICA E ESTRUTURADA PARA KITS ("descricao"):
 REGRAS OBRIGATÓRIAS DE DESCRIÇÃO:
@@ -455,13 +509,25 @@ export function getKitUserPrompt(skus, produtos, orientacaoUsuario = "") {
     "estilo": "Agro / Esportivo / Pesca",
     "ocasiao": "Fazenda / Pesca"`;
 
-  return `Gere um anúncio completo de KIT / COMBO para a Shopee combinando os produtos abaixo:
+  const allComponentsTitle = produtos
+    .map((p) => `${p.titulo_shopee || p.titulo_bruto || p.title || ""} ${p.modelo || ""}`)
+    .join(" ")
+    .trim();
+  const compactSeoRule = getAnalistaSeoCompactBlock({
+    sku: skus[0] || "",
+    titulo_bruto: `${orientacaoUsuario || ""} ${allComponentsTitle}`.trim(),
+    categoria_sugerida: categoriaSugerida,
+  });
+
+  return `Gere um anúncio completo de KIT / COMBO para a Shopee seguindo a pesquisa SEO @Analista combinando os produtos abaixo:
+
+${compactSeoRule}
 
 PRODUTOS QUE COMPÕEM O KIT (${produtos.length} itens):
 ${itensDesc}
 
 ${orientacaoUsuario ? `ORIENTAÇÃO DO CLIENTE PARA O KIT: "${orientacaoUsuario}"\n` : ""}
-REGRA CRÍTICA E ABSOLUTA: NUNCA coloque os códigos SKU (${skus.join(', ')}) no "titulo_shopee" nem nos "titulos_alternativos"!
+REGRA CRÍTICA E ABSOLUTA: NUNCA coloque os códigos SKU (${skus.join(', ')}) nem pipes (|) no "titulo_shopee" ou "titulos_alternativos"!
 REGRA CRÍTICA DE DESCRIÇÃO: Na "descricao", NUNCA coloque emojis, NUNCA use asteriscos (* ou **), NUNCA coloque códigos SKU, e NUNCA coloque tamanho nem tabela de medidas na descrição!
 
 Analise as imagens anexadas dos produtos componentes e retorne o JSON estruturado:
@@ -489,43 +555,86 @@ ${atributosExemplo}
 /**
  * Prompts ultra-concisos otimizados em tokens para a API Groq (evita estourar o limite de 7000 ITPM).
  */
-export function getCompactGroqPrompts(sku, tituloBruto, variacoesList = []) {
-  const isCamisa = /camisa|camiseta|armorx|uv50|manga/i.test(tituloBruto);
-  const isBandana = /bandana|tubeneck|balaclava|touca/i.test(tituloBruto);
+export function getCompactGroqPrompts(sku, tituloBruto, variacoesList = [], referenceContext = null) {
+  const seoContext = {
+    sku,
+    titulo_bruto: tituloBruto,
+    title: referenceContext?.title || "",
+    modelo: referenceContext?.model || "",
+  };
+  const seoProfile = detectSeoTitleProfile(seoContext);
+  const seoLimits = getSeoTitleLimits(seoProfile);
+  const seoCompactBlock = getAnalistaSeoCompactBlock(seoContext);
+
+  const isCotton = seoProfile === "camisa_algodao";
+  const isCamisa = seoProfile === "camisa_uv" || isCotton;
+  const isBandana = seoProfile === "bandana";
+  const isFaca = seoProfile === "faca";
   const isIsca = /isca/i.test(tituloBruto);
+
+  const defaultCat = isBandana
+    ? "Acessórios de Moda > Bonés, Chapéus e Toucas"
+    : isFaca
+    ? "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência"
+    : isCotton
+    ? "Roupas Masculinas > Blusas > Camisetas"
+    : isCamisa
+    ? "Roupas Masculinas > Blusas > Camisas"
+    : isIsca
+    ? "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Iscas"
+    : "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Acessórios de Pesca";
+
+  const defaultMaterial = isCotton
+    ? "Algodão"
+    : isCamisa
+    ? "XTech-Pro"
+    : isBandana
+    ? "Poliéster"
+    : isFaca
+    ? "Aço e Madeira"
+    : isIsca
+    ? "Plástico ABS"
+    : "Poliéster";
+
+  const shirtAttrsSnippet = isCotton
+    ? ',\n    "gola": "Gola Redonda",\n    "comprimento_da_manga": "Manga Curta",\n    "estilo": "Agro",\n    "ocasiao": "Fazenda"'
+    : isCamisa
+    ? ',\n    "gola": "Gola Alta",\n    "comprimento_da_manga": "Manga Comprida",\n    "estilo": "Agro / Pesca",\n    "ocasiao": "Fazenda / Pesca"'
+    : "";
 
   const system = `Você é especialista em copywriting e cadastro Shopee Brasil.
 Retorne EXCLUSIVAMENTE um objeto JSON válido (sem markdown, sem \`\`\`json) no seguinte formato:
 {
   "sku": "${sku}",
-  "titulo_shopee": "Título SEO comercial Title Case max 120 caracteres sem SKU",
+  "titulo_shopee": "Título SEO @Analista (${seoLimits.minIdeal}-${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard}, sem SKU, Title Case)",
   "titulos_alternativos": [
-    "Opção 2 de título max 120 chars sem SKU",
-    "Opção 3 de título max 120 chars sem SKU"
+    "Opção 2 de título @Analista (${seoLimits.minIdeal}-${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard}, sem SKU)",
+    "Opção 3 de título @Analista (${seoLimits.minIdeal}-${seoLimits.maxIdeal} chars, máx ${seoLimits.maxHard}, sem SKU)"
   ],
   "marca": "BRK",
   "modelo": "Nome comercial amigável sem SKU (ex: ARMORX AZUL)",
-  "categoria_sugerida": "${isBandana ? 'Acessórios de Moda > Bonés, Chapéus e Toucas' : isCamisa ? 'Roupas Masculinas > Tops > Camisetas' : isIsca ? 'Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Iscas' : 'Roupas Masculinas > Tops > Camisetas'}",
+  "categoria_sugerida": "${defaultCat}",
   "descricao": "Texto da descrição profissional sem emojis, sem asteriscos, sem SKUs e sem tamanhos/medidas no texto",
   "atributos": {
     "pais_de_origem": "Brasil",
     "condicao": "Novo",
-    "material": "${isCamisa ? 'XTech-Pro' : isBandana ? 'Poliéster' : isIsca ? 'Plástico ABS' : 'Poliéster'}",
+    "material": "${defaultMaterial}",
     "quantidade_por_pacote": 1,
     "quantidade_da_embalagem": 1,
-    "produto_personalizado": "Não"${isCamisa ? ',\n    "gola": "Gola Alta",\n    "comprimento_da_manga": "Manga Comprida",\n    "estilo": "Agro / Pesca",\n    "ocasiao": "Fazenda / Pesca"' : ''}
+    "produto_personalizado": "Não"${shirtAttrsSnippet}
   },
   "variacoes": [],
-  "palavras_chave": ["pesca", "brk", "protecao solar"]
+  "palavras_chave": ["agro", "pesca", "brk"]
 }
 
 REGRAS CRÍTICAS:
-1. TÍTULO: Max 120 caracteres. PROIBIDO colocar SKU (ex: "${sku}") no título ou modelo.
+1. ${seoCompactBlock}
 2. DESCRIÇÃO: ZERO emojis, ZERO asteriscos (*), ZERO SKUs, ZERO tamanhos (tamanhos são variações).
-3. Se for camisa BRK, inclua diferenciais (Tecido XTech Pro, Proteção UV50+, secagem rápida) e cuidados de conservação.`;
+3. ${isCotton ? 'CAMISETA 100% ALGODÃO: NUNCA mencione XTech Pro, UV50+ ou Manga Longa na descrição ou título.' : isCamisa ? 'CAMISA UV50+: inclua diferenciais (Tecido XTech Pro, Proteção UV50+) e cuidados de conservação.' : 'Mantenha especificações reais do produto sem inventar medidas.'}`;
 
   const varText = variacoesList.length > 0 ? `\nVariações disponíveis: ${variacoesList.join(", ")}` : "";
-  const user = `Produto: "${tituloBruto}"\nSKU Pai: "${sku}"${varText}\n\nGere o JSON completo do anúncio Shopee.`;
+  const refBlock = buildReferenceContextBlock(referenceContext);
+  const user = `Produto: "${tituloBruto}"\nSKU Pai: "${sku}"${varText}${refBlock}\n\n${seoCompactBlock}\nGere o JSON completo do anúncio Shopee.`;
 
   return { system, user };
 }

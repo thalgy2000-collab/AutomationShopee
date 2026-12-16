@@ -1,0 +1,759 @@
+{
+  "updatedAt": "2026-12-16T16:28:00-03:00",
+  "sprintAtual": {
+    "id": "sprint-5",
+    "nome": "Sprint 5 — Semana 12.12 & Escala",
+    "inicio": "2026-12-07",
+    "fim": "2026-12-13",
+    "meta": "Maximizar Campanha 12.12 com Vitrine otimizada, Bandanas/Facas com tração, títulos IP saneados, Teste A/B blindado, Algodão concluído e piloto Remotion.",
+    "pontosTotal": 38,
+    "pontosConcluidos": 9
+  },
+  "agendaMarcos": [
+    {
+      "id": "marco-ab-23-pares",
+      "data": "2026-12-04",
+      "hora": "",
+      "titulo": "Confirmar atualização da lista do Teste A/B (25 → 23 pares) e promoções _FULL",
+      "projeto": "Teste A/B Fotos 3:4",
+      "categoria": "ab",
+      "responsavel": "Analista",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Aprovar tabela de-para dos títulos IP (Lote 3A) e confirmar inclusão de C02829_FULL nos 10%.",
+      "status": "done"
+    },
+    {
+      "id": "marco-vitrine-3-ajustes",
+      "data": "2026-12-05",
+      "hora": "",
+      "titulo": "Aplicar 3 ajustes finos na Vitrine (título bloco [5], renomear Black November e alinhar PC)",
+      "projeto": "Vitrine da Loja",
+      "categoria": "vitrine",
+      "responsavel": "Web Design",
+      "dependeDeMim": false,
+      "comoAcompanhar": "Conferir publicação ao vivo no Mobile e PC antes do fechamento D+7.",
+      "status": "done"
+    },
+    {
+      "id": "marco-ab-checkin-1",
+      "data": "2026-12-07",
+      "hora": "09:00",
+      "titulo": "Check-in Semana 1 — Teste A/B Fotos 3:4 (23 pares)",
+      "projeto": "Teste A/B Fotos 3:4",
+      "categoria": "ab",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Relatório automático às 09h comparando Grupo A vs Grupo B (visitas, carrinho, pedidos).",
+      "status": "done"
+    },
+    {
+      "id": "marco-vitrine-d7",
+      "data": "2026-12-07",
+      "hora": "10:00",
+      "titulo": "Auditoria D+7 da Vitrine pós-limpeza de 30/11",
+      "projeto": "Vitrine da Loja",
+      "categoria": "vitrine",
+      "responsavel": "Web Design",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Verificar se CTR da Vitrine subiu de 2,44% para > 3,0% após remoção dos bonés.",
+      "status": "done"
+    },
+    {
+      "id": "marco-sprint4-fim",
+      "data": "2026-12-07",
+      "hora": "18:00",
+      "titulo": "Fechamento da Sprint 4 & Planning da Sprint 5 (Semana 12.12)",
+      "projeto": "Gestão / PO",
+      "categoria": "sprint",
+      "responsavel": "PO",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Review automática + aprovação do escopo da semana 12.12.",
+      "status": "done"
+    },
+    {
+      "id": "marco-campanha-1212",
+      "data": "2026-12-14",
+      "hora": "09:00",
+      "titulo": "Check-in Pós-Pico Shopee 12.12 (leitura Sáb 12/12 + Dom 13/12)",
+      "projeto": "Promoções & Margem",
+      "categoria": "promo",
+      "responsavel": "Analista",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Na segunda-feira (14/12), ler dados fechados do fim de semana (12/12 e 13/12) nas 280 camisas FULL nomeadas (67 a 10% Estoque Parado + 213 a 5%), validar aprovação/ruptura e conferir Bandanas/Facas (sem monitoramento dias 12 e 13).",
+      "status": "done",
+      "validacao": {
+        "valores": {
+          "aprovados_rejeitados": "280/280 nomeadas/aprovadas · 0 rejeitadas",
+          "vendas_pedidos": "24 pedidos · R$ 3.572,74 (Pré 7d: R$ 606,81/dia)",
+          "rupturas_estoque": "0 zeradas · 4 SKUs < 5 un.",
+          "roi_taxa_5pct": "Neutro — seguir observando"
+        },
+        "veredito": "aprovado",
+        "observacoes": "Campanha ainda não se pagou, os 5% sobre os produtos em relação a quantidade de vendas, não foi o suficiente. Acompanhar os proximos dias para cver se tem um resultado melhor",
+        "validadoEm": "2026-12-14T14:08:07.938Z"
+      }
+    },
+    {
+      "id": "marco-ab-checkin-2",
+      "data": "2026-12-14",
+      "hora": "09:00",
+      "titulo": "Check-in Semana 2 — Teste A/B Fotos 3:4 (Meio do teste + efeito 12.12)",
+      "projeto": "Teste A/B Fotos 3:4",
+      "categoria": "ab",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Acompanhar tendência de carrinho e guardrails (cancelamento ≤ 25% e vendas).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-ab-checkin-3",
+      "data": "2026-12-21",
+      "hora": "09:00",
+      "titulo": "Check-in Semana 3 — Teste A/B Fotos 3:4 (Pré-Natal)",
+      "projeto": "Teste A/B Fotos 3:4",
+      "categoria": "ab",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Última checagem semanal antes do encerramento da coleta.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-ab-fim-coleta",
+      "data": "2026-12-27",
+      "hora": "23:59",
+      "titulo": "Fim da coleta de 4 semanas do Teste A/B Fotos 3:4 (libera Lote 3B de títulos)",
+      "projeto": "Teste A/B Fotos 3:4",
+      "categoria": "ab",
+      "responsavel": "Analista",
+      "dependeDeMim": false,
+      "comoAcompanhar": "Após 27/12, os 46 anúncios são destravados para ajustes de título/promoção.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-promo-fim-jan",
+      "data": "2027-01-03",
+      "hora": "20:30",
+      "titulo": "Encerramento das campanhas Estoque Parado FULL 10% e Camisas com Prazo 5%",
+      "projeto": "Promoções & Margem",
+      "categoria": "promo",
+      "responsavel": "Analista",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Renovar ou ajustar descontos antes das 20h30 para nenhuma camisa ficar sem preço promocional.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-ab-decisao-final",
+      "data": "2027-01-04",
+      "hora": "09:00",
+      "titulo": "Leitura Final e Decisão do Teste A/B Fotos 3:4",
+      "projeto": "Teste A/B Fotos 3:4",
+      "categoria": "ab",
+      "responsavel": "Analista",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Decidir rollout das fotos 3:4 (vence se DiD > 0, ganhar em ≥ 14/23 pares e sem queda de venda).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-fotos-luva-d3",
+      "data": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Check-in D+3 — Fotos com Luva em Destaque (18 Fusion + 9 ArmorX)",
+      "projeto": "Fotos com Luva (Fusion & ArmorX)",
+      "categoria": "fotos",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Conferir CTR das novas capas 1200x1200, cliques de busca e efeito líquido vs loja após 3 dias fechados (09/12–11/12).",
+      "status": "done",
+      "validacao": {
+        "valores": {
+          "ctr_comparativo": "Fusion: 2,91% → 4,96% | ArmorX: 6,27% → 8,08%",
+          "descoberta_loja": "Fusion Imp -15,0% | ArmorX Imp -23,6%",
+          "pedidos_receita": "UV 306 · Carrinho 33 · 0 pedidos · R$ 0,00",
+          "estoque_zerados": "3/27 zerados"
+        },
+        "veredito": "aprovado",
+        "observacoes": "D+2/D+3 inicial (09–10/12 fechado): forte melhora de CTR nos dois lotes após a troca das capas com luva — Fusion subiu de 2,91% para 4,96% (com +66,7% em cliques de busca e +37,5% em visitantes) e ArmorX de 6,27% para 8,08% (30 carrinhos e 1 pedido realizado aguardando pagamento), mas ainda com 0 pedidos pagos confirmados e -5,9 p.p. em impressões no ArmorX vs loja. Manter as capas atuais sem alterações durante o pico de 12/12; próximo passo: conferir se o ganho de CTR e carrinhos converteu em pedidos pagos no Check-in D+7 (15/12), com 1 semana completa.",
+        "validadoEm": "2026-12-11T19:17:56.507Z"
+      }
+    },
+    {
+      "id": "marco-fotos-luva-d7",
+      "data": "2026-12-15",
+      "hora": "09:00",
+      "titulo": "Check-in D+7 — Conversão e Vendas Pagas (18 Fusion + 9 ArmorX)",
+      "projeto": "Fotos com Luva (Fusion & ArmorX)",
+      "categoria": "fotos",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Comparar visitantes (UV), carrinho, pedidos pagos e receita paga na 1ª semana completa vs 7d/28d pré-troca (DiD loja).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-fotos-luva-d14",
+      "data": "2026-12-22",
+      "hora": "09:00",
+      "titulo": "Check-in D+14 — Consolidação Pós-12.12 (18 Fusion + 9 ArmorX)",
+      "projeto": "Fotos com Luva (Fusion & ArmorX)",
+      "categoria": "fotos",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Avaliar ganho sustentado de CTR, cliques e receita paga nas duas semanas pós-troca das capas.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-fotos-luva-d21",
+      "data": "2026-12-29",
+      "hora": "09:00",
+      "titulo": "Check-in D+21 — Fechamento 3 Semanas Fotos com Luva",
+      "projeto": "Fotos com Luva (Fusion & ArmorX)",
+      "categoria": "fotos",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Validar impacto consolidado em vendas pagas vs controle global da loja nos 27 anúncios.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-sprint5-fim",
+      "data": "2026-12-14",
+      "hora": "08:30",
+      "titulo": "Fechamento da Sprint 5 (Semana 12.12) & Planning da Sprint 6",
+      "projeto": "Gestão / PO",
+      "categoria": "sprint",
+      "responsavel": "PO",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Na segunda-feira (14/12), review automática dos resultados de 12/12–13/12 e planejamento pré-Natal (sem monitoramento dias 12 e 13).",
+      "status": "done",
+      "validacao": {
+        "valores": {
+          "pontos_entregues": "23/38 pts planejados (10/13 tarefas) + extras 12.12, BRKO12, 27 Fotos Luva, Diário Zapee e CS #213104",
+          "desvios_bloqueios": "Algodão (8p), Remotion (5p) e isolamento A/B (2p) voltam ao backlog; SLA CS >92h vencido; marca Brk Agro recusada em 10/12; taxa 5% 12.12 exige atenção",
+          "proxima_sprint": "Fechar Algodão, cobrar CS/Marca, avaliar D+7 12.12 e destravar vídeos prioritários pré-Natal"
+        },
+        "veredito": "aprovado",
+        "observacoes": "Review e Retrospectiva da Sprint 5 registradas em docs/sprints/sprint-5-review-retro.md em 14/12/2026; Planning da Sprint 6 aberto para seleção interativa.",
+        "validadoEm": "2026-12-14T11:27:00.000Z"
+      }
+    },
+    {
+      "id": "marco-titulos-0212-d3",
+      "data": "2026-12-05",
+      "hora": "09:00",
+      "titulo": "Check-in D+3 — Títulos SEO 02/12 (38 anúncios · 8 Facas)",
+      "projeto": "Monitor de Títulos SEO (38 anúncios · 8 Facas)",
+      "categoria": "seo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": false,
+      "comoAcompanhar": "Coleta diária em scratch/title_monitor_reports/ (8 Facas, 13 Correção de Títulos, 9 Correção de Títulos 2, 8 Correção de Títulos 3).",
+      "status": "done"
+    },
+    {
+      "id": "marco-titulos-0212-d7",
+      "data": "2026-12-09",
+      "hora": "09:00",
+      "titulo": "Check-in D+7 — Impacto dos Títulos SEO (8 Facas + Correção de Títulos + Correção de Títulos 2 e 3)",
+      "projeto": "Monitor de Títulos SEO (38 anúncios · 8 Facas)",
+      "categoria": "seo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Verificar em title_monitor_reports/ se buscas, cliques e CTR das 8 Facas e dos demais 30 anúncios subiram frente à loja na 1ª semana completa.",
+      "status": "done"
+    },
+    {
+      "id": "marco-titulos-0212-d14",
+      "data": "2026-12-16",
+      "hora": "09:00",
+      "titulo": "Check-in D+14 — Consolidação Pós-12.12 Títulos SEO (38 anúncios · 8 Facas)",
+      "projeto": "Monitor de Títulos SEO (38 anúncios · 8 Facas)",
+      "categoria": "seo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Medir ganho acumulado de impressões, buscas, carrinho e pedidos pagos (2 semanas após troca de 02/12).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-titulos-0212-d21",
+      "data": "2026-12-23",
+      "hora": "09:00",
+      "titulo": "Check-in D+21 — Fechamento 3 Semanas Títulos SEO (8 Facas + Lote 02/12)",
+      "projeto": "Monitor de Títulos SEO (38 anúncios · 8 Facas)",
+      "categoria": "seo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Decisão final sobre o padrão de títulos das Facas (Faca Artesanal/Campeira/Kit) e demais lotes antes de escalar.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-cupom-seguidores-d1",
+      "data": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Check-in D+1 — Cupom Novos Seguidores (BRKO12 · R$ 10 OFF)",
+      "projeto": "Cupom Novos Seguidores (BRKO12)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Conferir primeiras 24h de resgates, usos, taxa de conversão e efeito no CTR orgânico da loja.",
+      "status": "done",
+      "validacao": {
+        "valores": {
+          "resgates": "635",
+          "usos_pedidos": "28",
+          "vendas_roi": "17,78",
+          "limite_status": "Ativo e folgado"
+        },
+        "veredito": "aprovado",
+        "observacoes": "Em 09/12 + 10/12 parcial, BRKO12 somou 25 pedidos. No 1º dia fechado, conversão orgânica dobrou (0,50% → 1,00%) e Ads Amplo subiu +93,8%. Manter cupom ativo e reavaliar em D+7 (16/12).",
+        "validadoEm": "2026-12-10T20:40:09.961Z"
+      }
+    },
+    {
+      "id": "marco-cupom-seguidores-d3",
+      "data": "2026-12-14",
+      "hora": "09:30",
+      "titulo": "Check-in Pós-12.12 — Cupom Novos Seguidores (BRKO12 · Sáb/Dom)",
+      "projeto": "Cupom Novos Seguidores (BRKO12)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Na segunda-feira (14/12), validar volume acumulado de resgates/pedidos de 12/12 e 13/12 e se o limite de 10.000 usos segue folgado (sem monitoramento dias 12 e 13).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-cupom-seguidores-d7",
+      "data": "2026-12-16",
+      "hora": "09:00",
+      "titulo": "Check-in D+7 — Comparativo 1ª Semana BRKO12 vs BRKO10",
+      "projeto": "Cupom Novos Seguidores (BRKO12)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Comparar com o histórico do BRKO10 (620 resgates, 89 pedidos, 14,35% uso, R$ 15.721,85 em vendas).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-cupom-seguidores-d14",
+      "data": "2026-12-23",
+      "hora": "09:00",
+      "titulo": "Check-in D+14 — Consolidado Pré-Natal Cupom Novos Seguidores (BRKO12)",
+      "projeto": "Cupom Novos Seguidores (BRKO12)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Avaliar ROI do cupom (vendas/custo) e impacto sustentado no tráfego orgânico pré-Natal.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-cupom-seguidores-fim",
+      "data": "2026-12-31",
+      "hora": "23:08",
+      "titulo": "Encerramento do Cupom Novos Seguidores (BRKO12) & Renovação Janeiro",
+      "projeto": "Cupom Novos Seguidores (BRKO12)",
+      "categoria": "promo",
+      "responsavel": "Analista",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Criar novo cupom de Novos Seguidores para janeiro/2027 antes das 23h08 para não zerar o selo de cupom.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-1212-full-d1",
+      "data": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Check-in D+1 — Aprovação & Primeiras 24h Campanha 12.12 (280 Camisas FULL)",
+      "projeto": "Campanha 12.12 — Camisas FULL (280)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Confirmar quantas das 280 camisas FULL foram aprovadas (meta 100%, 0 rejeitadas), checar primeiras 24h de impressões/vendas e alertas de estoque.",
+      "status": "done",
+      "validacao": {
+        "valores": {
+          "aprovados_rejeitados": "280/280 nomeadas/aprovadas · 0 rejeitadas",
+          "vendas_pedidos": "11 pedidos · R$ 1.624,50 (Pré 7d: R$ 606,81/dia)",
+          "rupturas_estoque": "0 zeradas · 0 SKUs < 5 un.",
+          "roi_taxa_5pct": "Compensando (ROI positivo)"
+        },
+        "veredito": "aprovado",
+        "observacoes": "Nos 2 primeiros dias fechado 15 pedidos pagos e R$ 2.195,16 nas 280 FULL",
+        "validadoEm": "2026-12-11T12:04:06.029Z"
+      }
+    },
+    {
+      "id": "marco-1212-full-d7",
+      "data": "2026-12-16",
+      "hora": "09:00",
+      "titulo": "Check-in D+7 — ROI Campanha 12.12 (10% Estoque Parado vs 5% FULL vs Taxa 5%)",
+      "projeto": "Campanha 12.12 — Camisas FULL (280)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Comparar Pós 7d vs Pré 7d (02/12–08/12) e efeito líquido DiD vs loja; avaliar se o ganho de vendas/orgânico supera a taxa adicional de 5% sobre toda a loja.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-1212-full-d14",
+      "data": "2026-12-23",
+      "hora": "09:00",
+      "titulo": "Check-in D+14 — Pré-Natal & Ruptura de Estoque Campanha 12.12 FULL",
+      "projeto": "Campanha 12.12 — Camisas FULL (280)",
+      "categoria": "promo",
+      "responsavel": "Monitor Automático",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Revisar giro do Lote Estoque Parado (67 camisas a 10%), repor/alertar SKUs FULL que caíram abaixo de 5 un. e medir sustentação pós-12.12.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-1212-full-renovacao",
+      "data": "2027-01-08",
+      "hora": "10:00",
+      "titulo": "Decisão Renovação Automática — Campanha de Destaque 12.12 (Prazo antes de 12/01)",
+      "projeto": "Campanha 12.12 — Camisas FULL (280)",
+      "categoria": "promo",
+      "responsavel": "Analista",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Avaliar ROI líquido acumulado frente à taxa extra de 5% sobre todas as vendas. Se não compensar, preencher o formulário de saída na página da campanha antes de 12/01/2027 para cancelar a renovação automática mensal.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-vitrine-d14",
+      "data": "2026-12-14",
+      "hora": "10:00",
+      "titulo": "Auditoria D+14 da Vitrine Pós-12.12 (Mobile & PC)",
+      "projeto": "Vitrine da Loja (Mobile & PC)",
+      "categoria": "vitrine",
+      "responsavel": "Web Design",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Rodar collect_7d_30d_metrics.mjs e conferir se CTR (>= 3,0%), Cliques/dia (>= 280) e Ticket Médio sustentaram após 12.12.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-vitrine-d30",
+      "data": "2026-12-30",
+      "hora": "10:00",
+      "titulo": "Auditoria D+30 da Vitrine (Fechamento de Dezembro)",
+      "projeto": "Vitrine da Loja (Mobile & PC)",
+      "categoria": "vitrine",
+      "responsavel": "Web Design",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Consolidar ganho mensal da Vitrine e Top Picks no fechamento do Q4 para atualizar Key Results do Prodify.",
+      "status": "pending"
+    },
+    {
+      "id": "marco-cs-consulta-2131043134565343290",
+      "data": "2026-12-14",
+      "hora": "09:00",
+      "titulo": "Conferência Pós-Fim de Semana — Consulta Shopee #2131043134565343290 (10 Violações Categoria)",
+      "projeto": "Consulta Shopee (#2131043134565343290)",
+      "categoria": "catalogo",
+      "responsavel": "Monitor Automático + Você",
+      "dependeDeMim": false,
+      "comoAcompanhar": "Contestações respondidas conforme confirmado pelo usuário em 14/12/2026; monitoramento automático encerrado.",
+      "status": "done"
+    },
+    {
+      "id": "marco-preencomenda-d7",
+      "data": "2026-12-23",
+      "hora": "10:00",
+      "titulo": "Check-in D+7 — SEO-PreEncomenda-12 & Capas-PreEncomenda-4",
+      "projeto": "Otimização Orgânica Pré-Encomenda (SEO + Capas)",
+      "categoria": "catalogo",
+      "responsavel": "Growth Manager",
+      "dependeDeMim": false,
+      "comoAcompanhar": "Rodar title_monitor.mjs e conferir sinais precoces de impressões, busca, CTR e alertas críticos (0 sobreposição com A/B 3:4).",
+      "status": "pending"
+    },
+    {
+      "id": "marco-preencomenda-d14",
+      "data": "2026-12-30",
+      "hora": "11:00",
+      "titulo": "Auditoria D+14 & Decisão HITL #3 — SEO-PreEncomenda-12 & Capas-PreEncomenda-4",
+      "projeto": "Otimização Orgânica Pré-Encomenda (SEO + Capas)",
+      "categoria": "catalogo",
+      "responsavel": "Growth Manager + Você",
+      "dependeDeMim": true,
+      "comoAcompanhar": "Avaliar meta (+25% imp./busca, CTR >= 3,5%, quebra 0->1 venda) e decidir lista HITL de pausa para itens >75d improdutivos (proteger cota 20% pré-encomenda).",
+      "status": "pending"
+    }
+  ],
+  "projetos": [
+    {
+      "id": "proj-titulos-seo",
+      "nome": "Monitor de Títulos SEO (38 anúncios · 8 Facas)",
+      "status": "no_prazo",
+      "progresso": 45,
+      "proximaData": "2026-12-09",
+      "resumo": "38 títulos alterados em 02/12 (8 Facas, 13 Correção de Títulos, 9 Correção de Títulos 2, 8 Correção de Títulos 3). Facas até 07/12: buscas +100% (2→4), UV +25%. D+7 fecha hoje 09/12.",
+      "responsavel": "Analista + Monitor 09h",
+      "itens": [
+        {
+          "titulo": "Aplicar 54 novos títulos na Shopee em 02/12 (incl. 8 Facas)",
+          "status": "done"
+        },
+        {
+          "titulo": "Check-in D+3 — Primeiros dados (05/12)",
+          "status": "done"
+        },
+        {
+          "titulo": "Check-in D+7 — 1ª semana completa (09/12)",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Leituras D+14 (16/12) e D+21 (23/12)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-fotos-luva",
+      "nome": "Fotos com Luva (Fusion & ArmorX)",
+      "status": "no_prazo",
+      "progresso": 40,
+      "proximaData": "2026-12-11",
+      "resumo": "27 anúncios com capa 1200x1200 atualizada em 08/12 (18 Fusion + 9 ArmorX). Base 28d pré: Fusion CTR 3,02% (3 ped / R$ 577,74) | ArmorX CTR 5,79% (24 ped / R$ 3.624,65).",
+      "responsavel": "Designer + Monitor 09h",
+      "itens": [
+        {
+          "titulo": "Gerar e publicar 18 capas Fusion na Shopee (08/12)",
+          "status": "done"
+        },
+        {
+          "titulo": "Gerar e publicar 9 capas ArmorX na Shopee (08/12)",
+          "status": "done"
+        },
+        {
+          "titulo": "Check-in D+3 — CTR inicial e buscas (11/12)",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Check-in D+7 — Pedidos pagos e DiD loja (15/12)",
+          "status": "open"
+        },
+        {
+          "titulo": "Leituras D+14 e D+21 pós-12.12 (22/12 e 29/12)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-ab",
+      "nome": "Teste A/B Fotos 3:4",
+      "status": "no_prazo",
+      "progresso": 25,
+      "proximaData": "2026-12-07",
+      "resumo": "23 pares ativos (46 camisas sob encomenda). Coleta até 27/12 e decisão final em 04/01.",
+      "responsavel": "Analista + Monitor",
+      "itens": [
+        {
+          "titulo": "Atualizar arquivos do teste para 23 pares",
+          "status": "open"
+        },
+        {
+          "titulo": "Check-in semanal (07/12, 14/12, 21/12, 28/12)",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Leitura final com pedidos confirmados (04/01)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-vitrine",
+      "nome": "Vitrine da Loja (Mobile & PC)",
+      "status": "no_prazo",
+      "progresso": 60,
+      "proximaData": "2026-12-14",
+      "resumo": "D+7 concluído (CTR 3,13%, Ticket Médio R$ 241,48). Próximos checkpoints: D+14 pós-12.12 (14/12) e D+30 (30/12).",
+      "responsavel": "Web Design",
+      "itens": [
+        {
+          "titulo": "Aplicar 3 ajustes finos (bloco [5], [6] e alinhamento PC)",
+          "status": "done"
+        },
+        {
+          "titulo": "Conferir avanço D+7 das métricas (07/12)",
+          "status": "done"
+        },
+        {
+          "titulo": "Auditoria D+14 pós-12.12 (14/12)",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Auditoria D+30 fechamento dez (30/12)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-campanha-1212-full",
+      "nome": "Campanha 12.12 — Camisas FULL (280)",
+      "status": "no_prazo",
+      "progresso": 25,
+      "proximaData": "2026-12-10",
+      "resumo": "280 camisas FULL (940 vars) nomeadas em 09/12 com 0 rejeitadas: 67 Estoque Parado (10% · 192 vars) + 213 demais FULL (5% · 748 vars). Base pré-7d (02/12–08/12): R$ 606,81/dia (3,86 ped/dia · 13,88% da loja). Atenção à taxa extra de 5% sobre a loja e decisão de saída até 08/01.",
+      "responsavel": "Monitor Automático + Você",
+      "itens": [
+        {
+          "titulo": "Gerar planilha e nomear 280 camisas FULL / 940 vars (67 a 10% + 213 a 5%) — 0 rejeitadas",
+          "status": "done"
+        },
+        {
+          "titulo": "Validar aprovação na Shopee e primeiras 24h (10/12)",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Conferir Pós-Pico 12.12 (Sáb 12/12 + Dom 13/12): tráfego, ruptura FULL e taxa 5% na segunda (14/12)",
+          "status": "open"
+        },
+        {
+          "titulo": "Check-ins D+7 e D+14: Lote 10% vs 5% vs Loja (16/12 e 23/12)",
+          "status": "open"
+        },
+        {
+          "titulo": "Decisão pré-renovação automática: formulário de saída se ROI < 5% (08/01)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-cupom-novos-seguidores",
+      "nome": "Cupom Novos Seguidores (BRKO12)",
+      "status": "no_prazo",
+      "progresso": 20,
+      "proximaData": "2026-12-10",
+      "resumo": "Cupom BRKO12 (R$ 10 OFF / mín. R$ 100) criado em 09/12 até 31/12. Referência anterior (BRKO10): 620 resgates, 89 pedidos (14,35% uso) e R$ 15.721,85.",
+      "responsavel": "Monitor Automático + Você",
+      "itens": [
+        {
+          "titulo": "Criar e agendar cupom BRKO12 (09/12 10:08 até 31/12 23:08)",
+          "status": "done"
+        },
+        {
+          "titulo": "Check-in D+1 (10/12) e Pós-Pico 12.12 na segunda (14/12)",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Comparativo D+7 BRKO12 vs BRKO10 (16/12)",
+          "status": "open"
+        },
+        {
+          "titulo": "Decisão de renovação pré-virada (31/12)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-promos",
+      "nome": "Promoções & Margem",
+      "status": "atencao",
+      "progresso": 50,
+      "proximaData": "2026-12-14",
+      "resumo": "516 camisas cobertas até 03/01; faltam margem das 31 Bandanas, tração das 24 Facas e 3 _FULL.",
+      "responsavel": "Analista + Você",
+      "itens": [
+        {
+          "titulo": "Incluir C0744_FULL, C02323_FULL e C02829_FULL nos 10%",
+          "status": "open"
+        },
+        {
+          "titulo": "Definir margem e ativar combo nas 31 Bandanas",
+          "status": "open"
+        },
+        {
+          "titulo": "Pacote de tração nas 24 Facas (0 vendas)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-catalogo",
+      "nome": "Catálogo Novo & Marca",
+      "status": "atencao",
+      "progresso": 30,
+      "proximaData": "2026-12-07",
+      "resumo": "Camisas Motors e Algodão (31 modelos) na Sprint 4; Registro da marca Brk Agro pendente.",
+      "responsavel": "Esteira + Você",
+      "itens": [
+        {
+          "titulo": "Reenviar Registro da Marca Brk Agro",
+          "status": "in_progress"
+        },
+        {
+          "titulo": "Cadastrar Camisas Masculina e Feminina Motors",
+          "status": "open"
+        },
+        {
+          "titulo": "Cadastrar Camisas de Algodão (31 modelos / 200 vars)",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-cs-consulta-2131043134565343290",
+      "nome": "Consulta Shopee • 10 Violações Categoria (#2131043134565343290)",
+      "status": "concluido",
+      "progresso": 100,
+      "proximaData": "2026-12-14",
+      "resumo": "Contestações respondidas em 14/12/2026. Protocolo #2131043134565343290 encerrado no monitoramento automático.",
+      "responsavel": "Monitor Automático + Você",
+      "itens": [
+        {
+          "titulo": "Atendimento com Elisangela e envio dos 10 IDs para equipe especializada (10/12 12:07)",
+          "status": "done"
+        },
+        {
+          "titulo": "Conferir status no Portal CS e e-mail na segunda (14/12) após SLA 48h de 12/12 12:07",
+          "status": "done"
+        },
+        {
+          "titulo": "Contestações respondidas pela Shopee (confirmado em 14/12)",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "proj-esteira",
+      "nome": "Melhorias da Esteira & Vídeo",
+      "status": "no_prazo",
+      "progresso": 85,
+      "proximaData": "2026-12-07",
+      "resumo": "Críticos #1–#3 e melhorias #4 (Sherlock Magis5) e #5 (Agente 6 Leonardo) concluídos e validados (61/61 testes).",
+      "responsavel": "Construção + Analista",
+      "itens": [
+        {
+          "titulo": "Corrigir busca do Sherlock Pré-Voo na Magis5 (#4)",
+          "status": "done"
+        },
+        {
+          "titulo": "Corrigir Agente 6 Leonardo: gênero e timeout (#5)",
+          "status": "done"
+        },
+        {
+          "titulo": "Piloto de vídeos programáticos com Remotion",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "proj-preencomenda-seo-capas",
+      "nome": "Otimização Orgânica Pré-Encomenda (SEO + Capas)",
+      "status": "no_prazo",
+      "progresso": 65,
+      "proximaData": "2026-12-23",
+      "resumo": "12 títulos SEO + 4 saneamentos (Catálogo/SEO) e 4 capas 1:1 + 2 galerias (Web Design) publicados em 16/12; baseline D0 registrado pelo Growth no title_monitor.mjs (52218785239 e 58068774656 ficaram fora).",
+      "responsavel": "Catálogo/SEO + Web Design + Growth",
+      "itens": [
+        {
+          "titulo": "12 títulos SEO + 4 saneamentos extras publicados na Shopee (HITL #1)",
+          "status": "done"
+        },
+        {
+          "titulo": "4 capas 1:1 + galerias ampliadas (54818778441 e 44817932825) publicadas na Shopee (HITL #2)",
+          "status": "done"
+        },
+        {
+          "titulo": "Leituras D+7 (23/12) e D+14 (30/12) no title_monitor.mjs + lista HITL de pausa (>75d)",
+          "status": "open"
+        }
+      ]
+    }
+  ]
+}

@@ -36,29 +36,29 @@ async function runInteractiveLogin() {
     }
 
     console.log(`➡️ Navegando para: ${SHOPEE_LOGIN_URL}`);
-    await page.goto(SHOPEE_LOGIN_URL, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(3000);
+    await page.goto(SHOPEE_LOGIN_URL, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(2000);
 
     // Se temos credenciais, preenche os campos automaticamente
     if (user && pass) {
       console.log('✍️ Preenchendo campos de login e senha...');
       try {
-        const userInput = page.locator('input[name="loginKey"], input[type="text"], input[placeholder*="Telefone"], input[placeholder*="E-mail"]').first();
-        if (await userInput.isVisible({ timeout: 5000 }).catch(() => false)) {
+        const userInput = page.locator('input[name="loginKey"], input[type="text"], input[placeholder*="Telefone"], input[placeholder*="E-mail"], input[placeholder*="usuário"]').first();
+        if (await userInput.isVisible({ timeout: 20000 }).catch(() => false)) {
           await userInput.fill('');
           await userInput.fill(user);
           await page.waitForTimeout(500);
         }
 
         const passInput = page.locator('input[name="password"], input[type="password"]').first();
-        if (await passInput.isVisible({ timeout: 5000 }).catch(() => false)) {
+        if (await passInput.isVisible({ timeout: 10000 }).catch(() => false)) {
           await passInput.fill('');
           await passInput.fill(pass);
           await page.waitForTimeout(500);
         }
 
         const loginBtn = page.locator('button:has-text("Entre"), button:has-text("Entrar"), button:has-text("Log In"), button[type="submit"]').first();
-        if (await loginBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+        if (await loginBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
           console.log('🚀 Clicando no botão de Entrar...');
           await loginBtn.click();
           await page.waitForTimeout(3000);
@@ -84,7 +84,7 @@ async function runInteractiveLogin() {
       await page.waitForTimeout(3000);
       const url = page.url();
 
-      if (url.includes('/portal/') && !url.includes('/account/signin') && !url.includes('/login')) {
+      if (url.startsWith('https://seller.shopee.com.br') && !url.includes('/account/signin') && !url.includes('/login') && !url.includes('verify')) {
         loggedIn = true;
         break;
       }

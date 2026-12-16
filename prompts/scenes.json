@@ -1,5 +1,5 @@
 {
-  "_comentario": "Regras de ambientação do Agente 6. A primeira regra cujo 'keywords' (regex, sem acento/minúsculo) casar com título+categoria vence. Edite à vontade; nenhuma cena fica fixa no código.",
+  "_comentario": "Regras de ambientação do Agente 6 (vestuário em 'scenes'/'poses' e itens de pesca/outdoor em 'fishing_gear_profiles'). A primeira regra cujo 'keywords' (regex, sem acento/minúsculo) casar vence.",
   "scenes": [
     {
       "id": "ranch",
@@ -8,7 +8,7 @@
     },
     {
       "id": "river_dock",
-      "keywords": "pesca|fishing|tucunare|tilapia|peixe|pescador|rio |pantanal|amazon|lancha|barco|dourado|pintado",
+      "keywords": "pesca|fishing|tucunare|tilapia|peixe|pescador|rio |pantanal|amazon|lancha|barco|dourado|pintado|jardineira|wader",
       "text": "Outdoor on a riverside dock at sunrise, calm water, a fishing boat and green riverbank softly blurred in the background. Soft warm sunlight from the side, gentle rim light on the hair and shoulders, natural shadows"
     },
     {
@@ -39,5 +39,63 @@
   "poses": {
     "man": "Natural pose: half-body (waist up), arms relaxed, one hand lightly resting on a leather belt, zipper (if the shirt has one) pulled up halfway",
     "woman": "Natural pose: half-body (waist up), one hand adjusting the zipper (if the shirt has one), the other relaxed, zipper pulled up halfway"
-  }
+  },
+  "fishing_gear_profiles": [
+    {
+      "id": "isca_artificial",
+      "keywords": "\\b(isca|iscas|plug|popper|spinner|jig|frog|sapinho|camarao artificial|meia[- ]?agua|superficie|flatcore|chug\\s*bug|chugbug|dancarina|rapala|moriah|yara|nelson nakamura)\\b",
+      "itemLabel": "isca artificial de pesca esportiva",
+      "scale": "compact sport-fishing lure (approx. 8 to 12 cm long), fitting naturally between thumb and index finger",
+      "pose": "Natural sport-fishing lifestyle pose: half-body shot with shallow depth of field; the angler holds this exact fishing lure delicately by its line-tie ring / lip between thumb and index finger in the sharp foreground (or ties a clear fluorocarbon fishing line to the front ring), keeping fingers completely clear of the painted body so 100% of the lure's colors, 3D eye, lip, and treble hooks remain visible and razor-sharp, while the smiling angler is softly framed behind it",
+      "scene": "Outdoor on a sport-fishing boat on calm green Brazilian river water at sunrise, softly blurred riverbank trees and a fishing rod resting in the background, warm golden morning sunlight"
+    },
+    {
+      "id": "vara_pesca",
+      "keywords": "\\b(vara|varas|cani[cç]o|telescopica|blank|mb-sfs|vpd|sfs\\d+)\\b",
+      "itemLabel": "vara de pesca esportiva",
+      "scale": "true-to-life sport-fishing rod with realistic slender blank thickness, accurate handle/grip length, reel seat, and line guides",
+      "pose": "Natural sport-fishing pose: three-quarter outdoor shot of the angler standing on a wooden dock/fishing boat, holding this exact fishing rod comfortably across the torso with both hands at a natural 35-degree angle so the grip/handle, reel seat, rod blank finish, brand markings, and guides are clearly visible in crisp focus",
+      "scene": "Outdoor on a wooden riverside dock at sunrise, calm river water, light morning mist, and green riverbank trees softly blurred in the background, warm side sunlight"
+    },
+    {
+      "id": "carretilha_molinete",
+      "keywords": "\\b(carretilha|molinete|carretel|spincast)\\b",
+      "itemLabel": "molinete / carretilha de pesca esportiva",
+      "scale": "compact sport-fishing reel proportional to adult human hands (approx. 11 to 14 cm)",
+      "pose": "Natural sport-fishing pose: half-body shot from waist up; the angler holds a fishing rod mounted with this exact fishing reel in the foreground, one hand gripping the rod seat and the other resting lightly near the reel handle, keeping the entire reel body, spool, bail/star drag, colors, and brand logo unobstructed and razor-sharp",
+      "scene": "Outdoor on a sport-fishing boat on calm river water at golden hour, sparkling water reflections and green shoreline blurred in the background"
+    },
+    {
+      "id": "cutelaria_outdoor",
+      "keywords": "\\b(canivete|faca|facas|chaira|cutelo|bainha|lamina|machadinha|multifuncao|multiuso|deyu|zd\\s*w?\\d+)\\b",
+      "itemLabel": "ferramenta de cutelaria outdoor para pesca e camping",
+      "scale": "compact outdoor camping & sport-fishing utility pocket/sheath tool (approx. 16 to 22 cm overall, realistic handheld size)",
+      "pose": "Calm, friendly outdoor camping & fishing catalog pose: half-body lifestyle shot over a rustic wooden riverside deck/table (with a tackle box and coiled fishing line resting nearby); the outdoorsman calmly holds this exact utility tool by its handle at table/waist height to showcase its craftsmanship, handle texture, and stainless-steel profile clearly in tack-sharp foreground focus — relaxed, non-threatening recreational camping/fishing presentation",
+      "scene": "Outdoor rustic wooden riverside camping and sport-fishing deck at golden hour, warm natural sunlight, calm river water and green trees softly blurred in the background"
+    },
+    {
+      "id": "alicate_ferramenta_pesca",
+      "keywords": "\\b(alicate|pega[- ]?peixe|boga|contencao|tesoura|balanca|passagua|pu[cç]a|afiad)\\b",
+      "itemLabel": "alicate / ferramenta de pesca esportiva",
+      "scale": "handheld sport-fishing tool (approx. 18 to 24 cm), proportional to an adult hand",
+      "pose": "Natural sport-fishing pose: half-body shot on a fishing boat; the angler holds this exact fishing tool comfortably in one hand in the foreground, keeping the jaws, body finish, lanyard/cord, and grip clearly visible and unobstructed in sharp focus",
+      "scene": "Outdoor on a sport-fishing boat on calm river water at sunrise, softly blurred green riverbank in the background"
+    },
+    {
+      "id": "camping_trilha_outdoor",
+      "keywords": "\\b(bast[aã]o|caminhada|trekking|trilha|barraca|camping|acampamento|lanterna|cantil|garrafa\\s+t[eé]rmica|copo\\s+t[eé]rmico|mochila\\s+camping)\\b",
+      "itemLabel": "equipamento outdoor de trilha, camping e pesca",
+      "scale": "true-to-life outdoor trekking / camping gear with realistic height, shaft thickness, ergonomic grip, wrist strap, and tip details matching the reference image 1:1",
+      "pose": "Natural outdoor adventure & riverside trail pose: three-quarter outdoor lifestyle shot; the hiker/angler holds and uses this exact outdoor gear naturally in the foreground with a comfortable grip, keeping its full design, colors, markings, handle, and finish clearly visible and unobstructed in sharp focus",
+      "scene": "Outdoor scenic riverside nature trail at golden hour, sunlit dirt path, green trees, and calm river water softly blurred in the background"
+    },
+    {
+      "id": "linha_acessorio_pesca",
+      "keywords": "\\b(linha|multifilamento|monofilamento|fluorocarbono|leader|anzol|anzois|garateia|boia|chumbada|snap|girador|encastoado|estojo|caixa de pesca|bolsa de pesca|maleta|porta[- ]?vara|lanterna|sonar|pesca)\\b",
+      "itemLabel": "equipamento / acessório de pesca esportiva",
+      "scale": "authentic retail physical size proportional to human hands, matching the reference image 1:1",
+      "pose": "Natural sport-fishing catalog pose: half-body outdoor shot; the smiling angler holds and showcases this exact fishing product naturally in their hands in the sharp foreground, keeping the product's label, colors, shape, and details 100% legible and unobstructed by fingers",
+      "scene": "Outdoor on a wooden riverside fishing dock at golden hour, calm water, a blurred fishing boat, and green trees in the background, warm natural daylight"
+    }
+  ]
 }

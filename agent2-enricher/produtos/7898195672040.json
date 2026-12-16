@@ -1,0 +1,102 @@
+{
+  "sku": "7898195672040",
+  "titulo_shopee": "Canivete Tático Dobrável Deyu Aço Inoxidável C/ Abridor",
+  "titulos_alternativos": [
+    "Canivete Tático Deyu Lâmina Inox Pesca Camping Caça Preto",
+    "Canivete de Bolso Dobrável Deyu Aço Inox com Abridor"
+  ],
+  "marca": "Deyu",
+  "modelo": "ZD 090",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência",
+  "descricao": "Canivete Tático Dobrável Deyu ZD090 Aço Inoxidável C/ Abridor\n\nO Canivete Tático Deyu ZD090 é uma opção prática para quem procura uma ferramenta de corte compacta para atividades cotidianas e ao ar livre. Com lâmina de aço inoxidável e acabamento na cor preta, o modelo combina um visual discreto e funcional com a praticidade de um canivete dobrável, facilitando seu armazenamento e transporte.\n\nPor que escolher este produto:\n- Lâmina de aço inoxidável de alta durabilidade e corte preciso\n- Modelo dobrável para armazenamento compacto e seguro\n- Acabamento na cor preta com design tático e funcional\n- Ferramenta prática para compor kits de camping, pesca e uso geral\n- Equipado com abridor integrado para maior versatilidade\n\nIndicado para pescar:\nAtividades ao ar livre, camping, pesca, filetagem auxiliar, caça e uso geral em trilhas.\n\nEspecificações:\n- Marca: Deyu\n- Modelo: ZD 090\n- Material: Aço inoxidável\n- Peso: 50g\n- Tipo / Ação: Canivete tático dobrável com abertura manual\n- Cor / Variação: Preto\n\nDicas de uso:\nApós o uso, limpe a lâmina e seque completamente antes de guardar. Evite exposição prolongada à umidade e utilize o produto somente em atividades adequadas às suas características.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "50g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Aço Inoxidável",
+    "estampa": "Preto",
+    "condicao": "Novo",
+    "comprimento": "14.5 cm",
+    "dimensoes_do_produto": "2 x 3 x 14.5 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "3 x 10 x 18 cm",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": ""
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "canivete tatico",
+    "canivete deyu",
+    "canivete inox",
+    "canivete pesca",
+    "canivete camping"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "55/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7898195672040",
+  "is_parent": false,
+  "fonte_dados": "mercadolivre",
+  "mlb_id": "MLB7889041518",
+  "cod_sankhya": "53834",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7898195672040\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7898195672040\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7898195672040\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7898195672040\\04.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 29.9,
+    "preco_com_promocao": null,
+    "preco_atual": 29.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "mercadolivre"
+  },
+  "is_published": true
+}

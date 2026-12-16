@@ -73,6 +73,15 @@ async function main() {
     args: ["--start-maximized", "--no-sandbox"],
   });
 
+  const handleStopSignal = async () => {
+    try {
+      await browser.close();
+    } catch {}
+    process.exit(130);
+  };
+  process.once("SIGINT", handleStopSignal);
+  process.once("SIGTERM", handleStopSignal);
+
   const results = {
     sucesso: [],
     erros: [],
@@ -80,7 +89,7 @@ async function main() {
 
   try {
     // 2. Autenticação na Magis5
-    const { context, page } = await getAuthenticatedContext(browser);
+    const { context, page } = await getAuthenticatedContext(browser, { headed });
 
     // 3. Localização dos produtos a corrigir
     let toProcess = [];

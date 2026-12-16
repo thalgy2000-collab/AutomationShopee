@@ -1,0 +1,105 @@
+{
+  "sku": "JUICERED",
+  "titulo_shopee": "Carretilha Maruri Juice Vermelha 6 Rolamentos 7.3:1 Manivela Esquerda",
+  "titulos_alternativos": [
+    "Carretilha De Pesca Maruri Juice 7.3:1 Manivela Esquerda Vermelha",
+    "Carretilha Maruri Juice Vermelha Para Pesca Esportiva 7.3:1"
+  ],
+  "marca": "Maruri",
+  "modelo": "Juice Vermelha",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Carretilha Maruri Juice Vermelha Manivela Esquerda - 6 Rol. / Recolhimento 7.3:1\n\nConstruído com componentes de engenharia refinada, a Carretilha Maruri Juice Vermelha Manivela Esquerda oferece arremessos precisos, sensibilidade máxima no trabalho da isca e funcionamento suave para garantir alta performance nas suas pescarias.\n\nPor que escolher este produto:\n- Mecânica balanceada para alto desempenho: arremessos mais longos e precisos\n- Estrutura reforçada de baixo peso e alta rigidez estrutural: feita para brigas pesadas com grandes exemplares\n- Sistema com 6 rolamentos: recolhimento suave e eficiente\n- Relação de recolhimento 7.3:1: maior velocidade no recolhimento da linha\n- Tratamento anti-corrosão: componentes selecionados resistentes à água doce e salgada\n\nIndicado para pescar:\nPeixes predadores de água doce e salgada (Tucunaré, Traíra, Black Bass, Robalo, entre outros) em rios, lagos, pesqueiros e mar aberto.\n\nEspecificações:\n- Marca: Maruri\n- Modelo: Juice Vermelha\n- Material: Liga reforçada de alta dureza\n- Peso: 200g\n- Tipo / Ação: Carretilha de Perfil Baixo\n- Manivela: Esquerda\n- Recolhimento: 7.3:1\n- Rolamentos: 6\n- Cor: Vermelha e Preto\n\nDicas de uso:\nApós o uso em água salgada, lave levemente com água doce corrente, seque bem e aplique óleo lubrificante nos pontos móveis recomendados para preservar os mecanismos e garantir longa vida útil ao equipamento.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "200g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Vermelha",
+    "condicao": "Novo",
+    "comprimento": "12",
+    "dimensoes_do_produto": "12 x 10 x 6 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "Carretilha de Perfil Baixo",
+    "flutuabilidade": "",
+    "tipo_de_pesca": "",
+    "tipo_de_garantia": "",
+    "modelo": "Juice Vermelha"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "carretilha maruri",
+    "carretilha juice",
+    "carretilha manivela esquerda",
+    "carretilha 7.3:1",
+    "equipamento de pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "69/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "17 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "16 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "JUICERED",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "65629",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\JUICERED\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\JUICERED\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\JUICERED\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\JUICERED\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\JUICERED\\05.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 269.9,
+    "preco_com_promocao": null,
+    "preco_atual": 269.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "shopify"
+  },
+  "is_published": true
+}

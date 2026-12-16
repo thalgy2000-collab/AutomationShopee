@@ -5,7 +5,7 @@
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
-import { fetchAndCacheShopifyPrices, getProductPrices } from "./shopify_prices.mjs";
+import { fetchAndCacheShopifyPrices, getProductPrices, fetchSingleProductPrice } from "./shopify_prices.mjs";
 
 async function main() {
   const PRODUTOS_DIR = resolve("./produtos");
@@ -21,7 +21,9 @@ async function main() {
     try {
       const data = JSON.parse(await readFile(filePath, "utf-8"));
       const parentSku = data.parent_sku || data.sku;
-      const parentPrice = getProductPrices(priceCache, parentSku);
+      const parentPrice =
+        getProductPrices(priceCache, parentSku) ||
+        (await fetchSingleProductPrice(parentSku));
 
       if (parentPrice) {
         data.preco = {

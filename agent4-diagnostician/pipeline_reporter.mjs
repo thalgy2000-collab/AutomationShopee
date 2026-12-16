@@ -221,7 +221,7 @@ export function generatePipelineReport() {
   const enrichedProductsMap = new Map();
   let totalEnriched = 0;
   let modelsUsedStats = {};
-  let titlesExceeding60 = 0;
+  let titlesExceeding100 = 0;
 
   if (fs.existsSync(PRODUTOS_DIR)) {
     const jsonFiles = fs.readdirSync(PRODUTOS_DIR).filter(f => f.endsWith('.json'));
@@ -233,7 +233,7 @@ export function generatePipelineReport() {
         const pData = JSON.parse(fs.readFileSync(pPath, 'utf8'));
         const parentSku = path.basename(jf, '.json').toUpperCase();
         const titleLen = (pData.titulo_shopee || '').length;
-        if (titleLen > 60) titlesExceeding60++;
+        if (titleLen > 100) titlesExceeding100++;
 
         const modelUsed = pData.modelo_ia || pData.ai_model || 'gemini-2.5-flash';
         modelsUsedStats[modelUsed] = (modelsUsedStats[modelUsed] || 0) + 1;
@@ -489,7 +489,7 @@ export function generatePipelineReport() {
         status: totalEnriched > 0 ? 'Ativo' : 'Pendente',
         totalEnriquecidos: totalEnriched,
         coberturaLote: `${batchEnrichedCount}/${totalParents} (${enrichmentRate}%)`,
-        titulosMais60Carac: titlesExceeding60,
+        titulosMais100Carac: titlesExceeding100,
         modelosUsados: modelsUsedStats
       },
       agent3: {
@@ -802,7 +802,7 @@ function renderExecutiveReportHtml(data) {
       </div>
       <div class="agent-metric-row"><span>Total enriquecidos:</span> <strong>${agentsStatus.agent2.totalEnriquecidos} produtos</strong></div>
       <div class="agent-metric-row"><span>Cobertura do lote:</span> <strong>${agentsStatus.agent2.coberturaLote}</strong></div>
-      <div class="agent-metric-row"><span>Títulos > 60 carac:</span> <strong style="color: ${agentsStatus.agent2.titulosMais60Carac > 0 ? '#FBBF24' : '#34D399'}">${agentsStatus.agent2.titulosMais60Carac}</strong></div>
+      <div class="agent-metric-row"><span>Títulos &gt; 100 carac:</span> <strong style="color: ${agentsStatus.agent2.titulosMais100Carac > 0 ? '#FBBF24' : '#34D399'}">${agentsStatus.agent2.titulosMais100Carac}</strong></div>
     </div>
 
     <div class="agent-box">

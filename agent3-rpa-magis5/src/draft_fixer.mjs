@@ -307,6 +307,7 @@ export async function buildCatalogForSku(parentSku) {
  * Busca preço do produto no shopify_prices.json
  */
 async function getShopifyPrice(sku) {
+  const clean = String(sku || "").trim().toUpperCase();
   try {
     const candidates = [
       resolve(ROOT_DIR, "agent2-enricher/shopify_prices.json"),
@@ -316,16 +317,41 @@ async function getShopifyPrice(sku) {
       if (existsSync(c)) {
         const raw = JSON.parse(await readFile(c, "utf-8"));
         const bySku = raw.por_sku || {};
-        const item = bySku[sku] || bySku[sku.toUpperCase()];
+        const item = bySku[sku] || bySku[clean];
         if (item && item.preco_sem_promocao) return item.preco_sem_promocao;
         // Tenta com sufixo de tamanho
-        const withPP = bySku[`${sku}PP`] || bySku[`${sku}P`];
+        const withPP = bySku[`${clean}PP`] || bySku[`${clean}P`];
         if (withPP && withPP.preco_sem_promocao) return withPP.preco_sem_promocao;
       }
     }
   } catch {}
 
-  const clean = String(sku || "").trim().toUpperCase();
+  // Fallback 1: JSON enriquecido em agent2-enricher/produtos/<sku>.json (inclui preço vindo do Mercado Livre)
+  try {
+    const prodJsonPath = resolve(ROOT_DIR, `agent2-enricher/produtos/${clean}.json`);
+    if (existsSync(prodJsonPath)) {
+      const pData = JSON.parse(await readFile(prodJsonPath, "utf-8"));
+      const pVal = pData?.preco?.preco_sem_promocao || pData?.preco?.preco_atual;
+      if (pVal > 0) return pVal;
+    }
+  } catch {}
+
+  // Fallback 2: Manifesto fonte.json do Mercado Livre em agent1-scraper/downloads/<sku>/fonte.json
+  try {
+    const manifestCandidates = [
+      resolve(ROOT_DIR, `agent1-scraper/downloads/${clean}/fonte.json`),
+      resolve(ROOT_DIR, `agent1-scraper/downloads/${clean.slice(0, 2)}/${clean}/fonte.json`),
+      resolve(ROOT_DIR, `agent1-scraper/downloads/${clean.slice(0, 1)}/${clean}/fonte.json`),
+    ];
+    for (const mp of manifestCandidates) {
+      if (existsSync(mp)) {
+        const mData = JSON.parse(await readFile(mp, "utf-8"));
+        const mVal = mData?.preco?.preco_sem_promocao || mData?.preco?.preco_atual;
+        if (mVal > 0) return mVal;
+      }
+    }
+  } catch {}
+
   if (/^FUSION/i.test(clean)) return 219.90;
   if (/^C0/i.test(clean)) return 169.90;
   return 0;

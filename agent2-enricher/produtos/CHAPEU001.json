@@ -1,0 +1,120 @@
+{
+  "sku": "CHAPEU001",
+  "titulo_shopee": "Chapéu BRK Agro Juta Palha de Bambu Premium Unissex Campo",
+  "titulos_alternativos": [
+    "Chapéu Fazendeiro BRK Agro Juta Palha De Bambu Com Tira Em Couro",
+    "Chapéu Country Rústico BRK Agro Palha De Bambu Proteção Solar"
+  ],
+  "marca": "Brk Agro",
+  "modelo": "Juta Palha De Bambu",
+  "categoria_sugerida": "Acessórios de Moda > Bonés, Chapéus e Toucas",
+  "descricao": "Chapéu BRK Agro Juta Palha de Bambu Premium Unissex Campo\n\nFeito para quem encara sol, poeira e jornadas longas no campo, o Chapéu BRK Agro une resistência e conforto em um só produto. Produzido em palha de bambu de alta qualidade, ele é leve, ventilado e garante proteção contra o sol o dia todo.\n\nPor que escolher este produto:\n- Palha de bambu premium de alta durabilidade e leveza\n- Proteção solar eficiente para o dia a dia ao ar livre\n- Tira em couro sintético com gravação exclusiva BRK Agro e símbolos do campo\n- Confortável e altamente ventilado para uso prolongado\n- Estilo rústico, autêntico e de muita presença\n\nIndicado para:\nUso diário no campo, fazendas, pescarias, cavalgadas, trabalhos ao ar livre e eventos country.\n\nEspecificações:\n- Marca: Brk Agro\n- Modelo: Juta Palha de Bambu\n- Material: Palha de bambu e tira em couro sintético\n- Estilo: Country / Agro\n- Gênero: Unissex\n- Cor: Juta natural\n\nDicas de uso:\nGuarde em local seco e arejado quando não estiver em uso. Para limpeza, utilize apenas um pano levemente umedecido sem produtos químicos agressivos.",
+  "atributos": {
+    "genero": "Unissex",
+    "pais_de_origem": "Brasil",
+    "material": "Palha de Bambu",
+    "estampa": "Agro / Rústica",
+    "estilo_de_chapeu": "Bandana",
+    "tipo_de_couro": "",
+    "condicao": "Novo",
+    "numero_de_registro_da_fda": "",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "chapeu agro",
+    "chapeu brk",
+    "chapeu de palha",
+    "chapeu country",
+    "chapeu fazendeiro"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "57/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "12 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "11 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "CHAPEU001",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "57094",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\CHAPEU001\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\CHAPEU001\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\CHAPEU001\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\CHAPEU001\\04.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 119.9,
+    "preco_com_promocao": null,
+    "preco_atual": 119.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "brkagro.com.br"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T17:43:34.218Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [
+      "Contém foto ambientada — confira a seleção de fotos no card"
+    ],
+    "errors": [],
+    "photoCount": 4,
+    "photoReviewNeeded": true,
+    "photoReviewReason": "Contém foto ambientada — confira a seleção de fotos no card",
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 119.9,
+    "titleLength": 57
+  },
+  "excluded_images": [],
+  "is_published": true
+}

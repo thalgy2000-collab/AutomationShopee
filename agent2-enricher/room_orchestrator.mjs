@@ -77,7 +77,7 @@ export const AGENTS_REGISTRY = {
     color: '#8B5CF6',
     badgeClass: 'pill-violet',
     avatarIcon: '🧙‍♂️',
-    description: 'Processa fotos e dados brutos via IA multimodal, cria títulos otimizados para Shopee (sem SKU!), descrição persuasiva com gatilhos de conversão e especificações técnicas completas.',
+    description: 'Processa fotos e dados brutos via IA multimodal, cria títulos otimizados segundo a pesquisa empírica de SEO do Analista (sem SKU, na faixa campeã de caracteres por perfil), descrição persuasiva e especificações técnicas completas.',
     tools: ['generateSeoTitle', 'enrichProductJson', 'buildShopeeSpecs']
   },
   agent3: {
@@ -93,39 +93,15 @@ export const AGENTS_REGISTRY = {
   },
   agent4: {
     id: 'agent4',
-    order: 4,
+    order: 2.5,
+    afterAgent: 'agent2',
     name: 'Sherlock Holmes • Auditor da Esteira',
-    role: 'Auditoria contínua da esteira, diagnóstico de falhas e autocorreção',
+    role: 'Auditoria pré-voo determinística, autocorreção de título/medidas/preço e checagem de duplicidade antes do Magis5',
     color: '#F43F5E',
     badgeClass: 'pill-rose',
     avatarIcon: '🔍',
-    description: 'Analisa divergências em tempo real, inconsistências de categorias Shopee x Magis5, trava de preços e sugere autocorreções para falhas da esteira.',
-    tools: ['runPipelineAudit', 'applyCategoryFixes', 'inspectErrors']
-  },
-  agent5: {
-    id: 'agent5',
-    order: 5,
-    inPipeline: false,
-    name: 'Sonic • Importador Shopee',
-    role: 'Importação e sincronização de anúncios Shopee -> Magis5 por ID ou lote',
-    color: '#3B82F6',
-    badgeClass: 'pill-blue',
-    avatarIcon: '⚡',
-    description: 'Sincroniza a Shopee diretamente com a Magis5, importando anúncios por Shopee Item ID único ou múltiplos, acompanhando a fila de importação e catalogação.',
-    tools: ['importShopeeById', 'syncCatalogShopee', 'checkQueueStatus']
-  },
-  agent6: {
-    id: 'agent6',
-    order: 1.5,
-    afterAgent: 'agent1',
-    inPipeline: true,
-    name: 'Leonardo Da Vinci • Estúdio & Realismo',
-    role: 'Tratamento fotográfico de estúdio (Sharp 1200x1200 MozJPEG), nitidez e realismo visual',
-    color: '#EC4899',
-    badgeClass: 'pill-pink',
-    avatarIcon: '🎨',
-    description: 'Mestre da estética, nitidez e realismo visual na esteira: trata as fotos baixadas pelo Peter Parker (1200x1200 1:1 JPG MozJPEG 92%, nitidez adaptativa, iluminação e contraste de estúdio com backup seguro em originals/) antes do Mago e do Wall-E.',
-    tools: ['enhanceImages', 'restoreOriginalImages', 'generateModelImages', 'reviewModelImages']
+    description: 'Gatekeeper pré-publicação entre o Mago e o Wall-E: audita e autocorrige título no padrão SEO Shopee/Analista (100c facas, 110c camisas, 120c geral, sem SKU), medidas físicas, código Sankhya, preço, fotos 1:1 e duplicidade no Magis5 antes de pedir sua aprovação.',
+    tools: ['runPreflightAuditForSku', 'runPipelineAudit', 'applyCategoryFixes', 'inspectErrors']
   }
 };
 
@@ -190,9 +166,7 @@ export function extractMentions(text) {
     agent1: ['@agent1', '@scraper', '@brkfishing', '@fotos', '@imagens'],
     agent2: ['@agent2', '@enriquecedor', '@ia', '@gemini', '@copy'],
     agent3: ['@agent3', '@rpa', '@magis5', '@publisher', '@publicador'],
-    agent4: ['@agent4', '@diagnosticador', '@auditor', '@diagnostico'],
-    agent5: ['@agent5', '@sonic', '@importador', '@shopee'],
-    agent6: ['@agent6', '@agent1b', '@leonardo', '@davinci', '@estudio', '@realismo', '@sharp']
+    agent4: ['@agent4', '@diagnosticador', '@auditor', '@diagnostico']
   };
 
   for (const [agId, patterns] of Object.entries(mentionMap)) {
@@ -214,6 +188,8 @@ async function callAgentTurn(agentId, recentMessages, currentRound) {
   const agentMeta = AGENTS_REGISTRY[agentId];
   if (!agentMeta) return { falar: false };
 
+  const nvidiaKey = String(process.env.NVIDIA_API_KEY || '').trim();
+  const nvidiaModel = process.env.NVIDIA_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
   const groqKey = process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
 
@@ -253,7 +229,7 @@ FORMATO DE RESPOSTA (OBRIGATORIAMENTE JSON PURO, sem delimitadores markdown adic
   "mencoes": ["agentX"],
   "proposta": null | {
     "acao": "nome_da_acao",
-    "agente_executor": "agent0" | "agent1" | "agent2" | "agent3" | "agent4" | "agent5",
+    "agente_executor": "agent0" | "agent1" | "agent2" | "agent3" | "agent4",
     "parametros": { ... },
     "justificativa": "Por que esta ação é necessária agora",
     "risco": "baixo" | "medio" | "alto"
@@ -261,6 +237,42 @@ FORMATO DE RESPOSTA (OBRIGATORIAMENTE JSON PURO, sem delimitadores markdown adic
 }`;
 
   const userPrompt = `HISTÓRICO RECENTE DA SALA (Rodada ${currentRound}):\n${transcriptFormatted}\n\nAvalie se você deve falar ou propor algo agora. Responda em JSON.`;
+
+  // 0. Tenta NVIDIA Build se disponível
+  if (nvidiaKey) {
+    try {
+      const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${nvidiaKey}`,
+          'Content-Type': 'application/json'
+        },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          model: nvidiaModel,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          chat_template_kwargs: { enable_thinking: false },
+          temperature: 0.3,
+          max_tokens: 600
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        let raw = data.choices?.[0]?.message?.content?.trim() || '';
+        raw = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^```json?\s*/i, '').replace(/```\s*$/i, '').trim();
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Fallback para Groq / Gemini
+    }
+  }
 
   // 1. Tenta Groq se disponível (resposta ultrarrápida para chat)
   if (groqKey) {
@@ -343,30 +355,6 @@ function generateHeuristicAgentResponse(agentId, recentMessages, currentRound) {
   const isMentioned = mentions.includes(agentId);
 
   // Se o agente foi mencionado ou palavras-chave do seu domínio aparecem
-  if (agentId === 'agent5' && (isMentioned || lastText.includes('shopee') || lastText.includes('id') || lastText.includes('importar'))) {
-    const ids = (lastMsg?.content?.match(/\d{9,12}/g) || []);
-    if (ids.length > 0) {
-      return {
-        falar: true,
-        mensagem: `Detectei ${ids.length} ID(s) da Shopee na conversa (${ids.slice(0, 3).join(', ')}...). Posso realizar o download e catalogação direta na Magis5.`,
-        mencoes: ['agent3'],
-        proposta: {
-          acao: 'importar_shopee_id',
-          agente_executor: 'agent5',
-          parametros: { ids },
-          justificativa: `Importar anúncio(s) Shopee ${ids.join(', ')} para o catálogo Magis5`,
-          risco: 'baixo'
-        }
-      };
-    }
-    return {
-      falar: true,
-      mensagem: `Estou pronto para importar anúncios da Shopee ou sincronizar a fila de integração com a Magis5 assim que os IDs forem definidos.`,
-      mencoes: [],
-      proposta: null
-    };
-  }
-
   if (agentId === 'agent4' && (isMentioned || lastText.includes('erro') || lastText.includes('categoria') || lastText.includes('falha') || lastText.includes('diagnostico'))) {
     return {
       falar: true,
@@ -482,7 +470,7 @@ export async function runDiscussionStep(roomId = ROOM_CONFIG.DEFAULT_ROOM_ID, op
 
   // Determina agentes prioritários com base em menções
   const mentions = extractMentions(lastMsg.content);
-  const allAgentIds = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4', 'agent5'];
+  const allAgentIds = ['agent0', 'agent1', 'agent2', 'agent3', 'agent4'];
   
   // Ordem de fala: agentes mencionados primeiro, seguidos pelos demais
   const candidateAgents = [
@@ -577,18 +565,91 @@ export async function runDiscussionStep(roomId = ROOM_CONFIG.DEFAULT_ROOM_ID, op
 }
 
 /**
- * Executa a ação proposta aprovada pelo usuário
+ * Executa a ação proposta aprovada pelo usuário (validando a proposta real salva no banco)
  */
-export async function executeApprovedProposal(roomId, messageId, proposal) {
-  if (!proposal || !proposal.acao) {
-    throw new Error('Proposta inválida para execução');
+export async function executeApprovedProposal(roomId, messageId) {
+  if (!messageId || typeof messageId !== 'string') {
+    const err = new Error('ID da mensagem de aprovação é obrigatório.');
+    err.statusCode = 400;
+    throw err;
   }
 
-  const executorId = proposal.agente_executor || 'agent4';
+  const storedMsg = chatRepo.getMessageById(messageId);
+  if (!storedMsg || storedMsg.agentId !== roomId || storedMsg.type !== 'approval') {
+    const err = new Error('Proposta de aprovação não encontrada nesta conversa.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const currentApprovalState = storedMsg.metadata?.approvalState || 'pendente';
+  if (currentApprovalState !== 'pendente') {
+    const err = new Error(`Esta proposta já foi processada anteriormente (status: ${currentApprovalState}).`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const proposal = storedMsg.metadata?.proposta;
+  if (!proposal || !proposal.acao) {
+    const err = new Error('Proposta salva inválida ou sem ação definida.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  // Trava imediata contra duplo clique / reexecução concorrente
+  chatRepo.updateApproval(messageId, {
+    decision: 'executando',
+    decidedAt: new Date().toISOString(),
+  });
+
+  const executorId = proposal.agente_executor || storedMsg.senderId || 'agent4';
   const executorMeta = AGENTS_REGISTRY[executorId] || AGENTS_REGISTRY.agent4;
 
-  // Notifica na sala o início da execução
-  const execStartMsg = chatRepo.saveMessage({
+  // Verifica se a ação possui automação direta habilitada na Sala em Grupo
+  const SUPPORTED_GROUP_ACTIONS = new Set([
+    'executar_diagnostico',
+    'runPipelineAudit',
+    'inspectErrors',
+    'corrigir_categorias',
+    'applyCategoryFixes',
+    'importar_shopee_id',
+    'importShopeeById',
+  ]);
+
+  if (!SUPPORTED_GROUP_ACTIONS.has(proposal.acao)) {
+    const guidanceSummary = `A ação \`${proposal.acao}\` requer execução direta na conversa individual de **${executorMeta.name}**. Nenhuma alteração automática foi feita pela Sala em Grupo.`;
+    chatRepo.updateApproval(messageId, {
+      decision: 'orientacao_manual',
+      decidedAt: new Date().toISOString(),
+      metadata: {
+        proposta: proposal,
+        executionResult: { acao: proposal.acao, status: 'manual_required', agentId: executorId },
+        resultSummary: guidanceSummary,
+      },
+    });
+
+    const resultMsg = chatRepo.saveMessage({
+      id: 'exec_guide_' + Date.now(),
+      agentId: roomId,
+      senderId: executorId,
+      round: 0,
+      role: 'agent',
+      type: 'text',
+      content: `ℹ️ **Encaminhamento Seguro:**\n${guidanceSummary}`,
+      status: 'respondida',
+      metadata: { manualRequired: true, targetAgent: executorId },
+    });
+
+    chatRepo.updateRoomState(roomId, { status: 'idle' });
+    return {
+      success: true,
+      manualRequired: true,
+      resultSummary: guidanceSummary,
+      resultMsg,
+    };
+  }
+
+  // Notifica na sala o início da execução real
+  chatRepo.saveMessage({
     id: 'exec_start_' + Date.now(),
     agentId: roomId,
     senderId: executorId,
@@ -605,7 +666,9 @@ export async function executeApprovedProposal(roomId, messageId, proposal) {
 
   try {
     switch (proposal.acao) {
-      case 'executar_diagnostico': {
+      case 'executar_diagnostico':
+      case 'runPipelineAudit':
+      case 'inspectErrors': {
         const { runDiagnostics } = await import('../agent4-diagnostician/diagnose.mjs');
         const diag = await runDiagnostics();
         resultSummary = `Diagnóstico concluído com sucesso. Total de produtos analisados: ${diag.total || 0}. Inconsistências: ${diag.inconsistencies?.length || 0}.`;
@@ -613,7 +676,8 @@ export async function executeApprovedProposal(roomId, messageId, proposal) {
         break;
       }
 
-      case 'corrigir_categorias': {
+      case 'corrigir_categorias':
+      case 'applyCategoryFixes': {
         const { applyAllCategoryFixes } = await import('../agent4-diagnostician/diagnose.mjs');
         const fixes = await applyAllCategoryFixes();
         resultSummary = `Correções aplicadas com sucesso: ${fixes.corrected || 0} produtos ajustados para as categorias oficiais.`;
@@ -621,18 +685,14 @@ export async function executeApprovedProposal(roomId, messageId, proposal) {
         break;
       }
 
-      case 'importar_shopee_id': {
+      case 'importar_shopee_id':
+      case 'importShopeeById': {
         const { runImportJob } = await import('../agent5-import-shopee-magis5/runner.mjs');
-        const ids = proposal.parametros?.ids || [];
+        const ids = Array.isArray(proposal.parametros?.ids) ? proposal.parametros.ids : [];
         const imp = await runImportJob({ ids, limit: ids.length || 1 });
         resultSummary = `Importação Shopee finalizada: ${imp.totalImported || ids.length} anúncio(s) sincronizado(s) no catálogo Magis5.`;
         execResult = imp;
         break;
-      }
-
-      default: {
-        resultSummary = `Ação \`${proposal.acao}\` executada com sucesso pelo agente ${executorMeta.name}.`;
-        execResult = { acao: proposal.acao, status: 'completed' };
       }
     }
   } catch (err) {

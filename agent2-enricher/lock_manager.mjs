@@ -6,6 +6,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 export const LOCK_FILE = path.join(ROOT_DIR, '.agent.lock');
+export const AGENT1_LOCK_FILE = path.join(ROOT_DIR, '.agent1.lock');
+
+export function getLockFileForAgent(agentId = null) {
+  return agentId === 'agent1' ? AGENT1_LOCK_FILE : LOCK_FILE;
+}
 
 /**
  * Checa se um processo está ativo no sistema operacional.
@@ -26,24 +31,25 @@ export function isPidAlive(pid) {
 /**
  * Lê o lock atual e remove se for órfão (PID morto).
  */
-export function checkAndCleanOrphanLock() {
+export function checkAndCleanOrphanLock(agentId = null) {
+  const targetFile = getLockFileForAgent(agentId);
   try {
-    if (!fs.existsSync(LOCK_FILE)) return null;
-    const raw = fs.readFileSync(LOCK_FILE, 'utf-8');
+    if (!fs.existsSync(targetFile)) return null;
+    const raw = fs.readFileSync(targetFile, 'utf-8');
     const lock = JSON.parse(raw);
     if (!lock || !lock.pid) {
-      releaseLock(true);
+      releaseLock(true, agentId);
       return null;
     }
     if (isPidAlive(lock.pid)) {
       return lock;
     } else {
       // PID morto -> órfão limpo
-      releaseLock(true);
+      releaseLock(true, agentId);
       return null;
     }
   } catch {
-    releaseLock(true);
+    releaseLock(true, agentId);
     return null;
   }
 }
@@ -52,7 +58,8 @@ export function checkAndCleanOrphanLock() {
  * Adquire o lock para um agente. Se outro processo estiver rodando, lança erro ou sai.
  */
 export function acquireAgentLock(agentId, pid = process.pid) {
-  const existing = checkAndCleanOrphanLock();
+  const targetFile = getLockFileForAgent(agentId);
+  const existing = checkAndCleanOrphanLock(agentId);
   if (existing && existing.pid !== pid && existing.agentId !== agentId) {
     const msg = `❌ [LOCK] O agente '${existing.agentId}' já está em execução (PID: ${existing.pid}, iniciado em: ${existing.acquiredAt}). Aguarde a conclusão ou interrompa o processo antes de rodar outro.`;
     throw new Error(msg);
@@ -63,15 +70,15 @@ export function acquireAgentLock(agentId, pid = process.pid) {
     acquiredAt: new Date().toISOString()
   };
   try {
-    fs.writeFileSync(LOCK_FILE, JSON.stringify(payload, null, 2), { encoding: 'utf-8', flag: 'wx' });
+    fs.writeFileSync(targetFile, JSON.stringify(payload, null, 2), { encoding: 'utf-8', flag: 'wx' });
   } catch (err) {
     if (err.code === 'EEXIST') {
-      const current = checkAndCleanOrphanLock();
+      const current = checkAndCleanOrphanLock(agentId);
       if (current && current.pid !== pid && current.agentId !== agentId) {
         throw new Error(`❌ [LOCK] O agente '${current.agentId}' já está em execução (PID: ${current.pid}). Race condition prevenida.`);
       }
       // Se era órfão, o mesmo PID ou o mesmo agente (servidor registrando filho), sobrescreve
-      fs.writeFileSync(LOCK_FILE, JSON.stringify(payload, null, 2), 'utf-8');
+      fs.writeFileSync(targetFile, JSON.stringify(payload, null, 2), 'utf-8');
     } else {
       throw err;
     }
@@ -81,16 +88,17 @@ export function acquireAgentLock(agentId, pid = process.pid) {
 /**
  * Libera o lock se pertencer ao PID atual (ou se force === true).
  */
-export function releaseLock(force = false) {
+export function releaseLock(force = false, agentId = null) {
+  const targetFile = getLockFileForAgent(agentId);
   try {
-    if (fs.existsSync(LOCK_FILE)) {
+    if (fs.existsSync(targetFile)) {
       if (force) {
-        fs.unlinkSync(LOCK_FILE);
+        fs.unlinkSync(targetFile);
       } else {
-        const raw = fs.readFileSync(LOCK_FILE, 'utf-8');
+        const raw = fs.readFileSync(targetFile, 'utf-8');
         const lock = JSON.parse(raw);
         if (lock && lock.pid === process.pid) {
-          fs.unlinkSync(LOCK_FILE);
+          fs.unlinkSync(targetFile);
         }
       }
     }
@@ -103,7 +111,7 @@ export function releaseLock(force = false) {
 export function setupLockAutoRelease(agentId) {
   acquireAgentLock(agentId, process.pid);
   const cleanup = () => {
-    releaseLock();
+    releaseLock(false, agentId);
   };
   process.on('exit', cleanup);
   process.on('SIGINT', () => { cleanup(); process.exit(130); });

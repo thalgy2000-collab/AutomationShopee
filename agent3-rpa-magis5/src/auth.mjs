@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import {
   MAGIS5_LOGIN_URL,
@@ -6,18 +6,163 @@ import {
   MAGIS5_EMAIL,
   MAGIS5_PASSWORD,
   SESSION_FILE,
+  HEADLESS,
   NAVIGATION_TIMEOUT_MS,
   ACTION_TIMEOUT_MS,
 } from "./config.mjs";
+
+const NON_AUTH_COOKIE_RE = /^(?:_ga|_gid|cw_|_chatwoot|_grecaptcha)/i;
+
+/**
+ * Inspeciona localmente a validade do cookie de sessão da Magis5 (`session.json`)
+ * sem abrir o navegador, evitando bloqueio em login headless com reCAPTCHA.
+ *
+ * @param {string} [sessionPath]
+ * @param {number} [nowMs]
+ */
+export function inspectMagis5Session(sessionPath = SESSION_FILE, nowMs = Date.now()) {
+  if (!existsSync(sessionPath)) {
+    return {
+      valid: false,
+      status: "missing",
+      expiringSoon: false,
+      reason: "Arquivo session.json da Magis5 não encontrado. Execute Login_Magis5.bat para autenticar.",
+      warning: null,
+      expiresAt: null,
+      remainingMinutes: 0,
+      cookieName: null,
+      filePath: sessionPath,
+    };
+  }
+
+  let sessionData;
+  try {
+    sessionData = JSON.parse(readFileSync(sessionPath, "utf8"));
+  } catch {
+    return {
+      valid: false,
+      status: "invalid",
+      expiringSoon: false,
+      reason: "Arquivo session.json da Magis5 está corrompido. Execute Login_Magis5.bat para renovar.",
+      warning: null,
+      expiresAt: null,
+      remainingMinutes: 0,
+      cookieName: null,
+      filePath: sessionPath,
+    };
+  }
+
+  const cookies = Array.isArray(sessionData?.cookies) ? sessionData.cookies : [];
+  const isAuthName = (c) => !NON_AUTH_COOKIE_RE.test(String(c?.name || "").trim());
+
+  let authCookies = cookies.filter((c) => {
+    const dom = String(c?.domain || "").toLowerCase().replace(/^\./, "");
+    return dom === "app.magis5.com.br" && isAuthName(c);
+  });
+
+  if (authCookies.length === 0) {
+    authCookies = cookies.filter((c) => {
+      const dom = String(c?.domain || "").toLowerCase().replace(/^\./, "");
+      return (dom === "magis5.com.br" || dom.endsWith(".magis5.com.br")) && isAuthName(c);
+    });
+  }
+
+  if (authCookies.length === 0) {
+    return {
+      valid: false,
+      status: "missing_auth_cookie",
+      expiringSoon: false,
+      reason: "Cookie de autenticação da Magis5 ausente em session.json. Execute Login_Magis5.bat para renovar.",
+      warning: null,
+      expiresAt: null,
+      remainingMinutes: 0,
+      cookieName: null,
+      filePath: sessionPath,
+    };
+  }
+
+  const expiringCookies = authCookies.filter((c) => typeof c?.expires === "number" && c.expires > 0);
+  if (expiringCookies.length === 0) {
+    return {
+      valid: true,
+      status: "valid",
+      expiringSoon: false,
+      reason: null,
+      warning: null,
+      expiresAt: null,
+      remainingMinutes: null,
+      cookieName: authCookies[0].name,
+      filePath: sessionPath,
+    };
+  }
+
+  const minCookie = expiringCookies.reduce((a, b) => (a.expires <= b.expires ? a : b));
+  const expiresMs = minCookie.expires * 1000;
+  const remainingMs = expiresMs - nowMs;
+  const remainingMinutes = Math.round(remainingMs / 60000);
+  const expiresAt = new Date(expiresMs).toISOString();
+  const expiresAtBr = new Date(expiresMs).toLocaleString("pt-BR");
+
+  if (remainingMs <= 0) {
+    return {
+      valid: false,
+      status: "expired",
+      expiringSoon: false,
+      reason: `Sessão da Magis5 expirada em ${expiresAtBr}. Execute Login_Magis5.bat para renovar antes de rodar o Wall-E.`,
+      warning: null,
+      expiresAt,
+      remainingMinutes: Math.min(0, remainingMinutes),
+      cookieName: minCookie.name,
+      filePath: sessionPath,
+    };
+  }
+
+  if (remainingMinutes <= 30) {
+    return {
+      valid: true,
+      status: "expiring_soon",
+      expiringSoon: true,
+      reason: null,
+      warning: `Sessão da Magis5 expira em ${remainingMinutes} min (${expiresAtBr}). Recomenda-se renovar via Login_Magis5.bat.`,
+      expiresAt,
+      remainingMinutes,
+      cookieName: minCookie.name,
+      filePath: sessionPath,
+    };
+  }
+
+  return {
+    valid: true,
+    status: "valid",
+    expiringSoon: false,
+    reason: null,
+    warning: null,
+    expiresAt,
+    remainingMinutes,
+    cookieName: minCookie.name,
+    filePath: sessionPath,
+  };
+}
 
 /**
  * Obtém ou cria um contexto de navegador autenticado na Magis5.
  * Reutiliza `session.json` se existir para economizar tempo e evitar rate-limit.
  *
  * @param {import('playwright').Browser} browser
+ * @param {{ headed?: boolean }} [options]
  * @returns {Promise<{ context: import('playwright').BrowserContext, page: import('playwright').Page }>}
  */
-export async function getAuthenticatedContext(browser) {
+export async function getAuthenticatedContext(browser, options = {}) {
+  const headed = options?.headed !== undefined ? Boolean(options.headed) : !HEADLESS;
+
+  if (!headed) {
+    const preCheck = inspectMagis5Session(SESSION_FILE);
+    if (!preCheck.valid) {
+      console.error(`❌ [MAGIS5_SESSION_EXPIRED] ${preCheck.reason}`);
+      throw new Error(`[MAGIS5_SESSION_EXPIRED] ${preCheck.reason}`);
+    }
+  }
+
   const hasSession = existsSync(SESSION_FILE);
 
   let context;
@@ -46,7 +191,17 @@ export async function getAuthenticatedContext(browser) {
       console.log("⚠️ Sessão salva expirada ou retornou 401. Realizando novo login...");
       await page.close();
       await context.close();
+
+      if (!headed) {
+        const msg =
+          "[MAGIS5_SESSION_EXPIRED] Sessão da Magis5 expirada ou recusada (401/login). O login headless é bloqueado pelo reCAPTCHA — execute Login_Magis5.bat para renovar agent3-rpa-magis5/session.json.";
+        console.error(`❌ ${msg}`);
+        throw new Error(msg);
+      }
     } catch (err) {
+      if (err?.message?.includes("[MAGIS5_SESSION_EXPIRED]")) {
+        throw err;
+      }
       console.log(`⚠️ Falha ao reutilizar sessão: ${err.message}. Criando nova...`);
     }
   }

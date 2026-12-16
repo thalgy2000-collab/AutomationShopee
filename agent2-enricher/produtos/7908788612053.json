@@ -1,0 +1,121 @@
+{
+  "sku": "7908788612053",
+  "titulo_shopee": "Molinete Deyu Harpoon BK 2000 Preto 3 Rolamentos",
+  "titulos_alternativos": [
+    "Molinete de Pesca Deyu Harpoon BK 2000 3 Rolamentos 5.2:1 Para Rios e Pesqueiros",
+    "Molinete Para Pescaria Deyu Harpoon BK 2000 Corpo Reforçado Drag Macio e Preciso"
+  ],
+  "marca": "Deyu",
+  "modelo": "Harpoon BK 2000 Preto",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Molinete Deyu Harpoon BK 2000 Preto — 3 Rolamentos 5.2:1\n\nO Molinete Deyu Harpoon BK 2000 foi desenvolvido para proporcionar excelente desempenho, precisão e durabilidade nas suas pescarias. Com mecânica balanceada e componentes de engenharia de alta qualidade, garante arremessos suaves, sensibilidade no trabalho com iscas e ótimo controle durante as brigas com os peixes.\n\nPor que escolher este produto:\n- Sistema com rolamentos selados: proporciona recolhimento suave e reduz o atrito interno mecânico\n- Relação de recolhimento 5.2:1: agilidade ideal para recolher a linha rapidamente na fisgada\n- Estrutura reforçada de alta rigidez: suporta tração extrema sem comprometer o alinhamento do conjunto\n- Tratamento anti-corrosão: maior proteção contra água doce e ambientes de pesca salobra\n- Carretel com excelente capacidade de linha: acomoda linhas multifilamento ou monofilamento com facilidade\n\nIndicado para pescar:\nTilápia, Tucunaré, Traíra, Robalo, Matrinxã, Piau, Black Bass e outros peixes esportivos em rios, lagos, represas e pesqueiros.\n\nEspecificações:\n- Marca: Deyu\n- Modelo: Harpoon BK 2000 Preto\n- Material: Grafite de alta resistência e metal\n- Rolamentos: 3 rolamentos\n- Fator de Recolhimento: 5.2:1\n- Capacidade de Linha: 0.15mm / 200m, 0.18mm / 180m, 0.28mm / 100m\n- Cor / Variação: Preto com detalhes grafite\n\nDicas de uso:\nApós o uso em água salgada ou salobra, lave o molinete levemente com água doce corrente, seque bem com um pano macio e aplique gotas de óleo lubrificante específico para molinetes nos pontos móveis de articulação.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Liso",
+    "condicao": "Novo",
+    "quantidade_da_embalagem": 1,
+    "quantidade_por_pacote": 1,
+    "produto_personalizado": "Não",
+    "tipo_de_pesca": "",
+    "peso_do_produto": "150g",
+    "comprimento": "1.73",
+    "tipo_de_garantia": "",
+    "tamanho_do_pacote": "",
+    "modelo": "Harpoon BK 2000 Preto"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "molinete de pesca",
+    "molinete deyu",
+    "molinete 2000",
+    "molinete harpoon",
+    "equipamento de pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "83/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "14 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "13 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "7908788612053",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "66700",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612053\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612053\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\7908788612053\\03.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 69.9,
+    "preco_com_promocao": null,
+    "preco_atual": 69.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "shopify"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T16:43:38.971Z",
+    "valid": true,
+    "autoFixes": [
+      "Título ajustado de 83 para 48 caracteres (limite Shopee 60)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 3,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 69.9,
+    "titleLength": 48
+  },
+  "excluded_images": [],
+  "is_published": true
+}

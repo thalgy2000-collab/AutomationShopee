@@ -203,8 +203,19 @@ export function sanitizeSankhyaCode(val) {
   if (val === undefined || val === null) return "";
   const str = String(val).trim();
   if (!str) return "";
-  const requiredLen = parseInt(process.env.SANKHYA_CODE_LENGTH || "5", 10);
-  const regex = new RegExp(`^(\\d{${requiredLen}})(\\.0+)?$`);
+
+  const explicitLen = parseInt(process.env.SANKHYA_CODE_LENGTH || "", 10);
+  const hasExplicitLen = Number.isInteger(explicitLen) && explicitLen > 0;
+  const minLen = hasExplicitLen
+    ? explicitLen
+    : parseInt(process.env.SANKHYA_CODE_MIN_LENGTH || "4", 10);
+  const maxLen = hasExplicitLen
+    ? explicitLen
+    : parseInt(process.env.SANKHYA_CODE_MAX_LENGTH || "5", 10);
+
+  const safeMin = Number.isInteger(minLen) && minLen > 0 ? minLen : 4;
+  const safeMax = Number.isInteger(maxLen) && maxLen >= safeMin ? maxLen : Math.max(safeMin, 5);
+  const regex = new RegExp(`^(\\d{${safeMin},${safeMax}})(\\.0+)?$`);
   const match = str.match(regex);
 
   if (match) {
@@ -212,6 +223,7 @@ export function sanitizeSankhyaCode(val) {
   }
 
   // Qualquer outra coisa é descartada com aviso no log
-  console.warn(`⚠️ [sanitizeSankhyaCode] Código Sankhya '${str}' inválido (esperado exatamente ${requiredLen} dígitos numéricos). Descartado por segurança.`);
+  const expectedDesc = safeMin === safeMax ? `exatamente ${safeMin}` : `${safeMin} a ${safeMax}`;
+  console.warn(`⚠️ [sanitizeSankhyaCode] Código Sankhya '${str}' inválido (esperado ${expectedDesc} dígitos numéricos). Descartado por segurança.`);
   return "";
 }

@@ -28,6 +28,7 @@ const IGNORED_DIRS = new Set([
   '.system_generated',
   '.agents',
   'data',
+  'scratch',
 ]);
 
 const IGNORED_FILES = new Set([
@@ -93,6 +94,31 @@ const SECRET_PATTERNS = [
     description: 'Token JWT literal (eyJ...)',
     regex: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
   },
+  {
+    id: 'PRIVATE_KEY',
+    description: 'Chave privada PEM/RSA/EC/OPENSSH literal',
+    regex: /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  },
+  {
+    id: 'GITHUB_PAT',
+    description: 'Token pessoal GitHub (ghp_/github_pat_)',
+    regex: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+  },
+  {
+    id: 'OPENAI_API_KEY',
+    description: 'Chave de API OpenAI/Anthropic literal (sk-...)',
+    regex: /\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{20,}\b/,
+  },
+  {
+    id: 'POSTGRES_URI',
+    description: 'String de conexão PostgreSQL com senha embutida',
+    regex: /postgres(?:ql)?:\/\/[^:\s'"]+:[^@\s'"]+@/i,
+  },
+  {
+    id: 'NGROK_TOKEN',
+    description: 'Authtoken Ngrok literal',
+    regex: /\b2[a-zA-Z0-9]{25,}_[a-zA-Z0-9]{15,}\b/,
+  },
 ];
 
 function shouldScanFile(filePath, fileName) {
@@ -115,7 +141,7 @@ function walkDirectory(dir, findings) {
 
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      if (IGNORED_DIRS.has(entry.name)) continue;
+      if (IGNORED_DIRS.has(entry.name) || entry.name.endsWith('_profile')) continue;
       walkDirectory(path.join(dir, entry.name), findings);
     } else if (entry.isFile()) {
       const fullPath = path.join(dir, entry.name);
@@ -158,6 +184,16 @@ function scanFile(fullPath, findings) {
 
 const findings = [];
 walkDirectory(ROOT_DIR, findings);
+
+for (const relMonitor of [
+  'scratch/cancelamento_negado_monitor.mjs',
+  'scratch/pedidos_atrasados_monitor.mjs',
+]) {
+  const fullMonitor = path.join(ROOT_DIR, relMonitor);
+  if (fs.existsSync(fullMonitor)) {
+    scanFile(fullMonitor, findings);
+  }
+}
 
 if (findings.length > 0) {
   console.error(`❌ [check:secrets] Foram encontrados ${findings.length} possível(is) segredo(s) literal(is) no repositório:`);

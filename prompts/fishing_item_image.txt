@@ -1,0 +1,22 @@
+Using the attached product photo as the exact 1:1 visual reference for the item, generate a hyper-realistic editorial lifestyle e-commerce photograph of {sujeito_artigo} naturally showcasing or using this exact outdoor & sport-fishing product ({tipo_peca}).
+
+PRODUCT FIDELITY & TRUE SCALE (reproduce faithfully, do not alter the product):
+- Study the attached reference image carefully and reproduce the product with 100% fidelity: exact shape, silhouette, colors, metallic/matte/wood/carbon finish, markings, brand logo, text (same spelling and position), components and details
+- Real-world physical scale: {escala_item}. Keep realistic proportions relative to human hands and body — never oversize or miniaturize the item
+- Product context (for scale and usage context only; the attached image always prevails): {titulo}
+- Main color / finish: {cor}
+- Do NOT turn the item into clothing. Keep the item clearly visible, unobstructed by fingers, and in tack-sharp foreground focus
+
+HUMAN SUBJECT & NATURAL INTERACTION:
+- {sujeito}, wearing neutral outdoor / sport-fishing attire in muted earth or olive tones (no competing brand logos on the shirt)
+- {pose}
+
+SCENE & LIGHTING:
+- {cenario}
+
+PHOTOGRAPHIC SPECS:
+- Commercial outdoor lifestyle product photography shot on a full-frame DSLR (Canon EOS R5), 50mm f/2.0 lens, shallow depth of field with creamy natural bokeh in the background
+- Razor-sharp focus on the product and the angler's hands, natural skin texture, authentic warm daylight color grading, safe and positive outdoor recreation atmosphere
+- Vertical composition (4:5)
+
+AVOID: altering the product's shape, color, hooks, guides, handle or logos; distorted or misspelled text; unrealistic giant or tiny product proportions; extra or deformed fingers; plastic skin; aggressive or threatening posture; watermarks or extra text overlays.

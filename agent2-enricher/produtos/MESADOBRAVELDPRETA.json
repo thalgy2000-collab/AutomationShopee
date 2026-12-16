@@ -1,0 +1,109 @@
+{
+  "sku": "MESADOBRAVELDPRETA",
+  "titulo_shopee": "Mesa Dobrável Camping Alumínio Portátil Preta Ultraleve",
+  "titulos_alternativos": [
+    "Mesa Portátil Dobrável Alumínio Camping PesCA Efetiva Preta",
+    "Mesa Compacta Alumínio Camping Praia Pesca Com Bolsa Preta"
+  ],
+  "marca": "Deyu",
+  "modelo": "Alumínio Dobrável",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Acessórios de Pesca",
+  "descricao": "Mesa Dobrável Camping Alumínio Portátil Preta Ultraleve\n\nA Mesa Dobrável Camping Alumínio Portátil Preta é o acessório indispensável para suas aventuras ao ar livre, camping, pesca, praia ou momentos de lazer. Projetada com estrutura em alumínio de alta resistência e tampo ripado, oferece durabilidade, estabilidade e praticidade incomparáveis no transporte.\n\nPor que escolher esta mesa:\n- Estrutura de alta resistência: suporta uso intenso em ambientes externos com total estabilidade\n- Design totalmente dobrável e portátil: monta e desmonta em poucos segundos sem complicação\n- Acompanha bolsa de transporte compacta: cabe facilmente no porta-malas do carro ou mochila de carga\n- Tampo ripado em alumínio: facilita a limpeza e evita o acúmulo de água ou sujeira\n- Pés antiderrapantes: garantem firmeza em terrenos irregulares de terra, grama ou areia\n\nIndicado para usar em:\nAcampamentos, pescarias, piqueniques, praias, eventos ao ar livre, churrascos e viagens.\n\nEspecificações:\n- Marca: Deyu\n- Modelo: Alumínio Dobrável\n- Material: Alumínio e Liga Metálica\n- Cor: Preta\n\nDicas de uso:\nApoie superfícies niveladas para melhor estabilidade. Após o uso na praia ou em ambientes úmidos, limpe com um pano úmido e seque antes de guardar na bolsa de transporte para garantir maior durabilidade.",
+  "atributos": {
+    "pais_de_origem": "Brasil",
+    "peso_do_produto": "4 kg",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Sintético",
+    "estampa": "Lisa",
+    "condicao": "Novo",
+    "comprimento": "95 cm",
+    "dimensoes_do_produto": "60 x 56 x 95 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "",
+    "flutuabilidade": "",
+    "calcado_de_caminhada": "",
+    "acabamento_do_couro": "",
+    "estilo_do_sapato": "Sandália",
+    "ajuste_amplo": "Não",
+    "modelo": "Alumínio Dobrável"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "mesa de camping",
+    "mesa dobravel",
+    "mesa portatil aluminio",
+    "mesa para pesca",
+    "mesa de acampamento"
+  ],
+  "revisao_categoria": true,
+  "motivo_revisao_categoria": "Classificador não encontrou correspondência exata de categoria. Requer revisão manual em rascunho.",
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "55/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "19 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "10 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "MESADOBRAVELDPRETA",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "70321",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\MESADOBRAVELDPRETA\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\MESADOBRAVELDPRETA\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\MESADOBRAVELDPRETA\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\MESADOBRAVELDPRETA\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\MESADOBRAVELDPRETA\\05.jpg"
+  ],
+  "status": "publicado",
+  "preco": {
+    "preco_sem_promocao": 259.9,
+    "preco_com_promocao": null,
+    "preco_atual": 259.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": false,
+    "origem": "shopify"
+  },
+  "is_published": true
+}

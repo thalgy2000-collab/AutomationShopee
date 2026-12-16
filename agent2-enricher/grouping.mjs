@@ -13,6 +13,40 @@
  * @param {string} [rawTitle] - Título original do produto para desambiguação
  * @returns {string} Código pai
  */
+const GENERIC_TYPE_PREFIXES = new Set([
+  "LUVA", "LUVAS", "ISCA", "ISCAS", "FACA", "FACAS", "BONE", "BONES",
+  "BOTA", "BOTAS", "VARA", "VARAS", "LINHA", "LINHAS", "ANZOL", "ANZOIS",
+  "KIT", "KITS", "CAPA", "CAPAS", "CALCA", "CALCAS", "OCULOS", "JARD",
+  "MANG", "BOLSA", "BOLSAS", "CHUMBO", "SNAP", "BOIA", "REDE", "ALICATE",
+]);
+
+const HARD_GEAR_TITLE_RE =
+  /\b(VARA|CARRETILHA|MOLINETE|ISCA|LINHA|ANZOL|GARATEIA|GARATÉIA|CHUMBADA|BOIA|BÓIA|ALICATE|BARRACA|FOGAREIRO|CADEIRA|MESA|CAIAQUE|MOTOR|SONAR|LANTERNA|FACA|CANIVETE|CHAIRA|CUTELO|ESTOJO|MALETA|BALANCA|BALANÇA|PASSAGUA|PASSAGUÁ)\b/i;
+
+const APPAREL_TITLE_RE =
+  /\b(CAMISA|CAMISETA|BABY\s*LOOK|BLUSA|REGATA|POLO|MOLETOM|JAQUETA|CALCA|CALÇA|BERMUDA|SHORTS|JARDINEIRA|MACACAO|MACACÃO|VESTIDO|CROPPED|COLETE)\b/i;
+
+const APPAREL_SKU_PREFIX_RE =
+  /^(?:C[A-Z]{0,5}|OC|ADV|FUSION|HYB|DRY|UV|REG|RAGLAN|MOLETOM|JARD|SM|BLUSA|CAMISA|POLO)$/i;
+
+function isGluedApparelSizeSku(baseCode, _sizeSuffix, rawTitle = "") {
+  if (!baseCode || baseCode.length < 3) return false;
+  const title = String(rawTitle || "").trim();
+  const hasExplicitSizeTag = /-\s*TAMANHOS?\s*:/i.test(title);
+
+  if (title && HARD_GEAR_TITLE_RE.test(title) && !hasExplicitSizeTag) {
+    return false;
+  }
+  if (hasExplicitSizeTag || (title && APPAREL_TITLE_RE.test(title))) {
+    return true;
+  }
+  if (/(?:BL|FEM|MASC)$/i.test(baseCode)) {
+    return true;
+  }
+  const alphaPrefix = baseCode.replace(/\d+(?:BL|I|FEM|MASC)?$/i, "");
+  return Boolean(alphaPrefix && APPAREL_SKU_PREFIX_RE.test(alphaPrefix));
+}
+
 export function extractParentSku(sku, rawTitle = "") {
   if (!sku) return "";
   const cleanSku = sku.trim();
@@ -22,16 +56,17 @@ export function extractParentSku(sku, rawTitle = "") {
     return cleanSku.replace(/_\d+_\d+$/, "");
   }
 
-  // Regra 1: remove sufixo de canal/fulfillment antes de analisar vestuário (ex: _FULL, _SHOPEE, _ML, _MAGIS5, _BRK, _OUT, _OUTLET)
-  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, "");
+  // Regra 1: remove sufixo de canal/fulfillment antes de analisar vestuário (ex: _FULL, _PADRAO, _SHOPEE, _ML, _MAGIS5, _BRK, _OUT, _OUTLET)
+  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, "");
 
   // Regra 2: vestuário com tamanho colado diretamente após o código numérico ou após modificador (BL, I, FEM, MASC)
   // Ex: C02846BLG_FULL -> skuWithoutChannel: C02846BLG -> Pai: C02846BL
   // Ex: C02830P_FULL -> skuWithoutChannel: C02830P -> Pai: C02830
   // Ex: C02820BLPP -> Pai: C02820BL
+  // Protege equipamentos (ex: ATTACK561M, VENATOR601M) cujo "M"/"P"/"G" indica potência/ação e não tamanho de roupa.
   if (!skuWithoutChannel.toUpperCase().startsWith("VP")) {
     const sizeMatch = skuWithoutChannel.match(/^([A-Za-z0-9]*\d+(?:BL|I|FEM|MASC)?)(G[1-5]|XXG|EXG|EGG|XG|EG|GG|PP|[PMG])$/i);
-    if (sizeMatch && sizeMatch[1].length >= 3) {
+    if (sizeMatch && isGluedApparelSizeSku(sizeMatch[1], sizeMatch[2], rawTitle)) {
       return sizeMatch[1];
     }
   }
@@ -41,9 +76,10 @@ export function extractParentSku(sku, rawTitle = "") {
     const titleSizeMatch = rawTitle.match(/-\s*TAMANHOS?\s*:\s*([A-Za-z0-9/]+)/i);
     if (titleSizeMatch) {
       const sizeStr = titleSizeMatch[1].trim();
-      const regexEnding = new RegExp(`${sizeStr}(?:_(?:FULL|SHOPEE|ML|MAGIS5|BRK))?$`, "i");
+      const escapedSize = sizeStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regexEnding = new RegExp(`[-_]?${escapedSize}(?:_(?:FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET))?$`, "i");
       if (regexEnding.test(cleanSku)) {
-        const potentialParent = cleanSku.replace(regexEnding, "");
+        const potentialParent = cleanSku.replace(regexEnding, "").replace(/[-_]+$/, "");
         if (potentialParent.length >= 3) {
           return potentialParent;
         }
@@ -51,9 +87,18 @@ export function extractParentSku(sku, rawTitle = "") {
     }
   }
 
+  // Regra 2c: preserva SKUs mestres de Código ALL / Multi-Modelo / Kits compostos (ex: FACA22_M7, C01047BL_M2, BANDANA_BRK_T679_T683)
+  if (/_M\d+$/i.test(skuWithoutChannel) || /^(?:BANDANA_BRK_|ALL_|KIT_)/i.test(skuWithoutChannel)) {
+    return skuWithoutChannel;
+  }
+
   // Regra 3: separador underscore para cores/modelos (ex: BONNIE95_SAKURAP -> BONNIE95, CBTML042I_8 -> CBTML042I)
+  // Exceção: quando há apenas 1 underscore e o prefixo antes de "_" é um substantivo genérico de produto (ex: LUVA_YL025V -> mantém LUVA_YL025V!)
   if (skuWithoutChannel.includes("_")) {
-    return skuWithoutChannel.substring(0, skuWithoutChannel.lastIndexOf("_"));
+    const uParts = skuWithoutChannel.split("_").filter(Boolean);
+    if (!(uParts.length === 2 && GENERIC_TYPE_PREFIXES.has(uParts[0].toUpperCase()))) {
+      return skuWithoutChannel.substring(0, skuWithoutChannel.lastIndexOf("_"));
+    }
   }
 
   // Regra 4: hífen com sufixo de variação (ex: HZ-01-A -> HZ-01, ISCA-SSC-80-095 -> ISCA-SSC-80, APC0600-PRETO-G2 -> APC0600-PRETO)
@@ -91,12 +136,12 @@ export function extractVariationSuffix(sku, rawTitle = "") {
   }
 
   // Regra 2: remove sufixo de canal para ver se é vestuário com tamanho
-  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, "");
+  const skuWithoutChannel = cleanSku.replace(/_(?:FULL|PADRAO|PADRÃO|STANDARD|SHOPEE|ML|MAGIS5|BRK|OUT|OUTLET)$/i, "");
 
   // Regra 3: vestuário com tamanho colado diretamente após o código numérico ou após modificador
   if (!skuWithoutChannel.toUpperCase().startsWith("VP")) {
     const sizeMatch = skuWithoutChannel.match(/^([A-Za-z0-9]*\d+(?:BL|I|FEM|MASC)?)(G[1-5]|XXG|EXG|EGG|XG|EG|GG|PP|[PMG])$/i);
-    if (sizeMatch && sizeMatch[1].length >= 3) {
+    if (sizeMatch && isGluedApparelSizeSku(sizeMatch[1], sizeMatch[2], rawTitle)) {
       return sizeMatch[2].toUpperCase();
     }
   }
@@ -107,9 +152,12 @@ export function extractVariationSuffix(sku, rawTitle = "") {
     if (corMatch) return corMatch[1].trim().toUpperCase();
   }
 
-  // Regra 5: Underscore tradicional (ex: BONNIE95_SAKURAP -> SAKURAP)
+  // Regra 5: Underscore tradicional (ex: BONNIE95_SAKURAP -> SAKURAP, exceto LUVA_YL025V onde YL025V é o código do modelo)
   if (skuWithoutChannel.includes("_")) {
-    return skuWithoutChannel.substring(skuWithoutChannel.lastIndexOf("_") + 1);
+    const uParts = skuWithoutChannel.split("_").filter(Boolean);
+    if (!(uParts.length === 2 && GENERIC_TYPE_PREFIXES.has(uParts[0].toUpperCase()))) {
+      return skuWithoutChannel.substring(skuWithoutChannel.lastIndexOf("_") + 1);
+    }
   }
 
   // Regra 6: Hífen

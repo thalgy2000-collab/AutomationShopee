@@ -1,0 +1,128 @@
+{
+  "sku": "11RACON56CML",
+  "titulo_shopee": "Vara De Pesca Rapala Concept Inteiriça Carretilha 5'6 Pesada",
+  "titulos_alternativos": [
+    "Vara Rapala Concept Para Carretilha Inteiriça 8-14lb 1,68m",
+    "Vara De Pesca Para Carretilha Rapala Concept 5 Pesos 1,68m"
+  ],
+  "marca": "Rapala",
+  "modelo": "Concept",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Vara Rapala Concept Para Carretilha Inteiriça 1,68m 8-14lb\n\nA Vara Rapala Concept é projetada para pescadores que exigem leitura imediata da isca e fisgadas rápidas, combinando leveza, equilíbrio de blank e reserva de potência para dominar predadores esportivos com total controle.\n\nPor que escolher esta vara:\n- Blank de alta sensibilidade: proporciona respostas rápidas ao toque e arremessos de alta precisão\n- Passadores resistentes à abrasão: reduz o atrito com linhas de multifilamento e monofilamento\n- Cabo ergonômico de alta aderência: garante firmeza e conforto para horas de arremessos sem fadiga\n- Reel seat anatômico: travamento firme e seguro para a carretilha durante a pescaria\n- Construção robusta inteiriça: distribuição progressiva da tensão para brigas intensas em água doce ou salgada\n\nIndicado para pescar:\nPeixes predadores de médio porte em água doce e salgada como Tucunaré, Traíra, Black Bass, Robalo e outras espécies esportivas.\n\nEspecificações:\n- Marca: Rapala\n- Modelo: Concept\n- Material: Compósito de alta resistência\n- Peso: Conforme especificação do fabricante\n- Tipo / Ação: Inteiriça para Carretilha\n- Resistência: 8-14lb (4-6Kg)\n- Comprimento: 5'6\" (1,68m)\n- Cor: Preto com detalhes em laranja\n\nDicas de uso:\nApós o uso em água salgada, lave levemente com água doce corrente, seque bem e aplique óleo lubrificante nos pontos móveis e roscas para garantir maior durabilidade do equipamento.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "200g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Inteiriça",
+    "condicao": "Novo",
+    "comprimento": "1.68",
+    "dimensoes_do_produto": "5 x 5 x 168 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "Varas de Pesca",
+    "flutuabilidade": "",
+    "tipo_de_pesca": "",
+    "tipo_de_garantia": "",
+    "modelo": "Concept"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "vara rapala",
+    "vara para carretilha",
+    "vara inteirica",
+    "vara de pesca 168m",
+    "equipamento pesca esportiva"
+  ],
+  "medidas": {
+    "altura_cm": 8,
+    "largura_cm": 20,
+    "comprimento_cm": 150,
+    "peso_kg": 0.35
+  },
+  "seo_score": 100,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "60/120 caracteres (faixa ideal: 60-120)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "17 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "16 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "11RACON56CML",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "57120",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\11RACON56CML\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\11RACON56CML\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\11RACON56CML\\03.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\11RACON56CML\\04.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\11RACON56CML\\05.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\11RACON56CML\\06.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 269.9,
+    "preco_com_promocao": null,
+    "preco_atual": 269.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "shopify"
+  },
+  "peso_kg": 0.35,
+  "comprimento_cm": 150,
+  "largura_cm": 20,
+  "altura_cm": 8,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T17:43:56.102Z",
+    "valid": true,
+    "autoFixes": [
+      "Comprimento de embalagem ajustado para vara de pesca (30cm → 150cm)",
+      "Peso ajustado para kit/vara de pesca (0.35kg)"
+    ],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 6,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 269.9,
+    "titleLength": 60
+  },
+  "excluded_images": [],
+  "is_published": true
+}

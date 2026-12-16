@@ -113,6 +113,19 @@ export function sanitizeEventText(raw) {
 // In-memory circular buffer para 100 últimos eventos (delta polling ultrarrápido)
 const MEMORY_EVENT_BUFFER = [];
 const MAX_MEMORY_EVENTS = 100;
+const EVENT_SUBSCRIBERS = new Set();
+
+/**
+ * Registra um listener em tempo real (SSE) para novos eventos do barramento.
+ * Retorna função de desinscrição.
+ */
+export function subscribeEvents(listener) {
+  if (typeof listener !== 'function') return () => {};
+  EVENT_SUBSCRIBERS.add(listener);
+  return () => {
+    EVENT_SUBSCRIBERS.delete(listener);
+  };
+}
 
 /**
  * Emite um novo evento no barramento
@@ -154,6 +167,15 @@ export function emitEvent({
   MEMORY_EVENT_BUFFER.push(saved);
   if (MEMORY_EVENT_BUFFER.length > MAX_MEMORY_EVENTS) {
     MEMORY_EVENT_BUFFER.shift();
+  }
+
+  // 3. Notifica inscritos SSE imediatamente (sem throttling de aba oculta)
+  for (const listener of EVENT_SUBSCRIBERS) {
+    try {
+      listener(saved);
+    } catch {
+      // Ignora erro de cliente desconectado
+    }
   }
 
   return saved;

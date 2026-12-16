@@ -1656,6 +1656,110 @@
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
     }
 
+    /* =========================================================================
+       POLIMENTO UX/UI KANBAN & ROADMAP (2026-11-27)
+       ========================================================================= */
+    @media (min-width: 1100px) {
+      header {
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: nowrap !important;
+        gap: 16px !important;
+      }
+      .brand-wrap {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      .brand-wrap h1 {
+        font-size: 26px !important;
+      }
+      .subtitle {
+        font-size: 13.5px !important;
+      }
+      .header-actions {
+        flex-shrink: 0;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+      }
+      .nav-btn-link {
+        white-space: nowrap;
+        padding: 8px 11px !important;
+        font-size: 12px !important;
+      }
+      .progress-widget {
+        padding: 8px 12px !important;
+        gap: 8px !important;
+        white-space: nowrap;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      .urgent-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+      }
+    }
+
+    /* Cards Ação Imediata D-0: botões alinhados em uma única linha no rodapé */
+    .urgent-card {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      min-width: 0;
+    }
+    .urgent-card-actions {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      margin-top: 14px;
+    }
+    .urgent-card-actions .btn-urgent-action {
+      white-space: nowrap !important;
+      font-size: 11px !important;
+      padding: 7px 8px !important;
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+    }
+
+    /* Navegação por Fases: sem corte horizontal em Fase 4 e tema escuro coeso */
+    .nav-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      overflow: visible !important;
+    }
+    .nav-tab {
+      white-space: nowrap;
+      padding: 10px 15px !important;
+      font-size: 13px !important;
+      background: rgba(15, 23, 42, 0.78) !important;
+      border: 1px solid rgba(148, 163, 184, 0.2) !important;
+      color: #cbd5e1 !important;
+    }
+    .nav-tab:hover {
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #f8fafc !important;
+    }
+    .nav-tab.active {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: #10b981 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.2) !important;
+    }
+    .nav-tab.active .badge-count {
+      background: rgba(16, 185, 129, 0.28) !important;
+      color: #6ee7b7 !important;
+    }
+
+    /* Input de filtro mais legível no tema escuro */
+    .kanban-search-input::placeholder {
+      color: #94a3b8 !important;
+      opacity: 1 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1679,7 +1783,7 @@
         <a href="/relatorio.html" class="nav-btn-link highlight" title="Relatório Completo de Produtos">
           <span>📦 Relatório de Produtos</span>
         </a>
-        <a href="/relatorio.html" class="nav-btn-link" title="Relatório Executivo da Esteira">
+        <a href="/relatorio-esteira.html" class="nav-btn-link" title="Relatório Executivo da Esteira">
           <span>⚡ Relatório Esteira</span>
         </a>
         <div class="progress-widget">
@@ -1930,13 +2034,6 @@
     </div>
 
     <div id="timelineContainer" style="display: none;">
-
-        <div class="banner-subtitle">Evite cancelamentos automáticos da Shopee e perda de medalha de Vendedor Indicado.</div>
-      </div>
-      <a href="#fase1" class="btn-action" onclick="switchTab('fase1')">
-        Ver Produtos de Risco ➔
-      </a>
-    </div>
 
     <!-- Navigation Tabs -->
     <div class="nav-tabs">

@@ -40,8 +40,10 @@ uploads/*
 *.png.bak
 
 # Arquivos temporários e scratch de desenvolvimento
-**/scratch/
-scratch/
+*/scratch/
+scratch/*
+!scratch/cancelamento_negado_monitor.mjs
+!scratch/pedidos_atrasados_monitor.mjs
 scratch_*
 **/scratch_*
 test_*.png

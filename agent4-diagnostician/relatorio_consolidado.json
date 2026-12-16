@@ -1,24 +1,24 @@
 {
-  "generatedAt": "2026-11-05T17:43:58.126Z",
-  "generatedAtBr": "05/11/2026, 14:43:58",
+  "generatedAt": "2026-12-10T12:14:14.809Z",
+  "generatedAtBr": "10/12/2026, 09:14:14",
   "activeBatch": {
     "name": "Nenhuma planilha ativa",
     "path": null,
-    "totalRows": 12,
-    "uniqueParents": 6
+    "totalRows": 6,
+    "uniqueParents": 1
   },
   "summary": {
-    "totalParents": 6,
-    "batchPublishedCount": 6,
-    "batchEnrichedCount": 1,
-    "batchPhotosCount": 6,
-    "batchEnhancedCount": 6,
-    "totalEnhancedPhotos": 477,
-    "totalEnhancedFolders": 94,
-    "completionRate": 100,
-    "enrichmentRate": 17,
-    "photosRate": 100,
-    "leonardoRate": 100,
+    "totalParents": 1,
+    "batchPublishedCount": 0,
+    "batchEnrichedCount": 0,
+    "batchPhotosCount": 0,
+    "batchEnhancedCount": 0,
+    "totalEnhancedPhotos": 1079,
+    "totalEnhancedFolders": 217,
+    "completionRate": 0,
+    "enrichmentRate": 0,
+    "photosRate": 0,
+    "leonardoRate": 0,
     "currentBottleneck": "Operação em dia",
     "bottleneckAdvice": "A esteira está fluindo normalmente."
   },
@@ -26,273 +26,173 @@
     "agent0": {
       "name": "Sankhya Scout",
       "status": "Aguardando",
-      "totalPlanilhas": 145,
+      "totalPlanilhas": 729,
       "planilhaAtiva": "Nenhuma planilha ativa",
-      "skusNoLote": 12
+      "skusNoLote": 6
     },
     "agent1": {
       "name": "Coletor de Fotos",
       "status": "Concluído",
-      "totalPastas": 1312,
-      "totalFotos": 7524,
-      "coberturaLote": "6/6 (100%)"
+      "totalPastas": 1471,
+      "totalFotos": 8400,
+      "coberturaLote": "0/1 (0%)"
     },
     "agent6": {
       "name": "Leonardo Da Vinci • Estúdio & Realismo",
       "status": "Concluído",
-      "totalPastasTratadas": 94,
-      "totalFotosTratadas": 477,
-      "coberturaLote": "6/6 (100%)",
+      "totalPastasTratadas": 217,
+      "totalFotosTratadas": 1079,
+      "coberturaLote": "0/1 (0%)",
       "perfil": "sharp-studio (1200x1200 MozJPEG 92%)"
     },
     "agent2": {
       "name": "IA Vision & SEO",
       "status": "Ativo",
-      "totalEnriquecidos": 419,
-      "coberturaLote": "1/6 (17%)",
-      "titulosMais60Carac": 319,
+      "totalEnriquecidos": 522,
+      "coberturaLote": "0/1 (0%)",
+      "titulosMais100Carac": 27,
       "modelosUsados": {
-        "gemini-2.5-flash": 417,
+        "gemini-2.5-flash": 520,
         "groq/qwen/qwen3.8-27b": 2
       }
     },
     "agent3": {
       "name": "Magis5 RPA",
-      "status": "Ativo",
-      "publicadosSucesso": 171,
-      "publicadosNoLote": "6/6 (100%)",
-      "falhasDetectadas": 76,
-      "totalComprovantes": 840
+      "status": "Pendente",
+      "publicadosSucesso": 272,
+      "publicadosNoLote": "0/1 (0%)",
+      "falhasDetectadas": 91,
+      "totalComprovantes": 1017
     }
   },
   "recentEvidences": [
     {
-      "name": "draft-C01990BL-1793900628662.png",
+      "name": "draft-HYB081-1796659001123.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "C01990BL",
-      "time": "2026-11-05T17:43:57.781Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01990BL-1793900628662.png",
-      "url": "/screenshots/draft-C01990BL-1793900628662.png"
+      "sku": "HYB081",
+      "time": "2026-12-07T15:56:49.990Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-HYB081-1796659001123.png",
+      "url": "/screenshots/draft-HYB081-1796659001123.png"
     },
     {
-      "name": "draft-BANDANA_BRK_T681_T677-1793883848361.png",
+      "name": "draft-HYB084-1796653178319.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "BANDANA_BRK_T681_T677",
-      "time": "2026-11-05T13:04:18.251Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-BANDANA_BRK_T681_T677-1793883848361.png",
-      "url": "/screenshots/draft-BANDANA_BRK_T681_T677-1793883848361.png"
+      "sku": "HYB084",
+      "time": "2026-12-07T14:19:47.477Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-HYB084-1796653178319.png",
+      "url": "/screenshots/draft-HYB084-1796653178319.png"
     },
     {
-      "name": "draft-BANDANA_BRK_T679_T683-1793881766676.png",
+      "name": "draft-HYB008-1796652498165.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "BANDANA_BRK_T679_T683",
-      "time": "2026-11-05T12:29:35.688Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-BANDANA_BRK_T679_T683-1793881766676.png",
-      "url": "/screenshots/draft-BANDANA_BRK_T679_T683-1793881766676.png"
+      "sku": "HYB008",
+      "time": "2026-12-07T14:08:27.406Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-HYB008-1796652498165.png",
+      "url": "/screenshots/draft-HYB008-1796652498165.png"
     },
     {
-      "name": "erro-BANDANA_BRK_T681_T677-1793813183446.png",
+      "name": "draft-HYB003-1796652324209.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "HYB003",
+      "time": "2026-12-07T14:05:35.222Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-HYB003-1796652324209.png",
+      "url": "/screenshots/draft-HYB003-1796652324209.png"
+    },
+    {
+      "name": "draft-HYB013-1796651569767.png",
+      "isSuccess": true,
+      "isError": false,
+      "sku": "HYB013",
+      "time": "2026-12-07T13:52:59.758Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-HYB013-1796651569767.png",
+      "url": "/screenshots/draft-HYB013-1796651569767.png"
+    },
+    {
+      "name": "erro-CAX004BL-1796408189942.png",
       "isSuccess": false,
       "isError": true,
-      "sku": "BANDANA_BRK_T681_T677",
-      "time": "2026-11-04T17:26:23.920Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\erro-BANDANA_BRK_T681_T677-1793813183446.png",
-      "url": "/screenshots/erro-BANDANA_BRK_T681_T677-1793813183446.png"
+      "sku": "CAX004BL",
+      "time": "2026-12-04T18:16:30.820Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\erro-CAX004BL-1796408189942.png",
+      "url": "/screenshots/erro-CAX004BL-1796408189942.png"
     },
     {
-      "name": "draft-T674-1793807377583.png",
+      "name": "draft-CAX004BL-1796408184514.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "T674",
-      "time": "2026-11-04T15:49:43.337Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-T674-1793807377583.png",
-      "url": "/screenshots/draft-T674-1793807377583.png"
+      "sku": "CAX004BL",
+      "time": "2026-12-04T18:16:29.916Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-CAX004BL-1796408184514.png",
+      "url": "/screenshots/draft-CAX004BL-1796408184514.png"
     },
     {
-      "name": "draft-T679-1793807114365.png",
+      "name": "erro-CAX002BL-1796408011589.png",
+      "isSuccess": false,
+      "isError": true,
+      "sku": "CAX002BL",
+      "time": "2026-12-04T18:13:32.643Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\erro-CAX002BL-1796408011589.png",
+      "url": "/screenshots/erro-CAX002BL-1796408011589.png"
+    },
+    {
+      "name": "draft-CAX002BL-1796408005455.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "T679",
-      "time": "2026-11-04T15:45:20.417Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-T679-1793807114365.png",
-      "url": "/screenshots/draft-T679-1793807114365.png"
+      "sku": "CAX002BL",
+      "time": "2026-12-04T18:13:31.569Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-CAX002BL-1796408005455.png",
+      "url": "/screenshots/draft-CAX002BL-1796408005455.png"
     },
     {
-      "name": "draft-C01047BL-1793738034240.png",
+      "name": "draft-CAX022BL-1796406906629.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "C01047BL",
-      "time": "2026-11-03T20:34:03.574Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01047BL-1793738034240.png",
-      "url": "/screenshots/draft-C01047BL-1793738034240.png"
+      "sku": "CAX022BL",
+      "time": "2026-12-04T17:55:13.053Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-CAX022BL-1796406906629.png",
+      "url": "/screenshots/draft-CAX022BL-1796406906629.png"
     },
     {
-      "name": "draft-C01860BL-1793709744896.png",
+      "name": "erro-CAX002BL-1796404309629.png",
+      "isSuccess": false,
+      "isError": true,
+      "sku": "CAX002BL",
+      "time": "2026-12-04T17:11:50.069Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\erro-CAX002BL-1796404309629.png",
+      "url": "/screenshots/erro-CAX002BL-1796404309629.png"
+    },
+    {
+      "name": "draft-CAX002BL-1796404304296.png",
       "isSuccess": true,
       "isError": false,
-      "sku": "C01860BL",
-      "time": "2026-11-03T12:42:33.997Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01860BL-1793709744896.png",
-      "url": "/screenshots/draft-C01860BL-1793709744896.png"
-    },
-    {
-      "name": "dryrun-C02406-1793388974097.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T19:36:14.990Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793388974097.png",
-      "url": "/screenshots/dryrun-C02406-1793388974097.png"
-    },
-    {
-      "name": "dryrun-C02406-1793388434369.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T19:27:14.991Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793388434369.png",
-      "url": "/screenshots/dryrun-C02406-1793388434369.png"
-    },
-    {
-      "name": "dryrun-C02406-1793388096268.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T19:21:36.761Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793388096268.png",
-      "url": "/screenshots/dryrun-C02406-1793388096268.png"
-    },
-    {
-      "name": "dryrun-C02406-1793387681148.png",
-      "isSuccess": false,
-      "isError": false,
-      "sku": "C02406",
-      "time": "2026-10-30T19:14:41.627Z",
-      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\dryrun-C02406-1793387681148.png",
-      "url": "/screenshots/dryrun-C02406-1793387681148.png"
+      "sku": "CAX002BL",
+      "time": "2026-12-04T17:11:49.620Z",
+      "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-CAX002BL-1796404304296.png",
+      "url": "/screenshots/draft-CAX002BL-1796404304296.png"
     }
   ],
   "funnel": [
     {
-      "parentSku": "C01990BL",
-      "title": "Camisa Feminina Agro Brk Medicina Veterinaria Manga Longa Uv50+",
+      "parentSku": "APC008-PREMIUM-PRETO-",
+      "title": "CAMISETA AGRO BRK LONG HORN ALGODAO PREMIUM - COR:PRETO;TAMANHO:P",
       "collection": "Planilha",
-      "totalVariations": 7,
-      "hasPhotos": true,
-      "photosCount": 5,
-      "isEnhanced": true,
-      "enhancedPhotosCount": 5,
-      "hasOriginalsBackup": true,
-      "isEnriched": true,
-      "enrichedTitleLen": 63,
-      "isPublished": true,
-      "hasFailedRPA": false,
-      "currentStage": "3_publicado",
-      "stageLabel": "✓ Publicado Magis5",
-      "stageColor": "#10B981",
-      "rpaProof": {
-        "name": "draft-C01990BL-1793900628662.png",
-        "url": "/screenshots/draft-C01990BL-1793900628662.png",
-        "isSuccess": true,
-        "time": "2026-11-05T17:43:57.781Z"
-      }
-    },
-    {
-      "parentSku": "C01990BLG_OUT",
-      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:G",
-      "collection": "Planilha",
-      "totalVariations": 1,
-      "hasPhotos": true,
-      "photosCount": 5,
-      "isEnhanced": true,
-      "enhancedPhotosCount": 5,
-      "hasOriginalsBackup": true,
+      "totalVariations": 6,
+      "hasPhotos": false,
+      "photosCount": 0,
+      "isEnhanced": false,
+      "enhancedPhotosCount": 0,
+      "hasOriginalsBackup": false,
       "isEnriched": false,
       "enrichedTitleLen": 0,
-      "isPublished": true,
+      "isPublished": false,
       "hasFailedRPA": false,
-      "currentStage": "3_publicado",
-      "stageLabel": "✓ Publicado Magis5",
-      "stageColor": "#10B981",
-      "rpaProof": null
-    },
-    {
-      "parentSku": "C01990BLG2_OUT",
-      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:G2",
-      "collection": "Planilha",
-      "totalVariations": 1,
-      "hasPhotos": true,
-      "photosCount": 5,
-      "isEnhanced": true,
-      "enhancedPhotosCount": 5,
-      "hasOriginalsBackup": true,
-      "isEnriched": false,
-      "enrichedTitleLen": 0,
-      "isPublished": true,
-      "hasFailedRPA": false,
-      "currentStage": "3_publicado",
-      "stageLabel": "✓ Publicado Magis5",
-      "stageColor": "#10B981",
-      "rpaProof": null
-    },
-    {
-      "parentSku": "C01990BLM_OUT",
-      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:M",
-      "collection": "Planilha",
-      "totalVariations": 1,
-      "hasPhotos": true,
-      "photosCount": 5,
-      "isEnhanced": true,
-      "enhancedPhotosCount": 5,
-      "hasOriginalsBackup": true,
-      "isEnriched": false,
-      "enrichedTitleLen": 0,
-      "isPublished": true,
-      "hasFailedRPA": false,
-      "currentStage": "3_publicado",
-      "stageLabel": "✓ Publicado Magis5",
-      "stageColor": "#10B981",
-      "rpaProof": null
-    },
-    {
-      "parentSku": "C01990BLP_OUT",
-      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:P",
-      "collection": "Planilha",
-      "totalVariations": 1,
-      "hasPhotos": true,
-      "photosCount": 5,
-      "isEnhanced": true,
-      "enhancedPhotosCount": 5,
-      "hasOriginalsBackup": true,
-      "isEnriched": false,
-      "enrichedTitleLen": 0,
-      "isPublished": true,
-      "hasFailedRPA": false,
-      "currentStage": "3_publicado",
-      "stageLabel": "✓ Publicado Magis5",
-      "stageColor": "#10B981",
-      "rpaProof": null
-    },
-    {
-      "parentSku": "C01990BLPP_OUT",
-      "title": "CAMISA FEMININA AGRO BRK MEDICINA VETERINARIA V2 COM UV50+ - TAMANHO:PP",
-      "collection": "Planilha",
-      "totalVariations": 1,
-      "hasPhotos": true,
-      "photosCount": 5,
-      "isEnhanced": true,
-      "enhancedPhotosCount": 5,
-      "hasOriginalsBackup": true,
-      "isEnriched": false,
-      "enrichedTitleLen": 0,
-      "isPublished": true,
-      "hasFailedRPA": false,
-      "currentStage": "3_publicado",
-      "stageLabel": "✓ Publicado Magis5",
-      "stageColor": "#10B981",
+      "currentStage": "0_sankhya",
+      "stageLabel": "No Catálogo ERP",
+      "stageColor": "#64748B",
       "rpaProof": null
     }
   ]

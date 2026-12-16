@@ -22,7 +22,7 @@ import { getKitSystemPrompt, getKitUserPrompt } from "./prompt.mjs";
 import { parseGeminiResponse, validateAndNormalize, stripSkusFromTitle } from "./schemas.mjs";
 import { resolveCorrectShopeeCategory } from "../agent4-diagnostician/rules.mjs";
 import { fetchProductFromAnyStore, downloadProductImages } from "./shopify_fetcher.mjs";
-import { fetchAndCacheShopifyPrices, getProductPrices } from "./shopify_prices.mjs";
+import { fetchAndCacheShopifyPrices, getProductPrices, fetchSingleProductPrice } from "./shopify_prices.mjs";
 import { extractParentSku } from "./grouping.mjs";
 import {
   isModelBlocked,
@@ -51,6 +51,9 @@ function sleep(ms) {
 function createGeminiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
+    if (process.env.NVIDIA_API_KEY || process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY) {
+      return null;
+    }
     throw new Error("GEMINI_API_KEY não configurada no .env");
   }
   return new GoogleGenerativeAI(apiKey);
@@ -106,11 +109,13 @@ async function resolveKitComponents(skus, priceCache) {
 
     let images = getLocalImagesForSku(cleanSku);
 
-    // Se faltarem dados ou fotos, busca online nos 3 sites
+    // Se faltarem dados ou fotos, busca online nos sites BRK (Shopify → fallback Mercado Livre)
+    let fetchedWebProd = null;
     if (!productData || images.length === 0) {
-      console.log(`🔍 Buscando componente "${cleanSku}" nos sites BRK (Fishing, Agro, Motors)...`);
+      console.log(`🔍 Buscando componente "${cleanSku}" nas lojas BRK (Shopify → Mercado Livre)...`);
       const webProd = await fetchProductFromAnyStore(cleanSku);
       if (webProd) {
+        fetchedWebProd = webProd;
         const destDir = join(DOWNLOADS_DIR, parentSku);
         const downloaded = await downloadProductImages(webProd, destDir);
         if (downloaded.length > 0) images = downloaded;
@@ -120,9 +125,10 @@ async function resolveKitComponents(skus, priceCache) {
             sku: cleanSku,
             titulo_shopee: webProd.title,
             titulo_bruto: webProd.title,
-            marca: "BRK",
-            modelo: cleanSku,
+            marca: webProd.brand || "BRK",
+            modelo: webProd.model || cleanSku,
             descricao: webProd.description || "",
+            atributos: webProd.attributes || {},
             variacoes: (webProd.variants || []).map((v) => ({
               sku: v.sku || `${cleanSku}_${v.title}`,
               nome: v.title,
@@ -133,8 +139,12 @@ async function resolveKitComponents(skus, priceCache) {
       }
     }
 
-    // Preços da Shopify
-    const priceInfo = getProductPrices(priceCache, cleanSku) || getProductPrices(priceCache, parentSku);
+    // Preços (Shopify → fallback Mercado Livre)
+    const priceInfo =
+      getProductPrices(priceCache, cleanSku) ||
+      getProductPrices(priceCache, parentSku) ||
+      fetchedWebProd?.priceInfo ||
+      (await fetchSingleProductPrice(cleanSku));
     const precoAtual = priceInfo?.preco_atual || priceInfo?.preco_sem_promocao || (productData?.preco?.preco_atual ?? 99.9);
 
     components.push({
@@ -230,16 +240,26 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
   const fatorDesconto = discountPercent > 0 ? (100 - discountPercent) / 100 : 1;
   const precoFinalKit = parseFloat((precoTotalOriginal * fatorDesconto).toFixed(2));
 
-  // Inicializa Gemini
+  // Inicializa cliente (NVIDIA Build prioritário quando configurado)
   const genAI = createGeminiClient();
   const systemPrompt = getKitSystemPrompt();
   const userPrompt = getKitUserPrompt(cleanSkus, components, orientacao);
 
-  // Modelos para tentar
-  const modelsToTry = model ? [model, ...MODEL_CHAIN.filter((m) => m !== model)] : [...MODEL_CHAIN];
-
   let resultData = null;
   let modelUsed = null;
+
+  if (String(process.env.NVIDIA_API_KEY || "").trim()) {
+    const nvResult = await enrichKitWithNvidia(cleanSkus, components, orientacao, selectedFiles);
+    if (nvResult) {
+      resultData = nvResult.data;
+      modelUsed = nvResult.model;
+    }
+  }
+
+  // Modelos para tentar (Gemini caso NVIDIA falhe e GEMINI_API_KEY exista)
+  const modelsToTry = (!resultData && genAI)
+    ? (model ? [model, ...MODEL_CHAIN.filter((m) => m !== model)] : [...MODEL_CHAIN])
+    : [];
 
   for (const modelName of modelsToTry) {
     const qCheck = isModelBlocked(modelName);
@@ -409,8 +429,9 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
     data_criacao: new Date().toISOString(),
   };
 
-  // Normaliza e valida com schemas.mjs e rules.mjs
-  validateAndNormalize(kitObject, kitSku, kitSku);
+  // Normaliza e valida com schemas.mjs (regras @Analista) e rules.mjs
+  const kitComponentsContext = `${orientacao || ""} ${allComponentsText}`.trim();
+  validateAndNormalize(kitObject, kitSku, kitSku, { tituloBruto: kitComponentsContext });
   kitObject.categoria_sugerida = resolveCorrectShopeeCategory(kitObject);
 
   // Garante diretório e salva JSON do Kit
@@ -426,6 +447,54 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
     .catch((err) => console.error("Erro ao atualizar relatório:", err));
 
   return kitObject;
+}
+
+/**
+ * Provedor prioritário para Kits via NVIDIA Build (Nemotron / VLM compatível OpenAI)
+ */
+async function enrichKitWithNvidia(skus, components, orientacao, imageFiles) {
+  const nvidiaKey = String(process.env.NVIDIA_API_KEY || "").trim();
+  if (!nvidiaKey) return null;
+
+  const modelName = process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
+  console.log(`🟢 Gerando Kit via NVIDIA Build (${modelName})...`);
+
+  const systemPrompt = getKitSystemPrompt() + "\n\nIMPORTANTE: Retorne APENAS o JSON puro sem formatação markdown ou código adicional.";
+  const userPrompt = getKitUserPrompt(skus, components, orientacao);
+
+  try {
+    const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${nvidiaKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({
+        model: modelName,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        chat_template_kwargs: { enable_thinking: false },
+        max_tokens: 2200,
+        temperature: 0.3,
+      }),
+    });
+
+    const json = await res.json();
+    let rawContent = json?.choices?.[0]?.message?.content || "";
+    rawContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    if (rawContent) {
+      const parsed = parseGeminiResponse(rawContent);
+      if (parsed?.titulo_shopee && parsed?.descricao) {
+        return { data: parsed, model: `nvidia/${modelName}` };
+      }
+    }
+  } catch (err) {
+    console.error("Erro na NVIDIA Build para Kit:", err.message);
+  }
+  return null;
 }
 
 /**

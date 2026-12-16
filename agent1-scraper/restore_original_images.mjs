@@ -1,164 +1,208 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
-import { resolve, join } from "node:path";
-import { parse } from "csv-parse/sync";
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { restoreFromLocalOriginals } from './imageEnhancer.mjs';
 
-const DEFAULT_INPUT = "lote_d1fae5.csv";
-const DOWNLOADS_DIR = resolve("downloads");
-const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_DOWNLOADS_DIR = path.join(__dirname, 'downloads');
+const SHOPIFY_BASE_URL = 'https://www.brkagro.com.br';
 
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
+async function searchShopifyProduct(sku) {
+  const url = `${SHOPIFY_BASE_URL}/search/suggest.json?q=${encodeURIComponent(sku)}&resources[type]=product`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+
+  const products = data?.resources?.results?.products || [];
+  if (products.length === 0) return null;
+
+  const exactMatch = products.find(
+    (p) =>
+      p.title?.toUpperCase().includes(sku.toUpperCase()) ||
+      p.url?.toUpperCase().includes(sku.toUpperCase())
+  );
+  const chosen = exactMatch || products[0];
+
+  const handleMatch = chosen.url?.match(/\/products\/([^?/#]+)/);
+  if (!handleMatch) return null;
+
+  const prodUrl = `${SHOPIFY_BASE_URL}/products/${handleMatch[1]}.js`;
+  const prodRes = await fetch(prodUrl, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!prodRes.ok) return null;
+
+  return await prodRes.json();
 }
 
-function parseArgs() {
+async function downloadOriginalImage(imageUrl, destPath) {
+  const cleanUrl = imageUrl.startsWith('//') ? `https:${imageUrl}` : imageUrl;
+  const maxResUrl = cleanUrl.replace(/_(\d+x\d+|\d+x|x\d+|small|medium|large|grande|compact|master)\./i, '.');
+
+  const response = await fetch(maxResUrl, {
+    signal: AbortSignal.timeout(20000),
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const arrBuf = await response.arrayBuffer();
+  fs.writeFileSync(destPath, Buffer.from(arrBuf));
+  return arrBuf.byteLength;
+}
+
+async function run() {
   const args = process.argv.slice(2);
-  let inputFile = DEFAULT_INPUT;
-  let targetSku = null;
-  let limit = null;
+  let targetDir = DEFAULT_DOWNLOADS_DIR;
+  let skuFilter = null;
+  let forceRemote = false;
 
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--input" && args[i + 1]) {
-      inputFile = args[i + 1];
+    if (args[i] === '--dir' && args[i + 1]) {
+      targetDir = path.resolve(args[i + 1]);
       i++;
-    } else if (args[i] === "--sku" && args[i + 1]) {
-      targetSku = args[i + 1];
+    } else if (args[i] === '--sku' && args[i + 1]) {
+      skuFilter = args[i + 1];
       i++;
-    } else if (args[i] === "--limit" && args[i + 1]) {
-      limit = parseInt(args[i + 1], 10);
-      i++;
+    } else if (args[i] === '--remote') {
+      forceRemote = true;
     }
   }
 
-  return { inputFile: resolve(inputFile), targetSku, limit };
-}
+  console.log('==============================================================');
+  console.log('🔄 RESTAURADOR DE IMAGENS ORIGINAIS (Backup Local originals/ + Fallback Shopify)');
+  console.log(`📂 Diretório: ${targetDir}`);
+  if (skuFilter) console.log(`🔍 Filtro SKU(s): ${skuFilter}`);
+  console.log('==============================================================\n');
 
-const SHOPIFY_DOMAINS = [
-  "https://brkfishing.com.br",
-  "https://www.brkagro.com.br",
-  "https://www.brkmotors.com.br",
-];
+  let restoredSkusCount = 0;
+  let restoredFilesCount = 0;
+  let errorsCount = 0;
 
-async function fetchProductFromShopify(sku) {
-  const cleanSku = String(sku).trim();
-  const searchSku = cleanSku.includes("_") ? cleanSku.split("_")[0] : cleanSku;
+  // 1. Prioriza restauração instantânea a partir da pasta local `originals/`
+  if (!forceRemote) {
+    const localSummary = restoreFromLocalOriginals(targetDir, { skuFilter });
+    restoredSkusCount += localSummary.restoredSkus.length;
+    restoredFilesCount += localSummary.restoredFiles;
+    errorsCount += localSummary.errors;
 
-  for (const domain of SHOPIFY_DOMAINS) {
-    try {
-      const suggestUrl = `${domain}/search/suggest.json?q=${encodeURIComponent(searchSku)}&resources[type]=product`;
-      const res = await fetch(suggestUrl, {
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(6000),
-      });
-
-      if (!res.ok) continue;
-      const data = await res.json();
-      const products = data?.resources?.results?.products || [];
-      if (products.length === 0) continue;
-
-      const handle = products[0].handle;
-      const productRes = await fetch(`${domain}/products/${handle}.js`, {
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(6000),
-      });
-
-      if (!productRes.ok) continue;
-      return await productRes.json();
-    } catch {
-      // Tenta próximo
+    if (localSummary.restoredFiles > 0 && localSummary.missingBackupSkus.length === 0) {
+      console.log('\n==============================================================');
+      console.log('🎉 Restauração local (originals/) concluída com sucesso!');
+      console.log(`   ✅ SKUs Restaurados: ${restoredSkusCount}`);
+      console.log(`   📸 Imagens Originais Restauradas: ${restoredFilesCount}`);
+      console.log(`   ❌ Erros: ${errorsCount}`);
+      console.log('==============================================================');
+      console.log(
+        `LEONARDO_RESTORE_RESULT ${JSON.stringify({
+          success: errorsCount === 0,
+          restoredSkus: restoredSkusCount,
+          restoredFiles: restoredFilesCount,
+          errors: errorsCount,
+          summary: `${restoredFilesCount} fotos originais restauradas (${restoredSkusCount} SKUs)`,
+        })}`
+      );
+      return;
     }
   }
 
-  return null;
-}
+  // 2. Fallback: caso algum SKU não possua pasta `originals/`, baixa novamente da Shopify
+  if (!fs.existsSync(targetDir)) {
+    console.error('❌ Pasta downloads não encontrada.');
+    process.exit(1);
+  }
 
-async function downloadRawOriginalImage(url, destPath) {
-  let fullUrl = url.startsWith("//") ? `https:${url}` : url;
-  fullUrl = fullUrl.replace(/(_\d+x\d+|\.compact|\.medium|\.large|\.grande)\./g, ".");
+  const skuFilterSet = skuFilter
+    ? new Set(
+        String(skuFilter)
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      )
+    : null;
 
-  const response = await fetch(fullUrl, {
-    headers: { "User-Agent": USER_AGENT },
-    signal: AbortSignal.timeout(10000),
+  const entries = fs.readdirSync(targetDir, { withFileTypes: true });
+  const skuFolders = entries.filter((e) => {
+    if (!e.isDirectory() || e.name === 'originals' || e.name === '3x4' || e.name.startsWith('.')) return false;
+    if (!skuFilterSet) return true;
+    const upper = e.name.toUpperCase();
+    for (const f of skuFilterSet) {
+      if (upper === f || upper.startsWith(f)) return true;
+    }
+    return false;
   });
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  for (const folder of skuFolders) {
+    const sku = folder.name;
+    const skuPath = path.join(targetDir, sku);
+    // Se já tem originals/ e não estamos forçando remoto, já foi restaurado no passo 1
+    if (!forceRemote && fs.existsSync(path.join(skuPath, 'originals'))) {
+      continue;
+    }
 
-  const arrayBuffer = await response.arrayBuffer();
-  await writeFile(destPath, Buffer.from(arrayBuffer));
-}
+    const existingFiles = fs
+      .readdirSync(skuPath)
+      .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+      .sort();
 
-async function main() {
-  const { inputFile, targetSku, limit } = parseArgs();
+    if (existingFiles.length === 0) continue;
 
-  console.log("═══════════════════════════════════════════════════════════════");
-  console.log("  🔄 RESTAURAÇÃO DE FOTOS ORIGINAIS DO SITE (BRK FISHING)");
-  if (targetSku) console.log(`  Alvo SKU: ${targetSku}`);
-  if (limit) console.log(`  Limite: ${limit} produtos`);
-  console.log("  Ação: Baixar fotos originais puras sem filtros ou compressão");
-  console.log("═══════════════════════════════════════════════════════════════\n");
-
-  let skusToProcess = [];
-
-  if (targetSku) {
-    skusToProcess = [{ sku: targetSku }];
-  } else if (existsSync(inputFile)) {
-    const content = await readFile(inputFile, "utf-8");
-    const records = parse(content, { columns: true, skip_empty_lines: true, trim: true, bom: true });
-    skusToProcess = records;
-  }
-
-  if (limit && limit > 0) {
-    skusToProcess = skusToProcess.slice(0, limit);
-  }
-
-  console.log(`Iniciando restauração para ${skusToProcess.length} produtos...\n`);
-
-  let sucessos = 0;
-  let erros = 0;
-
-  for (let i = 0; i < skusToProcess.length; i++) {
-    const item = skusToProcess[i];
-    const sku = item.sku;
-    const progresso = `[${i + 1}/${skusToProcess.length}]`;
-
-    console.log(`${progresso} 🔄 Restaurando originais de ${sku}...`);
-
+    process.stdout.write(`🔍 [${sku}] Buscando originais na loja (fallback remoto)... `);
     try {
-      const shopifyData = await fetchProductFromShopify(sku);
-      if (!shopifyData || !shopifyData.images || shopifyData.images.length === 0) {
-        console.warn(`${progresso} ⚠️ Não encontrado na Shopify ou sem imagens.`);
-        erros++;
+      const productData = await searchShopifyProduct(sku);
+      if (!productData || !productData.images || productData.images.length === 0) {
+        console.log('⚠️ Produto não encontrado na busca.');
+        errorsCount++;
         continue;
       }
 
-      const skuDir = join(DOWNLOADS_DIR, sku);
-      await mkdir(skuDir, { recursive: true });
+      const images = productData.images;
+      const countToRestore = Math.min(existingFiles.length, images.length);
+      let skuRestoredCount = 0;
 
-      for (let idx = 0; idx < shopifyData.images.length; idx++) {
-        const imgUrl = shopifyData.images[idx];
-        const numStr = String(idx + 1).padStart(2, "0");
-        const destPath = join(skuDir, `${numStr}.jpg`);
-        await downloadRawOriginalImage(imgUrl, destPath);
+      for (let i = 0; i < countToRestore; i++) {
+        const fileName = existingFiles[i];
+        const destFile = path.join(skuPath, fileName);
+        const imgUrl = images[i];
+        await downloadOriginalImage(imgUrl, destFile);
+        skuRestoredCount++;
+        restoredFilesCount++;
       }
 
-      console.log(`${progresso} ✅ Fotos originais puras restauradas (${shopifyData.images.length} fotos)`);
-      sucessos++;
+      console.log(`✅ Restaurado! (${skuRestoredCount} fotos originais salvas)`);
+      restoredSkusCount++;
     } catch (err) {
-      console.error(`${progresso} ❌ Erro ao restaurar ${sku}:`, err.message);
-      erros++;
+      console.log(`❌ Erro: ${err.message}`);
+      errorsCount++;
     }
-
-    await sleep(400);
   }
 
-  console.log("\n═══════════════════════════════════════════════════════════════");
-  console.log(`  🎉 Restauração concluída! Sucessos: ${sucessos} | Erros: ${erros}`);
-  console.log("═══════════════════════════════════════════════════════════════\n");
+  console.log('\n==============================================================');
+  console.log('🎉 Restauração concluída!');
+  console.log(`   ✅ SKUs Restaurados: ${restoredSkusCount}`);
+  console.log(`   📸 Imagens Originais Baixadas/Restauradas: ${restoredFilesCount}`);
+  console.log(`   ❌ Erros/Avisos: ${errorsCount}`);
+  console.log('==============================================================');
+  console.log(
+    `LEONARDO_RESTORE_RESULT ${JSON.stringify({
+      success: restoredFilesCount > 0 || errorsCount === 0,
+      restoredSkus: restoredSkusCount,
+      restoredFiles: restoredFilesCount,
+      errors: errorsCount,
+      summary: `${restoredFilesCount} fotos originais restauradas (${restoredSkusCount} SKUs)`,
+    })}`
+  );
 }
 
-main().catch((err) => {
-  console.error("❌ Erro fatal:", err);
+run().catch((err) => {
+  console.error('❌ Erro fatal:', err);
   process.exit(1);
 });

@@ -23,6 +23,11 @@ export const SHOPEE_OFFICIAL_CATEGORIES = {
   almofadas: CATEGORIAS_OFICIAIS.almofadas,
   capas_mala: CATEGORIAS_OFICIAIS.capas_mala,
   oculos: CATEGORIAS_OFICIAIS.oculos_sol,
+  cutelaria_facas: CATEGORIAS_OFICIAIS.cutelaria_facas,
+  bastoes_caminhada: CATEGORIAS_OFICIAIS.bastoes_caminhada,
+  acampamento_caminhada: CATEGORIAS_OFICIAIS.acampamento_caminhada,
+  coolers_geladeiras_camping: CATEGORIAS_OFICIAIS.coolers_geladeiras_camping,
+  luvas_esportivas: CATEGORIAS_OFICIAIS.luvas_esportivas,
 };
 
 /**

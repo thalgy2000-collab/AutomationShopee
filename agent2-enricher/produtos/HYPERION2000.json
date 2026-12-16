@@ -1,0 +1,122 @@
+{
+  "sku": "HYPERION2000",
+  "titulo_shopee": "Molinete de Pesca Maruri Hyperion 2000 4 Rolamentos 5.5:1",
+  "titulos_alternativos": [
+    "Molinete Maruri Hyperion 2000 Água Doce e Salgada 5.5:1",
+    "Molinete Para Pesca Esportiva Maruri Hyperion 2000 4 Rol."
+  ],
+  "marca": "Maruri",
+  "modelo": "Hyperion 2000",
+  "categoria_sugerida": "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Varas e Molinetes de Pesca",
+  "descricao": "Molinete Maruri Hyperion 2000 - 4 Rol. / Recolhimento 5.5:1\n\nConstruído com componentes de engenharia refinada, o Molinete Maruri Hyperion 2000 - 4 Rol. / Recolhimento 5.5:1 oferece arremessos precisos, sensibilidade máxima no trabalho da isca e funcionamento suave para garantir o sucesso em suas pescarias.\n\nPor que escolher este produto:\n- Mecânica balanceada: projetada para proporcionar alto desempenho e recolhimento macio\n- Estrutura reforçada: liga de baixo peso e alta rigidez estrutural feita para brigas pesadas\n- Tratamento anticorrosão: componentes selecionados resistentes à água doce e salgada\n- Sistema com 4 rolamentos: suavidade superior no recolhimento e controle progressivo\n- Versatilidade de uso: ideal para diferentes modalidades de pesca esportiva\n\nIndicado para pescar:\nPeixes predadores de água doce e salgada em rios, lagos, pesqueiros e mar aberto (Tucunaré, Traíra, Robalo, Black Bass, Tilápia, entre outros).\n\nEspecificações:\n- Marca: Maruri\n- Modelo: Hyperion 2000\n- Material: Liga reforçada de alta resistência\n- Peso: 245g\n- Tipo / Ação: Molinete de pesca com recolhimento 5.5:1\n- Rolamentos: 4 rolamentos\n- Cor / Variação: Preto e Prata\n\nDicas de uso:\nAponte a vara para o peixe durante a briga e utilize a tração firme do molinete para o controle. Após o uso em água salgada, lave levemente com água doce corrente, seque e aplique óleo lubrificante nos pontos móveis recomendados.",
+  "atributos": {
+    "pais_de_origem": "China",
+    "peso_do_produto": "245g",
+    "duracao_da_garantia": "1 Mês",
+    "material": "Fibra de Carbono",
+    "estampa": "Preto e Prata",
+    "condicao": "Novo",
+    "comprimento": "15",
+    "dimensoes_do_produto": "12 x 12 x 8 cm",
+    "quantidade_da_embalagem": 1,
+    "tamanho_do_pacote": "",
+    "produto_personalizado": "Não",
+    "quantidade_por_pacote": 1,
+    "tipo_isca": "Molinete",
+    "flutuabilidade": "",
+    "tipo_de_pesca": "",
+    "tipo_de_garantia": "",
+    "modelo": "Hyperion 2000"
+  },
+  "variacoes": [],
+  "palavras_chave": [
+    "molinete de pesca",
+    "molinete maruri",
+    "molinete hyperion",
+    "molinete 2000",
+    "equipamento de pesca"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 90,
+  "seo_checklist": [
+    {
+      "item": "Tamanho do Título",
+      "passed": false,
+      "score": 15,
+      "maxScore": 25,
+      "reason": "57/120 caracteres (muito curto, adicione termos)"
+    },
+    {
+      "item": "Estrutura Persuasiva",
+      "passed": true,
+      "score": 25,
+      "maxScore": 25,
+      "reason": "25/25 pts (Intro: ✅, Benefícios: ✅, Indicado: ✅, Especificações: ✅, Dicas: ✅)"
+    },
+    {
+      "item": "Atributos Técnicos",
+      "passed": true,
+      "score": 20,
+      "maxScore": 20,
+      "reason": "17 atributos mapeados (meta: 3+)"
+    },
+    {
+      "item": "Palavras-chave SEO",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "5 palavras-chave identificadas (meta: 4+)"
+    },
+    {
+      "item": "Escaneabilidade & E-E-A-T",
+      "passed": true,
+      "score": 15,
+      "maxScore": 15,
+      "reason": "14 marcadores/bullet points com quebras de linha"
+    }
+  ],
+  "parent_sku": "HYPERION2000",
+  "is_parent": false,
+  "fonte_dados": "shopify",
+  "cod_sankhya": "65745",
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\HYPERION2000\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\HYPERION2000\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\HYPERION2000\\03.jpg"
+  ],
+  "status": "concluido",
+  "preco": {
+    "preco_sem_promocao": 209.9,
+    "preco_com_promocao": null,
+    "preco_atual": 209.9,
+    "em_promocao": false,
+    "desconto_percentual": 0,
+    "manual": true,
+    "origem": "shopify"
+  },
+  "peso_kg": 0.25,
+  "comprimento_cm": 30,
+  "largura_cm": 20,
+  "altura_cm": 3,
+  "sherlock_audit": {
+    "auditedAt": "2026-11-12T17:14:46.398Z",
+    "valid": true,
+    "autoFixes": [],
+    "warnings": [],
+    "errors": [],
+    "photoCount": 3,
+    "photoReviewNeeded": false,
+    "photoReviewReason": null,
+    "alreadyInMagis5": false,
+    "magisChannel": null,
+    "regularPrice": 209.9,
+    "titleLength": 57
+  },
+  "excluded_images": [],
+  "is_published": true
+}
