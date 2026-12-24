@@ -53,8 +53,11 @@ import {
 import {
   RADAR_ACK_CATEGORIES,
   makeRadarAckKey,
+  readRadarAcksFile,
+  readJsonSafe,
   setRadarAck,
   buildRadarExecutivoPayload,
+  evaluateMilestonesOverview,
   normalizeRadarRefreshScope,
   getRadarRefreshScripts,
   checkShopeeProfileLockStatus,
@@ -1170,6 +1173,12 @@ function stopCurrentAgent(options = {}) {
       } catch {}
     }
     cancelledTasks.push('waiting_user_card');
+    try {
+      const extRun = pipelineRunner.getActiveExternalRun('codigo_all');
+      if (extRun) {
+        pipelineRunner.finishExternalPipelineRun(extRun.run_id, 'cancelled', 'Interrompido pelo operador');
+      }
+    } catch {}
   }
 
   // Cancela cards pendentes do Sonic ("Aguardando você" - Revenda vs. Fabricação)
@@ -1574,6 +1583,20 @@ async function startAgent(rawAgentId, rawOptions = {}) {
       args.push('--skip-report');
     }
   } else if (agentId === 'agent3') {
+    if (!options.fromPipeline) {
+      try {
+        const extRun = pipelineRunner.getActiveExternalRun('codigo_all');
+        if (extRun) {
+          pipelineRunner.updateExternalPipelineStage(
+            extRun.run_id,
+            options.sku || extRun.skus?.[0],
+            'agent3',
+            'running',
+            'Publicando Código ALL no Magis5...'
+          );
+        }
+      } catch {}
+    }
     cwd = RPA_DIR;
     if (options.action === 'fix-drafts' || options.fixDrafts) {
       args = ['fix_drafts_runner.mjs'];
@@ -2772,9 +2795,27 @@ async function startAgent(rawAgentId, rawOptions = {}) {
       // Persiste mensagem de conclusão diretamente no SQLite quando disparado fora da esteira (ex: Código ALL / execução direta)
       if (!options.fromPipeline && agentId === 'agent3') {
         const finishedSku = agentTelemetry.currentSku || options.sku || 'Lote';
+        const errDetail = agentTelemetry.lastError || agentTelemetry.stepDetail || `código ${code}`;
+        try {
+          const extRun = pipelineRunner.getActiveExternalRun('codigo_all');
+          if (extRun) {
+            pipelineRunner.updateExternalPipelineStage(
+              extRun.run_id,
+              finishedSku,
+              'agent3',
+              code === 0 ? 'completed' : 'failed',
+              code === 0 ? 'Código ALL publicado no Magis5' : errDetail
+            );
+            pipelineRunner.finishExternalPipelineRun(
+              extRun.run_id,
+              code === 0 ? 'completed' : 'failed',
+              code === 0 ? '' : errDetail
+            );
+          }
+        } catch {}
         const doneMsg = code === 0
           ? `✅ **Wall-E reportando:** Publicação do anúncio **\`${finishedSku}\`** concluída com sucesso no Magis5! (${agentTelemetry.stepDetail || summaryText})`
-          : getAgentFailureMessage('agent3', finishedSku, agentTelemetry.lastError || agentTelemetry.stepDetail || `código ${code}`);
+          : getAgentFailureMessage('agent3', finishedSku, errDetail);
         try {
           chatRepo.saveMessage({
             id: `ag3_done_${finishedSku}_${Date.now()}`,
@@ -3857,6 +3898,24 @@ const server = http.createServer(async (req, res) => {
         const safeParentSku = validateSku(parentSku);
         const safeModelos = validateSkus(modelos);
 
+        let extRun = pipelineRunner.getActiveExternalRun('codigo_all');
+        if (!extRun) {
+          try {
+            extRun = pipelineRunner.startExternalPipelineRun(safeParentSku, { modelos: safeModelos, source: 'codigo_all' });
+            pipelineRunner.updateExternalPipelineStage(extRun.run_id, safeParentSku, 'agent0', 'completed', 'Códigos Sankhya já em cache');
+            pipelineRunner.updateExternalPipelineStage(extRun.run_id, safeParentSku, 'agent1', 'completed', 'Fotos oficiais já disponíveis');
+          } catch {}
+        } else if (extRun.skus?.[0] && extRun.skus[0] !== safeParentSku) {
+          try {
+            pipelineRunner.renameExternalPipelineSku(extRun.run_id, extRun.skus[0], safeParentSku);
+          } catch {}
+        }
+        if (extRun) {
+          try {
+            pipelineRunner.updateExternalPipelineStage(extRun.run_id, safeParentSku, 'agent2', 'running', 'Gerando ficha multi-modelo (Código ALL)...');
+          } catch {}
+        }
+
         agentTelemetry.currentAgent = 'agent2';
         agentTelemetry.status = 'running';
         agentTelemetry.currentSku = parentSku;
@@ -3884,6 +3943,13 @@ const server = http.createServer(async (req, res) => {
         agentTelemetry.status = 'done';
         agentTelemetry.currentStep = 'Código ALL Pronto';
         agentTelemetry.stepDetail = `${product.total_variacoes} variações salvas`;
+        if (extRun) {
+          try {
+            pipelineRunner.updateExternalPipelineStage(extRun.run_id, product.sku || safeParentSku, 'agent2', 'completed', `${product.total_variacoes} variações salvas`);
+            pipelineRunner.updateExternalPipelineStage(extRun.run_id, product.sku || safeParentSku, 'agent4', 'skipped', 'Não aplicável em Código ALL');
+            pipelineRunner.updateExternalPipelineStage(extRun.run_id, product.sku || safeParentSku, 'agent3', 'waiting', 'Pronto para publicar no Magis5');
+          } catch {}
+        }
 
         // Registra histórico
         try {
@@ -3902,6 +3968,13 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         addLog(`❌ [AGENTE 2 ERROR] Erro no Código ALL: ${err.message}`, 'stderr');
         agentTelemetry.status = 'error';
+        try {
+          const activeExt = pipelineRunner.getActiveExternalRun('codigo_all');
+          if (activeExt) {
+            pipelineRunner.updateExternalPipelineStage(activeExt.run_id, activeExt.skus?.[0], 'agent2', 'failed', err.message);
+            pipelineRunner.finishExternalPipelineRun(activeExt.run_id, 'failed', err.message);
+          }
+        } catch {}
         console.error('Erro ao gerar multi-modelo:', err);
         return sendJson(500, { error: err.message });
       }
@@ -4434,6 +4507,13 @@ const server = http.createServer(async (req, res) => {
           const isBandana = skus.some(s => /^T\d+/i.test(s));
           const effectiveParentSku = parentSku || (isBandana ? `BANDANA_BRK_${skus[0]}_${skus[skus.length - 1]}` : `${skus[0]}_M${skus.length}`);
           const { generateMultiModelProduct, findLocalPhotos, loadSankhyaCodeMap } = await import('./multi_model_generator.mjs');
+          const extRun = (() => {
+            try {
+              return pipelineRunner.startExternalPipelineRun(effectiveParentSku, { modelos: skus, source: 'codigo_all' });
+            } catch {
+              return null;
+            }
+          })();
 
           const buildAndEmitEstrutura1Card = async () => {
             if (abortSignal.aborted) {
@@ -4566,6 +4646,19 @@ const server = http.createServer(async (req, res) => {
               status: 'enviada'
             });
 
+            if (extRun) {
+              try {
+                pipelineRunner.updateExternalPipelineStage(
+                  extRun.run_id,
+                  effectiveParentSku,
+                  'agent2',
+                  'waiting_user',
+                  'Aguardando confirmação de títulos do Código ALL',
+                  { approvalMessageId: approvalId }
+                );
+              } catch {}
+            }
+
             eventBus.emitEvent({
               agentId: 'agent2',
               type: 'approval_pending',
@@ -4594,6 +4687,16 @@ const server = http.createServer(async (req, res) => {
           };
           const missingSankhyaSkus = skus.filter(s => !hasSankhyaEntry(s));
           const missingPhotoSkus = skus.filter(s => findLocalPhotos(s).length === 0);
+          if (extRun) {
+            try {
+              if (missingSankhyaSkus.length === 0) {
+                pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent0', 'completed', 'Códigos Sankhya já em cache');
+              }
+              if (missingPhotoSkus.length === 0) {
+                pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent1', 'completed', 'Fotos oficiais já disponíveis');
+              }
+            } catch {}
+          }
           if (missingSankhyaSkus.length > 0 || missingPhotoSkus.length > 0) {
             const needPrepSkus = Array.from(new Set([...missingSankhyaSkus, ...missingPhotoSkus]));
             const prepMsgId = 'est1_prep_' + Date.now();
@@ -4612,18 +4715,36 @@ const server = http.createServer(async (req, res) => {
               try {
                 if (abortSignal.aborted) return;
                 if (missingSankhyaSkus.length > 0) {
+                  if (extRun) {
+                    try { pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent0', 'running', `Buscando códigos Sankhya (${missingSankhyaSkus.join(', ')})...`); } catch {}
+                  }
                   try {
                     await startAgent('agent0', { sku: missingSankhyaSkus.join(','), fromPipeline: true });
+                    if (extRun) {
+                      try { pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent0', 'completed', 'Códigos Sankhya coletados'); } catch {}
+                    }
                   } catch (e0) {
                     if (e0?.isOperatorCancelled || abortSignal.aborted) throw e0;
+                    if (extRun) {
+                      try { pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent0', 'failed', e0.message); } catch {}
+                    }
                   }
                 }
                 if (abortSignal.aborted) return;
                 if (missingPhotoSkus.length > 0) {
+                  if (extRun) {
+                    try { pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent1', 'running', `Coletando fotos (${missingPhotoSkus.join(', ')})...`); } catch {}
+                  }
                   try {
                     await startAgent('agent1', { sku: missingPhotoSkus.join(','), fromPipeline: true });
+                    if (extRun) {
+                      try { pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent1', 'completed', 'Fotos oficiais coletadas'); } catch {}
+                    }
                   } catch (e1) {
                     if (e1?.isOperatorCancelled || abortSignal.aborted) throw e1;
+                    if (extRun) {
+                      try { pipelineRunner.updateExternalPipelineStage(extRun.run_id, effectiveParentSku, 'agent1', 'failed', e1.message); } catch {}
+                    }
                   }
                 }
                 if (abortSignal.aborted) return;
@@ -4638,12 +4759,18 @@ const server = http.createServer(async (req, res) => {
                 await buildAndEmitEstrutura1Card();
               } catch (bgErr) {
                 if (bgErr?.isOperatorCancelled || abortSignal.aborted || /interrompid[oa] pelo operador/i.test(bgErr?.message || '')) {
+                  if (extRun) {
+                    try { pipelineRunner.finishExternalPipelineRun(extRun.run_id, 'cancelled', 'Interrompido pelo operador'); } catch {}
+                  }
                   chatRepo.updateMessage(prepMsgId, {
                     content: `⏹️ **Preparação do Código ALL (\`${effectiveParentSku}\`) interrompida pelo operador.**`,
                     status: 'respondida',
                     metadata: { senderId: 'agent1', stageState: 'interrupted' }
                   });
                   return;
+                }
+                if (extRun) {
+                  try { pipelineRunner.finishExternalPipelineRun(extRun.run_id, 'failed', bgErr.message); } catch {}
                 }
                 chatRepo.saveMessage({
                   id: 'est1_err_' + Date.now(),
@@ -4909,13 +5036,38 @@ const server = http.createServer(async (req, res) => {
     }
   };
 
+  const readCouponMonitorJson = () => {
+    try {
+      const cmPath = path.join(REPO_ROOT, 'scratch', 'coupon_monitor_latest.json');
+      if (!fs.existsSync(cmPath)) return null;
+      return JSON.parse(fs.readFileSync(cmPath, 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+
+  const readVitrineMonitorJson = () => {
+    try {
+      const vmPath = path.join(REPO_ROOT, 'scratch', 'vitrine_monitor_latest.json');
+      if (!fs.existsSync(vmPath)) return null;
+      return JSON.parse(fs.readFileSync(vmPath, 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+
+  let vitrineRefreshRunning = false;
+
   const buildLiveVitrineSummary = () => {
     try {
+      const liveMonitor = readVitrineMonitorJson();
       const round1 = (v) => Number(Number(v || 0).toFixed(1));
       const round2 = (v) => Number(Number(v || 0).toFixed(2));
       const fmtDateBr = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) ? String(iso).split('-').reverse().join('/') : String(iso || '—'));
       const shopDir = path.join(REPO_ROOT, 'scratch', 'shop_decoration');
-      if (!fs.existsSync(shopDir)) return null;
+      if (!fs.existsSync(shopDir)) {
+        return liveMonitor ? { atual: null, anterior: null, baseline: null, deltasVsAnterior: null, snapshots: [], dailySeries: [], liveMonitor } : null;
+      }
 
       const labelMap = {
         '2026-11-09': { etapa: 'Baseline (Pré-decoração)', periodo: '02/11 a 08/11', alteracao: 'Marco zero antes da nova vitrine Mobile/PC' },
@@ -5070,13 +5222,13 @@ const server = http.createServer(async (req, res) => {
         } catch {}
       }
 
-      if (snapshots.length === 0) return null;
-      const atual = snapshots[snapshots.length - 1];
+      if (snapshots.length === 0 && !liveMonitor) return null;
+      const atual = snapshots.length > 0 ? snapshots[snapshots.length - 1] : null;
       const anterior = snapshots.length >= 2 ? snapshots[snapshots.length - 2] : null;
-      const baseline = snapshots[0];
+      const baseline = snapshots.length > 0 ? snapshots[0] : null;
 
       const pctDelta = (cur, prev) => (prev > 0 ? round1(((cur - prev) / prev) * 100) : null);
-      const deltasVsAnterior = anterior ? {
+      const deltasVsAnterior = (atual && anterior) ? {
         ctrPp: round2(atual.vitrineCtr - anterior.vitrineCtr),
         cliquesDiaPct: pctDelta(atual.vitrineCliquesDia, anterior.vitrineCliquesDia),
         shareGmvPp: round2(atual.vitrineShareGmv - anterior.vitrineShareGmv),
@@ -5091,6 +5243,7 @@ const server = http.createServer(async (req, res) => {
         deltasVsAnterior,
         snapshots,
         dailySeries,
+        liveMonitor,
       };
     } catch {
       return null;
@@ -5186,10 +5339,19 @@ const server = http.createServer(async (req, res) => {
         for (const lotName of targetLots) {
           const lot = tm?.lotes?.[lotName];
           if (!lot) continue;
-          const items = Array.isArray(lot.items) ? lot.items : [];
+          const rawItems = Array.isArray(lot.items) ? lot.items : [];
+          const activeItems = rawItems.filter((it) => !(it && it.live_stock !== null && it.live_stock !== undefined && it.live_stock !== '' && Number(it.live_stock) === 0));
+          const zeroInRaw = rawItems.filter((it) => it && it.live_stock !== null && it.live_stock !== undefined && it.live_stock !== '' && Number(it.live_stock) === 0);
+          const excludedZeroCount = Number(lot.excluded_zero_stock_count ?? zeroInRaw.length);
+          const excludedZeroIds = Array.isArray(lot.excluded_zero_stock_ids) ? lot.excluded_zero_stock_ids : zeroInRaw.map((it) => it.id);
+          const excludedZeroSkus = Array.isArray(lot.excluded_zero_stock_skus)
+            ? lot.excluded_zero_stock_skus.map((z) => z?.sku || z)
+            : zeroInRaw.map((it) => it.sku);
           lotes[lotName] = {
             changed_date: lot.changed_date,
-            items_count: lot.items_count ?? items.length,
+            items_count: activeItems.length,
+            excluded_zero_stock_count: excludedZeroCount,
+            excluded_zero_stock_ids: excludedZeroIds,
             days_post_complete: lot.days_post_complete ?? 0,
             group_pre_28d: lot.group_pre_28d || null,
             group_pre_7d: lot.group_pre_7d || null,
@@ -5197,8 +5359,8 @@ const server = http.createServer(async (req, res) => {
             group_post: lot.group_post || null,
             store_pre_comp: lot.store_pre_comp || null,
             store_post: lot.store_post || null,
-            zero_stock_skus: items.filter((it) => it && it.live_stock !== null && it.live_stock !== undefined && it.live_stock !== '' && Number(it.live_stock) === 0).map((it) => it.sku),
-            items: items.map((it) => ({
+            zero_stock_skus: excludedZeroSkus,
+            items: activeItems.map((it) => ({
               id: it.id,
               sku: it.sku,
               live_stock: it.live_stock,
@@ -5225,15 +5387,7 @@ const server = http.createServer(async (req, res) => {
       photoMonitor = null;
     }
 
-    let couponMonitor = null;
-    try {
-      const cmPath = path.join(REPO_ROOT, 'scratch', 'coupon_monitor_latest.json');
-      if (fs.existsSync(cmPath)) {
-        couponMonitor = JSON.parse(fs.readFileSync(cmPath, 'utf8'));
-      }
-    } catch {
-      couponMonitor = null;
-    }
+    const couponMonitor = readCouponMonitorJson();
 
     const campaign1212Monitor = readCampaign1212MonitorJson();
 
@@ -5351,7 +5505,70 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const torrePatchMatch = req.method === 'PATCH' ? urlPath.match(/^\/api\/torre-visual\/marco\/([^/]+)$/) : null;
+  if (req.method === 'GET' && urlPath === '/api/torre-visual/vitrine-monitor') {
+    if (!authenticateRequest(req, res)) return;
+    try {
+      return sendJson(200, {
+        success: true,
+        vitrineMonitor: readVitrineMonitorJson(),
+        vitrineSummary: buildLiveVitrineSummary(),
+      });
+    } catch (err) {
+      return sendJson(500, { error: err.message });
+    }
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/torre-visual/refresh-vitrine-monitor') {
+    if (!authenticateRequest(req, res)) return;
+    if (vitrineRefreshRunning || radarRefreshState.running) {
+      return sendJson(409, {
+        success: false,
+        code: 'REFRESH_IN_PROGRESS',
+        error: 'Já existe uma coleta em andamento no perfil browser_profile_shopee.',
+      });
+    }
+    const lockStatus = checkShopeeProfileLockStatus(REPO_ROOT);
+    if (lockStatus.busy) {
+      const holder = lockStatus.holder || {};
+      return sendJson(409, {
+        success: false,
+        code: 'PERFIL_EM_USO',
+        error: `Perfil browser_profile_shopee em uso por ${holder.script || 'outro processo'} (PID ${holder.pid || '?'}).`,
+        holder,
+      });
+    }
+    const scriptPath = path.join(REPO_ROOT, 'scratch', 'vitrine_monitor.mjs');
+    if (!fs.existsSync(scriptPath)) {
+      return sendJson(404, { error: 'Script scratch/vitrine_monitor.mjs não encontrado.' });
+    }
+    vitrineRefreshRunning = true;
+    execFile(process.execPath, [scriptPath], { cwd: REPO_ROOT, timeout: 90000 }, async (err, stdout, stderr) => {
+      vitrineRefreshRunning = false;
+      const outText = `${String(stdout || '')}\n${String(stderr || '')}`;
+      if (err) {
+        const code = /CAPTCHA_BLOQUEIO/i.test(outText)
+          ? 'CAPTCHA_BLOQUEIO'
+          : (/SESSAO_EXPIRADA/i.test(outText)
+            ? 'SESSAO_EXPIRADA'
+            : (/PERFIL_EM_USO/i.test(outText) ? 'PERFIL_EM_USO' : 'EXEC_ERROR'));
+        return sendJson(code === 'PERFIL_EM_USO' ? 409 : 500, {
+          success: false,
+          code,
+          error: err.message,
+          stderr: String(stderr || '').slice(0, 400),
+        });
+      }
+      try {
+        const updatedPayload = await loadTorreVisualPayload({ allowRemote: false });
+        return sendJson(200, updatedPayload);
+      } catch (e) {
+        return sendJson(500, { error: e.message });
+      }
+    });
+    return;
+  }
+
+  const torrePatchMatch = req.method === 'PATCH' ? urlPath.match(/^\/api\/torre-visual\/marcos?\/([^/]+)$/) : null;
   if ((req.method === 'POST' && urlPath === '/api/torre-visual/toggle') || torrePatchMatch) {
     if (!authenticateRequest(req, res)) return;
     let body = '';
@@ -5931,6 +6148,106 @@ const server = http.createServer(async (req, res) => {
     return [...preChunks, ...changeChunks, ...postChunks];
   };
 
+  const buildTitleChangesSummary = (items, registryById, registryBySkuLot, lotName) => {
+    const stopwords = new Set([
+      'para', 'com', 'sem', 'dos', 'das', 'que', 'por', 'uma', 'uns', 'umas',
+      'camisa', 'camiseta', 'brk', 'solar', 'protecao', 'proteção', 'uv50',
+      'uv50+', 'masculina', 'masculino', 'feminina', 'feminino', 'infantil', 'unissex',
+    ]);
+    const normWord = (w) => String(w || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9+]/g, '');
+
+    const changes = [];
+    let dupRemoved = 0;
+    let uvStandardized = 0;
+    let babyLookAdded = 0;
+    let genderAdded = 0;
+    let brandUpper = 0;
+    let typoFixed = 0;
+    const addedFreq = new Map();
+
+    const typoRe = /\b(infatil|prota[çc][ãa]o|basica|masculia|femina|prot[eé]cao)\b/i;
+
+    for (const it of (Array.isArray(items) ? items : [])) {
+      const idKey = String(it?.id || '');
+      const skuLotKey = `${String(it?.sku || '').toUpperCase()}__${String(lotName || '').toLowerCase()}`;
+      const reg = registryById.get(idKey) || registryBySkuLot.get(skuLotKey) || null;
+      const oldTitle = String(it?.old_title || reg?.old_title || '').trim();
+      const newTitle = String(it?.new_title || reg?.new_title || '').trim();
+      if (!oldTitle || !newTitle || oldTitle === newTitle) continue;
+
+      changes.push({
+        id: it.id,
+        sku: it.sku,
+        old_title: oldTitle,
+        new_title: newTitle,
+        old_len: oldTitle.length,
+        new_len: newTitle.length,
+      });
+
+      if (/camisa\s+camiseta/i.test(oldTitle) && !/camisa\s+camiseta/i.test(newTitle)) dupRemoved++;
+      if (/prote[çc][ãa]o\s+solar\s+uv50\+/i.test(newTitle) && !/prote[çc][ãa]o\s+solar\s+uv50\+/i.test(oldTitle)) uvStandardized++;
+      if (/baby\s+look/i.test(newTitle) && !/baby\s+look/i.test(oldTitle)) babyLookAdded++;
+      if (/\b(masculina|feminina|infantil|unissex)\b/i.test(newTitle) && !/\b(masculina|feminina|infantil|unissex)\b/i.test(oldTitle)) genderAdded++;
+      if (/\b(Brk|brk)\b/.test(oldTitle) && /\bBRK\b/.test(newTitle)) brandUpper++;
+      if (
+        (typoRe.test(oldTitle) && !typoRe.test(newTitle)) ||
+        (/\bbasica\b/i.test(oldTitle) && /\bb[áa]sica\b/i.test(newTitle)) ||
+        (/\binfatil\b/i.test(oldTitle) && /\binfantil\b/i.test(newTitle)) ||
+        (/\bprota[çc][ãa]o\b/i.test(oldTitle) && /\bprote[çc][ãa]o\b/i.test(newTitle))
+      ) {
+        typoFixed++;
+      }
+
+      const oldSet = new Set(oldTitle.split(/\s+/).map(normWord).filter(Boolean));
+      const seenNew = new Set();
+      for (const rawTok of newTitle.split(/\s+/)) {
+        const cleanTok = rawTok.replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+|[^A-Za-zÀ-ÖØ-öø-ÿ0-9+]+$/g, '');
+        const key = normWord(cleanTok);
+        if (!key || key.length < 4 || stopwords.has(key) || oldSet.has(key) || seenNew.has(key)) continue;
+        seenNew.add(key);
+        const cur = addedFreq.get(key) || { word: cleanTok, count: 0 };
+        cur.count++;
+        addedFreq.set(key, cur);
+      }
+    }
+
+    if (changes.length === 0) return null;
+
+    const avgOldLen = Math.round(changes.reduce((s, c) => s + c.old_len, 0) / changes.length);
+    const avgNewLen = Math.round(changes.reduce((s, c) => s + c.new_len, 0) / changes.length);
+
+    const highlights = [];
+    if (dupRemoved > 0) highlights.push(`Removeu duplicidade "Camisa Camiseta" (${dupRemoved})`);
+    if (uvStandardized > 0) highlights.push(`Padronizou "Proteção Solar UV50+" (${uvStandardized})`);
+    if (babyLookAdded > 0) highlights.push(`Incluiu "Baby Look" (${babyLookAdded})`);
+    if (genderAdded > 0) highlights.push(`Especificou gênero/público (${genderAdded})`);
+    if (brandUpper > 0) highlights.push(`Padronizou marca "BRK" em caixa alta (${brandUpper})`);
+    if (typoFixed > 0) highlights.push(`Corrigiu ortografia/acentuação (${typoFixed})`);
+    if (highlights.length < 5 && (avgNewLen - avgOldLen) >= 8) {
+      highlights.push(`Enriqueceu atributos/uso (média +${avgNewLen - avgOldLen} carac.)`);
+    } else if (highlights.length === 0) {
+      highlights.push(`Reescreveu títulos para busca e leitura (${changes.length})`);
+    }
+
+    const addedKeywords = Array.from(addedFreq.values())
+      .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word))
+      .slice(0, 6)
+      .map((x) => x.word);
+
+    return {
+      changedCount: changes.length,
+      avgOldLen,
+      avgNewLen,
+      highlights: highlights.slice(0, 5),
+      addedKeywords,
+      changes,
+    };
+  };
+
   const buildLiveTitleMonitorSummary = () => {
     try {
       const tmPath = path.join(REPO_ROOT, 'scratch', 'title_monitor_latest.json');
@@ -5938,6 +6255,22 @@ const server = http.createServer(async (req, res) => {
       const tm = JSON.parse(fs.readFileSync(tmPath, 'utf8'));
       const rawAlerts = Array.isArray(tm.critical_alerts) ? tm.critical_alerts : [];
       const dailyCache = loadTitleMonitorDailyCache();
+
+      const registryById = new Map();
+      const registryBySkuLot = new Map();
+      try {
+        const regPath = path.join(REPO_ROOT, 'scratch', 'title_monitor_registry.json');
+        if (fs.existsSync(regPath)) {
+          const regJson = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+          for (const entry of (Array.isArray(regJson?.items) ? regJson.items : [])) {
+            if (entry?.id) registryById.set(String(entry.id), entry);
+            if (entry?.sku && entry?.lote) {
+              registryBySkuLot.set(`${String(entry.sku).toUpperCase()}__${String(entry.lote).toLowerCase()}`, entry);
+            }
+          }
+        }
+      } catch {}
+
       const lotesOut = {};
       let totalAnuncios = 0;
       let totalZeroStock = 0;
@@ -5948,39 +6281,38 @@ const server = http.createServer(async (req, res) => {
           it && it.live_stock !== null && it.live_stock !== undefined && it.live_stock !== '' && Number(it.live_stock) === 0;
         const zeroStockItems = items.filter((it) => isExplicitZeroStock(it));
         const activeItems = items.filter((it) => !isExplicitZeroStock(it));
-        const unknownStockCount = items.filter((it) => it && (it.live_stock === null || it.live_stock === undefined || it.live_stock === '')).length;
-        totalAnuncios += items.length;
-        totalZeroStock += zeroStockItems.length;
+        const unknownStockCount = activeItems.filter((it) => it && (it.live_stock === null || it.live_stock === undefined || it.live_stock === '')).length;
+        const excludedZeroCount = Number(lot.excluded_zero_stock_count ?? zeroStockItems.length);
+        const excludedZeroIds = Array.isArray(lot.excluded_zero_stock_ids)
+          ? lot.excluded_zero_stock_ids
+          : zeroStockItems.map((it) => String(it.id || ''));
+        const excludedZeroSkus = Array.isArray(lot.excluded_zero_stock_skus)
+          ? lot.excluded_zero_stock_skus
+          : zeroStockItems.map((it) => ({ id: it.id, sku: it.sku }));
+        totalAnuncios += activeItems.length;
+        totalZeroStock += excludedZeroCount;
 
-        const allIds = items.map((it) => String(it.id || ''));
         const activeIds = activeItems.map((it) => String(it.id || ''));
         const changedDate = lot.changed_date || '';
         const dailySeries = dailyCache.map((dayRec) => {
           const phase = !changedDate
             ? 'pre'
             : (dayRec.date < changedDate ? 'pre' : (dayRec.date === changedDate ? 'change' : 'post'));
+          const activeSum = sumIdsInMonitorDay(dayRec.itemsById, activeIds);
           return {
             date: dayRec.date,
             phase,
-            all: sumIdsInMonitorDay(dayRec.itemsById, allIds),
-            clean: sumIdsInMonitorDay(dayRec.itemsById, activeIds),
+            all: activeSum,
+            clean: activeSum,
             store: dayRec.store,
           };
         });
         const weeklyBuckets = buildWeeklyMonitorBuckets(dailySeries);
 
-        const itemIds = new Set(allIds);
-        const itemSkus = new Set(items.map((it) => String(it.sku || '')));
-        const lotAlerts = rawAlerts.filter((al) => itemIds.has(String(al.id || '')) || itemSkus.has(String(al.sku || '')));
+        const activeItemIds = new Set(activeIds);
+        const activeItemSkus = new Set(activeItems.map((it) => String(it.sku || '')));
+        const lotAlerts = rawAlerts.filter((al) => activeItemIds.has(String(al.id || '')) || activeItemSkus.has(String(al.sku || '')));
 
-        const allMetrics = computeDiarioBlockMetrics(
-          lot.group_pre_comp || {},
-          lot.group_post || {},
-          lot.store_pre_comp || {},
-          lot.store_post || {},
-          lot.group_pre_28d || {},
-          lot.group_pre_7d || {}
-        );
         const cleanMetrics = computeDiarioBlockMetrics(
           sumMonitorItemsWindow(activeItems, 'pre_comp'),
           sumMonitorItemsWindow(activeItems, 'post'),
@@ -5989,16 +6321,52 @@ const server = http.createServer(async (req, res) => {
           sumMonitorItemsWindow(activeItems, 'pre_28d'),
           sumMonitorItemsWindow(activeItems, 'pre_7d')
         );
+        const allMetrics = zeroStockItems.length > 0
+          ? cleanMetrics
+          : computeDiarioBlockMetrics(
+              lot.group_pre_comp || {},
+              lot.group_post || {},
+              lot.store_pre_comp || {},
+              lot.store_post || {},
+              lot.group_pre_28d || {},
+              lot.group_pre_7d || {}
+            );
+
+        const classifyTipoTeste = (name) => {
+          if (/video|vídeo/i.test(String(name || ''))) return 'video';
+          if (/^(Fotos|Capas)-/i.test(String(name || ''))) return 'foto';
+          return 'titulo';
+        };
+        const tipoTeste = classifyTipoTeste(lotName);
+        const tipoTesteBadge = tipoTeste === 'video'
+          ? (/postitulo|pos-titulo|pós-título/i.test(lotName) ? '🎬+📝 Vídeo Pós-Título' : '🎬 Vídeo (Puro)')
+          : (tipoTeste === 'foto' ? '🖼️ Capa' : '📝 Título');
+
+        const isFacas = /faca|cutelo|chaira/i.test(String(lotName || ''));
+        const cenarioFacas = !isFacas
+          ? null
+          : (tipoTeste === 'titulo'
+            ? 'titulo'
+            : (/postitulo|pos-titulo|pós-título/i.test(lotName) ? 'video_postitulo' : 'video_puro'));
+
+        const titleChangesSummary = buildTitleChangesSummary(activeItems, registryById, registryBySkuLot, lotName);
 
         lotesOut[lotName] = {
           lotName,
           categoria: /^(Fotos|Capas)-/i.test(lotName) ? 'fotos' : 'seo',
+          tipo_teste: tipoTeste,
+          tipo_teste_badge: tipoTesteBadge,
+          is_facas: isFacas,
+          linha: isFacas ? 'facas' : 'camisas',
+          cenario_facas: cenarioFacas,
           changed_date: lot.changed_date || null,
-          items_count: lot.items_count ?? items.length,
+          items_count: activeItems.length,
           active_stock_count: activeItems.length,
-          zero_stock_count: zeroStockItems.length,
+          zero_stock_count: excludedZeroCount,
+          excluded_zero_stock_count: excludedZeroCount,
+          excluded_zero_stock_ids: excludedZeroIds,
           unknown_stock_count: unknownStockCount,
-          zero_stock_skus: zeroStockItems.map((it) => ({ id: it.id, sku: it.sku })),
+          zero_stock_skus: excludedZeroSkus,
           days_post_complete: Number(lot.days_post_complete || 0),
           store_pre_comp: lot.store_pre_comp || null,
           store_post: lot.store_post || null,
@@ -6007,19 +6375,30 @@ const server = http.createServer(async (req, res) => {
           dailySeries,
           weeklyBuckets,
           criticalAlerts: lotAlerts,
-          items: items.map((it) => ({
-            id: it.id,
-            sku: it.sku,
-            live_stock: it.live_stock,
-            live_status: it.live_status,
-            pre_28d: it.pre_28d || null,
-            pre_7d: it.pre_7d || null,
-            pre_comp: it.pre_comp || null,
-            post: it.post || null,
-            diag: it.diag || null,
-          })),
+          titleChangesSummary,
+          items: activeItems.map((it) => {
+            const reg = registryById.get(String(it.id || ''))
+              || registryBySkuLot.get(`${String(it.sku || '').toUpperCase()}__${String(lotName || '').toLowerCase()}`)
+              || null;
+            return {
+              id: it.id,
+              sku: it.sku,
+              old_title: it.old_title || reg?.old_title || null,
+              new_title: it.new_title || reg?.new_title || null,
+              live_stock: it.live_stock,
+              live_status: it.live_status,
+              pre_28d: it.pre_28d || null,
+              pre_7d: it.pre_7d || null,
+              pre_comp: it.pre_comp || null,
+              post: it.post || null,
+              diag: it.diag || null,
+            };
+          }),
         };
       }
+
+      const activeIdSetAll = new Set(Object.values(lotesOut).flatMap((l) => (l.items || []).map((it) => String(it.id || ''))));
+      const activeAlerts = rawAlerts.filter((al) => activeIdSetAll.has(String(al.id || '')));
 
       return {
         generated_at: tm.generated_at || null,
@@ -6027,7 +6406,7 @@ const server = http.createServer(async (req, res) => {
         yesterday_brt: tm.yesterday_brt || null,
         cached_days_count: tm.cached_days_count || 0,
         milestones_reached: Array.isArray(tm.milestones_reached) ? tm.milestones_reached : [],
-        critical_alerts: rawAlerts,
+        critical_alerts: activeAlerts,
         lotesCount: Object.keys(lotesOut).length,
         totalAnuncios,
         totalZeroStock,
@@ -6134,7 +6513,18 @@ const server = http.createServer(async (req, res) => {
     const abFotos34 = buildLiveAbFotos34Summary();
     const vitrine = buildLiveVitrineSummary();
     const campaign1212 = readCampaign1212MonitorJson();
+    const coupon = null; // Cupom BRKO12 desativado pelo usuário
     const torreData = readTorreJsonFile();
+    const titleRegistry = readJsonSafe(path.join(REPO_ROOT, 'scratch', 'title_monitor_registry.json'));
+    const acksFile = readRadarAcksFile(REPO_ROOT);
+    const marcosOverview = evaluateMilestonesOverview({
+      torreData,
+      titleRegistry,
+      titleMonitor,
+      abFotos34,
+      acks: acksFile.acks,
+      nowMs: Date.now(),
+    });
 
     const porDecisao = { escalar: 0, manter: 0, ajustar: 0, reverter: 0, observar: 0 };
     for (const e of entries) {
@@ -6160,9 +6550,13 @@ const server = http.createServer(async (req, res) => {
         abFotos34,
         vitrine,
         campaign1212,
+        coupon,
       },
       projetosDisponiveis: (torreData.projetos || []).map((p) => p.nome).filter(Boolean),
-      marcosPendentes: (torreData.agendaMarcos || []).filter((m) => m && m.status !== 'done'),
+      marcosPendentes: (torreData.agendaMarcos || []).filter(
+        (m) => m && m.status !== 'done' && !/\bbrko12\b|marco-cupom-seguidores/i.test(`${m.id || ''} ${m.titulo || ''} ${m.projeto || ''}`)
+      ),
+      marcosOverview,
       entries,
     };
   };
@@ -6425,7 +6819,7 @@ const server = http.createServer(async (req, res) => {
       if (!RADAR_ACK_CATEGORIES.has(category)) {
         return sendJson(400, {
           success: false,
-          error: "Categoria inválida. Use 'cancelamentos', 'envios' ou 'compliance'.",
+          error: "Categoria inválida (cancelamentos, envios, compliance ou marcos).",
         });
       }
       if (!id || id.length > 160 || !makeRadarAckKey(category, id)) {
@@ -6461,6 +6855,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(200, {
           success: true,
           acked,
+          marcosOverview: radarPayload.proximosCheckins || null,
           radar: {
             ...radarPayload,
             refreshState: { ...radarRefreshState },

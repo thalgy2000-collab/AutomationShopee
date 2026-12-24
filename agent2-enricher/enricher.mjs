@@ -591,7 +591,25 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
 
   if (String(process.env.NVIDIA_API_KEY || "").trim()) {
     const nvRes = await enrichProductWithNvidia(sku, tituloBruto, images, variacoesList, referenceContext);
-    if (nvRes.success || !genAI) {
+    if (nvRes.success) {
+      return nvRes;
+    }
+    const groqKey = process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY;
+    if (groqKey) {
+      log(`  🦙 NVIDIA indisponível/falhou (${(nvRes.errors || []).join("; ") || "erro"}). Migrando automaticamente para Groq...`);
+      const groqRes = await enrichProductWithGroq(sku, tituloBruto, images, variacoesList, referenceContext);
+      if (groqRes && groqRes.success) {
+        return groqRes;
+      }
+      if (!genAI) {
+        return {
+          success: false,
+          data: null,
+          model: groqRes?.model || nvRes.model,
+          errors: [...(nvRes.errors || []), ...(groqRes?.errors || [])],
+        };
+      }
+    } else if (!genAI) {
       return nvRes;
     }
   }

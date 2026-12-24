@@ -4568,6 +4568,249 @@ export function getPipelineSnapshot(telemetry = null) {
   };
 }
 
+// ============================================================================
+// Esteira Externa (ex.: Código ALL / Estrutura 1) — sincroniza na tabela pipeline_runs
+// ============================================================================
+export function startExternalPipelineRun(parentSku, { modelos = [], source = 'codigo_all' } = {}) {
+  const cleanSku = String(parentSku || '').trim().toUpperCase();
+  if (!cleanSku) throw new Error('SKU pai obrigatório para registrar lote na esteira.');
+  const orderedAgents = getOrderedAgents();
+  const nowIso = new Date().toISOString();
+  const runId = `all_${Date.now()}`;
+
+  const stagesMap = {};
+  orderedAgents.forEach((ag, idx) => {
+    stagesMap[ag.id] = {
+      agentId: ag.id,
+      stageIndex: idx,
+      state: 'waiting',
+      startedAt: null,
+      finishedAt: null,
+      durationMs: null,
+      lastActivityAt: nowIso,
+      activityText: 'Aguardando vez na fila',
+      messageId: null,
+      approvalMessageId: null,
+      errorReason: null
+    };
+  });
+
+  const runRecord = {
+    run_id: runId,
+    skus: [cleanSku],
+    status: 'running',
+    current_sku_index: 0,
+    current_stage: 0,
+    stage_results: {
+      startedAt: nowIso,
+      finishedAt: null,
+      waitingUser: null,
+      invalidSkus: [],
+      skuProgress: {
+        [cleanSku]: {
+          status: 'running',
+          currentStage: 0,
+          currentAgent: orderedAgents[0]?.id || 'agent0',
+          startedAt: nowIso,
+          finishedAt: null,
+          stages: stagesMap,
+          stagesCompleted: [],
+          error: null
+        }
+      },
+      summary: { total: 1, completed: 0, failed: 0, ignored: 0 }
+    },
+    options: {
+      mode: source,
+      isMultiModel: true,
+      modelos: Array.isArray(modelos) ? modelos : []
+    },
+    error_message: ''
+  };
+
+  chatRepo.createPipelineRun(runRecord);
+  activePipelineRun = runRecord;
+  return runRecord;
+}
+
+export function getActiveExternalRun(source = 'codigo_all') {
+  if (!activePipelineRun) return null;
+  if (activePipelineRun.options?.mode !== source) return null;
+  if (activePipelineRun.status === 'completed' || activePipelineRun.status === 'cancelled' || activePipelineRun.status === 'failed') {
+    return null;
+  }
+  return activePipelineRun;
+}
+
+export function updateExternalPipelineStage(runId, sku, agentId, state, detail = '', extra = {}) {
+  if (!activePipelineRun || activePipelineRun.run_id !== runId) return null;
+  const run = activePipelineRun;
+  const sr = run.stage_results || (run.stage_results = {});
+  const skuProgress = sr.skuProgress || (sr.skuProgress = {});
+  const targetSku = skuProgress[sku] ? sku : run.skus?.[0];
+  if (!targetSku || !skuProgress[targetSku]) return null;
+
+  const sp = skuProgress[targetSku];
+  const stages = sp.stages || (sp.stages = {});
+  const orderedAgents = getOrderedAgents();
+  const stageIdx = orderedAgents.findIndex(a => a.id === agentId);
+  const nowIso = new Date().toISOString();
+
+  if (!stages[agentId]) {
+    stages[agentId] = {
+      agentId,
+      stageIndex: stageIdx >= 0 ? stageIdx : 0,
+      state: 'waiting',
+      startedAt: null,
+      finishedAt: null,
+      durationMs: null,
+      lastActivityAt: nowIso,
+      activityText: '',
+      messageId: null,
+      approvalMessageId: null,
+      errorReason: null
+    };
+  }
+
+  const cell = stages[agentId];
+  cell.state = state;
+  cell.lastActivityAt = nowIso;
+  if (detail) cell.activityText = detail;
+  if (extra.approvalMessageId) cell.approvalMessageId = extra.approvalMessageId;
+  if (extra.messageId) cell.messageId = extra.messageId;
+
+  if (state === 'running') {
+    if (!cell.startedAt) cell.startedAt = nowIso;
+    cell.finishedAt = null;
+    cell.errorReason = null;
+  } else if (state === 'waiting_user') {
+    if (!cell.startedAt) cell.startedAt = nowIso;
+    cell.errorReason = null;
+  } else if (state === 'completed' || state === 'skipped' || state === 'failed' || state === 'interrupted') {
+    if (!cell.startedAt) cell.startedAt = nowIso;
+    cell.finishedAt = nowIso;
+    const startMs = Date.parse(cell.startedAt) || 0;
+    cell.durationMs = startMs ? Math.max(0, Date.now() - startMs) : null;
+    if (state === 'failed') {
+      cell.errorReason = detail || extra.errorReason || 'Falha na etapa';
+    }
+    if (state === 'completed' || state === 'skipped') {
+      sp.stagesCompleted = Array.isArray(sp.stagesCompleted) ? sp.stagesCompleted : [];
+      const existingIdx = sp.stagesCompleted.findIndex(sc => sc.agentId === agentId);
+      const entry = { agentId, status: state, detail: detail || '', startedAt: cell.startedAt, finishedAt: cell.finishedAt, durationMs: cell.durationMs };
+      if (existingIdx >= 0) sp.stagesCompleted[existingIdx] = entry;
+      else sp.stagesCompleted.push(entry);
+    }
+  }
+
+  if (stageIdx >= 0) {
+    run.current_stage = stageIdx;
+    sp.currentStage = stageIdx;
+  }
+  sp.currentAgent = agentId;
+
+  if (state === 'waiting_user') {
+    run.status = 'paused';
+    sp.status = 'waiting_user';
+    sr.waitingUser = { sku: targetSku, agentId, reason: detail || 'Aguardando confirmação do operador', approvalMessageId: extra.approvalMessageId || null };
+  } else if (state === 'failed') {
+    sp.status = 'failed';
+    sp.error = { agentId, reason: cell.errorReason || detail || 'Falha na etapa' };
+    sr.waitingUser = null;
+  } else {
+    run.status = 'running';
+    sp.status = 'running';
+    if (sr.waitingUser?.agentId === agentId) sr.waitingUser = null;
+  }
+
+  chatRepo.updatePipelineRun(runId, {
+    status: run.status,
+    current_stage: run.current_stage,
+    stage_results: sr
+  });
+  return run;
+}
+
+export function renameExternalPipelineSku(runId, oldSku, newSku) {
+  if (!activePipelineRun || activePipelineRun.run_id !== runId) return null;
+  const from = String(oldSku || '').trim().toUpperCase();
+  const to = String(newSku || '').trim().toUpperCase();
+  if (!from || !to || from === to) return activePipelineRun;
+
+  const run = activePipelineRun;
+  run.skus = (Array.isArray(run.skus) ? run.skus : []).map(s => (s === from ? to : s));
+  const sr = run.stage_results || (run.stage_results = {});
+  const skuProgress = sr.skuProgress || (sr.skuProgress = {});
+  if (skuProgress[from]) {
+    skuProgress[to] = skuProgress[from];
+    delete skuProgress[from];
+  }
+  if (sr.waitingUser && sr.waitingUser.sku === from) {
+    sr.waitingUser.sku = to;
+  }
+
+  chatRepo.updatePipelineRun(runId, {
+    skus: run.skus,
+    stage_results: sr
+  });
+  return run;
+}
+
+export function finishExternalPipelineRun(runId, finalStatus = 'completed', errorMessage = '') {
+  if (!activePipelineRun || activePipelineRun.run_id !== runId) return null;
+  const run = activePipelineRun;
+  const sr = run.stage_results || (run.stage_results = {});
+  const nowIso = new Date().toISOString();
+  sr.finishedAt = nowIso;
+  sr.waitingUser = null;
+
+  let completed = 0;
+  let failed = 0;
+  for (const sku of (run.skus || [])) {
+    const sp = sr.skuProgress?.[sku];
+    if (!sp) continue;
+    if (sp.stages) {
+      for (const cell of Object.values(sp.stages)) {
+        if (cell && cell.state === 'waiting') {
+          cell.state = 'skipped';
+          cell.activityText = 'Etapa não aplicável neste fluxo';
+          cell.finishedAt = nowIso;
+        } else if (cell && (cell.state === 'running' || cell.state === 'waiting_user')) {
+          cell.state = finalStatus === 'completed' ? 'completed' : (finalStatus === 'failed' ? 'failed' : 'interrupted');
+          cell.finishedAt = nowIso;
+          if (finalStatus === 'failed' && errorMessage) cell.errorReason = errorMessage;
+        }
+      }
+    }
+    sp.finishedAt = nowIso;
+    if (finalStatus === 'completed') {
+      sp.status = 'completed';
+      completed++;
+    } else if (finalStatus === 'failed') {
+      sp.status = 'failed';
+      failed++;
+    } else {
+      sp.status = 'interrupted';
+    }
+  }
+  sr.summary = {
+    total: (run.skus || []).length,
+    completed,
+    failed,
+    ignored: 0
+  };
+  run.status = finalStatus;
+  run.error_message = errorMessage || '';
+
+  chatRepo.updatePipelineRun(runId, {
+    status: finalStatus,
+    stage_results: sr,
+    error_message: run.error_message
+  });
+  activePipelineRun = null;
+  return run;
+}
+
 function postRoomMessage(content, senderId = 'system', type = 'text', metadata = {}) {
   const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2);
   chatRepo.saveMessage({

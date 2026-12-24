@@ -2452,32 +2452,63 @@ test("AGENTE 6 AUTO-ENVIO MAGIS5: resolveProductImages inclui foto em ai_model/ 
   }
 });
 
-test("TORRE VISUAL ZAPEE: Aba no rail, view torre-view, rotas /api/torre-visual e dados iniciais válidos", () => {
+test("TORRE VISUAL ZAPEE -> UNIFICAÇÃO 2 ABAS (RADAR + DIÁRIO): Torre removida do rail, Check-ins no Radar, Cupom no Diário e backend /api/torre-visual preservado", async () => {
   const painelSrc = fs.readFileSync(path.resolve("agent2-enricher/painel.html"), "utf8");
   const serverSrc = fs.readFileSync(path.resolve("agent2-enricher/server.mjs"), "utf8");
   const torreData = JSON.parse(fs.readFileSync(path.resolve("docs/sprints/torre_visual_data.json"), "utf8"));
+  const { evaluateRadarExecutivoPayload } = await import("../agent2-enricher/radar_executivo.mjs");
 
-  assert.match(painelSrc, /id="rail-btn-torre"/, "Botão #rail-btn-torre deve existir no rail lateral");
-  assert.match(painelSrc, /id="torre-view"/, "Container <main id=\"torre-view\"> deve existir");
-  assert.match(painelSrc, /setWorkspaceView\('torre'\)/, "Botão deve chamar setWorkspaceView('torre')");
-  assert.match(painelSrc, /function setWorkspaceView\(mode\)[\s\S]*?'torre'/, "setWorkspaceView deve suportar 'torre'");
-  assert.match(painelSrc, /loadTorreVisual\(/, "Frontend deve carregar /api/torre-visual");
-  assert.match(painelSrc, /toggleTorreMarco\(/, "Frontend deve manter wrapper toggleTorreMarco");
-  assert.match(painelSrc, /openTorreValidation\(/, "Frontend deve definir openTorreValidation()");
-  assert.match(painelSrc, /submitTorreMarcoValidation\(/, "Frontend deve definir submitTorreMarcoValidation()");
-  assert.match(painelSrc, /prefillTorreValidationFromLive\(/, "Frontend deve definir prefillTorreValidationFromLive()");
-  assert.match(painelSrc, /reopenTorreMarco\(/, "Frontend deve definir reopenTorreMarco()");
-  assert.match(painelSrc, /torre-val-drawer/, "Frontend deve renderizar drawer de monitoramento .torre-val-drawer");
-  assert.match(painelSrc, /Validar marco/, "Botão do card deve exigir 'Validar marco'");
+  // 1. Navegação simplificada para 2 abas analíticas (Radar + Diário)
+  assert.doesNotMatch(painelSrc, /id="rail-btn-torre"/, "Botão #rail-btn-torre deve ser removido do rail lateral");
+  assert.match(painelSrc, /id="rail-btn-radar"/, "Botão #rail-btn-radar deve existir no rail lateral");
+  assert.match(painelSrc, /id="rail-btn-diario"/, "Botão #rail-btn-diario deve existir no rail lateral");
+  assert.match(painelSrc, /const normalizedMode = mode === 'torre' \? 'radar' : mode/, "setWorkspaceView('torre') deve redirecionar para 'radar'");
+  assert.match(painelSrc, /saved === 'radar' \|\| saved === 'torre'/, "initWorkspaceView deve redirecionar estado salvo 'torre' para 'radar'");
+
+  // 2. Próximos Check-ins integrados no Radar + Cupom BRKO12 integrado no Diário
+  assert.match(painelSrc, /id="radar-checkins-section"/, "Seção #radar-checkins-section deve existir em #radar-view");
+  assert.match(painelSrc, /completeRadarCheckin\(/, "Frontend deve permitir concluir check-ins via PATCH /api/torre-visual/marcos/:id");
+  assert.match(painelSrc, /id="diario-coupon-container"/, "Container #diario-coupon-container deve existir no Diário");
+  assert.doesNotMatch(painelSrc, /data-diario-report-filter="coupon"/, "Filtro coupon (BRKO12 desativado) não deve aparecer no Diário");
+  assert.match(painelSrc, /hasDiarioCouponAlert\(/, "Diário deve incluir Cupom em 'Com Alertas'");
   assert.doesNotMatch(painelSrc, /'Marcar visto'/, "Não deve existir botão simples 'Marcar visto' sem monitoramento");
 
+  // 3. Backend /api/torre-visual* + liveReports.coupon preservados
   assert.match(serverSrc, /urlPath === '\/api\/torre-visual'/, "server.mjs deve expor GET /api/torre-visual");
   assert.match(serverSrc, /urlPath === '\/api\/torre-visual\/toggle'/, "server.mjs deve expor POST /api/torre-visual/toggle");
   assert.match(serverSrc, /urlPath === '\/api\/torre-visual\/validate'/, "server.mjs deve expor POST /api/torre-visual/validate");
+  assert.match(serverSrc, /urlPath\.match\(\/\^\\\/api\\\/torre-visual\\\/marcos\?\\\//, "server.mjs deve aceitar PATCH /api/torre-visual/marcos/:id");
   assert.match(serverSrc, /getTorreMarcoValidationSchema/, "server.mjs deve definir getTorreMarcoValidationSchema");
   assert.match(serverSrc, /validateTorreMarcoSubmission/, "server.mjs deve definir validateTorreMarcoSubmission");
   assert.match(serverSrc, /requiresValidation/, "server.mjs deve bloquear validação vazia retornando requiresValidation");
   assert.match(serverSrc, /torre_visual_data\.json/, "server.mjs deve ler e persistir docs/sprints/torre_visual_data.json");
+  assert.match(serverSrc, /readCouponMonitorJson/, "server.mjs deve definir helper readCouponMonitorJson()");
+  assert.match(serverSrc, /liveReports:\s*\{[\s\S]*?coupon[\s\S]*?\}/, "loadDiarioDecisoesPayload deve expor liveReports.coupon");
+
+  // 4. Radar Executivo: proximosCheckins sem BRKO12 e todos os 5 cards ativos apontando para targetView === 'diario'
+  const radarOut = evaluateRadarExecutivoPayload({ torreData }, { nowMs: Date.parse("2026-12-17T13:00:00.000Z") });
+  assert.ok(radarOut.proximosCheckins && typeof radarOut.proximosCheckins.pendingCount === "number");
+  assert.ok(Array.isArray(radarOut.proximosCheckins.items));
+  assert.equal(
+    radarOut.proximosCheckins.items.some((i) => /\bbrko12\b/i.test(`${i.id || ''} ${i.titulo || ''} ${i.projeto || ''}`)),
+    false,
+    "Próximos Check-ins não deve exibir marcos do cupom BRKO12 desativado"
+  );
+  assert.equal(radarOut.placarTestes.length, 5);
+  const expectedTargets = {
+    ab_fotos_34: { targetView: "diario", targetFilter: "ab", targetSectionId: "diario-ab-container" },
+    fotos_luva: { targetView: "diario", targetFilter: "fotos", targetSectionId: "diario-explorer-card" },
+    titulos_seo: { targetView: "diario", targetFilter: "seo", targetSectionId: "diario-explorer-card" },
+    vitrine: { targetView: "diario", targetFilter: "vitrine", targetSectionId: "diario-vitrine-container" },
+    campanha_1212: { targetView: "diario", targetFilter: "campaign1212", targetSectionId: "diario-campaign-1212-container" },
+  };
+  for (const card of radarOut.placarTestes) {
+    assert.deepEqual(
+      { targetView: card.targetView, targetFilter: card.targetFilter, targetSectionId: card.targetSectionId },
+      expectedTargets[card.id],
+      `Destino do card ${card.id} deve apontar para Diário`
+    );
+  }
 
   assert.ok(torreData.sprintAtual && torreData.sprintAtual.nome, "torre_visual_data.json deve conter sprintAtual");
   assert.ok(Array.isArray(torreData.agendaMarcos) && torreData.agendaMarcos.length > 0, "torre_visual_data.json deve conter agendaMarcos");
@@ -2700,6 +2731,27 @@ test("CAMPANHA 12.12 NO DIÁRIO E NA TORRE: Espelhamento compartilhado e filtro 
   assert.match(painelSrc, /renderTorreCampaign1212Monitor[\s\S]*?buildCampaign1212InnerHtml/, "Torre deve reutilizar buildCampaign1212InnerHtml");
   assert.match(painelSrc, /renderDiarioLiveReports[\s\S]*?buildCampaign1212InnerHtml/, "Diário deve reutilizar buildCampaign1212InnerHtml");
   assert.match(painelSrc, /function refreshDiarioCampaign1212Monitor\(/, "Diário deve permitir coletar dados ao vivo da 12.12");
+
+  const c12FnMatch = painelSrc.match(/function buildCampaign1212InnerHtml\([\s\S]*?\n    function renderTorreCampaign1212Monitor\(/);
+  assert.ok(c12FnMatch, "Bloco buildCampaign1212InnerHtml deve existir antes de renderTorreCampaign1212Monitor");
+  const c12Body = c12FnMatch[0];
+  assert.match(c12Body, /fmtBrDay\(/, "buildCampaign1212InnerHtml deve definir e usar fmtBrDay");
+  assert.match(c12Body, /fmtBrDateFull\(/, "buildCampaign1212InnerHtml deve definir e usar fmtBrDateFull");
+  assert.match(c12Body, /fmtBrDay\(pre7\.start\).*fmtBrDay\(pre7\.end\)/, "pre7 deve formatar intervalo em DD/MM");
+  assert.match(c12Body, /fmtBrDay\(pre28\.start\).*fmtBrDay\(pre28\.end\)/, "pre28 deve formatar intervalo em DD/MM");
+  assert.match(c12Body, /Hoje \(\$\{fmtBrDateFull\(m\.today_brt/, "Linha Hoje deve formatar today_brt em DD/MM/YYYY");
+  assert.match(c12Body, /fmtBrDay\(postC\.start\).*fmtBrDay\(postC\.end\)/, "Pós fechado deve exibir intervalo DD/MM a DD/MM");
+  assert.doesNotMatch(c12Body, /pre(?:7|28)\.(?:start|end)\.slice\(5\)/, "Não deve exibir fatia crua MM-DD em pre7/pre28");
+
+  assert.match(painelSrc, /c12CohortTab:\s*'total_280'/, "diarioDecisoesState deve inicializar c12CohortTab em 'total_280'");
+  assert.match(painelSrc, /function setDiarioCampaign1212Tab\(tabKey\)/, "painel.html deve definir setDiarioCampaign1212Tab");
+  assert.match(c12Body, /data-c12-cohort-tab="\$\{t\.key\}"/, "buildCampaign1212InnerHtml deve renderizar data-c12-cohort-tab para cada aba");
+  for (const tabKey of ['total_280', 'lote_10pct', 'lote_5pct', 'store']) {
+    assert.match(c12Body, new RegExp(`key:\\s*'${tabKey}'`), `buildCampaign1212InnerHtml deve definir aba ${tabKey}`);
+  }
+  assert.match(c12Body, /Antes \(7d\/dia\)/, "Tabela 12.12 em abas deve usar rótulo Antes (7d/dia)");
+  assert.match(c12Body, /Antes \(28d\/dia\)/, "Tabela 12.12 em abas deve usar rótulo Antes (28d/dia)");
+  assert.match(c12Body, /\$\{buildCohortRows\(activeCohort\)\}/, "Tabela 12.12 deve renderizar apenas as 4 linhas do cohort ativo");
 });
 
 test("CÓDIGO ALL FACAS & SESSÃO MAGIS5 EXPIRADA: generateMultiModelProduct gera 1 eixo para facas e /api/agents/start retorna 428", async () => {
@@ -3083,7 +3135,7 @@ test("RADAR EXECUTIVO: réguas de semáforo, tolerância a JSON ausente, priorid
   assert.equal(emptyRes.success, true);
   assert.equal(emptyRes.overallSeverity, "green");
   assert.equal(emptyRes.operationalAlertsCount, 0);
-  assert.equal(emptyRes.placarTestes.length, 6);
+  assert.equal(emptyRes.placarTestes.length, 5);
   assert.ok(emptyRes.placarTestes.every((c) => c.stale === true && Array.isArray(c.metrics) && c.metrics.length === 3));
 
   // 2. Tudo verde quando métricas estão dentro das réguas do Growth Manager
@@ -3128,7 +3180,7 @@ test("RADAR EXECUTIVO: réguas de semáforo, tolerância a JSON ausente, priorid
   assert.equal(greenRes.saudeConta.estoquePreOrder.severity, "green");
   assert.equal(greenRes.placarTestes.find((c) => c.id === "vitrine")?.severity, "green");
   assert.equal(greenRes.placarTestes.find((c) => c.id === "campanha_1212")?.severity, "green");
-  assert.equal(greenRes.placarTestes.find((c) => c.id === "cupom_brko12")?.severity, "green");
+  assert.equal(greenRes.placarTestes.find((c) => c.id === "cupom_brko12"), undefined, "Cupom BRKO12 desativado não deve aparecer no placar do Radar");
 
   // 3. Zonas amarelas e vermelhas exatas
   const alertRes = evaluateRadarExecutivoPayload(
@@ -3432,6 +3484,36 @@ test("AB FOTOS 3:4 FILTRO POR DATA: computeAbFotos34Range, validação 400/auth,
   assert.equal(full.grupoB.pedidos, 11);
   assert.match(full.veredito, /Recorte parcial/i);
 
+  // 2b. Série diária enriquecida para gráfico de linha (Visitas, Conversão e DiD)
+  assert.equal(full.preBaselineSummary.hasOrdersBaseline, true);
+  assert.equal(full.dailyRows.length, 4);
+  const firstRow = full.dailyRows[0];
+  const lastRow = full.dailyRows[full.dailyRows.length - 1];
+  assert.equal(typeof firstRow.A.taxaCarrinhoPct, "number");
+  assert.equal(typeof firstRow.A.conversaoPct, "number");
+  assert.equal(typeof firstRow.A.cumUv, "number");
+  assert.equal(typeof firstRow.A.cumTaxaCarrinhoPct, "number");
+  assert.equal(typeof firstRow.A.cumConversaoPct, "number");
+  assert.equal(typeof firstRow.A.ctrPct, "number");
+  assert.equal(typeof firstRow.A.cumCtrPct, "number");
+  assert.equal(typeof firstRow.B.cumCtrPct, "number");
+  assert.equal(typeof firstRow.did.visitasCumPct, "number");
+  assert.equal(typeof firstRow.did.carrinhoCumPct, "number");
+  assert.equal(typeof firstRow.did.varACumPct, "number");
+  assert.equal(typeof firstRow.did.varBCumPct, "number");
+  assert.equal(typeof firstRow.did.conversaoCumPct, "number");
+  assert.equal(typeof firstRow.did.shareUvBPct, "number");
+  assert.equal(lastRow.did.carrinhoCumPct, full.didPct, "DiD acumulado no último dia deve coincidir com didPct");
+
+  // Segurança contra denominador zero quando preBaseline não tem pedidos
+  const noOrdSeries = structuredClone(mockSeries);
+  for (const id of Object.keys(noOrdSeries.preBaseline.A)) noOrdSeries.preBaseline.A[id].ord = 0;
+  for (const id of Object.keys(noOrdSeries.preBaseline.B)) noOrdSeries.preBaseline.B[id].ord = 0;
+  const noOrdRes = computeAbFotos34Range(noOrdSeries);
+  assert.equal(noOrdRes.preBaselineSummary.hasOrdersBaseline, false);
+  assert.equal(noOrdRes.dailyRows[0].did.conversaoCumPct, null);
+  assert.equal(typeof noOrdRes.dailyRows[0].did.conversaoLiftCumPct, "number");
+
   const sem2 = computeAbFotos34Range(mockSeries, { start: "2026-12-07", end: "2026-12-13" });
   assert.equal(sem2.appliedRange.daysCount, 2);
   assert.equal(sem2.appliedRange.isFullRange, false);
@@ -3472,6 +3554,13 @@ test("AB FOTOS 3:4 FILTRO POR DATA: computeAbFotos34Range, validação 400/auth,
   assert.match(painelSrc, /clearAbDateFilter\(/, "painel.html deve definir clearAbDateFilter()");
   assert.match(painelSrc, /selectAbDatePreset\(/, "painel.html deve definir selectAbDatePreset()");
   assert.match(painelSrc, /\/api\/diario-decisoes\/ab-fotos34/, "painel.html deve consultar /api/diario-decisoes/ab-fotos34");
+  assert.match(painelSrc, /renderDiarioAbLineChart\(/, "painel.html deve definir renderDiarioAbLineChart()");
+  assert.match(painelSrc, /setDiarioAbChartMode\(/, "painel.html deve definir setDiarioAbChartMode()");
+  assert.match(painelSrc, /setDiarioAbChartGranularity\(/, "painel.html deve definir setDiarioAbChartGranularity()");
+  assert.match(painelSrc, /id="diario-ab-chart-box"/, "painel.html deve renderizar #diario-ab-chart-box");
+  assert.match(painelSrc, /showDiarioAbChartTip\(/, "painel.html deve definir showDiarioAbChartTip()");
+  assert.match(painelSrc, /abChart:\s*\{\s*mode:\s*'conversao'/, "painel.html deve iniciar abChart com mode: 'conversao'");
+  assert.match(painelSrc, /key:\s*'ctr'/, "painel.html deve incluir modo 'ctr' no gráfico A/B");
 });
 
 test("DIÁRIO FILTROS & CAPAS-PREENCOMENDA-4: classificação 'fotos', renderDiarioExplorer e filtros ab/vitrine/campaign1212/seo/fotos/alerts", () => {
@@ -3551,6 +3640,334 @@ test("DIÁRIO FILTROS & CAPAS-PREENCOMENDA-4: classificação 'fotos', renderDia
     painelSrc,
     /Nenhuma coleta da Vitrine disponível no momento\.[\s\S]*?Nenhuma coleta da Campanha 12\.12 disponível no momento\./,
     "Vitrine e Campanha 12.12 devem exibir mensagem amigável quando ausentes no filtro"
+  );
+});
+
+test("CÓDIGO ALL NA ESTEIRA (PIPELINE_RUNS): ciclo completo externo, renomeação de SKU pai e contratos server/painel", async () => {
+  const runner = await import("../agent2-enricher/pipeline_runner.mjs");
+  const chatRepo = await import("../agent2-enricher/chat_repository.mjs");
+  const serverSrc = fs.readFileSync(path.resolve("agent2-enricher/server.mjs"), "utf8");
+  const repoSrc = fs.readFileSync(path.resolve("agent2-enricher/chat_repository.mjs"), "utf8");
+  const painelSrc = fs.readFileSync(path.resolve("agent2-enricher/painel.html"), "utf8");
+
+  assert.match(repoSrc, /if \(updates\.skus !== undefined\)/, "updatePipelineRun deve suportar atualização da coluna skus");
+  assert.match(serverSrc, /startExternalPipelineRun\(/, "server.mjs deve iniciar run externo no fluxo Código ALL");
+  assert.match(serverSrc, /renameExternalPipelineSku\(/, "server.mjs deve renomear SKU pai quando alterado no card do Mago");
+  assert.match(serverSrc, /finishExternalPipelineRun\(/, "server.mjs deve finalizar run externo ao concluir/falhar/cancelar Código ALL");
+  assert.match(painelSrc, /pollPipelineSnapshot\(true\)/, "painel.html deve forçar atualização da barra da esteira no fluxo Código ALL");
+
+  // Ciclo isolado no banco SQLite de teste (limpo no finally)
+  const run = runner.startExternalPipelineRun("TEMP_ALL_OLD", { modelos: ["C01", "C02"], source: "codigo_all" });
+  const runId = run.run_id;
+  try {
+    assert.equal(runner.getActiveExternalRun("codigo_all")?.run_id, runId);
+    runner.updateExternalPipelineStage(runId, "TEMP_ALL_OLD", "agent0", "completed", "Sankhya OK");
+    runner.updateExternalPipelineStage(runId, "TEMP_ALL_OLD", "agent1", "completed", "Fotos OK");
+    runner.updateExternalPipelineStage(runId, "TEMP_ALL_OLD", "agent2", "waiting_user", "Confirmar títulos", { approvalMessageId: "app_test_1" });
+    assert.equal(runner.getActiveExternalRun("codigo_all")?.status, "paused");
+
+    runner.renameExternalPipelineSku(runId, "TEMP_ALL_OLD", "TEMP_ALL_NEW");
+    assert.deepEqual(runner.getActiveExternalRun("codigo_all")?.skus, ["TEMP_ALL_NEW"]);
+
+    runner.updateExternalPipelineStage(runId, "TEMP_ALL_NEW", "agent2", "completed", "14 variações salvas");
+    runner.updateExternalPipelineStage(runId, "TEMP_ALL_NEW", "agent3", "running", "Publicando...");
+    runner.updateExternalPipelineStage(runId, "TEMP_ALL_NEW", "agent3", "completed", "Publicado");
+    runner.finishExternalPipelineRun(runId, "completed", "");
+
+    assert.equal(runner.getActiveExternalRun("codigo_all"), null);
+    const saved = chatRepo.getPipelineRun(runId);
+    assert.equal(saved.status, "completed");
+    assert.deepEqual(saved.skus, ["TEMP_ALL_NEW"]);
+    const sr = saved.stageResults || saved.stage_results;
+    assert.equal(sr.skuProgress.TEMP_ALL_NEW.stages.agent3.state, "completed");
+    assert.equal(sr.skuProgress.TEMP_ALL_NEW.stages.agent2.state, "completed");
+  } finally {
+    try {
+      runner.finishExternalPipelineRun(runId, "cancelled", "cleanup");
+      const db = chatRepo.getDatabase();
+      db.prepare("DELETE FROM pipeline_runs WHERE run_id = ?").run(runId);
+    } catch {}
+  }
+});
+
+test("AGENTE 2 FALLBACK NVIDIA -> GROQ: enrichProduct não aborta antes de tentar Groq quando genAI é nulo", () => {
+  const enricherSrc = fs.readFileSync(path.resolve("agent2-enricher/enricher.mjs"), "utf8");
+  assert.doesNotMatch(
+    enricherSrc,
+    /if\s*\(\s*nvRes\.success\s*\|\|\s*!genAI\s*\)/,
+    "enricher.mjs não deve retornar erro da NVIDIA antes de tentar fallback para Groq"
+  );
+  assert.match(
+    enricherSrc,
+    /enrichProductWithNvidia[\s\S]{0,600}enrichProductWithGroq/,
+    "enricher.mjs deve acionar enrichProductWithGroq quando NVIDIA falhar"
+  );
+});
+
+test("CHAT INPUT LIMPEZA DE RASCUNHO: clearChatDraft cancela debounce, zera memória/input e roda em submitInput", () => {
+  const painelSrc = fs.readFileSync(path.resolve("agent2-enricher/painel.html"), "utf8");
+  const fnMatch = painelSrc.match(/function clearChatDraft\(agentId\)\s*\{[\s\S]*?\n    \}/);
+  assert.ok(fnMatch, "clearChatDraft(agentId) deve existir em painel.html");
+  assert.match(fnMatch[0], /clearTimeout\(draftDebounceTimer\)/, "clearChatDraft deve cancelar draftDebounceTimer");
+  assert.match(fnMatch[0], /agentMetadata\[agId\]\.draft\s*=\s*''/, "clearChatDraft deve zerar rascunho em memória");
+  assert.match(fnMatch[0], /textarea\.value\s*=\s*''/, "clearChatDraft deve limpar textarea.value");
+  assert.match(fnMatch[0], /chatRepository\.saveDraft\(agId,\s*''\)/, "clearChatDraft deve persistir rascunho vazio");
+  assert.match(
+    painelSrc,
+    /function submitInput\(\)[\s\S]{0,650}clearChatDraft\(currentAgent\)/,
+    "submitInput() deve chamar clearChatDraft(currentAgent)"
+  );
+});
+
+test("RESUMO DE ALTERAÇÕES DE TÍTULO NO DIÁRIO: server gera titleChangesSummary e painel renderiza Antes x Depois", () => {
+  const serverSrc = fs.readFileSync(path.resolve("agent2-enricher/server.mjs"), "utf8");
+  const painelSrc = fs.readFileSync(path.resolve("agent2-enricher/painel.html"), "utf8");
+
+  assert.match(serverSrc, /const buildTitleChangesSummary =/, "server.mjs deve definir buildTitleChangesSummary");
+  assert.match(serverSrc, /title_monitor_registry\.json/, "buildLiveTitleMonitorSummary deve ler title_monitor_registry.json");
+  assert.match(serverSrc, /titleChangesSummary,/, "lotesOut deve expor titleChangesSummary");
+  assert.match(painelSrc, /function renderDiarioTitleChangesBox\(/, "painel.html deve definir renderDiarioTitleChangesBox()");
+  assert.match(painelSrc, /id="diario-title-changes-summary"/, "renderDiarioTitleChangesBox deve renderizar #diario-title-changes-summary");
+});
+
+test("DESTAQUE DE MARCOS D+7/D+14/D+28 (DIÁRIO + RADAR): detecção automática, toggle Conferido/Desfazer compartilhado e contratos UI/API", async () => {
+  const {
+    RADAR_ACK_CATEGORIES,
+    evaluateMilestonesOverview,
+    setRadarAck,
+    readRadarAcksFile,
+  } = await import("../agent2-enricher/radar_executivo.mjs");
+  const os = await import("node:os");
+
+  assert.equal(RADAR_ACK_CATEGORIES.has("marcos"), true, "RADAR_ACK_CATEGORIES deve incluir 'marcos'");
+
+  const nowMs = Date.parse("2026-12-23T14:00:00.000Z"); // 23/12/2026 BRT
+  const sampleTorre = {
+    agendaMarcos: [
+      {
+        id: "marco-seo-d7-done",
+        data: "2026-12-09",
+        hora: "09:00",
+        titulo: "Check-in D+7 — Lote Feito",
+        projeto: "Lote Feito",
+        categoria: "seo",
+        status: "done",
+      },
+      {
+        id: "marco-preencomenda-d7",
+        data: "2026-12-23",
+        hora: "10:00",
+        titulo: "Check-in D+7 — SEO-PreEncomenda-12",
+        projeto: "SEO-PreEncomenda-12",
+        categoria: "catalogo",
+        status: "pending",
+      },
+      {
+        id: "marco-ab-checkin-1",
+        data: "2026-12-02",
+        titulo: "Check-in Semana 1 — Teste A/B Fotos 3:4",
+        projeto: "Teste A/B Fotos 3:4",
+        categoria: "ab",
+        status: "done",
+      },
+      {
+        id: "marco-ab-checkin-2",
+        data: "2026-12-09",
+        titulo: "Check-in Semana 2 — Teste A/B Fotos 3:4",
+        projeto: "Teste A/B Fotos 3:4",
+        categoria: "ab",
+        status: "done",
+      },
+      {
+        id: "marco-ab-checkin-3",
+        data: "2026-12-16",
+        titulo: "Check-in Semana 3 — Teste A/B Fotos 3:4",
+        projeto: "Teste A/B Fotos 3:4",
+        categoria: "ab",
+        status: "done",
+      },
+      {
+        id: "marco-fotos-luva-d14",
+        data: "2026-12-22",
+        hora: "09:00",
+        titulo: "Check-in D+14 — Fotos com Luva (Fusion & ArmorX)",
+        projeto: "Fotos com Luva (Fusion & ArmorX)",
+        categoria: "fotos",
+        status: "pending",
+      },
+      {
+        id: "marco-cupom-seguidores-d7",
+        data: "2026-12-16",
+        hora: "09:00",
+        titulo: "Check-in D+7 — Cupom Novos Seguidores (BRKO12)",
+        projeto: "Cupom Novos Seguidores (BRKO12)",
+        categoria: "promo",
+        status: "pending",
+      },
+      {
+        id: "marco-cupom-seguidores-d14",
+        data: "2026-12-23",
+        hora: "09:00",
+        titulo: "Check-in D+14 — Consolidado Pré-Natal Cupom Novos Seguidores (BRKO12)",
+        projeto: "Cupom Novos Seguidores (BRKO12)",
+        categoria: "promo",
+        status: "pending",
+      },
+    ],
+  };
+  const sampleRegistry = {
+    items: [
+      { lote: "Lote Feito", changed_date: "2026-12-02" },
+      { lote: "SEO-PreEncomenda-12", changed_date: "2026-12-15" },
+      { lote: "Fotos-Luva-Fusion-18", changed_date: "2026-12-07" },
+      { lote: "Lote-Auto-Hoje", changed_date: "2026-12-15" },
+      { lote: "Lote-6-Dias-Fechados", changed_date: "2026-12-16" },
+    ],
+  };
+  const sampleAb = { inicioTeste: "24/11/2026" }; // +28d completos (25/11..22/12) -> 2026-12-23 FECHAMENTO D+28 HOJE
+
+  // 1. Estado inicial sem acks: hoje, atrasado, auto-detecção D+7 hoje e fechamento D+28 hoje
+  const ov1 = evaluateMilestonesOverview({
+    torreData: sampleTorre,
+    titleRegistry: sampleRegistry,
+    abFotos34: sampleAb,
+    acks: {},
+    nowMs,
+  });
+
+  assert.equal(ov1.byTarget.lots["SEO-PreEncomenda-12"]?.marcoState, "hoje");
+  assert.equal(ov1.byTarget.lots["SEO-PreEncomenda-12"]?.badgeText, "🎯 MARCO D+7 HOJE");
+  assert.equal(ov1.byTarget.lots["SEO-PreEncomenda-12"]?.pillClass, "is-yellow");
+  assert.equal(ov1.byTarget.lots["SEO-PreEncomenda-12"]?.sortOrder, 0, "Marco de HOJE deve ter prioridade máxima (sortOrder 0)");
+
+  assert.equal(ov1.byTarget.lots["Lote-Auto-Hoje"]?.marcoState, "hoje");
+  assert.equal(ov1.byTarget.lots["Lote-Auto-Hoje"]?.ackId, "auto:lot:Lote-Auto-Hoje:D+7");
+  assert.equal(ov1.byTarget.lots["Lote-Auto-Hoje"]?.badgeText, "🎯 MARCO D+7 HOJE");
+
+  // Regressão 6 vs 7 dias: trocado em 16/12 só tem 6 dias fechados (17..22) em 23/12; só vira HOJE em 24/12
+  assert.equal(ov1.byTarget.lots["Lote-6-Dias-Fechados"], undefined, "6 dias fechados não devem disparar marco D+7");
+  const ovNextDay = evaluateMilestonesOverview({
+    torreData: sampleTorre,
+    titleRegistry: sampleRegistry,
+    abFotos34: sampleAb,
+    acks: {},
+    nowMs: Date.parse("2026-12-24T14:00:00.000Z"),
+  });
+  assert.equal(ovNextDay.byTarget.lots["Lote-6-Dias-Fechados"]?.marcoState, "hoje", "Em 24/12 (7 dias completos fechados 17..23) deve disparar D+7 HOJE");
+
+  assert.equal(ov1.byTarget.ab?.marcoState, "hoje");
+  assert.equal(ov1.byTarget.ab?.badgeText, "🎯 FECHAMENTO D+28 HOJE");
+
+  // byTarget.coupon populado com prioridade HOJE acima de ATRASADO (sem vazar BRKO12 para Radar Próximos Check-ins)
+  assert.equal(ov1.byTarget.coupon?.marcoState, "hoje");
+  assert.equal(ov1.byTarget.coupon?.badgeText, "🎯 MARCO D+14 HOJE");
+  assert.equal(ov1.byTarget.coupon?.ackId, "marco-cupom-seguidores-d14");
+  assert.equal(
+    ov1.items.some((it) => /\bbrko12\b/i.test(`${it.id} ${it.titulo} ${it.projeto}`)),
+    false,
+    "Radar Próximos Check-ins continua omitindo BRKO12"
+  );
+
+  // Lote Feito já tinha D+7 = done na Torre; só deve aparecer D+14 atrasado auto (16/12), nunca ressuscitar D+7
+  assert.equal(ov1.byTarget.lots["Lote Feito"]?.code, "D+14");
+  assert.equal(ov1.byTarget.lots["Lote Feito"]?.marcoState, "atrasado");
+  assert.equal(ov1.byTarget.lots["Lote Feito"]?.badgeText, "⏰ D+14 PENDENTE");
+  assert.equal(ov1.byTarget.lots["Lote Feito"]?.pillClass, "is-red");
+  assert.equal(ov1.byTarget.lots["Lote Feito"]?.sortOrder, 1, "Marco ATRASADO deve ficar abaixo de HOJE (sortOrder 1)");
+
+  // Fotos-Luva-Fusion-18 tem D+7 (15/12) auto ou D+14 (22/12) da Torre -> atrasado
+  assert.equal(ov1.byTarget.lots["Fotos-Luva-Fusion-18"]?.marcoState, "atrasado");
+  assert.equal(ov1.byTarget.lots["Fotos-Luva-Fusion-18"]?.pillClass, "is-red");
+
+  // 2. Persistência compartilhada em arquivo temporário: toggle ✓ Conferido e ↩ Desfazer
+  const tmpRepo = fs.mkdtempSync(path.join(os.tmpdir(), "zapee-marcos-test-"));
+  try {
+    const ackRes = setRadarAck({
+      repoRoot: tmpRepo,
+      category: "marcos",
+      id: "marco-preencomenda-d7",
+      treated: true,
+      nowMs,
+    });
+    assert.equal(ackRes.treated, true);
+
+    const acksFile = readRadarAcksFile(tmpRepo);
+    const ov2 = evaluateMilestonesOverview({
+      torreData: sampleTorre,
+      titleRegistry: sampleRegistry,
+      abFotos34: sampleAb,
+      acks: acksFile.acks,
+      nowMs,
+    });
+    assert.equal(ov2.byTarget.lots["SEO-PreEncomenda-12"]?.marcoState, "conferido");
+    assert.equal(ov2.byTarget.lots["SEO-PreEncomenda-12"]?.badgeText, "✓ D+7 CONFERIDO");
+    assert.equal(ov2.byTarget.lots["SEO-PreEncomenda-12"]?.pillClass, "is-green");
+    assert.equal(ov2.byTarget.lots["SEO-PreEncomenda-12"]?.sortOrder, 2, "Card conferido deve perder prioridade de topo");
+
+    const radarItem = ov2.items.find((it) => it.id === "marco-preencomenda-d7");
+    assert.equal(radarItem?.acked, true);
+    assert.equal(radarItem?.marcoState, "conferido");
+    assert.equal(radarItem?.targetFilter, "seo");
+    assert.equal(radarItem?.targetLotName, "SEO-PreEncomenda-12");
+
+    // Desfazer volta ao destaque hoje
+    setRadarAck({
+      repoRoot: tmpRepo,
+      category: "marcos",
+      id: "marco-preencomenda-d7",
+      treated: false,
+      nowMs,
+    });
+    const ov3 = evaluateMilestonesOverview({
+      torreData: sampleTorre,
+      titleRegistry: sampleRegistry,
+      abFotos34: sampleAb,
+      acks: readRadarAcksFile(tmpRepo).acks,
+      nowMs,
+    });
+    assert.equal(ov3.byTarget.lots["SEO-PreEncomenda-12"]?.marcoState, "hoje");
+    assert.equal(ov3.byTarget.lots["SEO-PreEncomenda-12"]?.sortOrder, 0);
+  } finally {
+    fs.rmSync(tmpRepo, { recursive: true, force: true });
+  }
+
+  // 3. Contratos de API e UI (server.mjs + painel.html)
+  const serverSrc = fs.readFileSync(path.resolve("agent2-enricher/server.mjs"), "utf8");
+  const painelSrc = fs.readFileSync(path.resolve("agent2-enricher/painel.html"), "utf8");
+
+  assert.match(serverSrc, /evaluateMilestonesOverview/, "server.mjs deve calcular marcosOverview via evaluateMilestonesOverview");
+  assert.match(serverSrc, /marcosOverview,/, "loadDiarioDecisoesPayload deve expor marcosOverview");
+  assert.match(serverSrc, /marcosOverview:\s*radarPayload\.proximosCheckins/, "POST /api/radar-executivo/ack deve retornar marcosOverview atualizado");
+
+  assert.match(painelSrc, /\.diario-lote-card\.marco-due-atrasado/, "painel.html deve estilizar borda de marco atrasado");
+  assert.match(painelSrc, /\.diario-lote-card\.marco-due-hoje/, "painel.html deve estilizar borda de marco hoje");
+  assert.match(painelSrc, /id="diario-reports-stack"/, "painel.html deve conter #diario-reports-stack para ordenação dinâmica");
+  assert.match(painelSrc, /function buildMarcoHeaderControlsHtml\(/, "painel.html deve definir buildMarcoHeaderControlsHtml");
+  assert.match(painelSrc, /function toggleMarcoConferido\(/, "painel.html deve definir toggleMarcoConferido");
+  assert.match(painelSrc, /function openRadarCheckinReport\(/, "painel.html deve definir openRadarCheckinReport");
+  assert.match(painelSrc, /Abrir relatório →/, "Radar deve exibir botão 'Abrir relatório →' nos check-ins");
+  assert.match(painelSrc, /✓ Conferido/, "Diário e Radar devem exibir botão '✓ Conferido'");
+  assert.match(painelSrc, /↩ Desfazer/, "Diário e Radar devem exibir botão '↩ Desfazer'");
+  assert.match(painelSrc, /sortDiarioLotsForDisplay\([\s\S]*?lotsMarcosMap/, "Diário deve ordenar lotes priorizando marcos hoje e atrasados");
+  assert.match(
+    painelSrc,
+    /getMarcoPriority[\s\S]*?marcoState === 'hoje'\) return \{ rank: 0[\s\S]*?marcoState === 'atrasado'\) return \{ rank: 1/,
+    "sortDiarioLotsForDisplay deve priorizar HOJE (rank 0) acima de ATRASADO (rank 1)"
+  );
+  assert.match(
+    painelSrc,
+    /const getBlockOrder = \(ms, defOrder\) => \{\s*if \(ms && ms\.marcoState === 'hoje'\) return 10;\s*if \(ms && ms\.marcoState === 'atrasado'\) return 30;\s*return 100 \+ defOrder;/,
+    "#diario-reports-stack deve priorizar HOJE (order 10) acima de ATRASADO (order 30)"
+  );
+  assert.match(
+    painelSrc,
+    /const topLotMarco = lotMarcos\.find\(\(ms\) => ms\.marcoState === 'hoje'\)\s*\|\|\s*lotMarcos\.find\(\(ms\) => ms\.marcoState === 'atrasado'\)\s*\|\|\s*null;\s*lotesBlock\.style\.order = String\(getBlockOrder\(topLotMarco, 4\)\);/,
+    "#diario-lotes-block deve usar order dinâmico baseado no marco mais prioritário dos lotes visíveis"
+  );
+  assert.doesNotMatch(
+    painelSrc,
+    /couponContainer\.style\.order = String\(getBlockOrder\(couponMarco, 3\)\);\s*if \(lotesBlock\) lotesBlock\.style\.order = String\(100 \+ 4\);/,
+    "Não deve fixar lotesBlock.style.order em 100 + 4 após couponContainer"
   );
 });
 

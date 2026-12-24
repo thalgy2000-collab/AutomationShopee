@@ -452,8 +452,8 @@
       "id": "marco-preencomenda-d7",
       "data": "2026-12-23",
       "hora": "10:00",
-      "titulo": "Check-in D+7 — SEO-PreEncomenda-12 & Capas-PreEncomenda-4",
-      "projeto": "Otimização Orgânica Pré-Encomenda (SEO + Capas)",
+      "titulo": "Check-in D+7 — SEO-PreEncomenda-12",
+      "projeto": "Otimização Orgânica Pré-Encomenda (SEO)",
       "categoria": "catalogo",
       "responsavel": "Growth Manager",
       "dependeDeMim": false,
@@ -464,12 +464,12 @@
       "id": "marco-preencomenda-d14",
       "data": "2026-12-30",
       "hora": "11:00",
-      "titulo": "Auditoria D+14 & Decisão HITL #3 — SEO-PreEncomenda-12 & Capas-PreEncomenda-4",
-      "projeto": "Otimização Orgânica Pré-Encomenda (SEO + Capas)",
+      "titulo": "Auditoria D+14 & Decisão HITL #3 — SEO-PreEncomenda-12",
+      "projeto": "Otimização Orgânica Pré-Encomenda (SEO)",
       "categoria": "catalogo",
       "responsavel": "Growth Manager + Você",
       "dependeDeMim": true,
-      "comoAcompanhar": "Avaliar meta (+25% imp./busca, CTR >= 3,5%, quebra 0->1 venda) e decidir lista HITL de pausa para itens >75d improdutivos (proteger cota 20% pré-encomenda).",
+      "comoAcompanhar": "Avaliar meta (+25% imp./busca, quebra 0->1 venda) e decidir lista HITL de pausa para itens >75d improdutivos (proteger cota 20% pré-encomenda).",
       "status": "pending"
     }
   ],
@@ -734,12 +734,12 @@
     },
     {
       "id": "proj-preencomenda-seo-capas",
-      "nome": "Otimização Orgânica Pré-Encomenda (SEO + Capas)",
+      "nome": "Otimização Orgânica Pré-Encomenda (SEO)",
       "status": "no_prazo",
       "progresso": 65,
       "proximaData": "2026-12-23",
-      "resumo": "12 títulos SEO + 4 saneamentos (Catálogo/SEO) e 4 capas 1:1 + 2 galerias (Web Design) publicados em 16/12; baseline D0 registrado pelo Growth no title_monitor.mjs (52218785239 e 58068774656 ficaram fora).",
-      "responsavel": "Catálogo/SEO + Web Design + Growth",
+      "resumo": "12 títulos SEO + 4 saneamentos (Catálogo/SEO) e 4 capas 1:1 + 2 galerias (Web Design) publicados em 16/12; monitoramento ativo para SEO-PreEncomenda-12 (acompanhamento separado de capas removido do painel a pedido do usuário).",
+      "responsavel": "Catálogo/SEO + Growth",
       "itens": [
         {
           "titulo": "12 títulos SEO + 4 saneamentos extras publicados na Shopee (HITL #1)",

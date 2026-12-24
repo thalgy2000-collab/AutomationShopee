@@ -1,5 +1,994 @@
 [
   {
+    "id": "exec_1797881770189_779x",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-12-21T19:36:10.189Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "16:36:10",
+    "status": "success",
+    "durationSeconds": 94,
+    "durationFormatted": "1m 34s",
+    "summary": "Execução concluída com sucesso (SKU ALL_ADV124)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ALL_ADV124-1797881764451.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_ADV124"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797881675431_5y36",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-12-21T19:34:35.431Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "16:34:35",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Código ALL gerado com sucesso: SKU Pai \"ALL_ADV124\" com 14 variações (ADV124, ADV124BL)",
+    "details": [
+      {
+        "parentSku": "ALL_ADV124",
+        "modelos": [
+          "ADV124",
+          "ADV124BL"
+        ],
+        "variacoes": 14
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1797881595649_trwk",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-12-21T19:33:15.649Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "16:33:15",
+    "status": "success",
+    "durationSeconds": 28,
+    "durationFormatted": "28s",
+    "summary": "ADV124 · 7 fotos · fonte: Shopify (brkmotors.com.br) · downloads/ADV124 | ADV124BL · 5 fotos · fonte: Shopify (brkmotors.com.br) · downloads/ADV124BL",
+    "details": [
+      "ADV124 · 7 fotos · downloads/ADV124",
+      "ADV124BL · 5 fotos · downloads/ADV124BL",
+      "ADV124 · 7 fotos · fonte: Shopify (brkmotors.com.br) · downloads/ADV124 | ADV124BL · 5 fotos · fonte: Shopify (brkmotors.com.br) · downloads/ADV124BL",
+      "Progresso: 2/2"
+    ],
+    "skus": [
+      "ADV124",
+      "ADV124BL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest",
+      "items": [
+        {
+          "sku": "ADV124",
+          "status": "ok",
+          "qtd_fotos": 7,
+          "fotos_reenquadradas": 7,
+          "fotos_ja_no_padrao": 0,
+          "revisar_manualmente": false,
+          "motivo_revisao": null,
+          "total_fotos_site": 7,
+          "ignoradas_pequenas": 0,
+          "ignoradas_duplicadas": 0,
+          "fotos_falharam": [],
+          "pasta": "downloads/ADV124",
+          "motivo_erro": null,
+          "fromCache": false,
+          "fonte": "shopify",
+          "mlb_id": null,
+          "fonte_dominio": "brkmotors.com.br",
+          "fonte_url": "https://www.brkmotors.com.br/products/camisa-masculina-motociclismo-brk-triumph-tiger-for-the-ride-com-protecao-solar-uv50",
+          "vendedor": null,
+          "descoberta": null,
+          "aviso_titulo": null,
+          "titulo": "CAMISA MASCULINA MOTOCICLISMO BRK TRIUMPH TIGER FOR THE RIDE COM UV50+ - TAMANHO:G",
+          "absPath": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV124"
+        },
+        {
+          "sku": "ADV124BL",
+          "status": "ok",
+          "qtd_fotos": 5,
+          "fotos_reenquadradas": 5,
+          "fotos_ja_no_padrao": 0,
+          "revisar_manualmente": false,
+          "motivo_revisao": null,
+          "total_fotos_site": 5,
+          "ignoradas_pequenas": 0,
+          "ignoradas_duplicadas": 0,
+          "fotos_falharam": [],
+          "pasta": "downloads/ADV124BL",
+          "motivo_erro": null,
+          "fromCache": false,
+          "fonte": "shopify",
+          "mlb_id": null,
+          "fonte_dominio": "brkmotors.com.br",
+          "fonte_url": "https://www.brkmotors.com.br/products/camisa-feminina-motociclismo-brk-triumph-tiger-for-the-ride-com-protecao-solar-uv50",
+          "vendedor": null,
+          "descoberta": null,
+          "aviso_titulo": null,
+          "titulo": "CAMISA FEMININA MOTOCICLISMO BRK TRIUMPH TIGER FOR THE RIDE COM UV50+ - TAMANHO:G",
+          "absPath": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\ADV124BL"
+        }
+      ]
+    }
+  },
+  {
+    "id": "exec_1797881567288_qj71",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T19:32:47.288Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "16:32:47",
+    "status": "success",
+    "durationSeconds": 47,
+    "durationFormatted": "47s",
+    "summary": "Planilha pronta: 21 produtos.",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 2/2"
+    ],
+    "skus": [
+      "ADV124BL"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797881565969.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797881565969.csv",
+        "size": 2331,
+        "type": "csv",
+        "downloadUrl": "/uploads/planilha_sankhya_1797881565969.csv",
+        "sizeFormatted": "2.3 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797881565969.txt",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797881565969.txt",
+        "size": 2331,
+        "type": "txt",
+        "downloadUrl": "/uploads/planilha_sankhya_1797881565969.txt",
+        "sizeFormatted": "2.3 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797881565969.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797881565969.xlsx",
+        "size": 21262,
+        "type": "xlsx",
+        "downloadUrl": "/uploads/planilha_sankhya_1797881565969.xlsx",
+        "sizeFormatted": "20.8 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797881565969_csv",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T19:32:45.969Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "16:32:45",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797881565969.csv",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797881565969.csv",
+      "Tamanho do arquivo: 2.3 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797881565969.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797881565969.csv",
+        "size": 2331,
+        "sizeFormatted": "2.3 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797881565969.csv"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797881565969.csv"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797881565969_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T19:32:45.969Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "16:32:45",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797881565969.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797881565969.xlsx",
+      "Tamanho do arquivo: 20.8 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797881565969.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797881565969.xlsx",
+        "size": 21262,
+        "sizeFormatted": "20.8 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797881565969.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797881565969.xlsx"
+    }
+  },
+  {
+    "id": "exec_1797877525426_8btq",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-12-21T18:25:25.426Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:25:25",
+    "status": "success",
+    "durationSeconds": 72,
+    "durationFormatted": "1m 12s",
+    "summary": "Execução concluída com sucesso (SKU C01060)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01060-1797877519065.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01060"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797877452999_v838",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-12-21T18:24:12.999Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:24:12",
+    "status": "success",
+    "durationSeconds": 99,
+    "durationFormatted": "1m 39s",
+    "summary": "Execução concluída com sucesso (SKU C01806)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-C01806-1797877445528.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797877089826_u795",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-12-21T18:18:09.826Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:18:09",
+    "status": "success",
+    "durationSeconds": 4,
+    "durationFormatted": "4s",
+    "summary": "Execução concluída com sucesso (SKU C01060)",
+    "details": [
+      "Validando título, preço, medidas e duplicidade de C01060..."
+    ],
+    "skus": [
+      "C01060"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797877085802_y7og",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-12-21T18:18:05.802Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:18:05",
+    "status": "success",
+    "durationSeconds": 16,
+    "durationFormatted": "16s",
+    "summary": "Execução concluída com sucesso (SKU C01060)",
+    "details": [
+      "[15:18:05] ✅ [1/1] JSON salvo: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent2-enricher\\produtos\\C01060.json",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01060"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797877069782_6yea",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T18:17:49.782Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:17:49",
+    "status": "success",
+    "durationSeconds": 23,
+    "durationFormatted": "23s",
+    "summary": "Planilha pronta: 17 produtos.",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01060"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797877068791.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797877068791.csv",
+        "size": 1642,
+        "type": "csv",
+        "downloadUrl": "/uploads/planilha_sankhya_1797877068791.csv",
+        "sizeFormatted": "1.6 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797877068791.txt",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797877068791.txt",
+        "size": 1642,
+        "type": "txt",
+        "downloadUrl": "/uploads/planilha_sankhya_1797877068791.txt",
+        "sizeFormatted": "1.6 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797877068791.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797877068791.xlsx",
+        "size": 20041,
+        "type": "xlsx",
+        "downloadUrl": "/uploads/planilha_sankhya_1797877068791.xlsx",
+        "sizeFormatted": "19.6 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797877068791_csv",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T18:17:48.791Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:17:48",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797877068791.csv",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797877068791.csv",
+      "Tamanho do arquivo: 1.6 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797877068791.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797877068791.csv",
+        "size": 1642,
+        "sizeFormatted": "1.6 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797877068791.csv"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797877068791.csv"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797877068791_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T18:17:48.791Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:17:48",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797877068791.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797877068791.xlsx",
+      "Tamanho do arquivo: 19.6 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797877068791.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797877068791.xlsx",
+        "size": 20041,
+        "sizeFormatted": "19.6 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797877068791.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797877068791.xlsx"
+    }
+  },
+  {
+    "id": "exec_1797877046375_3gqr",
+    "agentId": "agent4",
+    "agentName": "Agente 4 — Auditor & Diagnóstico",
+    "timestamp": "2026-12-21T18:17:26.375Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:17:26",
+    "status": "success",
+    "durationSeconds": 4,
+    "durationFormatted": "4s",
+    "summary": "Execução concluída com sucesso (SKU C01806)",
+    "details": [
+      "Validando título, preço, medidas e duplicidade de C01806..."
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797877042381_ln8n",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-12-21T18:17:22.381Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:17:22",
+    "status": "success",
+    "durationSeconds": 16,
+    "durationFormatted": "16s",
+    "summary": "Execução concluída com sucesso (SKU C01806)",
+    "details": [
+      "[15:17:22] ✅ [1/1] JSON salvo: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent2-enricher\\produtos\\C01806.json",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797876642687_7bi7",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-12-21T18:10:42.687Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:10:42",
+    "status": "error",
+    "durationSeconds": 15,
+    "durationFormatted": "15s",
+    "summary": "0 produtos enriquecidos (nenhum produto pendente com fotos em disco)",
+    "details": [
+      "Todos os produtos já possuem JSON enriquecido ou estão pendentes de fotos.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "agentStatus": "falhou",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797876608867_ixv1",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-12-21T18:10:08.867Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:10:08",
+    "status": "error",
+    "durationSeconds": 15,
+    "durationFormatted": "15s",
+    "summary": "0 produtos enriquecidos (nenhum produto pendente com fotos em disco)",
+    "details": [
+      "Todos os produtos já possuem JSON enriquecido ou estão pendentes de fotos.",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 2,
+      "agentStatus": "falhou",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797876593612_zi6u",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-12-21T18:09:53.612Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:09:53",
+    "status": "success",
+    "durationSeconds": 11,
+    "durationFormatted": "11s",
+    "summary": "C01806 · 4 fotos · fonte: Shopify (brkfishing.com.br) · downloads/C01806",
+    "details": [
+      "C01806 · 4 fotos · downloads/C01806",
+      "C01806 · 4 fotos · fonte: Shopify (brkfishing.com.br) · downloads/C01806",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest",
+      "items": [
+        {
+          "sku": "C01806",
+          "status": "ok",
+          "qtd_fotos": 4,
+          "fotos_reenquadradas": 4,
+          "fotos_ja_no_padrao": 0,
+          "revisar_manualmente": false,
+          "motivo_revisao": null,
+          "total_fotos_site": 4,
+          "ignoradas_pequenas": 0,
+          "ignoradas_duplicadas": 0,
+          "fotos_falharam": [],
+          "pasta": "downloads/C01806",
+          "motivo_erro": null,
+          "fromCache": false,
+          "fonte": "shopify",
+          "mlb_id": null,
+          "fonte_dominio": "brkfishing.com.br",
+          "fonte_url": "https://brkfishing.com.br/products/camisa-de-pesca-brk-garateia-clean-bandeira-brasil-com-protecao-solar-uv50",
+          "vendedor": null,
+          "descoberta": null,
+          "aviso_titulo": null,
+          "titulo": "CAMISA DE PESCA BRK GARATEIA CLEAN BANDEIRA BRASIL COM UV50+ - TAMANHO:PP",
+          "absPath": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01806"
+        }
+      ]
+    }
+  },
+  {
+    "id": "exec_1797876582465_dtbe",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T18:09:42.465Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:09:42",
+    "status": "success",
+    "durationSeconds": 30,
+    "durationFormatted": "30s",
+    "summary": "Planilha pronta: 22 produtos.",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "C01806"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797876581056.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797876581056.csv",
+        "size": 2361,
+        "type": "csv",
+        "downloadUrl": "/uploads/planilha_sankhya_1797876581056.csv",
+        "sizeFormatted": "2.3 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797876581056.txt",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797876581056.txt",
+        "size": 2361,
+        "type": "txt",
+        "downloadUrl": "/uploads/planilha_sankhya_1797876581056.txt",
+        "sizeFormatted": "2.3 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797876581056.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797876581056.xlsx",
+        "size": 21425,
+        "type": "xlsx",
+        "downloadUrl": "/uploads/planilha_sankhya_1797876581056.xlsx",
+        "sizeFormatted": "20.9 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797876581056_csv",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T18:09:41.056Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:09:41",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797876581056.csv",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797876581056.csv",
+      "Tamanho do arquivo: 2.3 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797876581056.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797876581056.csv",
+        "size": 2361,
+        "sizeFormatted": "2.3 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797876581056.csv"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797876581056.csv"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797876581056_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T18:09:41.056Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "15:09:41",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797876581056.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797876581056.xlsx",
+      "Tamanho do arquivo: 20.9 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797876581056.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797876581056.xlsx",
+        "size": 21425,
+        "sizeFormatted": "20.9 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797876581056.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797876581056.xlsx"
+    }
+  },
+  {
+    "id": "exec_1797871765262_fmxn",
+    "agentId": "agent3",
+    "agentName": "Agente 3 — RPA Publicador Magis5",
+    "timestamp": "2026-12-21T16:49:25.261Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "13:49:25",
+    "status": "success",
+    "durationSeconds": 150,
+    "durationFormatted": "2m 30s",
+    "summary": "Execução concluída com sucesso (SKU ALL_BRASIL)",
+    "details": [
+      "✅ Anúncio/Rascunho salvo com sucesso no Magis5! Redirecionado para a listagem. Screenshot: C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent3-rpa-magis5\\screenshots\\draft-ALL_BRASIL-1797871759819.png",
+      "Progresso: 1/1"
+    ],
+    "skus": [
+      "ALL_BRASIL"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_1797871614696_730g",
+    "agentId": "agent2",
+    "agentName": "Agente 2 — IA Vision & SEO",
+    "timestamp": "2026-12-21T16:46:54.695Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "13:46:54",
+    "status": "success",
+    "durationSeconds": 0,
+    "durationFormatted": "0s",
+    "summary": "Código ALL gerado com sucesso: SKU Pai \"ALL_BRASIL\" com 35 variações (C0492, C01963, C01794, C0676, C0671)",
+    "details": [
+      {
+        "parentSku": "ALL_BRASIL",
+        "modelos": [
+          "C0492",
+          "C01963",
+          "C01794",
+          "C0676",
+          "C0671"
+        ],
+        "variacoes": 35
+      }
+    ],
+    "skus": [],
+    "files": [],
+    "metadata": {}
+  },
+  {
+    "id": "exec_1797871571481_f5y2",
+    "agentId": "agent1",
+    "agentName": "Agente 1 — Coletor de Imagens",
+    "timestamp": "2026-12-21T16:46:11.481Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "13:46:11",
+    "status": "success",
+    "durationSeconds": 50,
+    "durationFormatted": "50s",
+    "summary": "C01794 · 9 fotos · fonte: Shopify (brkfishing.com.br) · downloads/C01794 | C0676 · 12 fotos · fonte: Shopify (brkagro.com.br) · downloads/C0676 | C0671 · 5 fotos · fonte: Shopify (brkagro.com.br) · downloads/C0671",
+    "details": [
+      "C01794 · 9 fotos · downloads/C01794",
+      "C0676 · 12 fotos · downloads/C0676",
+      "C0671 · 5 fotos · downloads/C0671",
+      "C01794 · 9 fotos · fonte: Shopify (brkfishing.com.br) · downloads/C01794 | C0676 · 12 fotos · fonte: Shopify (brkagro.com.br) · downloads/C0676 | C0671 · 5 fotos · fonte: Shopify (brkagro.com.br) · downloads/C0671",
+      "Progresso: 3/3"
+    ],
+    "skus": [
+      "C01794",
+      "C0676",
+      "C0671"
+    ],
+    "files": [],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest",
+      "items": [
+        {
+          "sku": "C01794",
+          "status": "ok",
+          "qtd_fotos": 9,
+          "fotos_reenquadradas": 9,
+          "fotos_ja_no_padrao": 0,
+          "revisar_manualmente": false,
+          "motivo_revisao": null,
+          "total_fotos_site": 9,
+          "ignoradas_pequenas": 0,
+          "ignoradas_duplicadas": 0,
+          "fotos_falharam": [],
+          "pasta": "downloads/C01794",
+          "motivo_erro": null,
+          "fromCache": false,
+          "fonte": "shopify",
+          "mlb_id": null,
+          "fonte_dominio": "brkfishing.com.br",
+          "fonte_url": "https://brkfishing.com.br/products/camisa-de-motociclismo-brk-preta-bandeira-do-brasil-com-protecao-solar-uv50",
+          "vendedor": null,
+          "descoberta": null,
+          "aviso_titulo": null,
+          "titulo": "CAMISA DE MOTOCICLISMO BRK PRETA BANDEIRA DO BRASIL COM UV50+ - TAMANHO:PP",
+          "absPath": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794"
+        },
+        {
+          "sku": "C0676",
+          "status": "ok",
+          "qtd_fotos": 12,
+          "fotos_reenquadradas": 12,
+          "fotos_ja_no_padrao": 0,
+          "revisar_manualmente": false,
+          "motivo_revisao": null,
+          "total_fotos_site": 12,
+          "ignoradas_pequenas": 0,
+          "ignoradas_duplicadas": 0,
+          "fotos_falharam": [],
+          "pasta": "downloads/C0676",
+          "motivo_erro": null,
+          "fromCache": false,
+          "fonte": "shopify",
+          "mlb_id": null,
+          "fonte_dominio": "brkagro.com.br",
+          "fonte_url": "https://www.brkagro.com.br/products/camisa-agro-brk-brasil-preta-com-protecao-solar-uv50",
+          "vendedor": null,
+          "descoberta": null,
+          "aviso_titulo": null,
+          "titulo": "CAMISA AGRO BRK BRASIL PRETA COM UV50+ - TAMANHO:PP",
+          "absPath": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676"
+        },
+        {
+          "sku": "C0671",
+          "status": "ok",
+          "qtd_fotos": 5,
+          "fotos_reenquadradas": 5,
+          "fotos_ja_no_padrao": 0,
+          "revisar_manualmente": false,
+          "motivo_revisao": null,
+          "total_fotos_site": 5,
+          "ignoradas_pequenas": 0,
+          "ignoradas_duplicadas": 0,
+          "fotos_falharam": [],
+          "pasta": "downloads/C0671",
+          "motivo_erro": null,
+          "fromCache": false,
+          "fonte": "shopify",
+          "mlb_id": null,
+          "fonte_dominio": "brkagro.com.br",
+          "fonte_url": "https://www.brkagro.com.br/products/camisa-brk-brasil-azul-com-protecao-solar-uv50-envio-imediato",
+          "vendedor": null,
+          "descoberta": null,
+          "aviso_titulo": null,
+          "titulo": "CAMISA AGRO BRK BRASIL AZUL COM UV50+ - TAMANHO:PP",
+          "absPath": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671"
+        }
+      ]
+    }
+  },
+  {
+    "id": "exec_1797871520956_8onv",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T16:45:20.956Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "13:45:20",
+    "status": "success",
+    "durationSeconds": 103,
+    "durationFormatted": "1m 43s",
+    "summary": "Planilha pronta: 91 produtos.",
+    "details": [
+      "Planilha .xlsx gerada e vinculada a todos os agentes",
+      "Progresso: 5/5"
+    ],
+    "skus": [
+      "C0671"
+    ],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797871519993.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797871519993.csv",
+        "size": 8275,
+        "type": "csv",
+        "downloadUrl": "/uploads/planilha_sankhya_1797871519993.csv",
+        "sizeFormatted": "8.1 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797871519993.txt",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797871519993.txt",
+        "size": 8275,
+        "type": "txt",
+        "downloadUrl": "/uploads/planilha_sankhya_1797871519993.txt",
+        "sizeFormatted": "8.1 KB"
+      },
+      {
+        "name": "planilha_sankhya_1797871519993.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797871519993.xlsx",
+        "size": 36516,
+        "type": "xlsx",
+        "downloadUrl": "/uploads/planilha_sankhya_1797871519993.xlsx",
+        "sizeFormatted": "35.7 KB"
+      }
+    ],
+    "metadata": {
+      "exitCode": 0,
+      "agentStatus": "concluído",
+      "model": "gemini-flash-lite-latest"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797871519993_csv",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T16:45:19.993Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "13:45:19",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797871519993.csv",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797871519993.csv",
+      "Tamanho do arquivo: 8.1 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797871519993.csv",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797871519993.csv",
+        "size": 8275,
+        "sizeFormatted": "8.1 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797871519993.csv"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797871519993.csv"
+    }
+  },
+  {
+    "id": "exec_sankhya_planilha_sankhya_1797871519993_xlsx",
+    "agentId": "agent0",
+    "agentName": "Agente 0 — Sankhya Scout",
+    "timestamp": "2026-12-21T16:45:19.993Z",
+    "formattedDate": "21/12/2026",
+    "formattedTime": "13:45:19",
+    "status": "success",
+    "durationSeconds": 45,
+    "durationFormatted": "45s",
+    "summary": "Planilha exportada do Sankhya: planilha_sankhya_1797871519993.xlsx",
+    "details": [
+      "Arquivo de dados cadastrais Sankhya: planilha_sankhya_1797871519993.xlsx",
+      "Tamanho do arquivo: 35.7 KB",
+      "Pronta para download e processamento pelos Agentes 1, 2 e 3"
+    ],
+    "skus": [],
+    "files": [
+      {
+        "name": "planilha_sankhya_1797871519993.xlsx",
+        "path": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\uploads\\planilha_sankhya_1797871519993.xlsx",
+        "size": 36516,
+        "sizeFormatted": "35.7 KB",
+        "downloadUrl": "/uploads/planilha_sankhya_1797871519993.xlsx"
+      }
+    ],
+    "metadata": {
+      "autoDiscovered": true,
+      "fileName": "planilha_sankhya_1797871519993.xlsx"
+    }
+  },
+  {
     "id": "exec_sankhya___tmp_APC0999_TESTE_BRANCO_csv",
     "agentId": "agent0",
     "agentName": "Agente 0 — Sankhya Scout",

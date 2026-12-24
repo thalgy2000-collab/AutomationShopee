@@ -45,6 +45,21 @@ function fmtPct(num, den, decimals = 2) {
   return `${((num / den) * 100).toFixed(decimals)}%`;
 }
 
+function pctNum(num, den, decimals = 2) {
+  if (!den || den <= 0) return null;
+  return Number(((num / den) * 100).toFixed(decimals));
+}
+
+function calcDidPct(postNumA, postDenA, postNumB, postDenB, preNumA, preDenA, preNumB, preDenB) {
+  if (!postDenA || !postDenB || !preDenA || !preDenB) return null;
+  const postRateA = postNumA / postDenA;
+  const postRateB = postNumB / postDenB;
+  const preRateA = preNumA / preDenA;
+  const preRateB = preNumB / preDenB;
+  if (!(postRateA > 0) || !(preRateA > 0) || !(preRateB > 0) || !(postRateB >= 0)) return null;
+  return Number((((postRateB / preRateB) / (postRateA / preRateA) - 1) * 100).toFixed(1));
+}
+
 function sumIds(dayMap = {}, ids = []) {
   const acc = { uv: 0, atc: 0, imp: 0, clicks: 0, ord: 0, canc: 0 };
   for (const id of ids) {
@@ -111,6 +126,18 @@ export function computeAbFotos34Range(series, { start = null, end = null } = {})
   for (const id of idsA) itemTotalsA[id] = { uv: 0, atc: 0, imp: 0, clicks: 0, ord: 0, canc: 0 };
   for (const id of idsB) itemTotalsB[id] = { uv: 0, atc: 0, imp: 0, clicks: 0, ord: 0, canc: 0 };
 
+  const preA = series.preBaseline?.A || {};
+  const preB = series.preBaseline?.B || {};
+  const preSumA = sumIds(preA, idsA);
+  const preSumB = sumIds(preB, idsB);
+  const preRateA = preSumA.uv > 0 ? preSumA.atc / preSumA.uv : 0;
+  const preRateB = preSumB.uv > 0 ? preSumB.atc / preSumB.uv : 0;
+  const preConvA = preSumA.uv > 0 && preSumA.ord > 0 ? preSumA.ord / preSumA.uv : 0;
+  const preConvB = preSumB.uv > 0 && preSumB.ord > 0 ? preSumB.ord / preSumB.uv : 0;
+
+  const cumA = { uv: 0, atc: 0, imp: 0, clicks: 0, ord: 0, canc: 0 };
+  const cumB = { uv: 0, atc: 0, imp: 0, clicks: 0, ord: 0, canc: 0 };
+
   const dailyRows = [];
   for (const d of selectedDates) {
     const rec = dailyObj[d] || {};
@@ -138,23 +165,104 @@ export function computeAbFotos34Range(series, { start = null, end = null } = {})
     }
     const sumDayA = sumIds(dayA, idsA);
     const sumDayB = sumIds(dayB, idsB);
+
+    cumA.uv += sumDayA.uv;
+    cumA.atc += sumDayA.atc;
+    cumA.imp += sumDayA.imp;
+    cumA.clicks += sumDayA.clicks;
+    cumA.ord += sumDayA.ord;
+    cumA.canc += sumDayA.canc;
+
+    cumB.uv += sumDayB.uv;
+    cumB.atc += sumDayB.atc;
+    cumB.imp += sumDayB.imp;
+    cumB.clicks += sumDayB.clicks;
+    cumB.ord += sumDayB.ord;
+    cumB.canc += sumDayB.canc;
+
+    const visitasCumPct = preSumA.uv > 0 && preSumB.uv > 0 && cumA.uv > 0 && cumB.uv > 0
+      ? Number((((cumB.uv / preSumB.uv) / (cumA.uv / preSumA.uv) - 1) * 100).toFixed(1))
+      : null;
+    const visitasDailyPct = preSumA.uv > 0 && preSumB.uv > 0 && sumDayA.uv > 0 && sumDayB.uv > 0
+      ? Number((((sumDayB.uv / preSumB.uv) / (sumDayA.uv / preSumA.uv) - 1) * 100).toFixed(1))
+      : null;
+
+    const carrinhoCumPct = calcDidPct(cumA.atc, cumA.uv, cumB.atc, cumB.uv, preSumA.atc, preSumA.uv, preSumB.atc, preSumB.uv);
+    const carrinhoDailyPct = calcDidPct(sumDayA.atc, sumDayA.uv, sumDayB.atc, sumDayB.uv, preSumA.atc, preSumA.uv, preSumB.atc, preSumB.uv);
+    const varACumPct = preRateA > 0 && cumA.uv > 0
+      ? Number((((cumA.atc / cumA.uv) / preRateA - 1) * 100).toFixed(1))
+      : null;
+    const varBCumPct = preRateB > 0 && cumB.uv > 0
+      ? Number((((cumB.atc / cumB.uv) / preRateB - 1) * 100).toFixed(1))
+      : null;
+    const varADailyPct = preRateA > 0 && sumDayA.uv > 0
+      ? Number((((sumDayA.atc / sumDayA.uv) / preRateA - 1) * 100).toFixed(1))
+      : null;
+    const varBDailyPct = preRateB > 0 && sumDayB.uv > 0
+      ? Number((((sumDayB.atc / sumDayB.uv) / preRateB - 1) * 100).toFixed(1))
+      : null;
+    const conversaoCumPct = preConvA > 0 && preConvB > 0
+      ? calcDidPct(cumA.ord, cumA.uv, cumB.ord, cumB.uv, preSumA.ord, preSumA.uv, preSumB.ord, preSumB.uv)
+      : null;
+
+    const cConvA = cumA.uv > 0 ? cumA.ord / cumA.uv : 0;
+    const cConvB = cumB.uv > 0 ? cumB.ord / cumB.uv : 0;
+    const conversaoLiftCumPct = cConvA > 0 && cumB.uv > 0
+      ? Number(((cConvB / cConvA - 1) * 100).toFixed(1))
+      : null;
+    const dayUvTotal = sumDayA.uv + sumDayB.uv;
+    const shareUvBPct = dayUvTotal > 0 ? Number(((sumDayB.uv / dayUvTotal) * 100).toFixed(1)) : null;
+
     dailyRows.push({
       date: d,
       A: {
         uv: sumDayA.uv,
         atc: sumDayA.atc,
         taxaCarrinho: fmtPct(sumDayA.atc, sumDayA.uv),
+        taxaCarrinhoPct: pctNum(sumDayA.atc, sumDayA.uv),
         ord: sumDayA.ord,
+        conversao: fmtPct(sumDayA.ord, sumDayA.uv),
+        conversaoPct: pctNum(sumDayA.ord, sumDayA.uv),
         canc: sumDayA.canc,
         ctr: fmtPct(sumDayA.clicks, sumDayA.imp),
+        ctrPct: pctNum(sumDayA.clicks, sumDayA.imp),
+        cumUv: cumA.uv,
+        cumAtc: cumA.atc,
+        cumOrd: cumA.ord,
+        cumTaxaCarrinhoPct: pctNum(cumA.atc, cumA.uv),
+        cumConversaoPct: pctNum(cumA.ord, cumA.uv),
+        cumCtrPct: pctNum(cumA.clicks, cumA.imp),
       },
       B: {
         uv: sumDayB.uv,
         atc: sumDayB.atc,
         taxaCarrinho: fmtPct(sumDayB.atc, sumDayB.uv),
+        taxaCarrinhoPct: pctNum(sumDayB.atc, sumDayB.uv),
         ord: sumDayB.ord,
+        conversao: fmtPct(sumDayB.ord, sumDayB.uv),
+        conversaoPct: pctNum(sumDayB.ord, sumDayB.uv),
         canc: sumDayB.canc,
         ctr: fmtPct(sumDayB.clicks, sumDayB.imp),
+        ctrPct: pctNum(sumDayB.clicks, sumDayB.imp),
+        cumUv: cumB.uv,
+        cumAtc: cumB.atc,
+        cumOrd: cumB.ord,
+        cumTaxaCarrinhoPct: pctNum(cumB.atc, cumB.uv),
+        cumConversaoPct: pctNum(cumB.ord, cumB.uv),
+        cumCtrPct: pctNum(cumB.clicks, cumB.imp),
+      },
+      did: {
+        visitasCumPct,
+        visitasDailyPct,
+        carrinhoCumPct,
+        carrinhoDailyPct,
+        varACumPct,
+        varBCumPct,
+        varADailyPct,
+        varBDailyPct,
+        conversaoCumPct,
+        conversaoLiftCumPct,
+        shareUvBPct,
       },
     });
   }
@@ -182,15 +290,8 @@ export function computeAbFotos34Range(series, { start = null, end = null } = {})
     { uv: 0, atc: 0, imp: 0, clicks: 0, ord: 0, canc: 0 }
   );
 
-  const preA = series.preBaseline?.A || {};
-  const preB = series.preBaseline?.B || {};
-  const preSumA = sumIds(preA, idsA);
-  const preSumB = sumIds(preB, idsB);
-
   const rateA = grpA.uv > 0 ? grpA.atc / grpA.uv : 0;
   const rateB = grpB.uv > 0 ? grpB.atc / grpB.uv : 0;
-  const preRateA = preSumA.uv > 0 ? preSumA.atc / preSumA.uv : 0;
-  const preRateB = preSumB.uv > 0 ? preSumB.atc / preSumB.uv : 0;
 
   let didPct = null;
   let icLoPct = null;
@@ -337,6 +438,25 @@ export function computeAbFotos34Range(series, { start = null, end = null } = {})
     participacaoB,
     guardrailPedidos,
     veredito,
+    preBaselineSummary: {
+      startDate: series.preBaseline?.startDate || null,
+      endDate: series.preBaseline?.endDate || null,
+      hasOrdersBaseline: preSumA.ord > 0 && preSumB.ord > 0,
+      A: {
+        uv: preSumA.uv,
+        atc: preSumA.atc,
+        ord: preSumA.ord,
+        taxaCarrinhoPct: pctNum(preSumA.atc, preSumA.uv),
+        conversaoPct: pctNum(preSumA.ord, preSumA.uv),
+      },
+      B: {
+        uv: preSumB.uv,
+        atc: preSumB.atc,
+        ord: preSumB.ord,
+        taxaCarrinhoPct: pctNum(preSumB.atc, preSumB.uv),
+        conversaoPct: pctNum(preSumB.ord, preSumB.uv),
+      },
+    },
     dailyRows,
   };
 }

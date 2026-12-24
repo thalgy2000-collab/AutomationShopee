@@ -1,0 +1,808 @@
+{
+  "sku": "ALL_BRASIL",
+  "parent_sku": "ALL_BRASIL",
+  "cod_sankhya": "ALL_BRASIL",
+  "is_multi_model": true,
+  "modelos_inclusos": [
+    "C0492",
+    "C01963",
+    "C01794",
+    "C0676",
+    "C0671"
+  ],
+  "modelos_info": [
+    {
+      "sku": "C0492",
+      "nome": "Brasil",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_06.jpg"
+      ]
+    },
+    {
+      "sku": "C01963",
+      "nome": "Bandeira",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_06.jpg"
+      ]
+    },
+    {
+      "sku": "C01794",
+      "nome": "Bandeira 2",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\07.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\08.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\09.jpg"
+      ]
+    },
+    {
+      "sku": "C0676",
+      "nome": "Brasil 2",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\05.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\06.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\07.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\08.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\09.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\10.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\11.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\12.jpg"
+      ]
+    },
+    {
+      "sku": "C0671",
+      "nome": "Brasil 3",
+      "foto": "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg",
+      "fotos": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\02.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\03.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\04.jpg",
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\05.jpg"
+      ]
+    }
+  ],
+  "atributos_magis5": [
+    {
+      "nome": "Modelo",
+      "valores": [
+        "Brasil",
+        "Bandeira",
+        "Bandeira 2",
+        "Brasil 2",
+        "Brasil 3"
+      ]
+    },
+    {
+      "nome": "Tamanho",
+      "valores": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG",
+        "G1",
+        "G2"
+      ]
+    }
+  ],
+  "total_variacoes": 35,
+  "titulo_shopee": "Camisa Camiseta Agro Masculina BRK Básica Várias Estampas Fazenda com Proteção Solar UV50+",
+  "titulos_alternativos": [
+    "Camisa Agro Masculina BRK Várias Estampas Fazenda Pesca com Proteção Solar UV50+",
+    "Camisa Camiseta de Pesca Masculina BRK Várias Estampas Agro com Proteção Solar UV50+"
+  ],
+  "marca": "BRK",
+  "modelo": "Manga Longa UV50+",
+  "categoria_sugerida": "Roupas Masculinas > Blusas > Camisas",
+  "preco": {
+    "preco_sem_promocao": 139.9,
+    "preco_com_promocao": null,
+    "preco_atual": 139.9,
+    "em_promocao": false,
+    "desconto_percentual": 0
+  },
+  "descricao": "Camisa Camiseta Agro Masculina BRK Básica Várias Estampas Fazenda com Proteção Solar UV50+\n\nAlta performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\n\nVista-se com as vibrantes Camisas Brk, que não desbotam, não precisam ser passadas, possuem costura reforçada e secagem ultra rápida.\n\nEscolha a sua estampa favorita e o seu tamanho ideal no seletor de variações acima.\n\nCuidados para Conservação:\nAs Camisas Brk são uma inovação no segmento, unindo qualidade, estilo e performance em um só produto. Confeccionadas com o tecido exclusivo XTech Pro®, proporcionam conforto, proteção solar UV50+.\nPara preservar as propriedades do tecido e a eficácia da tecnologia utilizada, atente-se aos seguintes cuidados:\n- Lave em água fria com detergente líquido.\n- Após a lavagem, deixe secar na sombra.\n- Não utilize máquina de secar e nem lavagem a seco.\n- Não passe sua camisa com ferro elétrico.\n\nDiferenciais da Camisa Brk:\n- Costura reforçada com tecnologia.\n- Tecido XTech Pro® exclusivo.\n- Proteção solar UV50+ homologada.\n- Estampas exclusivas.\n- Garantia de 1 ano contra defeitos de fábrica.\n- Troca fácil.\n\nTabela de Medidas Total:\n\nMasculino Tamanho PP: Tórax: 99cm - Altura: 67cm - Manga: 56cm.\nMasculino Tamanho P: Tórax: 103cm - Altura: 69cm - Manga: 59,5cm.\nMasculino Tamanho M: Tórax: 108cm - Altura: 71cm - Manga: 62cm.\nMasculino Tamanho G: Tórax: 112cm - Altura: 72cm - Manga: 64cm.\nMasculino Tamanho GG: Tórax: 118cm - Altura: 74cm - Manga: 64,5cm.\nMasculino Tamanho G1: Tórax: 124cm - Altura: 75cm - Manga: 66cm.\nMasculino Tamanho G2: Tórax: 130cm - Altura: 76,5cm - Manga: 66,5cm.\n\nFeminino Tamanho Baby Look PP: Tórax: 81cm - Altura: 54cm - Manga: 61cm.\nFeminino Tamanho Baby Look P: Tórax: 86cm - Altura: 56cm - Manga: 62cm.\nFeminino Tamanho Baby Look M: Tórax: 94cm - Altura: 58cm - Manga: 63cm.\nFeminino Tamanho Baby Look G: Tórax: 97cm - Altura: 60cm - Manga: 65,5cm.\nFeminino Tamanho Baby Look GG: Tórax: 102cm - Altura: 62cm - Manga: 66,5cm.\nFeminino Tamanho Baby Look G1: Tórax: 110cm - Altura: 65cm - Manga: 67cm.\nFeminino Tamanho Baby Look G2: Tórax: 118cm - Altura: 66cm - Manga: 69cm.\n\nInfantil Tamanho PP: Tórax: 59cm - Altura: 38,5cm - Manga: 35,5cm.\nInfantil Tamanho P: Tórax: 63cm - Altura: 42cm - Manga: 38cm.\nInfantil Tamanho M: Tórax: 70cm - Altura: 43,5cm - Manga: 39,5cm.\nInfantil Tamanho G: Tórax: 73cm - Altura: 47,5cm - Manga: 41,5cm.\nInfantil Tamanho GG: Tórax: 79cm - Altura: 53cm - Manga: 46cm.\nInfantil Tamanho G1: Tórax: 88cm - Altura: 58,5cm - Manga: 49,5cm.\nInfantil Tamanho G2: Tórax: 95cm - Altura: 61,5cm - Manga: 51,5cm.\n\nNossa Estampa é protegida pela Lei de Direitos Autorais (Lei 9.610/98) e Reprodução não autorizada está sujeita às penalidades legais. Copiar é crime!",
+  "atributos": {
+    "modelo": "Manga Longa UV50+",
+    "genero": "Masculino",
+    "pais_de_origem": "Brasil",
+    "material": "Poliéster",
+    "manga_comprida": "Manga Longa",
+    "estilo": "Esportivo / Country / Pesca",
+    "protecao_uv": "UV50+",
+    "quantidade_da_embalagem": 1,
+    "quantidade_por_pacote": 1,
+    "blusa_cropped": "Não",
+    "plus_size": "Não",
+    "condicao": "Novo",
+    "produto_personalizado": "Não"
+  },
+  "variacoes": [
+    {
+      "sku": "C0492PP",
+      "cod_sankhya": "C0492PP",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - PP",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "PP",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C0492P",
+      "cod_sankhya": "C0492P",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - P",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "P",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C0492M",
+      "cod_sankhya": "C0492M",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - M",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "M",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C0492G",
+      "cod_sankhya": "C0492G",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - G",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "G",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C0492GG",
+      "cod_sankhya": "C0492GG",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - GG",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "GG",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C0492G1",
+      "cod_sankhya": "C0492G1",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - G1",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "G1",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C0492G2",
+      "cod_sankhya": "C0492G2",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil - G2",
+      "modelo": "C0492",
+      "modelo_nome": "Brasil",
+      "tamanho": "G2",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963PP",
+      "cod_sankhya": "32071",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - PP",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "PP",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963P",
+      "cod_sankhya": "32070",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - P",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "P",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963M",
+      "cod_sankhya": "32069",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - M",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "M",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963G",
+      "cod_sankhya": "32065",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - G",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "G",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963GG",
+      "cod_sankhya": "32068",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - GG",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "GG",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963G1",
+      "cod_sankhya": "32066",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - G1",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "G1",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01963G2",
+      "cod_sankhya": "32067",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira - G2",
+      "modelo": "C01963",
+      "modelo_nome": "Bandeira",
+      "tamanho": "G2",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794PP",
+      "cod_sankhya": "12211",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - PP",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "PP",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794P",
+      "cod_sankhya": "12212",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - P",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "P",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794M",
+      "cod_sankhya": "12213",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - M",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "M",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794G",
+      "cod_sankhya": "12214",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - G",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "G",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794GG",
+      "cod_sankhya": "12215",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - GG",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "GG",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794G1",
+      "cod_sankhya": "12216",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - G1",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "G1",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C01794G2",
+      "cod_sankhya": "12217",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Bandeira 2 - G2",
+      "modelo": "C01794",
+      "modelo_nome": "Bandeira 2",
+      "tamanho": "G2",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676PP",
+      "cod_sankhya": "44585",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - PP",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "PP",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676P",
+      "cod_sankhya": "44586",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - P",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "P",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676M",
+      "cod_sankhya": "44587",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - M",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "M",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676G",
+      "cod_sankhya": "44588",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - G",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "G",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676GG",
+      "cod_sankhya": "44589",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - GG",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "GG",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676G1",
+      "cod_sankhya": "44590",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - G1",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "G1",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0676G2",
+      "cod_sankhya": "44591",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 2 - G2",
+      "modelo": "C0676",
+      "modelo_nome": "Brasil 2",
+      "tamanho": "G2",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671PP",
+      "cod_sankhya": "31130",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - PP",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "PP",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671P",
+      "cod_sankhya": "31131",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - P",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "P",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671M",
+      "cod_sankhya": "31132",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - M",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "M",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671G",
+      "cod_sankhya": "31133",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - G",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "G",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671GG",
+      "cod_sankhya": "31134",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - GG",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "GG",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671G1",
+      "cod_sankhya": "31135",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - G1",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "G1",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    },
+    {
+      "sku": "C0671G2",
+      "cod_sankhya": "39989",
+      "parent_sku": "ALL_BRASIL",
+      "nome": "Brasil 3 - G2",
+      "modelo": "C0671",
+      "modelo_nome": "Brasil 3",
+      "tamanho": "G2",
+      "preco": 139.9,
+      "preco_sem_promocao": 139.9,
+      "preco_com_promocao": null,
+      "preco_atual": 139.9,
+      "em_promocao": false,
+      "desconto_percentual": 0,
+      "imagens": [
+        "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg"
+      ]
+    }
+  ],
+  "imagens": [
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C0492\\foto_02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0\\C01963\\foto_02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C01794\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0676\\02.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\01.jpg",
+    "C:\\Users\\thalgy lino\\.gemini\\antigravity-ide\\scratch\\shopee-automation\\agent1-scraper\\downloads\\C0671\\02.jpg"
+  ],
+  "medidas": {
+    "altura_cm": 3,
+    "largura_cm": 20,
+    "comprimento_cm": 30,
+    "peso_kg": 0.25
+  },
+  "seo_score": 95,
+  "seo_titulo_auditoria": {
+    "perfil": "camisa_uv",
+    "caracteres": 90,
+    "faixa_ideal": "80-99",
+    "teto_maximo": 100,
+    "aprovado": true,
+    "erros": [],
+    "avisos": [],
+    "referencia": "Pesquisa SEO @Analista"
+  },
+  "data_criacao": "2026-12-21T16:46:54.643Z",
+  "is_published": true,
+  "status": "publicado"
+}

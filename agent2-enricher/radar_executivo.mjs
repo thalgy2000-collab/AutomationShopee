@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const RADAR_REFRESH_SCOPES = new Set(['envios', 'cancelamentos', 'account_health', 'all']);
-export const RADAR_ACK_CATEGORIES = new Set(['cancelamentos', 'envios', 'compliance']);
+export const RADAR_ACK_CATEGORIES = new Set(['cancelamentos', 'envios', 'compliance', 'marcos']);
 
 const SEVERITY_RANK = { green: 0, yellow: 1, red: 2 };
 const STALE_THRESHOLD_HOURS = 24;
@@ -806,9 +806,9 @@ function buildPlacarFotosLuva(titleMonitor, nowMs) {
         { label: 'Dias Pós', value: '—' },
       ],
       summary: 'Sem lotes Fotos-Luva em title_monitor_latest.json.',
-      targetView: 'torre',
+      targetView: 'diario',
       targetFilter: 'fotos',
-      targetSectionId: 'torre-photo-impact-section',
+      targetSectionId: 'diario-explorer-card',
     };
   }
 
@@ -884,9 +884,9 @@ function buildPlacarFotosLuva(titleMonitor, nowMs) {
       { label: 'Janela Pós', value: `${maxDaysPost}d (${lotes.length} lotes)` },
     ],
     summary: `Fusion + ArmorX • Carrinho ${preAtc} → ${postAtc} un. (${lotes.reduce((s, l) => s + Number(l.items_count || 0), 0)} anúncios)`,
-    targetView: 'torre',
+    targetView: 'diario',
     targetFilter: 'fotos',
-    targetSectionId: 'torre-photo-impact-section',
+    targetSectionId: 'diario-explorer-card',
   };
 }
 
@@ -918,7 +918,7 @@ function buildPlacarTitulosSeo(titleMonitor, nowMs) {
       summary: 'Nenhum lote SEO encontrado em title_monitor_latest.json.',
       targetView: 'diario',
       targetFilter: 'seo',
-      targetSectionId: 'diario-live-reports-grid',
+      targetSectionId: 'diario-explorer-card',
     };
   }
 
@@ -1008,7 +1008,7 @@ function buildPlacarTitulosSeo(titleMonitor, nowMs) {
         : `Melhor lote D+${matureLotes[0]?.days_post_complete || 0}: ${bestLotLabel} vs loja`,
     targetView: 'diario',
     targetFilter: 'seo',
-    targetSectionId: 'diario-live-reports-grid',
+    targetSectionId: 'diario-explorer-card',
   };
 }
 
@@ -1102,9 +1102,9 @@ function buildPlacarCampanha1212(campaign1212, nowMs) {
         { label: 'Estoque <5', value: '—' },
       ],
       summary: 'Monitor da Campanha 12.12 não encontrado.',
-      targetView: 'torre',
-      targetFilter: 'promo',
-      targetSectionId: 'torre-campaign-1212-section',
+      targetView: 'diario',
+      targetFilter: 'campaign1212',
+      targetSectionId: 'diario-campaign-1212-container',
     };
   }
 
@@ -1148,9 +1148,9 @@ function buildPlacarCampanha1212(campaign1212, nowMs) {
       { label: 'Ruptura <5', value: `${lowLt5Count} (<5) / ${zeroStockCount} (0)` },
     ],
     summary: `${campaign1212.scope?.total_shirts ?? 280} camisas FULL • ${rejectedCount} rejeições • ${campaign1212.days_post_closed ?? 0}d pós fechados`,
-    targetView: 'torre',
-    targetFilter: 'promo',
-    targetSectionId: 'torre-campaign-1212-section',
+    targetView: 'diario',
+    targetFilter: 'campaign1212',
+    targetSectionId: 'diario-campaign-1212-container',
   };
 }
 
@@ -1173,9 +1173,9 @@ function buildPlacarCupomBrko12(couponMonitor, nowMs) {
         { label: 'Pedidos 7d', value: '—' },
       ],
       summary: 'Monitor do Cupom BRKO12 não encontrado.',
-      targetView: 'torre',
-      targetFilter: 'promo',
-      targetSectionId: 'torre-coupon-monitor-section',
+      targetView: 'diario',
+      targetFilter: 'coupon',
+      targetSectionId: 'diario-coupon-container',
     };
   }
 
@@ -1220,10 +1220,451 @@ function buildPlacarCupomBrko12(couponMonitor, nowMs) {
       { label: 'Pedidos 7d', value: `${orders7d}` },
     ],
     summary: `${statusLabel || 'Status —'} • Uso ${curUsage}/${usageLimit || '∞'} (${round1(usagePctOfLimit)}%)`,
-    targetView: 'torre',
-    targetFilter: 'promo',
-    targetSectionId: 'torre-coupon-monitor-section',
+    targetView: 'diario',
+    targetFilter: 'coupon',
+    targetSectionId: 'diario-coupon-container',
   };
+}
+
+function toBrtIsoDate(nowMs = Date.now()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(nowMs));
+}
+
+function parseDateToIso(raw) {
+  const s = String(raw || '').trim();
+  const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (mIso) return `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
+  const mBr = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (mBr) return `${mBr[3]}-${mBr[2]}-${mBr[1]}`;
+  return null;
+}
+
+function addDaysIso(isoDate, days) {
+  const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(days || 0)));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysIso(isoA, isoB) {
+  const ma = String(isoA || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const mb = String(isoB || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!ma || !mb) return null;
+  const ua = Date.UTC(Number(ma[1]), Number(ma[2]) - 1, Number(ma[3]));
+  const ub = Date.UTC(Number(mb[1]), Number(mb[2]) - 1, Number(mb[3]));
+  return Math.round((ua - ub) / 86400000);
+}
+
+function extractMilestoneMeta(m = {}) {
+  const titulo = String(m.titulo || '');
+  const id = String(m.id || '');
+  const cat = String(m.categoria || '').toLowerCase();
+  const proj = String(m.projeto || '');
+  const blob = `${id} ${titulo} ${proj}`;
+
+  const dMatch = titulo.match(/\bD\+(\d+)\b/i) || id.match(/(?:-|_)(d)(\d+)\b/i);
+  let code = null;
+  let daysOffset = null;
+  if (dMatch) {
+    const num = dMatch[2] ? Number(dMatch[2]) : Number(dMatch[1]);
+    if (Number.isFinite(num) && num > 0) {
+      daysOffset = num;
+      code = `D+${num}`;
+    }
+  }
+
+  let isClosure = /fechamento|fim da coleta|decis[aã]o final|encerramento/i.test(blob);
+  if (!code) {
+    if (/semana\s*1\b|checkin-1\b/i.test(blob)) {
+      daysOffset = 7;
+      code = 'D+7';
+    } else if (/semana\s*2\b|checkin-2\b/i.test(blob)) {
+      daysOffset = 14;
+      code = 'D+14';
+    } else if (/semana\s*3\b|checkin-3\b/i.test(blob)) {
+      daysOffset = 21;
+      code = 'D+21';
+    } else if (cat === 'ab' && (/4\s*semanas|fim-coleta|decisao-final|fechamento/i.test(blob))) {
+      daysOffset = 28;
+      code = 'D+28';
+      isClosure = true;
+    } else if (isClosure) {
+      code = 'FECHAMENTO';
+    }
+  }
+
+  if (code === 'D+28' || (cat === 'ab' && /fim da coleta|4 semanas/i.test(titulo))) {
+    isClosure = true;
+  }
+
+  return { code: code || 'MARCO', daysOffset, isClosure };
+}
+
+function collectLotMetaMap(titleRegistry, titleMonitor) {
+  const lotMap = new Map();
+  const regItems = Array.isArray(titleRegistry?.items) ? titleRegistry.items : [];
+  for (const it of regItems) {
+    const name = String(it?.lote || '').trim();
+    const changed = parseDateToIso(it?.changed_date);
+    if (!name) continue;
+    if (!lotMap.has(name)) {
+      lotMap.set(name, {
+        lotName: name,
+        changed_date: changed,
+        categoria: /^(Fotos|Capas)-/i.test(name) ? 'fotos' : 'seo',
+      });
+    } else if (changed && !lotMap.get(name).changed_date) {
+      lotMap.get(name).changed_date = changed;
+    }
+  }
+
+  for (const [k, lot] of Object.entries(titleMonitor?.lotes || {})) {
+    const name = String(lot?.lotName || k || '').trim();
+    if (!name) continue;
+    const changed = parseDateToIso(lot?.changed_date);
+    const cat = lot?.categoria || (/^(Fotos|Capas)-/i.test(name) ? 'fotos' : 'seo');
+    if (!lotMap.has(name)) {
+      lotMap.set(name, { lotName: name, changed_date: changed, categoria: cat });
+    } else {
+      const cur = lotMap.get(name);
+      if (changed) cur.changed_date = changed;
+      if (cat) cur.categoria = cat;
+    }
+  }
+  return lotMap;
+}
+
+function resolveAgendaMarcoTarget(m, lotMap, meta) {
+  const cat = String(m?.categoria || '').toLowerCase();
+  const titulo = String(m?.titulo || '');
+  const proj = String(m?.projeto || '');
+  const como = String(m?.comoAcompanhar || '');
+  const id = String(m?.id || '');
+  const blob = `${id} ${titulo} ${proj} ${como}`.toLowerCase();
+  const allLotNames = [...lotMap.keys()];
+
+  if (cat === 'ab' || /teste\s*a\/b|fotos\s*3:4/i.test(blob)) {
+    return { targetType: 'ab', targetFilter: 'ab', targetSectionId: 'diario-ab-container', targetLotNames: [] };
+  }
+  if (cat === 'vitrine' || /\bvitrine\b/i.test(blob)) {
+    return { targetType: 'vitrine', targetFilter: 'vitrine', targetSectionId: 'diario-vitrine-container', targetLotNames: [] };
+  }
+  if (cat === 'promo' || (!['seo', 'fotos', 'catalogo'].includes(cat) && (/brko12|cupom|12\.12/i.test(blob)))) {
+    if (/brko12|cupom/i.test(blob)) {
+      return { targetType: 'coupon', targetFilter: 'coupon', targetSectionId: 'diario-coupon-container', targetLotNames: [] };
+    }
+    if (/12\.12/i.test(blob)) {
+      return { targetType: 'campaign1212', targetFilter: 'campaign1212', targetSectionId: 'diario-campaign-1212-container', targetLotNames: [] };
+    }
+  }
+
+  const matchedSet = new Set();
+  for (const name of allLotNames) {
+    if (blob.includes(name.toLowerCase())) {
+      matchedSet.add(name);
+    }
+  }
+
+  if (cat === 'fotos' || /fotos\s*com\s*luva/i.test(blob)) {
+    for (const [name, info] of lotMap.entries()) {
+      if (info.categoria === 'fotos' && /^fotos-luva/i.test(name)) {
+        matchedSet.add(name);
+      }
+    }
+  }
+
+  if ((matchedSet.size === 0 || /\b(38 an[úu]ncios|8 facas|2 e 3)\b/i.test(blob)) && (cat === 'seo' || cat === 'fotos' || cat === 'catalogo') && meta?.daysOffset && m?.data) {
+    const inferredChanged = addDaysIso(m.data, -meta.daysOffset);
+    const expectedCat = cat === 'fotos' ? 'fotos' : 'seo';
+    for (const [name, info] of lotMap.entries()) {
+      if (!info.changed_date) continue;
+      if (info.changed_date === inferredChanged && info.categoria === expectedCat) {
+        matchedSet.add(name);
+      }
+    }
+  }
+
+  const matchedLots = [...matchedSet];
+  if (matchedLots.length > 0) {
+    const allFotos = matchedLots.every((n) => lotMap.get(n)?.categoria === 'fotos');
+    return {
+      targetType: 'lot',
+      targetFilter: allFotos ? 'fotos' : 'seo',
+      targetSectionId: 'diario-lotes-grid',
+      targetLotNames: matchedLots,
+    };
+  }
+
+  return { targetType: null, targetFilter: null, targetSectionId: null, targetLotNames: [] };
+}
+
+function formatMilestoneBadge(state, code, isClosure) {
+  const c = String(code || 'MARCO').toUpperCase();
+  if (state === 'atrasado') {
+    return { badgeText: `⏰ ${c} PENDENTE`, pillClass: 'is-red' };
+  }
+  if (state === 'hoje') {
+    return {
+      badgeText: isClosure ? `🎯 FECHAMENTO ${c} HOJE` : `🎯 MARCO ${c} HOJE`,
+      pillClass: 'is-yellow',
+    };
+  }
+  if (state === 'conferido') {
+    return { badgeText: `✓ ${c} CONFERIDO`, pillClass: 'is-green' };
+  }
+  return { badgeText: null, pillClass: 'is-stale' };
+}
+
+function pickCardMilestoneStatus(candidates) {
+  if (!Array.isArray(candidates) || candidates.length === 0) return null;
+  const hoje = candidates.filter((c) => c.marcoState === 'hoje').sort((a, b) => a.data.localeCompare(b.data));
+  if (hoje.length > 0) return hoje[0];
+  const atrasados = candidates.filter((c) => c.marcoState === 'atrasado').sort((a, b) => a.data.localeCompare(b.data));
+  if (atrasados.length > 0) return atrasados[0];
+  const conferidos = candidates.filter((c) => c.marcoState === 'conferido').sort((a, b) => b.data.localeCompare(a.data));
+  if (conferidos.length > 0) return conferidos[0];
+  return null;
+}
+
+export function evaluateMilestonesOverview({
+  torreData = null,
+  titleRegistry = null,
+  titleMonitor = null,
+  abFotos34 = null,
+  acks = {},
+  nowMs = Date.now(),
+} = {}) {
+  const todayIso = toBrtIsoDate(nowMs);
+  const rawAgenda = Array.isArray(torreData?.agendaMarcos) ? torreData.agendaMarcos : [];
+  const lotMap = collectLotMetaMap(titleRegistry, titleMonitor);
+  const cleanAcks = acks && typeof acks === 'object' ? (acks.acks && typeof acks.acks === 'object' ? acks.acks : acks) : {};
+
+  // Rastrear marcos (inclusive done) para não duplicar detecções automáticas
+  const coveredKeys = [];
+  const allAgendaEntries = rawAgenda.filter(Boolean).map((m) => {
+    const meta = extractMilestoneMeta(m);
+    const target = resolveAgendaMarcoTarget(m, lotMap, meta);
+    coveredKeys.push({
+      data: parseDateToIso(m.data),
+      code: meta.code,
+      targetType: target.targetType,
+      targetLotNames: target.targetLotNames,
+    });
+    return { raw: m, meta, target };
+  });
+
+  const isCoveredByAgenda = (targetType, targetLotName, code, dueDate) => {
+    return coveredKeys.some((cov) => {
+      if (cov.targetType !== targetType) return false;
+      if (targetType === 'lot' && targetLotName && !cov.targetLotNames.includes(targetLotName)) return false;
+      if (cov.code && code && cov.code === code) return true;
+      if (cov.data && dueDate) {
+        const d = diffDaysIso(cov.data, dueDate);
+        if (d !== null && Math.abs(d) <= 2) return true;
+      }
+      return false;
+    });
+  };
+
+  const buildNormalizedItem = (base) => {
+    const ackKey = `marcos:${base.id}`;
+    const ackEntry = cleanAcks[ackKey] || null;
+    const acked = Boolean(ackEntry);
+    const isPast = Boolean(base.data && base.data < todayIso);
+    const isToday = Boolean(base.data && base.data === todayIso);
+    const marcoState = acked ? 'conferido' : (isPast ? 'atrasado' : (isToday ? 'hoje' : 'futuro'));
+    const { badgeText, pillClass } = formatMilestoneBadge(marcoState, base.code, base.isClosure);
+    const sortOrder = marcoState === 'hoje' ? 0 : (marcoState === 'atrasado' ? 1 : 2);
+    return {
+      ...base,
+      ackId: base.id,
+      acked,
+      ackedAt: ackEntry?.ackedAt || null,
+      ackedAtBrt: ackEntry?.ackedAtBrt || null,
+      marcoState,
+      isOverdue: marcoState === 'atrasado',
+      isToday: marcoState === 'hoje',
+      badgeText,
+      pillClass,
+      sortOrder,
+    };
+  };
+
+  const combinedItems = [];
+  const couponCandidates = [];
+  const abStartIso = parseDateToIso(abFotos34?.inicioTeste);
+  for (const { raw: m, meta, target } of allAgendaEntries) {
+    if (m.status === 'done') continue;
+    let isoDate = parseDateToIso(m.data) || String(m.data || '');
+    // Exigir N dias completos fechados pós-troca (changed_date + N + 1)
+    if (meta.daysOffset > 0 && isoDate) {
+      if (target.targetType === 'lot' && Array.isArray(target.targetLotNames) && target.targetLotNames.length > 0) {
+        let minClosedDueDate = null;
+        for (const lotName of target.targetLotNames) {
+          const chDate = lotMap.get(lotName)?.changed_date;
+          if (!chDate) continue;
+          const reqDate = addDaysIso(chDate, meta.daysOffset + 1);
+          if (reqDate && (!minClosedDueDate || reqDate > minClosedDueDate)) {
+            minClosedDueDate = reqDate;
+          }
+        }
+        if (minClosedDueDate && isoDate < minClosedDueDate) {
+          isoDate = minClosedDueDate;
+        }
+      } else if (target.targetType === 'ab' && abStartIso) {
+        const minAbDueDate = addDaysIso(abStartIso, meta.daysOffset + 1);
+        if (minAbDueDate && isoDate < minAbDueDate) {
+          isoDate = minAbDueDate;
+        }
+      }
+    }
+    const normalized = buildNormalizedItem({
+      id: String(m.id || ''),
+      data: isoDate,
+      hora: String(m.hora || ''),
+      titulo: String(m.titulo || ''),
+      projeto: String(m.projeto || ''),
+      categoria: String(m.categoria || ''),
+      responsavel: String(m.responsavel || ''),
+      dependeDeMim: Boolean(m.dependeDeMim),
+      comoAcompanhar: String(m.comoAcompanhar || ''),
+      hasDraft: Boolean(m.validacao?.rascunhoAtualizadoEm),
+      code: meta.code,
+      daysOffset: meta.daysOffset,
+      isClosure: meta.isClosure,
+      source: 'torre',
+      isAuto: false,
+      targetType: target.targetType,
+      targetFilter: target.targetFilter,
+      targetSectionId: target.targetSectionId,
+      targetLotNames: target.targetLotNames,
+      targetLotName: target.targetLotNames.length === 1 ? target.targetLotNames[0] : null,
+    });
+    if (target.targetType === 'coupon' || /\bbrko12\b/i.test(`${m.id || ''} ${m.titulo || ''} ${m.projeto || ''}`)) {
+      couponCandidates.push(normalized);
+      continue;
+    }
+    combinedItems.push(normalized);
+  }
+
+  // Auto-detecção via title_monitor_registry.json / title_monitor_latest.json (D+7, D+14, D+28)
+  for (const [lotName, info] of lotMap.entries()) {
+    if (!info.changed_date) continue;
+    for (const offset of [7, 14, 28]) {
+      const code = `D+${offset}`;
+      const dueDate = addDaysIso(info.changed_date, offset + 1);
+      if (!dueDate) continue;
+      if (isCoveredByAgenda('lot', lotName, code, dueDate)) continue;
+      const autoId = `auto:lot:${lotName}:${code}`;
+      const hasAck = Boolean(cleanAcks[`marcos:${autoId}`]);
+      if (dueDate > todayIso && !hasAck) continue;
+      combinedItems.push(buildNormalizedItem({
+        id: autoId,
+        data: dueDate,
+        hora: '09:00',
+        titulo: offset === 28 ? `Fechamento ${code} — ${lotName}` : `Marco ${code} — ${lotName}`,
+        projeto: lotName,
+        categoria: info.categoria === 'fotos' ? 'fotos' : 'seo',
+        responsavel: 'Monitor Automático',
+        dependeDeMim: true,
+        comoAcompanhar: `Conferir evolução ${code} do lote ${lotName} (troca em ${info.changed_date}).`,
+        hasDraft: false,
+        code,
+        daysOffset: offset,
+        isClosure: offset === 28,
+        source: 'registry',
+        isAuto: true,
+        targetType: 'lot',
+        targetFilter: info.categoria === 'fotos' ? 'fotos' : 'seo',
+        targetSectionId: 'diario-lotes-grid',
+        targetLotNames: [lotName],
+        targetLotName: lotName,
+      }));
+    }
+  }
+
+  // Auto-detecção para Teste A/B Fotos 3:4 (D+7, D+14, D+21, D+28 fechamento)
+  if (abStartIso) {
+    for (const offset of [7, 14, 21, 28]) {
+      const code = `D+${offset}`;
+      const dueDate = addDaysIso(abStartIso, offset + 1);
+      if (!dueDate) continue;
+      if (isCoveredByAgenda('ab', null, code, dueDate)) continue;
+      const autoId = `auto:ab:${code}`;
+      const hasAck = Boolean(cleanAcks[`marcos:${autoId}`]);
+      if (dueDate > todayIso && !hasAck) continue;
+      combinedItems.push(buildNormalizedItem({
+        id: autoId,
+        data: dueDate,
+        hora: '09:00',
+        titulo: offset === 28 ? `Fechamento ${code} — Teste A/B Fotos 3:4` : `Check-in ${code} — Teste A/B Fotos 3:4`,
+        projeto: 'Teste A/B Fotos 3:4',
+        categoria: 'ab',
+        responsavel: 'Growth Manager',
+        dependeDeMim: true,
+        comoAcompanhar: `Conferir resultados ${code} do Teste A/B Fotos 3:4 (início ${abStartIso}).`,
+        hasDraft: false,
+        code,
+        daysOffset: offset,
+        isClosure: offset === 28,
+        source: 'ab',
+        isAuto: true,
+        targetType: 'ab',
+        targetFilter: 'ab',
+        targetSectionId: 'diario-ab-container',
+        targetLotNames: [],
+        targetLotName: null,
+      }));
+    }
+  }
+
+  combinedItems.sort((a, b) => {
+    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    const ka = `${a.data || '9999-12-31'} ${a.hora || '23:59'}`;
+    const kb = `${b.data || '9999-12-31'} ${b.hora || '23:59'}`;
+    return ka.localeCompare(kb);
+  });
+
+  // Agrupar marcos vencendo/vencidos (<= todayIso ou conferido) por alvo no Diário
+  const byTarget = { ab: null, vitrine: null, campaign1212: null, coupon: null, lots: {} };
+  const dueOrAcked = combinedItems.filter((it) => (it.data && it.data <= todayIso) || it.acked);
+  byTarget.ab = pickCardMilestoneStatus(dueOrAcked.filter((it) => it.targetType === 'ab'));
+  byTarget.vitrine = pickCardMilestoneStatus(dueOrAcked.filter((it) => it.targetType === 'vitrine'));
+  byTarget.campaign1212 = pickCardMilestoneStatus(dueOrAcked.filter((it) => it.targetType === 'campaign1212'));
+  byTarget.coupon = pickCardMilestoneStatus(couponCandidates.filter((it) => (it.data && it.data <= todayIso) || it.acked));
+
+  for (const lotName of lotMap.keys()) {
+    const lotCandidates = dueOrAcked.filter(
+      (it) => it.targetType === 'lot' && Array.isArray(it.targetLotNames) && it.targetLotNames.includes(lotName)
+    );
+    const picked = pickCardMilestoneStatus(lotCandidates);
+    if (picked) byTarget.lots[lotName] = picked;
+  }
+
+  const overdueCount = combinedItems.filter((m) => m.marcoState === 'atrasado').length;
+  const dueTodayCount = combinedItems.filter((m) => m.marcoState === 'hoje').length;
+
+  return {
+    totalCount: rawAgenda.length,
+    pendingCount: combinedItems.filter((m) => !m.acked).length,
+    doneCount: Math.max(0, rawAgenda.filter((m) => m && m.status === 'done').length),
+    overdueCount,
+    dueTodayCount,
+    todayIso,
+    items: combinedItems,
+    byTarget,
+  };
+}
+
+function buildProximosCheckins(torreData, nowMs, sources = {}, acks = {}) {
+  return evaluateMilestonesOverview({
+    torreData,
+    titleRegistry: sources.titleRegistry || null,
+    titleMonitor: sources.titleMonitor || null,
+    abFotos34: sources.abFotos34 || null,
+    acks,
+    nowMs,
+  });
 }
 
 /**
@@ -1278,8 +1719,9 @@ export function evaluateRadarExecutivoPayload(sources = {}, options = {}) {
     buildPlacarTitulosSeo(sources.titleMonitor || null, nowMs),
     buildPlacarVitrine(sources.vitrine || null, nowMs),
     buildPlacarCampanha1212(sources.campaign1212 || null, nowMs),
-    buildPlacarCupomBrko12(sources.couponMonitor || null, nowMs),
   ];
+
+  const proximosCheckins = buildProximosCheckins(sources.torreData || null, nowMs, sources, acks);
 
   const fontes = {
     pedidosAtrasados: envios.freshness,
@@ -1290,7 +1732,6 @@ export function evaluateRadarExecutivoPayload(sources = {}, options = {}) {
     csConsulta: compliance.cs?.freshness || computeFreshness(sources.csConsulta?.generated_at, nowMs),
     preOrderLive: computeFreshness(sources.preOrderLive?.checked_at, nowMs),
     campaign1212: computeFreshness(sources.campaign1212?.generated_at, nowMs),
-    couponMonitor: computeFreshness(sources.couponMonitor?.generated_at, nowMs),
     titleMonitor: computeFreshness(sources.titleMonitor?.generated_at, nowMs),
     abFotos34: computeFreshness(sources.abFotos34?.modifiedAt, nowMs),
     vitrine: computeFreshness(
@@ -1311,6 +1752,7 @@ export function evaluateRadarExecutivoPayload(sources = {}, options = {}) {
       estoquePreOrder,
     },
     placarTestes,
+    proximosCheckins,
     fontes,
   };
 }
@@ -1329,7 +1771,8 @@ export function buildRadarExecutivoPayload({ repoRoot, loaders = {}, nowMs = Dat
   const brandState = readJsonSafe(path.join(scratchDir, 'brand_state.json'));
   const csConsulta = readJsonSafe(path.join(scratchDir, 'cs_consulta_monitor_latest.json'));
   const preOrderLive = readJsonSafe(path.join(scratchDir, 'check_preorder_quota_live.json'));
-  const couponMonitor = readJsonSafe(path.join(scratchDir, 'coupon_monitor_latest.json'));
+  const titleRegistry = readJsonSafe(path.join(scratchDir, 'title_monitor_registry.json'));
+  const torreData = readJsonSafe(path.join(repoRoot, 'docs', 'sprints', 'torre_visual_data.json'));
   const acksFile = readRadarAcksFile(repoRoot);
 
   const abFotos34 = typeof loaders.buildLiveAbFotos34Summary === 'function' ? loaders.buildLiveAbFotos34Summary() : null;
@@ -1350,11 +1793,12 @@ export function buildRadarExecutivoPayload({ repoRoot, loaders = {}, nowMs = Dat
       brandState,
       csConsulta,
       preOrderLive,
-      couponMonitor,
       abFotos34,
       titleMonitor,
+      titleRegistry,
       vitrine,
       campaign1212,
+      torreData,
     },
     { nowMs, acks: acksFile.acks }
   );

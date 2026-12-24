@@ -890,6 +890,10 @@ export function updatePipelineRun(runId, updates = {}) {
     fields.push('status = ?');
     params.push(updates.status);
   }
+  if (updates.skus !== undefined) {
+    fields.push('skus = ?');
+    params.push(typeof updates.skus === 'string' ? updates.skus : JSON.stringify(updates.skus || []));
+  }
   if (updates.current_sku_index !== undefined || updates.currentSkuIndex !== undefined) {
     fields.push('current_sku_index = ?');
     params.push(Number(updates.current_sku_index ?? updates.currentSkuIndex));
