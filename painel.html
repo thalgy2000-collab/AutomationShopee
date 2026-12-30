@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-sidebar-theme="dark">
+<html lang="pt-BR" data-sidebar-theme="light">
 
 <head>
   <meta charset="UTF-8">
@@ -10393,6 +10393,102 @@
     .radar-health-card.sev-red { border-top-color: #ef4444; }
     .radar-health-card.sev-yellow { border-top-color: #f59e0b; }
     .radar-health-card.sev-green { border-top-color: #10b981; }
+    .radar-health-card.is-expanded {
+      grid-column: 1 / -1;
+    }
+    .radar-expand-btn {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
+    }
+    .radar-expand-btn:hover {
+      background: var(--table-row-hover);
+      border-color: var(--accent-primary, #EE4D2D);
+    }
+    .radar-expand-btn.is-open {
+      background: rgba(238, 77, 45, 0.16);
+      border-color: #EE4D2D;
+      color: var(--text);
+    }
+    .radar-comp-details-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .radar-comp-section {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .radar-comp-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .radar-comp-table-wrap {
+      overflow-x: auto;
+    }
+    .radar-comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .radar-comp-table thead th {
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 10px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .radar-comp-table tbody td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+    .radar-comp-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .radar-comp-expand-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--line-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .radar-comp-expand-link:hover {
+      background: rgba(238, 77, 45, 0.10);
+      border-color: #EE4D2D;
+      color: var(--text);
+    }
     .radar-card-head {
       display: flex;
       align-items: flex-start;
@@ -10773,93 +10869,11 @@
     }
 
     /* =========================================================================
-       SHOPEE EXECUTIVE DESIGN SYSTEM (Dark Charcoal + Shopee Orange padrão)
-       Mantém layout/estrutura/tipografia de .zapee-analytics-card com paleta Shopee
+       ANTI-AI DASHBOARD DESIGN SYSTEM (Light Neutro + Dark Grafite)
+       Superfícies sólidas, bordas 1px, acento único BRK Shopee, zero glass/glow
        Preserva integralmente .sonic-stock-card e contratos de DOM/testes
        ========================================================================= */
     :root,
-    html[data-sidebar-theme="dark"],
-    :root[data-sidebar-theme="dark"] {
-      /* Tipografia */
-      --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-heading: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-
-      /* Superfícies & Rail — Charcoal-Obsidian */
-      --app-canvas: #0D0B0C;
-      --bg: #0D0B0C;
-      --chat-bg: #0D0B0C;
-
-      --rail-bg: #141112;
-      --rail-hover-bg: #1E191B;
-      --rail-active-bg: rgba(238, 77, 45, 0.16);
-      --rail-active-text: #FFFFFF;
-      --rail-muted: #9C9296;
-      --rail-border: rgba(255, 255, 255, 0.09);
-
-      --panel: #171315;
-      --bg-soft: #211B1E;
-      --bubble-bot-bg: #211B1E;
-      --table-head-bg: #1B1618;
-      --table-head-text: #9C9296;
-      --table-zebra-bg: #141012;
-      --table-row-hover: #261F22;
-      --active: #2E2326;
-
-      /* Bordas */
-      --line: rgba(255, 255, 255, 0.10);
-      --line-strong: rgba(255, 255, 255, 0.18);
-
-      /* Texto */
-      --text: #FAF8F7;
-      --text-secondary: #D9D1D4;
-      --muted: #9C9296;
-
-      /* Acentos Shopee */
-      --accent-primary: #EE4D2D;
-      --accent-primary-hover: #D73211;
-      --accent-primary-soft: rgba(238, 77, 45, 0.16);
-      --accent-primary-ink: #FFFFFF;
-      --accent-info: #FF7337;
-      --accent-info-soft: rgba(255, 115, 55, 0.16);
-
-      /* Semânticos de alto contraste em fundo escuro */
-      --sem-pos-bg: rgba(16, 185, 129, 0.16);
-      --sem-pos-text: #34D399;
-      --sem-pos-border: rgba(52, 211, 153, 0.30);
-      --sem-warn-bg: rgba(245, 158, 11, 0.16);
-      --sem-warn-text: #FBBF24;
-      --sem-warn-border: rgba(251, 191, 36, 0.30);
-      --sem-neg-bg: rgba(248, 113, 113, 0.16);
-      --sem-neg-text: #FCA5A5;
-      --sem-neg-border: rgba(248, 113, 113, 0.32);
-      --sem-info-bg: rgba(255, 115, 55, 0.16);
-      --sem-info-text: #FF7337;
-      --sem-info-border: rgba(255, 115, 55, 0.34);
-
-      /* Gráficos SVG */
-      --chart-grid: rgba(255, 255, 255, 0.10);
-      --chart-axis: #9C9296;
-      --chart-pre: #8C8286;
-      --chart-post: #FF7337;
-      --chart-store: #34D399;
-      --chart-dot-stroke: #141112;
-      --chart-zone-pre: rgba(140, 130, 134, 0.08);
-      --chart-zone-post: rgba(238, 77, 45, 0.08);
-
-      /* Elevação e raios */
-      --shadow-card: 0 12px 28px -8px rgba(0, 0, 0, 0.65),
-                     0 0 0 1px rgba(255, 255, 255, 0.05);
-      --card-shadow: var(--shadow-card);
-      --shadow-focus-blue: 0 0 0 3px rgba(238, 77, 45, 0.30);
-      --shadow-focus-yellow: var(--shadow-focus-blue);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --radius-pill: 999px;
-    }
-
     html[data-sidebar-theme="light"],
     [data-theme="light"] {
       --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -10867,84 +10881,215 @@
       --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
 
-      /* Superfícies & Rail — Shopee Light Executive */
-      --app-canvas: #FAF7F5;
-      --bg: #FAF7F5;
-      --chat-bg: #FAF7F5;
+      /* Superfícies sólidas (sem glassmorphism, sem gradientes) */
+      --app-canvas: #F7F7F5;
+      --bg: #F7F7F5;
+      --chat-bg: #F7F7F5;
 
       --rail-bg: #FFFFFF;
-      --rail-hover-bg: #F5EFEA;
-      --rail-active-bg: #FFF1ED;
-      --rail-active-text: #C83214;
-      --rail-muted: #786965;
-      --rail-border: #E8DDD7;
+      --rail-hover-bg: #F0F0EC;
+      --rail-active-bg: #F0F0EC;
+      --rail-active-text: #18181B;
+      --rail-muted: #71717A;
+      --rail-border: #E4E4DF;
 
       --panel: #FFFFFF;
-      --bg-soft: #F5EFEA;
-      --bubble-bot-bg: #F5EFEA;
-      --table-head-bg: #F5EFEA;
-      --table-head-text: #786965;
-      --table-zebra-bg: #FCF9F7;
-      --table-row-hover: #FBF6F3;
-      --active: #EFE5DE;
+      --bg-soft: #F0F0EC;
+      --bubble-bot-bg: #F0F0EC;
+      --table-head-bg: #F7F7F5;
+      --table-head-text: #71717A;
+      --table-zebra-bg: #FAFAF8;
+      --table-row-hover: #F4F4F0;
+      --active: #EBEBE6;
 
-      /* Bordas */
-      --line: #E8DDD7;
-      --line-strong: #D6C5BC;
+      /* Bordas finas (1px) */
+      --line: #E4E4DF;
+      --line-strong: #D0D0C8;
+
+      /* Texto de alto contraste */
+      --text: #18181B;
+      --text-secondary: #52525B;
+      --muted: #71717A;
+
+      /* Acento único sóbrio (Shopee BRK dessaturado) */
+      --accent-primary: #D94322;
+      --accent-primary-hover: #B83619;
+      --accent-primary-soft: rgba(217, 67, 34, 0.08);
+      --accent-primary-ink: #FFFFFF;
+      --accent-info: #52525B;
+      --accent-info-soft: #F0F0EC;
+
+      /* Semânticos sóbrios (para alertas reais e texto de deltas) */
+      --sem-pos-bg: #EFF6F2;
+      --sem-pos-text: #166534;
+      --sem-pos-border: #BBF7D0;
+      --sem-warn-bg: #FDF7EA;
+      --sem-warn-text: #92400E;
+      --sem-warn-border: #FDE68A;
+      --sem-neg-bg: #FCF1F1;
+      --sem-neg-text: #991B1B;
+      --sem-neg-border: #FECACA;
+      --sem-info-bg: #F4F4F5;
+      --sem-info-text: #3F3F46;
+      --sem-info-border: #E4E4E7;
+
+      /* Gráficos SVG (máx. 2 séries: principal + referência neutra) */
+      --chart-grid: #EAEAE5;
+      --chart-axis: #71717A;
+      --chart-pre: #8E8E93;
+      --chart-post: #D94322;
+      --chart-store: #8E8E93;
+      --chart-dot-stroke: #FFFFFF;
+      --chart-zone-pre: rgba(24, 24, 27, 0.025);
+      --chart-zone-post: rgba(217, 67, 34, 0.04);
+
+      /* Elevação zero (apenas bordas 1px) */
+      --gradient-radial: none;
+      --shadow-card: none;
+      --card-shadow: none;
+      --shadow-float: 0 2px 6px rgba(24, 24, 27, 0.08);
+      --shadow-focus-blue: 0 0 0 2px rgba(217, 67, 34, 0.25);
+      --shadow-focus-yellow: var(--shadow-focus-blue);
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+    }
+
+    html[data-sidebar-theme="dark"],
+    [data-theme="dark"] {
+      --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-heading: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Grafite equilibrado (nunca #000000, sem neon) */
+      --app-canvas: #141518;
+      --bg: #141518;
+      --chat-bg: #141518;
+
+      --rail-bg: #181A1F;
+      --rail-hover-bg: #22252B;
+      --rail-active-bg: #252830;
+      --rail-active-text: #ECEEF2;
+      --rail-muted: #7D8492;
+      --rail-border: #2C3038;
+
+      --panel: #1B1D22;
+      --bg-soft: #22252B;
+      --bubble-bot-bg: #22252B;
+      --table-head-bg: #181A1F;
+      --table-head-text: #8A919E;
+      --table-zebra-bg: #1D2026;
+      --table-row-hover: #22252B;
+      --active: #272B33;
+
+      /* Bordas finas (1px) */
+      --line: #2C3038;
+      --line-strong: #3A3F4A;
 
       /* Texto */
-      --text: #1C1513;
-      --text-secondary: #4A3F3C;
-      --muted: #786965;
+      --text: #ECEEF2;
+      --text-secondary: #A6ACB8;
+      --muted: #7D8492;
 
-      /* Acentos Shopee */
-      --accent-primary: #EE4D2D;
-      --accent-primary-hover: #D73211;
-      --accent-primary-soft: rgba(238, 77, 45, 0.12);
+      /* Acento único sóbrio */
+      --accent-primary: #E55A3A;
+      --accent-primary-hover: #D44B2B;
+      --accent-primary-soft: rgba(229, 90, 58, 0.12);
       --accent-primary-ink: #FFFFFF;
-      --accent-info: #FF6533;
-      --accent-info-soft: rgba(255, 101, 51, 0.12);
+      --accent-info: #A6ACB8;
+      --accent-info-soft: #22252B;
 
-      /* Semânticos de alto contraste no claro */
-      --sem-pos-bg: #DCFCE7;
-      --sem-pos-text: #065F46;
-      --sem-pos-border: rgba(6, 95, 70, 0.22);
-      --sem-warn-bg: #FEF3C7;
-      --sem-warn-text: #92400E;
-      --sem-warn-border: rgba(146, 64, 14, 0.22);
-      --sem-neg-bg: #FEE2E2;
-      --sem-neg-text: #991B1B;
-      --sem-neg-border: rgba(153, 27, 27, 0.22);
-      --sem-info-bg: rgba(238, 77, 45, 0.10);
-      --sem-info-text: #C83214;
-      --sem-info-border: rgba(238, 77, 45, 0.28);
+      /* Semânticos equilibrados (zero neon) */
+      --sem-pos-bg: rgba(74, 222, 128, 0.10);
+      --sem-pos-text: #74C69D;
+      --sem-pos-border: rgba(116, 198, 157, 0.25);
+      --sem-warn-bg: rgba(245, 193, 92, 0.10);
+      --sem-warn-text: #E9C46A;
+      --sem-warn-border: rgba(233, 196, 106, 0.25);
+      --sem-neg-bg: rgba(239, 107, 107, 0.10);
+      --sem-neg-text: #E58A8A;
+      --sem-neg-border: rgba(229, 138, 138, 0.25);
+      --sem-info-bg: #22252B;
+      --sem-info-text: #CBD2DE;
+      --sem-info-border: #343944;
 
-      /* Gráficos SVG */
-      --chart-grid: #E8DDD7;
-      --chart-axis: #786965;
-      --chart-pre: #8C7D78;
-      --chart-post: #EE4D2D;
-      --chart-store: #059669;
-      --chart-dot-stroke: #FFFFFF;
-      --chart-zone-pre: rgba(120, 105, 101, 0.05);
-      --chart-zone-post: rgba(238, 77, 45, 0.06);
+      /* Gráficos SVG (máx. 2 séries) */
+      --chart-grid: #272B33;
+      --chart-axis: #7D8492;
+      --chart-pre: #6F7785;
+      --chart-post: #E55A3A;
+      --chart-store: #6F7785;
+      --chart-dot-stroke: #1B1D22;
+      --chart-zone-pre: rgba(255, 255, 255, 0.015);
+      --chart-zone-post: rgba(229, 90, 58, 0.045);
 
-      /* Elevação e raios */
-      --shadow-card: 0 10px 20px -6px rgba(28, 21, 19, 0.08),
-                     0 2px 6px -2px rgba(28, 21, 19, 0.04);
-      --card-shadow: var(--shadow-card);
-      --shadow-focus-blue: 0 0 0 3px rgba(238, 77, 45, 0.24);
+      /* Elevação zero */
+      --gradient-radial: none;
+      --shadow-card: none;
+      --card-shadow: none;
+      --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.32);
+      --shadow-focus-blue: 0 0 0 2px rgba(229, 90, 58, 0.32);
       --shadow-focus-yellow: var(--shadow-focus-blue);
+
       --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
       --radius-pill: 999px;
     }
 
     body {
       font-family: var(--font-sans) !important;
       background: var(--app-canvas) !important;
+      background-image: none !important;
       color: var(--text) !important;
+    }
+
+    /* Remoção global de glassmorphism (backdrop-filter) e pulsos decorativos */
+    header.fixed-top-header,
+    .live-activity-card,
+    .wa-sidebar,
+    .wa-chat-header,
+    .wa-chat-footer,
+    .cockpit-rail,
+    .cockpit-kpi-card,
+    .torre-section-card,
+    .cockpit-launch-card,
+    .cockpit-table-card,
+    .diario-lote-card,
+    .diario-ab-card,
+    .diario-entry-card,
+    .diario-form-card,
+    .diario-chart-box,
+    .diario-compare-card,
+    .diario-title-changes,
+    .radar-hero-card,
+    .radar-health-card,
+    .radar-kpi-box,
+    .chat-action-card,
+    .chat-approval-card:not(.sonic-stock-card),
+    details.torre-project-details {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .live-radar-pulse {
+      animation: none !important;
+      box-shadow: none !important;
+      background: var(--accent-primary) !important;
+    }
+    #cockpit-live-pill,
+    #torre-source-pill,
+    #diario-live-pill {
+      background: transparent !important;
+      border: 1px solid var(--line) !important;
+      color: var(--muted) !important;
+      font-weight: 600 !important;
+      font-size: 11px !important;
+      padding: 2px 8px !important;
+      animation: none !important;
+      box-shadow: none !important;
     }
 
     /* Números tabulares e alinhamento em KPIs, deltas e tabelas */
@@ -10965,26 +11110,20 @@
       font-variant-numeric: tabular-nums lining-nums;
     }
 
-    /* Sidebar Rail (Shopee Executive) */
+    /* Sidebar Rail (Flat, 1px border, sem ::before e sem glow) */
     .cockpit-rail {
       background: var(--rail-bg) !important;
       border-right: 1px solid var(--rail-border) !important;
+      box-shadow: none !important;
     }
     .cockpit-rail-brand {
-      background: #211B1E !important;
-      color: #FF7337 !important;
-      border: 1.5px solid #EE4D2D !important;
-      border-radius: 10px !important;
-      box-shadow: 0 0 16px rgba(238, 77, 45, 0.28) !important;
+      background: var(--accent-primary) !important;
+      color: #FFFFFF !important;
+      border: 1px solid var(--accent-primary) !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
       font-family: var(--font-sans) !important;
       font-weight: 800 !important;
-    }
-    html[data-sidebar-theme="light"] .cockpit-rail-brand,
-    :root[data-sidebar-theme="light"] .cockpit-rail-brand {
-      background: #EE4D2D !important;
-      color: #FFFFFF !important;
-      border-color: #EE4D2D !important;
-      box-shadow: 0 6px 14px rgba(238, 77, 45, 0.28) !important;
     }
     .cockpit-rail-divider {
       background: var(--line) !important;
@@ -10992,9 +11131,10 @@
     .cockpit-rail-btn {
       position: relative;
       color: var(--rail-muted) !important;
-      border: 1.5px solid transparent !important;
-      border-radius: 10px !important;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+      border: 1px solid transparent !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
     }
     .cockpit-rail-btn:hover {
       background: var(--rail-hover-bg) !important;
@@ -11003,40 +11143,21 @@
     .cockpit-rail-btn.active {
       background: var(--rail-active-bg) !important;
       color: var(--rail-active-text) !important;
-      border: 1.5px solid #EE4D2D !important;
-      border-radius: 10px !important;
-      font-weight: 800 !important;
-      box-shadow: 0 0 0 1px rgba(238, 77, 45, 0.20), 0 8px 20px rgba(238, 77, 45, 0.22) !important;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+      box-shadow: none !important;
     }
     .cockpit-rail-btn.active::before {
-      content: '';
-      position: absolute;
-      left: -6px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3px;
-      height: 24px;
-      border-radius: 999px;
-      background: #FF7337;
-      box-shadow: 0 0 10px rgba(255, 115, 55, 0.80);
-    }
-    html[data-sidebar-theme="light"] .cockpit-rail-btn.active {
-      border-color: #EE4D2D !important;
-      box-shadow: 0 4px 12px rgba(238, 77, 45, 0.16) !important;
-    }
-    html[data-sidebar-theme="light"] .cockpit-rail-btn.active::before {
-      background: #EE4D2D;
-      box-shadow: 0 0 8px rgba(238, 77, 45, 0.45);
+      display: none !important;
+      content: none !important;
     }
     .cockpit-rail-btn.active svg {
       stroke: var(--rail-active-text) !important;
       color: var(--rail-active-text) !important;
     }
     .cockpit-rail-btn.active .rail-status-dot {
-      box-shadow: 0 0 0 2px #141112 !important;
-    }
-    html[data-sidebar-theme="light"] .cockpit-rail-btn.active .rail-status-dot {
-      box-shadow: 0 0 0 2px #FFF1ED !important;
+      box-shadow: 0 0 0 2px var(--rail-active-bg) !important;
     }
 
     /* Views principais e tipografia editorial */
@@ -11045,24 +11166,27 @@
     .diario-main-view,
     .radar-main-view {
       background: var(--app-canvas) !important;
+      background-image: none !important;
       color: var(--text) !important;
       font-family: var(--font-sans) !important;
     }
     .cockpit-title-wrap h1 {
-      font-size: clamp(22px, 2vw, 26px) !important;
-      font-weight: 800 !important;
-      letter-spacing: -0.025em !important;
+      font-size: clamp(20px, 1.9vw, 24px) !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.02em !important;
       color: var(--text) !important;
     }
     .cockpit-kpi-val {
-      font-size: clamp(26px, 2.2vw, 32px) !important;
-      font-weight: 800 !important;
+      font-size: clamp(24px, 2vw, 30px) !important;
+      font-weight: 700 !important;
       letter-spacing: -0.02em !important;
-      line-height: 1.1 !important;
+      line-height: 1.15 !important;
     }
 
-    /* Cards, accordions e bordas Midnight Executive */
+    /* Cards e accordions flat (zero sombra, bordas 1px, sem faixa lateral/superior grossa) */
     .cockpit-kpi-card,
+    .cockpit-kpi-grid > .cockpit-kpi-card,
+    .cockpit-kpi-grid > .cockpit-kpi-card:nth-child(n),
     .torre-section-card,
     .cockpit-launch-card,
     .cockpit-table-card,
@@ -11078,25 +11202,24 @@
     .radar-kpi-box,
     details.torre-project-details {
       background: var(--panel) !important;
+      background-image: none !important;
       border: 1px solid var(--line) !important;
+      border-top: 1px solid var(--line) !important;
+      border-top-color: var(--line) !important;
       border-radius: var(--radius-lg) !important;
-      box-shadow: var(--shadow-card) !important;
+      box-shadow: none !important;
     }
     .diario-lote-card.marco-due-atrasado,
-    .diario-ab-card.marco-due-atrasado {
-      border: 1.5px solid var(--sem-neg-border) !important;
-      border-left: 4px solid #ef4444 !important;
+    .diario-ab-card.marco-due-atrasado,
+    .radar-mini-row.marco-due-atrasado {
+      border: 1px solid var(--sem-neg-border) !important;
+      border-left: 1px solid var(--sem-neg-border) !important;
     }
     .diario-lote-card.marco-due-hoje,
-    .diario-ab-card.marco-due-hoje {
-      border: 1.5px solid var(--sem-warn-border) !important;
-      border-left: 4px solid #f59e0b !important;
-    }
-    .radar-mini-row.marco-due-atrasado {
-      border-left: 3px solid #ef4444 !important;
-    }
+    .diario-ab-card.marco-due-hoje,
     .radar-mini-row.marco-due-hoje {
-      border-left: 3px solid #f59e0b !important;
+      border: 1px solid var(--sem-warn-border) !important;
+      border-left: 1px solid var(--sem-warn-border) !important;
     }
     .marco-focus-highlight {
       box-shadow: 0 0 0 2px var(--sem-warn-border) !important;
@@ -11106,38 +11229,45 @@
       background: var(--table-row-hover) !important;
     }
 
-    /* CTAs e botões */
+    /* Remoção da sparkline decorativa e do ícone circular colorido em KPIs */
+    .diario-sparkline-wrap,
+    .recurly-accent-icon {
+      display: none !important;
+    }
+
+    /* CTAs e botões planos */
     .cockpit-pill-btn {
       font-family: var(--font-sans) !important;
-      background: var(--bg-soft) !important;
+      background: var(--panel) !important;
       color: var(--text) !important;
       border-radius: var(--radius-md) !important;
       border: 1px solid var(--line-strong) !important;
-      font-weight: 700 !important;
-      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+      transition: background 0.14s ease, border-color 0.14s ease !important;
     }
     .cockpit-pill-btn:hover {
-      background: var(--table-row-hover) !important;
-      border-color: rgba(255, 255, 255, 0.28) !important;
+      background: var(--bg-soft) !important;
+      border-color: var(--text-secondary) !important;
     }
     .cockpit-pill-btn.primary {
       background: var(--accent-primary) !important;
       border-color: var(--accent-primary) !important;
       color: var(--accent-primary-ink) !important;
-      font-weight: 800 !important;
-      box-shadow: 0 4px 14px rgba(238, 77, 45, 0.32) !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
     }
     .cockpit-pill-btn.primary:hover {
       background: var(--accent-primary-hover) !important;
       border-color: var(--accent-primary-hover) !important;
     }
 
-    /* Barra segmentada do Cockpit */
-    .zapee-seg-wait { background: #FBBF24 !important; }
-    .zapee-seg-run { background: #FF7337 !important; }
-    .zapee-seg-done { background: #34D399 !important; }
+    /* Barra segmentada do Cockpit (cores sóbrias) */
+    .zapee-seg-wait { background: var(--text-secondary) !important; }
+    .zapee-seg-run { background: var(--accent-primary) !important; }
+    .zapee-seg-done { background: var(--sem-pos-text) !important; }
 
-    /* Abas / filtros ativos */
+    /* Abas / filtros ativos (neutros, sem laranja brilhante nem sombra) */
     .torre-filter-chip,
     .diario-lot-tab,
     .wa-filter-chip {
@@ -11145,87 +11275,118 @@
       font-family: var(--font-sans) !important;
       color: var(--muted) !important;
       border: 1px solid var(--line) !important;
-      background: var(--bg-soft) !important;
+      background: var(--panel) !important;
       border-radius: var(--radius-md) !important;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+      box-shadow: none !important;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
     }
     .filter-marco-dot {
       position: absolute;
-      top: -3px;
-      right: -3px;
-      width: 9px;
-      height: 9px;
+      top: -2px;
+      right: -2px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       pointer-events: none;
-      border: 1.5px solid var(--panel, #171315);
+      border: 1px solid var(--panel);
+      box-shadow: none !important;
     }
     .filter-marco-dot.is-atrasado {
-      background: #EF4444;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+      background: var(--sem-neg-text);
+      box-shadow: none !important;
     }
     .filter-marco-dot.is-hoje {
-      background: #F59E0B;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+      background: var(--sem-warn-text);
+      box-shadow: none !important;
     }
     .report-marco-inline-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       flex-shrink: 0;
+      box-shadow: none !important;
     }
     .report-marco-inline-dot.is-atrasado {
-      background: #EF4444;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+      background: var(--sem-neg-text);
+      box-shadow: none !important;
     }
     .report-marco-inline-dot.is-hoje {
-      background: #F59E0B;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+      background: var(--sem-warn-text);
+      box-shadow: none !important;
     }
     .torre-filter-chip:hover,
     .diario-lot-tab:hover,
     .wa-filter-chip:hover {
-      background: var(--table-row-hover) !important;
+      background: var(--bg-soft) !important;
       color: var(--text) !important;
     }
     .torre-filter-chip.active,
     .diario-lot-tab.active,
     .wa-filter-chip.active {
-      background: rgba(238, 77, 45, 0.16) !important;
+      background: var(--bg-soft) !important;
       color: var(--text) !important;
-      font-weight: 700 !important;
-      border: 1.5px solid #EE4D2D !important;
-      box-shadow: 0 0 0 1px rgba(238, 77, 45, 0.15) !important;
-    }
-    html[data-sidebar-theme="light"] .torre-filter-chip.active,
-    html[data-sidebar-theme="light"] .diario-lot-tab.active,
-    html[data-sidebar-theme="light"] .wa-filter-chip.active {
-      background: #FFF1ED !important;
-      color: #C83214 !important;
-      border-color: #EE4D2D !important;
-      box-shadow: 0 2px 6px rgba(238, 77, 45, 0.12) !important;
+      font-weight: 600 !important;
+      border: 1px solid var(--text-secondary) !important;
+      box-shadow: none !important;
     }
 
     /* Inputs, selects e textareas nas views principais */
     :is(.cockpit-main-view, .torre-main-view, .diario-main-view, .radar-main-view) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
-      background: var(--bg-soft) !important;
+      background: var(--panel) !important;
       color: var(--text) !important;
       border: 1px solid var(--line-strong) !important;
       border-radius: var(--radius-md) !important;
       font-family: var(--font-sans) !important;
+      box-shadow: none !important;
     }
     :is(.cockpit-main-view, .torre-main-view, .diario-main-view, .radar-main-view) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus {
       outline: none !important;
-      border-color: #EE4D2D !important;
+      border-color: var(--accent-primary) !important;
       box-shadow: var(--shadow-focus-blue) !important;
     }
 
-    /* Pílulas de categoria & tabelas */
+    /* Deltas em tipografia tabular discreta (sem pílula verde com setinha) */
+    .diario-compare-delta,
+    .diario-compare-delta.is-pos,
+    .diario-compare-delta.is-neg,
+    .diario-compare-delta.is-neutral,
     .diario-did-pill,
+    .diario-did-pill.is-pos,
+    .diario-did-pill.is-neg,
+    .diario-did-pill.is-neutral,
+    .diario-did-pill.is-flat {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      padding: 0 2px !important;
+      border-radius: 0 !important;
+      font-weight: 600 !important;
+      font-size: 11.5px !important;
+      white-space: nowrap;
+      box-shadow: none !important;
+    }
+    .diario-compare-delta.is-pos,
+    .diario-did-pill.is-pos {
+      color: var(--sem-pos-text) !important;
+    }
+    .diario-compare-delta.is-neg,
+    .diario-did-pill.is-neg {
+      color: var(--sem-neg-text) !important;
+    }
+    .diario-compare-delta.is-neutral,
+    .diario-did-pill.is-neutral,
+    .diario-did-pill.is-flat {
+      color: var(--muted) !important;
+    }
+
+    /* Badges semânticos sóbrios (apenas alertas reais) */
     .radar-sev-pill,
     .ab-range-badge {
-      border-radius: var(--radius-pill) !important;
+      border-radius: var(--radius-sm) !important;
       white-space: nowrap;
+      font-weight: 600 !important;
+      box-shadow: none !important;
     }
     .diario-main-view table thead th,
     .torre-main-view table thead th,
@@ -11235,9 +11396,9 @@
       background: var(--table-head-bg) !important;
       color: var(--table-head-text) !important;
       font-size: 10.5px !important;
-      font-weight: 700 !important;
+      font-weight: 600 !important;
       text-transform: uppercase !important;
-      letter-spacing: 0.08em !important;
+      letter-spacing: 0.06em !important;
       border-bottom: 1px solid var(--line) !important;
     }
     .diario-main-view table tbody tr:hover td,
@@ -11247,7 +11408,7 @@
       background: var(--table-row-hover) !important;
     }
 
-    /* Chat (preserva integralmente .sonic-stock-card) */
+    /* Chat (sem gradiente, sem border-left grosso, preserva integralmente .sonic-stock-card) */
     .wa-sidebar {
       background: var(--rail-bg) !important;
       border-right: 1px solid var(--line) !important;
@@ -11263,32 +11424,43 @@
       border: 1px solid var(--line) !important;
       border-radius: var(--radius-lg) !important;
     }
-    .msg-user-content {
-      background: #4A1D16 !important;
-      color: #FFF7F5 !important;
-      border: 1px solid rgba(255, 115, 55, 0.42) !important;
-      border-radius: var(--radius-lg) !important;
+    .msg-bot-content .chat-action-card,
+    .msg-bot-content .chat-approval-card:not(.sonic-stock-card),
+    .chat-action-card {
+      background: var(--panel) !important;
+      background-image: none !important;
+      border: 1px solid var(--line) !important;
+      border-left: 1px solid var(--line) !important;
+      box-shadow: none !important;
     }
-    html[data-sidebar-theme="light"] .msg-user-content {
-      background: #EE4D2D !important;
+    .msg-user-content {
+      background: var(--accent-primary) !important;
       color: #FFFFFF !important;
-      border-color: #EE4D2D !important;
+      border: 1px solid var(--accent-primary) !important;
+      border-radius: var(--radius-lg) !important;
+      box-shadow: none !important;
+    }
+    html[data-sidebar-theme="dark"] .msg-user-content {
+      background: var(--active) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--line-strong) !important;
     }
     .wa-input-field-wrap {
-      background: var(--bg-soft) !important;
+      background: var(--panel) !important;
       border: 1px solid var(--line-strong) !important;
       border-radius: var(--radius-lg) !important;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+      box-shadow: none !important;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease !important;
     }
     .wa-input-field-wrap:focus-within {
-      border-color: #EE4D2D !important;
+      border-color: var(--accent-primary) !important;
       box-shadow: var(--shadow-focus-blue) !important;
     }
     .wa-btn-send {
       background: var(--accent-primary) !important;
       color: var(--accent-primary-ink) !important;
-      border: none !important;
-      box-shadow: 0 4px 12px rgba(238, 77, 45, 0.34) !important;
+      border: 1px solid var(--accent-primary) !important;
+      box-shadow: none !important;
     }
     .wa-btn-send svg {
       stroke: var(--accent-primary-ink) !important;
@@ -11296,19 +11468,75 @@
     }
     .wa-btn-send:hover {
       background: var(--accent-primary-hover) !important;
+      border-color: var(--accent-primary-hover) !important;
     }
 
-    /* Ícones circulares de destaque Shopee Orange */
-    .recurly-accent-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--accent-primary);
-      color: #FFFFFF;
-      flex-shrink: 0;
+    /* Cards de planilha no Chat (sem faixa lateral, botões sóbrios sem quebra/overflow no mobile) */
+    .msg-bot-content .wa-file-card,
+    .wa-file-card {
+      background: var(--panel) !important;
+      border: 1px solid var(--line) !important;
+      border-left: 1px solid var(--line) !important;
+      border-radius: var(--radius-md) !important;
+      box-shadow: none !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+    .msg-bot-content .wa-file-card-icon,
+    .wa-file-card-icon {
+      background: var(--bg-soft) !important;
+      color: var(--text-secondary) !important;
+    }
+    .msg-bot-content .wa-file-card-actions,
+    .wa-file-card-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      width: auto !important;
+      border-top: 1px solid var(--line) !important;
+    }
+    .msg-bot-content .wa-file-card-actions .wa-bubble-action-btn,
+    .wa-file-card-actions .wa-bubble-action-btn {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      color: var(--text) !important;
+      background: transparent !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      padding: 8px 4px !important;
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      line-height: 1.2 !important;
+    }
+    .msg-bot-content .wa-file-card-actions .wa-bubble-action-btn.wa-file-btn-primary,
+    .wa-file-card-actions .wa-file-btn-primary {
+      color: var(--accent-primary) !important;
+      font-weight: 600 !important;
+    }
+    .msg-bot-content .wa-file-card-actions .wa-bubble-action-btn:hover,
+    .wa-file-card-actions .wa-bubble-action-btn:hover {
+      background: var(--bg-soft) !important;
+    }
+    @media (max-width: 768px) {
+      .msg-bot-content .wa-file-card,
+      .wa-file-card {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        padding: 9px 10px 2px 10px !important;
+      }
+      .msg-bot-content .wa-file-card-actions,
+      .wa-file-card-actions {
+        margin: 6px -10px 0 -10px !important;
+      }
+      .msg-bot-content .wa-file-card-actions .wa-bubble-action-btn,
+      .wa-file-card-actions .wa-bubble-action-btn {
+        font-size: 10.5px !important;
+        padding: 7px 3px !important;
+        letter-spacing: -0.01em !important;
+        white-space: nowrap !important;
+      }
     }
 
     /* Tooltip limpo dos gráficos SVG */
@@ -11316,13 +11544,13 @@
       background: var(--panel) !important;
       color: var(--text) !important;
       border: 1px solid var(--line-strong) !important;
-      border-radius: 10px !important;
-      box-shadow: var(--shadow-card) !important;
+      border-radius: var(--radius-md) !important;
+      box-shadow: var(--shadow-float) !important;
       min-width: 165px !important;
       padding: 8px 11px !important;
     }
 
-    /* Contenção de valores nos cards comparativos (evita overflow de R$ 5.106,59 etc.) */
+    /* Contenção de valores nos cards comparativos */
     .diario-compare-grid {
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)) !important;
       gap: 10px !important;
@@ -11361,42 +11589,36 @@
     }
 
     /* =========================================================================
-       ESTÉTICA EXECUTIVA SHOPEE DOS GRÁFICOS (INDICADORES + HERO + BÉZIER)
-       Aplicada a renderDiarioAbLineChart e renderDiarioTimelineChart
+       GRÁFICOS ANTI-AI (Light Neutro + Dark Grafite, máx. 2 séries, zero glow)
+       Aplicada a renderDiarioAbLineChart, renderDiarioTimelineChart e Vitrine
        ========================================================================= */
     .zapee-analytics-card {
-      background: #141112;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
       padding: 14px;
       display: grid;
       grid-template-columns: 224px minmax(0, 1fr);
       gap: 14px;
-      color: #FAF8F7;
-      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.60);
+      color: var(--text);
+      box-shadow: none;
       box-sizing: border-box;
     }
     .zapee-analytics-card * {
       box-sizing: border-box;
     }
     .zapee-ind-rail {
-      background: #171315;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 13px;
-      padding: 14px 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
       min-width: 0;
     }
     .zapee-ind-head {
-      font-family: var(--font-mono, 'JetBrains Mono', monospace);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #9C9296;
-      padding: 0 8px 6px;
+      display: none !important;
     }
     .zapee-ind-btn {
       position: relative;
@@ -11405,54 +11627,47 @@
       gap: 10px;
       width: 100%;
       text-align: left;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
       border: 1px solid transparent;
       background: transparent;
-      color: #B8AEB2;
+      color: var(--text-secondary);
       font-family: var(--font-sans, 'Figtree', sans-serif);
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
     .zapee-ind-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
-      opacity: 0.8;
+      opacity: 0.72;
     }
     .zapee-ind-btn:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #FAF8F7;
+      background: var(--active);
+      color: var(--text);
     }
     .zapee-ind-btn.active {
-      background: rgba(238, 77, 45, 0.16);
-      border: 1.5px solid #EE4D2D;
-      color: #FFFFFF;
-      font-weight: 700;
-      box-shadow: inset 0 0 18px rgba(238, 77, 45, 0.12);
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: none;
     }
     .zapee-ind-btn.active::before {
-      content: '';
-      position: absolute;
-      left: -10px;
-      top: 9px;
-      bottom: 9px;
-      width: 3px;
-      border-radius: 0 4px 4px 0;
-      background: #FF7337;
-      box-shadow: 0 0 10px rgba(255, 115, 55, 0.80);
+      display: none !important;
+      content: none !important;
     }
     .zapee-ind-btn.active svg {
-      color: #FF7337;
+      color: var(--accent-primary);
       opacity: 1;
     }
     .zapee-analytics-stage {
-      background: #171315;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 13px;
-      padding: 18px 20px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -11466,16 +11681,16 @@
       flex-wrap: wrap;
     }
     .zapee-stage-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #FAF8F7;
-      letter-spacing: -0.015em;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
       line-height: 1.25;
     }
     .zapee-stage-sub {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 11px;
-      color: #9C9296;
+      color: var(--muted);
       margin-top: 3px;
     }
     .zapee-stage-controls {
@@ -11488,32 +11703,33 @@
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      background: #211B1E;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      padding: 3px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 2px;
     }
     .zapee-seg-btn {
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #B8AEB2;
+      color: var(--muted);
       background: transparent;
-      border: none;
-      border-radius: 999px;
-      padding: 5px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
       cursor: pointer;
       transition: background 0.14s ease, color 0.14s ease;
     }
     .zapee-seg-btn:hover {
-      color: #FAF8F7;
+      color: var(--text);
     }
     .zapee-seg-btn.active {
-      background: #3B1E18;
-      color: #FAF8F7;
-      box-shadow: inset 0 0 0 1px rgba(255, 115, 55, 0.38);
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--line-strong);
+      box-shadow: none;
     }
     .zapee-hero-kpi-row {
       display: flex;
@@ -11523,29 +11739,29 @@
       margin-top: 2px;
     }
     .zapee-hero-kpi {
-      font-size: 42px;
-      font-weight: 800;
+      font-size: 38px;
+      font-weight: 700;
       line-height: 1;
-      letter-spacing: -0.03em;
-      color: #FFFFFF;
+      letter-spacing: -0.025em;
+      color: var(--text);
       font-variant-numeric: tabular-nums lining-nums;
       white-space: nowrap;
     }
     .zapee-hero-kpi .zapee-hero-unit {
-      font-size: 22px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 600;
       margin-left: 1px;
-      color: #CBD5E1;
+      color: var(--text-secondary);
     }
     .zapee-hero-desc {
       font-size: 12.5px;
       line-height: 1.42;
-      color: #94A3B8;
-      max-width: 310px;
+      color: var(--muted);
+      max-width: 340px;
     }
     .zapee-hero-desc strong {
-      color: #E2E8F0;
-      font-weight: 700;
+      color: var(--text);
+      font-weight: 600;
     }
     .zapee-svg-legend {
       display: flex;
@@ -11555,48 +11771,48 @@
       flex-wrap: wrap;
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       font-size: 11px;
-      color: #CBD5E1;
+      color: var(--text-secondary);
       margin-top: 2px;
     }
     .zapee-svg-legend-item {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      color: #CBD5E1;
+      color: var(--text-secondary);
     }
     .zapee-svg-legend-item.is-ref {
-      color: #94A3B8;
+      color: var(--muted);
     }
     .zapee-leg-line-solid {
       display: inline-block;
       width: 14px;
-      height: 2.5px;
+      height: 2px;
       border-radius: 999px;
-      background: #FF7337;
+      background: var(--chart-post);
     }
     .zapee-leg-line-dashed {
       display: inline-block;
       width: 14px;
       height: 0;
-      border-top: 2px dotted #8C8286;
+      border-top: 2px dashed var(--chart-pre);
     }
     .zapee-analytics-card .diario-chart-svg-wrap {
       overflow-x: auto;
       position: relative;
     }
     .zapee-analytics-card .diario-chart-tooltip {
-      background: #211B1E !important;
-      color: #FAF8F7 !important;
-      border: 1px solid rgba(255, 115, 55, 0.45) !important;
-      border-radius: 10px !important;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.50) !important;
+      background: var(--panel) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: var(--radius-md) !important;
+      box-shadow: var(--shadow-float) !important;
     }
     .zapee-analytics-card .diario-chart-tooltip strong {
-      color: #F8FAFC;
+      color: var(--text);
     }
     .zapee-analytics-note {
       font-size: 11px;
-      color: #64748B;
+      color: var(--muted);
       font-family: var(--font-mono, 'JetBrains Mono', monospace);
       margin-top: 2px;
     }
@@ -11610,19 +11826,13 @@
         overflow-x: auto;
         padding: 8px;
       }
-      .zapee-ind-head {
-        display: none;
-      }
       .zapee-ind-btn {
         width: auto;
         white-space: nowrap;
         padding: 8px 11px;
       }
-      .zapee-ind-btn.active::before {
-        display: none;
-      }
       .zapee-hero-kpi {
-        font-size: 32px;
+        font-size: 30px;
       }
     }
 
@@ -11691,11 +11901,11 @@
       <div class="cockpit-shell">
         <div class="cockpit-topbar">
           <div class="cockpit-title-wrap">
-            <h1>⚡ Cockpit da Esteira Shopee <span id="cockpit-live-pill" style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-weight:700;">Pronto</span></h1>
+            <h1>Esteira de Lotes Shopee <span id="cockpit-live-pill">Pronto</span></h1>
             <p>Dispare lotes de SKUs, acompanhe as etapas da esteira em tabela limpa e resolva pendências em 1 clique.</p>
           </div>
           <div class="cockpit-top-actions">
-            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('chat'); selectAgent('group_room');">💬 Ver no Chat da Sala</button>
+            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('chat'); selectAgent('group_room');">Ver no Chat da Sala</button>
           </div>
         </div>
 
@@ -11706,7 +11916,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               <span>Anexar Planilha</span>
             </button>
-            <button type="button" class="cockpit-pill-btn primary" onclick="startCockpitPipeline()">🚀 Iniciar Esteira</button>
+            <button type="button" class="cockpit-pill-btn primary" onclick="startCockpitPipeline()">Iniciar Esteira</button>
           </div>
           <div class="cockpit-launch-options">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -11718,9 +11928,9 @@
 
         <section class="cockpit-kpi-grid" id="cockpit-kpi-grid">
           <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">SKUs no Lote</span><span class="cockpit-kpi-val" id="cockpit-kpi-total">0</span></div>
-          <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">Executando</span><span class="cockpit-kpi-val" id="cockpit-kpi-running" style="color:#2563eb;">0</span></div>
-          <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">Concluídos</span><span class="cockpit-kpi-val" id="cockpit-kpi-done" style="color:#059669;">0</span></div>
-          <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">Aguardando / Falhas</span><span class="cockpit-kpi-val" id="cockpit-kpi-issues" style="color:#d97706;">0</span></div>
+          <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">Executando</span><span class="cockpit-kpi-val" id="cockpit-kpi-running" style="color:var(--accent-primary);">0</span></div>
+          <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">Concluídos</span><span class="cockpit-kpi-val" id="cockpit-kpi-done" style="color:var(--sem-pos-text);">0</span></div>
+          <div class="cockpit-kpi-card"><span class="cockpit-kpi-label">Aguardando / Falhas</span><span class="cockpit-kpi-val" id="cockpit-kpi-issues" style="color:var(--sem-warn-text);">0</span></div>
         </section>
 
         <div id="cockpit-visual-progress" class="zapee-visual-meter-card" style="display:none;" aria-label="Progresso visual do lote"></div>
@@ -11729,11 +11939,11 @@
           <div class="cockpit-table-header">
             <div>
               <strong style="font-size:14px;">Matriz de Acompanhamento por SKU</strong>
-              <span id="cockpit-run-meta" style="margin-left:8px;font-size:12px;color:var(--muted,#64748b);">Aguardando lote...</span>
+              <span id="cockpit-run-meta" style="margin-left:8px;font-size:12px;color:var(--muted);">Aguardando lote...</span>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input type="text" id="cockpit-filter-sku" placeholder="Filtrar SKU na tabela..." oninput="renderCockpitView(window.latestPipelineSnapshot)" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line,rgba(148,163,184,0.35));background:var(--bg,#f8fafc);color:var(--text,#0f172a);font-size:12px;">
-              <button type="button" class="cockpit-pill-btn" onclick="pollPipelineSnapshot(true)" style="padding:5px 10px;font-size:12px;">🔄 Atualizar</button>
+              <input type="text" id="cockpit-filter-sku" placeholder="Filtrar SKU na tabela..." oninput="renderCockpitView(window.latestPipelineSnapshot)" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);font-size:12px;">
+              <button type="button" class="cockpit-pill-btn" onclick="pollPipelineSnapshot(true)" style="padding:5px 10px;font-size:12px;">Atualizar</button>
             </div>
           </div>
           <div class="cockpit-table-scroll">
@@ -11763,13 +11973,13 @@
       <div class="cockpit-shell">
         <div class="cockpit-topbar">
           <div class="cockpit-title-wrap">
-            <h1>🗼 Torre Visual <span id="torre-source-pill" style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10b981;font-weight:700;">Sincronizado</span></h1>
+            <h1>Torre de Projetos e Marcos <span id="torre-source-pill">Sincronizado</span></h1>
             <p id="torre-source-meta">Acompanhe o que vence hoje, os check-ins por data e o andamento das frentes em uma única tela.</p>
           </div>
           <div class="cockpit-top-actions">
-            <button type="button" class="cockpit-pill-btn" onclick="loadTorreVisual(true)">🔄 Atualizar</button>
-            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario')">📓 Diário de Decisões</button>
-            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('cockpit')">⚡ Ir para Cockpit</button>
+            <button type="button" class="cockpit-pill-btn" onclick="loadTorreVisual(true)">Atualizar</button>
+            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario')">Diário de Decisões</button>
+            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('cockpit')">Ir para Esteira</button>
           </div>
         </div>
 
@@ -11782,24 +11992,24 @@
           </div>
           <div class="cockpit-kpi-card torre-kpi-card" id="torre-kpi-next">
             <span class="cockpit-kpi-label">Próximo Marco</span>
-            <span class="cockpit-kpi-val" id="torre-kpi-next-val" style="font-size:20px;color:#ee4d2d;">—</span>
+            <span class="cockpit-kpi-val" id="torre-kpi-next-val" style="font-size:20px;color:var(--accent-primary);">—</span>
             <span class="torre-kpi-sub" id="torre-kpi-next-sub">Sem marcos pendentes</span>
           </div>
           <div class="cockpit-kpi-card torre-kpi-card is-clickable" id="torre-kpi-mine" onclick="setTorreFilter('mine')" title="Clique para filtrar apenas o que depende de você">
             <span class="cockpit-kpi-label">Depende de Você</span>
-            <span class="cockpit-kpi-val" id="torre-kpi-mine-val" style="color:#d97706;">0</span>
+            <span class="cockpit-kpi-val" id="torre-kpi-mine-val" style="color:var(--sem-warn-text);">0</span>
             <span class="torre-kpi-sub" id="torre-kpi-mine-sub">Clique para filtrar suas pendências</span>
           </div>
           <div class="cockpit-kpi-card torre-kpi-card" id="torre-kpi-projects">
             <span class="cockpit-kpi-label">Projetos Ativos</span>
-            <span class="cockpit-kpi-val" id="torre-kpi-projects-val" style="color:#10b981;">0</span>
+            <span class="cockpit-kpi-val" id="torre-kpi-projects-val" style="color:var(--sem-pos-text);">0</span>
             <span class="torre-kpi-sub" id="torre-kpi-projects-sub">—</span>
           </div>
         </section>
 
         <section class="torre-section-card">
           <div class="torre-section-head">
-            <h2>📅 Linha do Tempo &bull; O que acompanhar e quando</h2>
+            <h2>Linha do Tempo de Acompanhamento</h2>
             <div class="torre-filter-row" id="torre-filter-row">
               <button type="button" class="torre-filter-chip active" data-torre-filter="all" onclick="setTorreFilter('all')">Todos</button>
               <button type="button" class="torre-filter-chip" data-torre-filter="mine" onclick="setTorreFilter('mine')">Depende de mim</button>
@@ -11811,17 +12021,17 @@
             </div>
           </div>
           <div id="torre-agenda-list" style="display:flex;flex-direction:column;gap:16px;">
-            <div style="text-align:center;padding:28px;color:var(--muted,#64748b);font-size:13px;">Carregando agenda da Torre Visual...</div>
+            <div style="text-align:center;padding:28px;color:var(--muted);font-size:13px;">Carregando agenda da Torre...</div>
           </div>
         </section>
 
         <section class="torre-section-card" id="torre-cs-consulta-section" style="display:none;">
           <div class="torre-section-head">
-            <h2>🎧 Monitor de Consulta Shopee &bull; Protocolo #<span id="torre-cs-case-id-lbl">2131043134565343290</span></h2>
+            <h2>Protocolo CS Shopee #<span id="torre-cs-case-id-lbl">2131043134565343290</span></h2>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:12px;color:var(--muted,#64748b);" id="torre-cs-updated-lbl">—</span>
-              <a id="torre-cs-open-link" href="https://seller-service.cs.shopee.com.br/detail/2131043134565343290" target="_blank" rel="noopener" class="cockpit-pill-btn" style="padding:4px 10px;font-size:12px;text-decoration:none;">🔗 Abrir na Shopee</a>
-              <button type="button" class="cockpit-pill-btn" id="torre-cs-refresh-btn" onclick="refreshTorreCsConsultaMonitor()" style="padding:4px 10px;font-size:12px;">🔄 Consultar Agora</button>
+              <span style="font-size:12px;color:var(--muted);" id="torre-cs-updated-lbl">—</span>
+              <a id="torre-cs-open-link" href="https://seller-service.cs.shopee.com.br/detail/2131043134565343290" target="_blank" rel="noopener" class="cockpit-pill-btn" style="padding:4px 10px;font-size:12px;text-decoration:none;">Abrir na Shopee</a>
+              <button type="button" class="cockpit-pill-btn" id="torre-cs-refresh-btn" onclick="refreshTorreCsConsultaMonitor()" style="padding:4px 10px;font-size:12px;">Consultar Agora</button>
             </div>
           </div>
           <div id="torre-cs-consulta-body"></div>
@@ -11829,11 +12039,11 @@
 
         <section class="torre-section-card" id="torre-campaign-1212-section" style="display:none;">
           <div class="torre-section-head">
-            <h2>🔥 Monitor da Campanha 12.12 &bull; Camisas FULL (<span id="torre-1212-count-lbl">280</span> anúncios)</h2>
+            <h2>Campanha 12.12 — <span id="torre-1212-count-lbl">280</span> Camisas FULL</h2>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:12px;color:var(--muted,#64748b);" id="torre-1212-updated-lbl">—</span>
-              <button type="button" class="cockpit-pill-btn" id="torre-1212-refresh-btn" onclick="refreshTorreCampaign1212Monitor()" style="padding:4px 10px;font-size:12px;">🔄 Coletar da Shopee</button>
-              <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario'); setDiarioReportFilter('campaign1212');" style="padding:4px 10px;font-size:12px;">📓 Abrir no Diário</button>
+              <span style="font-size:12px;color:var(--muted);" id="torre-1212-updated-lbl">—</span>
+              <button type="button" class="cockpit-pill-btn" id="torre-1212-refresh-btn" onclick="refreshTorreCampaign1212Monitor()" style="padding:4px 10px;font-size:12px;">Coletar da Shopee</button>
+              <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario'); setDiarioReportFilter('campaign1212');" style="padding:4px 10px;font-size:12px;">Abrir no Diário</button>
             </div>
           </div>
           <div id="torre-campaign-1212-body"></div>
@@ -11841,11 +12051,11 @@
 
         <section class="torre-section-card" id="torre-vitrine-monitor-section" style="display:none;">
           <div class="torre-section-head">
-            <h2>🏬 Monitor da Vitrine &bull; Impacto das Alterações (BRK_OFICIAL)</h2>
+            <h2>Impacto da Vitrine BRK Oficial</h2>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:12px;color:var(--muted,#64748b);" id="torre-vitrine-updated-lbl">—</span>
-              <button type="button" class="cockpit-pill-btn" id="torre-vitrine-refresh-btn" onclick="refreshTorreVitrineMonitor()" style="padding:4px 10px;font-size:12px;">🔄 Coletar da Shopee</button>
-              <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario'); setDiarioReportFilter('vitrine');" style="padding:4px 10px;font-size:12px;">📓 Abrir no Diário</button>
+              <span style="font-size:12px;color:var(--muted);" id="torre-vitrine-updated-lbl">—</span>
+              <button type="button" class="cockpit-pill-btn" id="torre-vitrine-refresh-btn" onclick="refreshTorreVitrineMonitor()" style="padding:4px 10px;font-size:12px;">Coletar da Shopee</button>
+              <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario'); setDiarioReportFilter('vitrine');" style="padding:4px 10px;font-size:12px;">Abrir no Diário</button>
             </div>
           </div>
           <div id="torre-vitrine-monitor-body"></div>
@@ -11853,10 +12063,10 @@
 
         <section class="torre-section-card" id="torre-coupon-monitor-section" style="display:none;">
           <div class="torre-section-head">
-            <h2>🎟️ Monitor do Cupom &bull; Novos Seguidores (<span id="torre-coupon-code-lbl">BRKO12</span>)</h2>
+            <h2>Cupom de Novos Seguidores (<span id="torre-coupon-code-lbl">BRKO12</span>)</h2>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:12px;color:var(--muted,#64748b);" id="torre-coupon-updated-lbl">—</span>
-              <button type="button" class="cockpit-pill-btn" id="torre-coupon-refresh-btn" onclick="refreshTorreCouponMonitor()" style="padding:4px 10px;font-size:12px;">🔄 Coletar da Shopee</button>
+              <span style="font-size:12px;color:var(--muted);" id="torre-coupon-updated-lbl">—</span>
+              <button type="button" class="cockpit-pill-btn" id="torre-coupon-refresh-btn" onclick="refreshTorreCouponMonitor()" style="padding:4px 10px;font-size:12px;">Coletar da Shopee</button>
             </div>
           </div>
           <div id="torre-coupon-monitor-body"></div>
@@ -11864,16 +12074,16 @@
 
         <section class="torre-section-card" id="torre-photo-impact-section" style="display:none;">
           <div class="torre-section-head">
-            <h2>📸 Monitor de Vendas &amp; CTR &bull; Fotos com Luva (Fusion &amp; ArmorX)</h2>
-            <span style="font-size:12px;color:var(--muted,#64748b);" id="torre-photo-updated-lbl">—</span>
+            <h2>Fotos com Luva — Fusion e ArmorX</h2>
+            <span style="font-size:12px;color:var(--muted);" id="torre-photo-updated-lbl">—</span>
           </div>
           <div id="torre-photo-impact-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;"></div>
         </section>
 
         <section class="torre-section-card">
           <div class="torre-section-head">
-            <h2>🧭 Projetos por Frente</h2>
-            <span style="font-size:12px;color:var(--muted,#64748b);" id="torre-projects-count-lbl">0 frentes</span>
+            <h2>Frentes Ativas</h2>
+            <span style="font-size:12px;color:var(--muted);" id="torre-projects-count-lbl">0 frentes</span>
           </div>
           <div class="torre-projects-grid" id="torre-projects-grid"></div>
           <div class="torre-live-strip" id="torre-live-signals" style="display:none;"></div>
@@ -11886,21 +12096,21 @@
       <div class="cockpit-shell">
         <div class="cockpit-topbar">
           <div class="cockpit-title-wrap">
-            <h1>📓 Diário de Decisões &amp; Relatório de Testes <span id="diario-live-pill" style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10b981;font-weight:700;">Sincronizado</span></h1>
+            <h1>Diário de Decisões e Experimentos <span id="diario-live-pill">Sincronizado</span></h1>
             <p id="diario-meta-sub">Métricas reais de impacto dos lotes (Δ% Lote − Δ% Loja) e histórico das decisões de escalar, manter, ajustar ou reverter.</p>
           </div>
           <div class="cockpit-top-actions">
-            <button type="button" class="cockpit-pill-btn primary" onclick="openDiarioForm()">➕ Nova Decisão</button>
-            <button type="button" class="cockpit-pill-btn" onclick="downloadDiarioMarkdown()">📄 Exportar .md</button>
-            <button type="button" class="cockpit-pill-btn" onclick="loadDiarioDecisoes(true)">🔄 Atualizar</button>
-            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('radar')">📡 Ir para Radar</button>
+            <button type="button" class="cockpit-pill-btn primary" onclick="openDiarioForm()">Nova Decisão</button>
+            <button type="button" class="cockpit-pill-btn" onclick="downloadDiarioMarkdown()">Exportar .md</button>
+            <button type="button" class="cockpit-pill-btn" onclick="loadDiarioDecisoes(true)">Atualizar</button>
+            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('radar')">Ir para Radar</button>
           </div>
         </div>
 
         <section class="cockpit-kpi-grid" id="diario-kpi-grid">
           <div class="cockpit-kpi-card torre-kpi-card">
             <span class="cockpit-kpi-label">Testes Ativos</span>
-            <span class="cockpit-kpi-val" id="diario-kpi-lots-val" style="color:#009BFF;">0</span>
+            <span class="cockpit-kpi-val" id="diario-kpi-lots-val" style="color:var(--text);">0</span>
             <span class="torre-kpi-sub" id="diario-kpi-lots-sub">Carregando testes...</span>
           </div>
           <div class="cockpit-kpi-card torre-kpi-card">
@@ -11915,7 +12125,7 @@
           </div>
           <div class="cockpit-kpi-card torre-kpi-card">
             <span class="cockpit-kpi-label">Lotes em Alta vs. Loja</span>
-            <span class="cockpit-kpi-val" id="diario-kpi-winners-val" style="color:#065F46;">—</span>
+            <span class="cockpit-kpi-val" id="diario-kpi-winners-val" style="color:var(--sem-pos-text);">—</span>
             <span class="torre-kpi-sub" id="diario-kpi-winners-sub">—</span>
           </div>
         </section>
@@ -11923,9 +12133,9 @@
         <!-- FORMULÁRIO DE REGISTRO / EDIÇÃO DE DECISÃO (5 CAMPOS DO PO) -->
         <section class="diario-form-card" id="diario-form-section" style="display:none;">
           <div class="torre-section-head">
-            <h2 id="diario-form-title">📝 Registrar Nova Decisão de Teste</h2>
+            <h2 id="diario-form-title">Registrar Decisão de Teste</h2>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="cockpit-pill-btn" onclick="prefillDiarioFromSelectedLot()">⚡ Puxar métricas atuais do lote</button>
+              <button type="button" class="cockpit-pill-btn" onclick="prefillDiarioFromSelectedLot()">Puxar métricas atuais do lote</button>
               <button type="button" class="cockpit-pill-btn" onclick="closeDiarioForm()">Cancelar</button>
             </div>
           </div>
@@ -12008,7 +12218,7 @@
 
             <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
               <button type="button" class="cockpit-pill-btn" onclick="closeDiarioForm()">Cancelar</button>
-              <button type="submit" class="cockpit-pill-btn primary" id="diario-submit-btn">💾 Salvar Decisão</button>
+              <button type="submit" class="cockpit-pill-btn primary" id="diario-submit-btn">Salvar Decisão</button>
             </div>
           </form>
         </section>
@@ -12016,16 +12226,16 @@
         <!-- SEÇÃO 1: RELATÓRIO VIVO DE TESTES -->
         <section class="torre-section-card">
           <div class="torre-section-head">
-            <h2>📊 Relatório Vivo de Testes (Impacto por Lote vs. Loja)</h2>
+            <h2>Impacto por Lote vs. Base da Loja (DiD)</h2>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <button type="button" class="diario-toggle-chip active" id="diario-clean-stock-toggle" onclick="toggleDiarioCleanStock()" title="Remove anúncios com estoque zerado da média comparativa Pré vs. Pós">
-                <span id="diario-clean-stock-icon">✅</span>
+                <span id="diario-clean-stock-icon"></span>
                 <span>Excluir SKUs sem estoque da média</span>
               </button>
               <div class="torre-filter-row" id="diario-report-filter-row">
                 <button type="button" class="torre-filter-chip active" data-diario-report-filter="all" onclick="setDiarioReportFilter('all')">Todos</button>
                 <button type="button" class="torre-filter-chip" data-diario-report-filter="seo" onclick="setDiarioReportFilter('seo')">Títulos SEO</button>
-                <button type="button" class="torre-filter-chip" data-diario-report-filter="videos" onclick="setDiarioReportFilter('videos')">🎬 Vídeos</button>
+                <button type="button" class="torre-filter-chip" data-diario-report-filter="videos" onclick="setDiarioReportFilter('videos')">Vídeos</button>
                 <button type="button" class="torre-filter-chip" data-diario-report-filter="fotos" onclick="setDiarioReportFilter('fotos')">Fotos / Capas</button>
                 <button type="button" class="torre-filter-chip" data-diario-report-filter="vitrine" onclick="setDiarioReportFilter('vitrine')">Vitrine</button>
                 <button type="button" class="torre-filter-chip" data-diario-report-filter="campaign1212" onclick="setDiarioReportFilter('campaign1212')">Campanha 12.12</button>
@@ -12058,9 +12268,9 @@
         <!-- SEÇÃO 2: HISTÓRICO DO DIÁRIO DE DECISÕES -->
         <section class="torre-section-card">
           <div class="torre-section-head">
-            <h2>📜 Histórico do Diário de Decisões</h2>
+            <h2>Histórico de Decisões</h2>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input type="text" id="diario-search-input" placeholder="Buscar lote, decisão ou nota..." oninput="renderDiarioEntries(window.diarioDecisoesState.data)" style="height:31px;padding:0 10px;border-radius:8px;border:1px solid var(--line,rgba(148,163,184,0.35));background:var(--bg,#f8fafc);color:var(--text,#0f172a);font-size:12px;min-width:210px;">
+              <input type="text" id="diario-search-input" placeholder="Buscar lote, decisão ou nota..." oninput="renderDiarioEntries(window.diarioDecisoesState.data)" style="height:31px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);font-size:12px;min-width:210px;">
               <div class="torre-filter-row" id="diario-decision-filter-row">
                 <button type="button" class="torre-filter-chip active" data-diario-dec-filter="all" onclick="setDiarioDecisionFilter('all')">Todas</button>
                 <button type="button" class="torre-filter-chip" data-diario-dec-filter="escalar" onclick="setDiarioDecisionFilter('escalar')">Escalar</button>
@@ -12072,41 +12282,41 @@
             </div>
           </div>
           <div id="diario-entries-list" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="text-align:center;padding:24px;color:var(--muted,#64748b);font-size:13px;">Carregando decisões registradas...</div>
+            <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Carregando decisões registradas...</div>
           </div>
         </section>
       </div>
     </main>
 
     <!-- NOVA VISÃO RADAR EXECUTIVO (SAÚDE DA CONTA, ENVIOS ATRASADOS & PLACAR DE TESTES) -->
-    <main class="radar-main-view" id="radar-view" aria-label="Radar Executivo — Saúde da Conta e Placar de Testes">
+    <main class="radar-main-view" id="radar-view" aria-label="Radar de Saúde da Conta e Placar de Testes">
       <div class="cockpit-shell">
         <div class="cockpit-topbar">
           <div class="cockpit-title-wrap">
-            <h1>📡 Radar Executivo <span id="radar-overall-pill" class="radar-sev-pill is-yellow">⏳ Carregando...</span></h1>
-            <p id="radar-meta-sub">Visão executiva em semáforo: Prioridade #1 Envios &amp; LSR, Saúde da Conta e Placar de Testes &amp; Campanhas.</p>
+            <h1>Radar de Saúde da Conta <span id="radar-overall-pill" class="radar-sev-pill is-yellow">Carregando...</span></h1>
+            <p id="radar-meta-sub">Prioridade #1 Envios &amp; LSR, Saúde da Conta e Placar de Testes &amp; Campanhas.</p>
             <div class="radar-freshness-strip" id="radar-freshness-strip"></div>
           </div>
           <div class="cockpit-top-actions">
-            <button type="button" class="cockpit-pill-btn primary" id="radar-refresh-all-btn" onclick="refreshRadarExecutivo('all')">🔄 Atualizar Envios &amp; Saúde</button>
-            <button type="button" class="cockpit-pill-btn" onclick="loadRadarExecutivo(true)">⚡ Recarregar Painel</button>
-            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario')">📓 Diário</button>
+            <button type="button" class="cockpit-pill-btn primary" id="radar-refresh-all-btn" onclick="refreshRadarExecutivo('all')">Atualizar Envios &amp; Saúde</button>
+            <button type="button" class="cockpit-pill-btn" onclick="loadRadarExecutivo(true)">Recarregar Painel</button>
+            <button type="button" class="cockpit-pill-btn" onclick="setWorkspaceView('diario')">Diário</button>
           </div>
         </div>
 
-        <div id="radar-refresh-feedback" style="display:none;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;"></div>
+        <div id="radar-refresh-feedback" style="display:none;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;"></div>
 
         <!-- FAIXA 1: PRIORIDADE #1 (ENVIOS ATRASADOS & SLA + LSR) + 3 CARDS DE SAÚDE -->
         <section style="display:flex;flex-direction:column;gap:16px;" aria-label="Saúde da Conta e Envios">
           <div class="radar-hero-card" id="radar-card-envios">
             <div class="radar-card-head">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <h2 style="margin:0;font-size:17px;font-weight:800;">🚨 Prioridade #1 &bull; Envios Atrasados, SLA do Dia &amp; Taxa LSR</h2>
+                <h2 style="margin:0;font-size:16px;font-weight:700;">Envios Atrasados, SLA do Dia e LSR</h2>
                 <span class="radar-sev-pill is-yellow" id="radar-envios-pill">—</span>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span style="font-size:12px;color:var(--muted);" id="radar-envios-fresh">—</span>
-                <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="envios" onclick="refreshRadarExecutivo('envios')" style="padding:5px 10px;font-size:12px;">🔄 Atualizar Envios</button>
+                <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="envios" onclick="refreshRadarExecutivo('envios')" style="padding:5px 10px;font-size:12px;">Atualizar Envios</button>
               </div>
             </div>
             <div id="radar-envios-body">
@@ -12117,10 +12327,10 @@
           <div class="radar-health-grid">
             <div class="radar-health-card" id="radar-card-cancelamentos">
               <div class="radar-card-head">
-                <h3>🛑 Cancelamentos Negados / NFR</h3>
+                <h3>Cancelamentos Negados e NFR</h3>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span class="radar-sev-pill is-yellow" id="radar-cancel-pill">—</span>
-                  <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="cancelamentos" onclick="refreshRadarExecutivo('cancelamentos')" style="padding:4px 8px;font-size:11.5px;" title="Atualizar Cancelamentos Negados">🔄</button>
+                  <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="cancelamentos" onclick="refreshRadarExecutivo('cancelamentos')" style="padding:4px 8px;font-size:11.5px;" title="Atualizar Cancelamentos Negados">Atualizar</button>
                 </div>
               </div>
               <div id="radar-cancel-body" style="font-size:12.5px;color:var(--muted);">Carregando...</div>
@@ -12128,10 +12338,11 @@
 
             <div class="radar-health-card" id="radar-card-compliance">
               <div class="radar-card-head">
-                <h3>🛡️ Violações, CS &amp; Marca</h3>
-                <div style="display:flex;align-items:center;gap:6px;">
+                <h3>Violações, CS e Marca</h3>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                  <button type="button" class="radar-expand-btn" id="radar-compliance-expand-btn" onclick="toggleRadarComplianceExpand()" title="Expandir ou recolher detalhes de violações e penalidades">Expandir</button>
                   <span class="radar-sev-pill is-yellow" id="radar-compliance-pill">—</span>
-                  <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="account_health" onclick="refreshRadarExecutivo('account_health')" style="padding:4px 8px;font-size:11.5px;" title="Atualizar Saúde da Conta (Shopee)">🔄</button>
+                  <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="account_health" onclick="refreshRadarExecutivo('account_health')" style="padding:4px 8px;font-size:11.5px;" title="Atualizar Saúde da Conta (Shopee)">Atualizar</button>
                 </div>
               </div>
               <div id="radar-compliance-body" style="font-size:12.5px;color:var(--muted);">Carregando...</div>
@@ -12139,10 +12350,10 @@
 
             <div class="radar-health-card" id="radar-card-estoque">
               <div class="radar-card-head">
-                <h3>📦 Pré-encomenda &amp; Ruptura FULL</h3>
+                <h3>Pré-encomenda e Ruptura FULL</h3>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span class="radar-sev-pill is-yellow" id="radar-estoque-pill">—</span>
-                  <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="account_health" onclick="refreshRadarExecutivo('account_health')" style="padding:4px 8px;font-size:11.5px;" title="Atualizar Pré-encomenda (Saúde da Conta)">🔄</button>
+                  <button type="button" class="cockpit-pill-btn" data-radar-refresh-btn="account_health" onclick="refreshRadarExecutivo('account_health')" style="padding:4px 8px;font-size:11.5px;" title="Atualizar Pré-encomenda (Saúde da Conta)">Atualizar</button>
                 </div>
               </div>
               <div id="radar-estoque-body" style="font-size:12.5px;color:var(--muted);">Carregando...</div>
@@ -12151,10 +12362,10 @@
         </section>
 
         <!-- FAIXA 2: PLACAR VISUAL DE TESTES & CAMPANHAS (GRID 3x2) -->
-        <section class="torre-section-card" aria-label="Placar Visual de Testes e Campanhas">
+        <section class="torre-section-card" aria-label="Placar de Testes e Campanhas">
           <div class="torre-section-head">
-            <h2>🧪 Placar Visual de Testes &amp; Campanhas</h2>
-            <span style="font-size:12px;color:var(--muted);" id="radar-placar-sub">6 frentes monitoradas ao vivo &bull; badge ⚪ Desatualizado se coleta &gt; 24h</span>
+            <h2>Placar de Testes e Campanhas</h2>
+            <span style="font-size:12px;color:var(--muted);" id="radar-placar-sub">Frentes acompanhadas &bull; Desatualizado se coleta &gt; 24h</span>
           </div>
           <div class="radar-tests-grid" id="radar-tests-grid">
             <div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-size:13px;">Carregando placar de testes...</div>
@@ -12165,7 +12376,7 @@
         <section class="torre-section-card" id="radar-checkins-section" aria-label="Próximos Check-ins">
           <div class="torre-section-head">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <h2>📅 Próximos Check-ins</h2>
+              <h2>Próximos Check-ins</h2>
               <span class="radar-sev-pill is-stale" id="radar-checkins-count-pill">0 pendentes</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -20659,9 +20870,9 @@ function initNotificationSystem() {
             </div>
           </div>
           <div class="wa-bubble-actions wa-file-card-actions">
-            ${hasCsv ? `<button type="button" class="wa-bubble-action-btn wa-file-btn-primary" onclick="downloadFileWithAuth('${csvUrl}', '${escapeHtml(csvName)}', this)">Baixar CSV</button>` : ''}
-            ${hasTxt ? `<button type="button" class="wa-bubble-action-btn" onclick="downloadFileWithAuth('${txtUrl}', '${escapeHtml(txtName)}', this)">Baixar TXT</button>` : ''}
-            <button type="button" class="wa-bubble-action-btn" onclick="downloadFileWithAuth('${xlsxUrl}', '${escapeHtml(xlsxName)}', this)">Baixar XLSX</button>
+            ${hasCsv ? `<button type="button" class="wa-bubble-action-btn wa-file-btn-primary" title="Baixar CSV" onclick="downloadFileWithAuth('${csvUrl}', '${escapeHtml(csvName)}', this)">CSV</button>` : ''}
+            ${hasTxt ? `<button type="button" class="wa-bubble-action-btn" title="Baixar TXT" onclick="downloadFileWithAuth('${txtUrl}', '${escapeHtml(txtName)}', this)">TXT</button>` : ''}
+            <button type="button" class="wa-bubble-action-btn" title="Baixar XLSX" onclick="downloadFileWithAuth('${xlsxUrl}', '${escapeHtml(xlsxName)}', this)">XLSX</button>
           </div>
         </div>
       `;
@@ -21897,7 +22108,7 @@ function initNotificationSystem() {
     }
 
     function toggleSidebarThemeMode() {
-      const cur = document.documentElement.getAttribute('data-sidebar-theme') || localStorage.getItem('wa_sidebar_theme') || 'dark';
+      const cur = document.documentElement.getAttribute('data-sidebar-theme') || localStorage.getItem('wa_sidebar_theme') || 'light';
       const next = cur === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-sidebar-theme', next);
       localStorage.setItem('wa_sidebar_theme', next);
@@ -21906,13 +22117,13 @@ function initNotificationSystem() {
 
     (function restoreSidebarThemeMode() {
       try {
-        if (!localStorage.getItem('zapee_midnight_executive_v1')) {
-          localStorage.setItem('zapee_midnight_executive_v1', '1');
-          localStorage.setItem('wa_sidebar_theme', 'dark');
+        if (!localStorage.getItem('zapee_anti_ai_light_v1')) {
+          localStorage.setItem('zapee_anti_ai_light_v1', '1');
+          localStorage.setItem('wa_sidebar_theme', 'light');
         }
       } catch (_) {}
-      const saved = (() => { try { return localStorage.getItem('wa_sidebar_theme'); } catch (_) { return 'dark'; } })();
-      const activeTheme = saved === 'light' ? 'light' : 'dark';
+      const saved = (() => { try { return localStorage.getItem('wa_sidebar_theme'); } catch (_) { return 'light'; } })();
+      const activeTheme = saved === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-sidebar-theme', activeTheme);
       syncThemeButtonIcon(activeTheme);
     })();
@@ -24700,12 +24911,12 @@ function initNotificationSystem() {
 
     function radarSeverityBadge(sev, customLabel = null) {
       if (sev === 'red') {
-        return `<span class="radar-sev-pill is-red">🔴 ${escapeHtml(customLabel || 'Ação Hoje')}</span>`;
+        return `<span class="radar-sev-pill is-red">${escapeHtml(customLabel || 'Ação Hoje')}</span>`;
       }
       if (sev === 'yellow') {
-        return `<span class="radar-sev-pill is-yellow">🟡 ${escapeHtml(customLabel || 'Atenção')}</span>`;
+        return `<span class="radar-sev-pill is-yellow">${escapeHtml(customLabel || 'Atenção')}</span>`;
       }
-      return `<span class="radar-sev-pill is-green">🟢 ${escapeHtml(customLabel || 'OK')}</span>`;
+      return `<span class="radar-sev-pill is-green">${escapeHtml(customLabel || 'OK')}</span>`;
     }
 
     function setRadarRefreshBusy(busy, activeScope = 'all') {
@@ -24714,8 +24925,8 @@ function initNotificationSystem() {
       if (mainBtn) {
         mainBtn.disabled = busy;
         mainBtn.textContent = busy
-          ? (activeScope === 'all' ? '⏳ Coletando Envios & Saúde...' : `⏳ Atualizando (${activeScope})...`)
-          : '🔄 Atualizar Envios & Saúde';
+          ? (activeScope === 'all' ? 'Coletando Envios & Saúde...' : `Atualizando (${activeScope})...`)
+          : 'Atualizar Envios & Saúde';
       }
       document.querySelectorAll('[data-radar-refresh-btn]').forEach((btn) => {
         btn.disabled = busy;
@@ -24984,10 +25195,10 @@ function initNotificationSystem() {
         overallPill.className = `radar-sev-pill is-${sev}`;
         overallPill.textContent =
           sev === 'red'
-            ? `🔴 Ação Obrigatória Hoje (${data.operationalAlertsCount || 0} frentes)`
+            ? `Ação Obrigatória Hoje (${data.operationalAlertsCount || 0} frentes)`
             : (sev === 'yellow'
-              ? `🟡 Pontos de Atenção (${data.operationalAlertsCount || 0} frentes)`
-              : '🟢 Operação Saudável');
+              ? `Pontos de Atenção (${data.operationalAlertsCount || 0} frentes)`
+              : 'Operação Saudável');
       }
 
       const freshStrip = document.getElementById('radar-freshness-strip');
@@ -25026,7 +25237,7 @@ function initNotificationSystem() {
 
       const sev = env.severity || 'yellow';
       card.className = `radar-hero-card sev-${sev}`;
-      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-envios-pill">${sev === 'red' ? '🔴 Ação Hoje' : (sev === 'yellow' ? '🟡 Atenção' : '🟢 OK')}</span>`;
+      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-envios-pill">${sev === 'red' ? 'Ação Hoje' : (sev === 'yellow' ? 'Atenção' : 'OK')}</span>`;
       if (fresh) {
         fresh.textContent = env.generatedAtBrt
           ? `Coleta: ${env.generatedAtBrt} (${env.freshness?.label || ''})`
@@ -25160,7 +25371,7 @@ function initNotificationSystem() {
 
       const sev = can.severity || 'yellow';
       card.className = `radar-health-card sev-${sev}`;
-      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-cancel-pill">${sev === 'red' ? '🔴 Ação Hoje' : (sev === 'yellow' ? '🟡 Atenção' : '🟢 OK')}</span>`;
+      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-cancel-pill">${sev === 'red' ? 'Ação Hoje' : (sev === 'yellow' ? 'Atenção' : 'OK')}</span>`;
 
       const nfrStr = can.nfrPct !== null && can.nfrPct !== undefined ? `${Number(can.nfrPct).toFixed(2)}%` : '—';
       const orders = Array.isArray(can.activeDeniedOrders) ? can.activeDeniedOrders : [];
@@ -25222,20 +25433,86 @@ function initNotificationSystem() {
       `;
     }
 
+    window.radarComplianceExpanded = Boolean(window.radarComplianceExpanded);
+
+    function toggleRadarComplianceExpand() {
+      window.radarComplianceExpanded = !window.radarComplianceExpanded;
+      const comp = window.radarExecutivoState?.data?.saudeConta?.compliance || {};
+      renderRadarComplianceCard(comp);
+      if (window.radarComplianceExpanded) {
+        const card = document.getElementById('radar-card-compliance');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function fmtRadarUnixDate(ts) {
+      const n = Number(ts);
+      if (!n || !Number.isFinite(n)) return '—';
+      try {
+        return new Date(n * 1000).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+      } catch (_) {
+        return '—';
+      }
+    }
+
+    function buildRadarViolationTableHtml(items, emptyText) {
+      if (!Array.isArray(items) || items.length === 0) {
+        return `<div style="font-size:11.5px;color:var(--muted);padding:4px 2px;">${escapeHtml(emptyText)}</div>`;
+      }
+      return `
+        <div class="radar-comp-table-wrap">
+          <table class="radar-comp-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Anúncio</th>
+                <th>Motivo</th>
+                <th>Prazo</th>
+                <th style="text-align:right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map((it) => {
+                const href = safeRadarHref(it.product_url);
+                const deadTxt = fmtRadarUnixDate(it.deadline_ts);
+                return `<tr>
+                  <td style="font-family:var(--font-mono,monospace);font-weight:700;color:var(--text);white-space:nowrap;">${escapeHtml(it.sku || it.id || '—')}</td>
+                  <td style="max-width:290px;">${escapeHtml(it.name || '—')}</td>
+                  <td style="max-width:240px;">${escapeHtml(it.reason || '—')}</td>
+                  <td style="white-space:nowrap;font-family:var(--font-mono,monospace);">${escapeHtml(deadTxt)}</td>
+                  <td style="text-align:right;white-space:nowrap;">${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="radar-order-link">Editar ↗</a>` : '—'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
     function renderRadarComplianceCard(comp) {
       const card = document.getElementById('radar-card-compliance');
       const pill = document.getElementById('radar-compliance-pill');
+      const expBtn = document.getElementById('radar-compliance-expand-btn');
       const body = document.getElementById('radar-compliance-body');
       if (!card || !body) return;
 
+      const isExpanded = Boolean(window.radarComplianceExpanded);
       const sev = comp.severity || 'yellow';
-      card.className = `radar-health-card sev-${sev}`;
-      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-compliance-pill">${sev === 'red' ? '🔴 Ação Hoje' : (sev === 'yellow' ? '🟡 Atenção' : '🟢 OK')}</span>`;
+      card.className = `radar-health-card sev-${sev}${isExpanded ? ' is-expanded' : ''}`;
+      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-compliance-pill">${sev === 'red' ? 'Ação Hoje' : (sev === 'yellow' ? 'Atenção' : 'OK')}</span>`;
+      if (expBtn) {
+        expBtn.className = `radar-expand-btn${isExpanded ? ' is-open' : ''}`;
+        expBtn.textContent = isExpanded ? '⤡ Recolher' : '⤢ Expandir';
+      }
 
       const v = comp.violations || {};
+      const byType = v.itemsByType || {};
+      const bannedDeletedList = [...(byType.banned || []), ...(byType.deleted || [])];
+      const deboostedList = Array.isArray(byType.deboosted) ? byType.deboosted : [];
+      const reviewingList = Array.isArray(byType.reviewing) ? byType.reviewing : [];
       const cs = comp.cs || null;
       const csHref = cs ? safeRadarHref(cs.url) : '';
       const brands = Array.isArray(comp.brands) ? comp.brands : [];
+      const pen = comp.penaltyDetails || null;
       const ptsStr = comp.penaltyPoints !== null && comp.penaltyPoints !== undefined ? String(comp.penaltyPoints) : '—';
       const treatable = Array.isArray(comp.treatableAlerts) ? comp.treatableAlerts : [];
       const ackedAlerts = Array.isArray(comp.ackedComplianceAlerts) ? comp.ackedComplianceAlerts : [];
@@ -25252,7 +25529,7 @@ function initNotificationSystem() {
         : treatable.map((al) => `<div class="radar-mini-row">
             <div style="min-width:0;">
               <div style="font-weight:700;">🟡 ${escapeHtml(al.label)}</div>
-              <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;" title="${escapeHtml(al.detail || '')}">${escapeHtml(al.detail || '')}</div>
+              <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${isExpanded ? '100%' : '210px'};" title="${escapeHtml(al.detail || '')}">${escapeHtml(al.detail || '')}</div>
             </div>
             ${buildRadarAckBtnHtml('compliance', al.id, true)}
           </div>`).join('');
@@ -25271,6 +25548,70 @@ function initNotificationSystem() {
               </div>`).join('')}
             </div>
           </details>`;
+
+      let expandedDetailsHtml = '';
+      if (isExpanded) {
+        const penChannels = Array.isArray(pen?.channels) ? pen.channels : [];
+        const penHref = safeRadarHref(pen?.accountHealthUrl || 'https://seller.shopee.com.br/portal/accounthealth/home');
+        const brandDetails = brands.filter((b) => b.reject_reason);
+        const violUpdated = v.freshness?.timestamp ? formatTorreDateTimeBr(v.freshness.timestamp) : null;
+        expandedDetailsHtml = `
+          <div class="radar-comp-details-wrap">
+            <div class="radar-comp-section">
+              <div class="radar-comp-section-head">
+                <span>🚫 Banidos / Excluídos (${bannedDeletedList.length})</span>
+                ${violUpdated ? `<span style="font-size:10.5px;font-weight:600;color:var(--muted);font-family:var(--font-mono,monospace);">Coleta: ${escapeHtml(violUpdated)}</span>` : ''}
+              </div>
+              ${buildRadarViolationTableHtml(bannedDeletedList, 'Nenhum anúncio banido ou excluído.')}
+            </div>
+
+            <div class="radar-comp-section">
+              <div class="radar-comp-section-head">
+                <span>⚠️ Deboosted — Rebaixados na Busca (${deboostedList.length})</span>
+              </div>
+              ${buildRadarViolationTableHtml(deboostedList, 'Nenhum SKU em deboosted.')}
+            </div>
+
+            <div class="radar-comp-section">
+              <div class="radar-comp-section-head">
+                <span>🔎 Em Revisão (${reviewingList.length})</span>
+              </div>
+              ${buildRadarViolationTableHtml(reviewingList, 'Nenhum anúncio em revisão.')}
+            </div>
+
+            <div class="radar-comp-section">
+              <div class="radar-comp-section-head">
+                <span>⚖️ Penalidades da Conta</span>
+                ${penHref ? `<a href="${escapeHtml(penHref)}" target="_blank" rel="noopener" class="radar-order-link">Saúde da Conta ↗</a>` : ''}
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
+                <div><strong>Pontos atuais:</strong> ${pen?.pointsAvailable ? escapeHtml(String(pen.points)) : 'não informado pela API'}</div>
+                <div><strong>Nível (tier):</strong> ${escapeHtml(pen?.tier !== null && pen?.tier !== undefined ? String(pen.tier) : '—')}</div>
+                <div><strong>Punições:</strong> ${escapeHtml(pen?.punishmentsCount !== null && pen?.punishmentsCount !== undefined ? String(pen.punishmentsCount) : '—')}</div>
+              </div>
+              ${penChannels.length > 0 ? `
+                <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                  ${penChannels.map((c) => `<span class="radar-sev-pill is-stale" style="font-size:11px;padding:3px 9px;font-family:var(--font-mono,monospace);">${escapeHtml(c.channel)}: ${escapeHtml(String(c.total_point))} pts (${escapeHtml(String(c.this_week_points))} esta sem.)</span>`).join('')}
+                </div>` : ''}
+            </div>
+
+            ${brandDetails.length > 0 ? `
+              <div class="radar-comp-section">
+                <div class="radar-comp-section-head"><span>🏷️ Motivos de Marca (${brandDetails.length})</span></div>
+                <div class="radar-mini-list">
+                  ${brandDetails.map((b) => `<div class="radar-mini-row" style="flex-direction:column;align-items:flex-start;gap:3px;">
+                    <div style="font-weight:700;">${escapeHtml(b.brand)} — ${escapeHtml(b.statusLabel)}</div>
+                    <div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(b.reject_reason)}</div>
+                  </div>`).join('')}
+                </div>
+              </div>` : ''}
+          </div>`;
+      }
+
+      const totalDetailedCount = bannedDeletedList.length + deboostedList.length + reviewingList.length;
+      const expandFooterBtn = isExpanded
+        ? `<button type="button" class="radar-comp-expand-link" onclick="toggleRadarComplianceExpand()">⤡ Recolher detalhes</button>`
+        : `<button type="button" class="radar-comp-expand-link" onclick="toggleRadarComplianceExpand()">⤢ Ver detalhes dos SKUs (Deboosted, Banidos e Penalidades${totalDetailedCount > 0 ? ` · ${totalDetailedCount}` : ''})</button>`;
 
       body.innerHTML = `
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
@@ -25305,6 +25646,8 @@ function initNotificationSystem() {
           ${treatableHtml}
         </div>
         ${ackedCompHtml}
+        ${expandedDetailsHtml}
+        ${expandFooterBtn}
       `;
     }
 
@@ -25316,7 +25659,7 @@ function initNotificationSystem() {
 
       const sev = est.severity || 'yellow';
       card.className = `radar-health-card sev-${sev}`;
-      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-estoque-pill">${sev === 'red' ? '🔴 Ação Hoje' : (sev === 'yellow' ? '🟡 Atenção' : '🟢 OK')}</span>`;
+      if (pill) pill.outerHTML = `<span class="radar-sev-pill is-${sev}" id="radar-estoque-pill">${sev === 'red' ? 'Ação Hoje' : (sev === 'yellow' ? 'Atenção' : 'OK')}</span>`;
 
       const prePct = est.preOrderPct !== null && est.preOrderPct !== undefined ? Number(est.preOrderPct) : null;
       const limitPct = Number(est.limitPct || 20);
@@ -26404,6 +26747,359 @@ function initNotificationSystem() {
       renderTorrePhotoMonitor(data.liveSignals?.photoMonitor);
     }
 
+    function setDiarioVitrineChartMetric(metricKey) {
+      if (!window.diarioDecisoesState.vitrineChart) {
+        window.diarioDecisoesState.vitrineChart = { metric: 'ctr', view: 'stages', points: [] };
+      }
+      window.diarioDecisoesState.vitrineChart.metric = metricKey || 'ctr';
+      const box = document.getElementById('diario-vitrine-chart-box');
+      const vRef = window.diarioDecisoesState.vitrineRef || window.diarioDecisoesState.data?.liveReports?.vitrine || null;
+      if (box && vRef) {
+        box.outerHTML = renderDiarioVitrineChart(vRef);
+      }
+    }
+
+    function setDiarioVitrineChartView(viewMode) {
+      if (!window.diarioDecisoesState.vitrineChart) {
+        window.diarioDecisoesState.vitrineChart = { metric: 'ctr', view: 'stages', points: [] };
+      }
+      window.diarioDecisoesState.vitrineChart.view = viewMode === 'daily' ? 'daily' : 'stages';
+      const box = document.getElementById('diario-vitrine-chart-box');
+      const vRef = window.diarioDecisoesState.vitrineRef || window.diarioDecisoesState.data?.liveReports?.vitrine || null;
+      if (box && vRef) {
+        box.outerHTML = renderDiarioVitrineChart(vRef);
+      }
+    }
+
+    function showDiarioVitrineChartTip(el, idx) {
+      const tip = document.getElementById('diario-vitrine-chart-tooltip');
+      const wrap = document.getElementById('diario-vitrine-chart-svg-wrap');
+      const pt = (window.diarioDecisoesState.vitrineChart?.points || [])[idx];
+      if (!tip || !wrap || !pt) return;
+      const dColor = pt.deltaBaseNum === null ? 'var(--muted,#9C9296)' : (pt.deltaBaseNum >= 0 ? '#10b981' : '#ef4444');
+      tip.innerHTML = `
+        <div style="font-weight:800;margin-bottom:3px;">${escapeHtml(pt.title)}${pt.subTag ? ` &bull; <span style="color:var(--muted,#9C9296);font-weight:600;">${escapeHtml(pt.subTag)}</span>` : ''}</div>
+        <div>${escapeHtml(pt.metricLabel)}: <strong style="color:#FF7337;">${escapeHtml(pt.valLabel)}</strong></div>
+        ${pt.deltaBaseLabel ? `<div style="font-size:11px;margin-top:2px;color:var(--muted,#9C9296);">vs. Pré-Ajuste: <strong style="color:${dColor};">${escapeHtml(pt.deltaBaseLabel)}</strong></div>` : ''}
+      `;
+      tip.style.display = 'block';
+      const wrapRect = wrap.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      let left = elRect.left - wrapRect.left + wrap.scrollLeft - 95;
+      left = Math.max(8, Math.min(wrap.clientWidth - 205 + wrap.scrollLeft, left));
+      const top = Math.max(4, elRect.top - wrapRect.top - 72);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    function hideDiarioVitrineChartTip() {
+      const tip = document.getElementById('diario-vitrine-chart-tooltip');
+      if (tip) tip.style.display = 'none';
+    }
+
+    function renderDiarioVitrineChart(vitrine) {
+      if (!vitrine) return '';
+      window.diarioDecisoesState.vitrineRef = vitrine;
+      if (!window.diarioDecisoesState.vitrineChart) {
+        window.diarioDecisoesState.vitrineChart = { metric: 'ctr', view: 'stages', points: [] };
+      }
+      const st = window.diarioDecisoesState.vitrineChart;
+      const metricKey = ['ctr', 'clicks', 'share', 'ticket'].includes(st.metric) ? st.metric : 'ctr';
+      const viewMode = st.view === 'daily' ? 'daily' : 'stages';
+
+      const lm = vitrine.liveMonitor || null;
+      const base = lm?.baseline_pre_ajuste || { ctr_pct: 2.44, clicks_per_day: 246.7, share_gmv_pct: 15.51, ticket_medio: 229.99 };
+      const metas = lm?.metas_d7 || { ctr_pct_min: 3.30, clicks_per_day_min: 320, share_gmv_pct_min: 18.5 };
+
+      const fmtPt = (n, dec = 2) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+      const metricDefs = [
+        {
+          key: 'ctr',
+          label: 'CTR da Vitrine',
+          shortLabel: 'CTR',
+          baseVal: Number(base.ctr_pct ?? 2.44),
+          metaVal: Number(metas.ctr_pct_min ?? 3.30),
+          metaLabel: 'Meta D+7',
+          isPp: true,
+          fmtVal: (v) => `${fmtPt(v, 2)}%`,
+          fmtAxis: (v) => `${fmtPt(v, 1)}%`,
+          splitHero: (v) => ({ main: fmtPt(v, 2), unit: '%' }),
+        },
+        {
+          key: 'clicks',
+          label: 'Cliques / dia',
+          shortLabel: 'Cliques/dia',
+          baseVal: Number(base.clicks_per_day ?? 246.7),
+          metaVal: Number(metas.clicks_per_day_min ?? 320),
+          metaLabel: 'Meta D+7',
+          isPp: false,
+          fmtVal: (v) => `${fmtPt(v, 1)}/d`,
+          fmtAxis: (v) => `${Math.round(Number(v || 0))}`,
+          splitHero: (v) => ({ main: fmtPt(v, 1), unit: '/d' }),
+        },
+        {
+          key: 'share',
+          label: 'Share GMV',
+          shortLabel: 'Share GMV',
+          baseVal: Number(base.share_gmv_pct ?? 15.51),
+          metaVal: Number(metas.share_gmv_pct_min ?? 18.5),
+          metaLabel: 'Meta D+7',
+          isPp: true,
+          fmtVal: (v) => `${fmtPt(v, 2)}%`,
+          fmtAxis: (v) => `${fmtPt(v, 1)}%`,
+          splitHero: (v) => ({ main: fmtPt(v, 2), unit: '%' }),
+        },
+        {
+          key: 'ticket',
+          label: 'Ticket Médio',
+          shortLabel: 'Ticket',
+          baseVal: Number(base.ticket_medio ?? 229.99),
+          metaVal: null,
+          metaLabel: 'Pré-Ajuste',
+          isPp: false,
+          fmtVal: (v) => `R$ ${fmtPt(v, 2)}`,
+          fmtAxis: (v) => `R$${Math.round(Number(v || 0))}`,
+          splitHero: (v) => ({ main: `R$ ${fmtPt(v, 2)}`, unit: '' }),
+        },
+      ];
+      const activeDef = metricDefs.find((d) => d.key === metricKey) || metricDefs[0];
+      const icons = {
+        ctr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>',
+        clicks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l-2 5L9 9l11 4-5 2z"/></svg>',
+        share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
+        ticket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v14"/></svg>',
+      };
+
+      const seriesMap = new Map();
+      if (viewMode === 'stages') {
+        const snaps = Array.isArray(vitrine.snapshots) ? vitrine.snapshots : [];
+        for (const s of snaps) {
+          if (!s || !s.date) continue;
+          const shortD = `${s.date.slice(8, 10)}/${s.date.slice(5, 7)}`;
+          seriesMap.set(s.date, {
+            date: s.date,
+            xLabel: shortD,
+            title: s.periodo || shortD,
+            subTag: s.etapa || 'Snapshot',
+            ctr: Number(s.vitrineCtr ?? 0),
+            clicks: Number(s.vitrineCliquesDia ?? 0),
+            share: Number(s.vitrineShareGmv ?? 0),
+            ticket: Number(s.vitrineTicket ?? 0),
+          });
+        }
+        const p7 = lm?.periods?.past7days;
+        if (p7 && p7.end_date && p7.vitrine && !seriesMap.has(p7.end_date)) {
+          const shortEnd = `${p7.end_date.slice(8, 10)}/${p7.end_date.slice(5, 7)}`;
+          const shortStart = p7.start_date ? `${p7.start_date.slice(8, 10)}/${p7.start_date.slice(5, 7)}` : '';
+          seriesMap.set(p7.end_date, {
+            date: p7.end_date,
+            xLabel: shortEnd,
+            title: shortStart ? `${shortStart} a ${shortEnd}` : shortEnd,
+            subTag: 'Últimos 7d',
+            ctr: Number(p7.vitrine.ctr_pct ?? 0),
+            clicks: Number(p7.vitrine.clicks_per_day ?? 0),
+            share: Number(p7.vitrine.share_gmv_pct ?? 0),
+            ticket: Number(p7.vitrine.ticket_medio ?? 0),
+          });
+        }
+      } else {
+        const dList = Array.isArray(vitrine.dailySeries) ? vitrine.dailySeries : [];
+        for (const d of dList) {
+          if (!d || !d.date) continue;
+          const shortD = `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`;
+          seriesMap.set(d.date, {
+            date: d.date,
+            xLabel: shortD,
+            title: `${shortD}/${d.date.slice(0, 4)}`,
+            subTag: 'Dia fechado',
+            ctr: Number(d.ctr ?? 0),
+            clicks: Number(d.clicks ?? 0),
+            share: Number(d.sharePct ?? 0),
+            ticket: Number(d.ticket ?? 0),
+          });
+        }
+        const y = lm?.periods?.yesterday;
+        if (y && y.end_date && y.vitrine && !seriesMap.has(y.end_date)) {
+          const shortD = `${y.end_date.slice(8, 10)}/${y.end_date.slice(5, 7)}`;
+          seriesMap.set(y.end_date, {
+            date: y.end_date,
+            xLabel: shortD,
+            title: `${shortD}/${y.end_date.slice(0, 4)}`,
+            subTag: 'Ontem',
+            ctr: Number(y.vitrine.ctr_pct ?? 0),
+            clicks: Number(y.vitrine.clicks_per_day ?? 0),
+            share: Number(y.vitrine.share_gmv_pct ?? 0),
+            ticket: Number(y.vitrine.ticket_medio ?? 0),
+          });
+        }
+      }
+
+      const rows = Array.from(seriesMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+      if (rows.length === 0) {
+        st.points = [];
+        return `
+          <div class="zapee-analytics-card" id="diario-vitrine-chart-box" style="grid-template-columns:1fr;text-align:center;padding:24px;color:#9C9296;font-size:12.5px;margin-bottom:14px;">
+            Sem histórico suficiente para gerar o gráfico da Vitrine nesta visão.
+          </div>`;
+      }
+
+      const vals = rows.map((r) => Number(r[metricKey] || 0));
+      const refVal = activeDef.metaVal !== null ? activeDef.metaVal : activeDef.baseVal;
+      const refLegendText = activeDef.metaVal !== null
+        ? `${activeDef.metaLabel} (${activeDef.fmtVal(refVal)})`
+        : `Pré-Ajuste (${activeDef.fmtVal(refVal)})`;
+
+      const W = 760, H = 248, padL = 58, padR = 24, padT = 32, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minRaw = Math.min(...vals, refVal, activeDef.baseVal);
+      const maxRaw = Math.max(...vals, refVal, activeDef.baseVal, 1e-6);
+      const span = Math.max(maxRaw - minRaw, maxRaw * 0.18, 0.5);
+      const yMin = Math.max(0, minRaw - span * 0.18);
+      const yMax = maxRaw + span * 0.22;
+      const yRange = Math.max(yMax - yMin, 1e-6);
+      const xFor = (i) => (rows.length === 1 ? padL + plotW / 2 : padL + (i / (rows.length - 1)) * plotW);
+      const yFor = (v) => padT + (1 - (v - yMin) / yRange) * plotH;
+
+      let gridSvg = '';
+      for (let t = 0; t <= 4; t++) {
+        const yv = yMin + (yRange * t) / 4;
+        const yy = yFor(yv);
+        gridSvg += `
+          <line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1" ${t === 0 ? '' : 'stroke-dasharray="2 5"'}/>
+          <text x="${padL - 10}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#9C9296">${escapeHtml(activeDef.fmtAxis(yv))}</text>`;
+      }
+
+      const refY = yFor(refVal);
+      const refLineSvg = `
+        <line x1="${padL}" y1="${refY.toFixed(1)}" x2="${W - padR}" y2="${refY.toFixed(1)}" stroke="var(--chart-pre)" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.9"/>`;
+
+      const pts = rows.map((r, i) => ({ x: xFor(i), y: yFor(vals[i]), v: vals[i] }));
+      const lineD = buildZapeeSmoothPath(pts, { clampMinY: padT, clampMaxY: padT + plotH });
+      const areaD = lineD && pts.length >= 2
+        ? `${lineD} L ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+        : '';
+
+      const gradDefs = `
+        <defs>
+          <linearGradient id="zapeeDarkAreaVit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style="stop-color:var(--chart-post);stop-opacity:0.16;"/>
+            <stop offset="100%" style="stop-color:var(--chart-post);stop-opacity:0;"/>
+          </linearGradient>
+        </defs>`;
+
+      let peakIdx = 0;
+      for (let i = 1; i < vals.length; i++) {
+        if (vals[i] > vals[peakIdx]) peakIdx = i;
+      }
+      const lastIdx = vals.length - 1;
+      const highlightIdxs = Array.from(new Set([peakIdx, lastIdx]));
+      let dotsSvg = '';
+      for (const idx of highlightIdxs) {
+        const p = pts[idx];
+        if (!p) continue;
+        dotsSvg += `
+          <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padT + plotH}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="2 3"/>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="var(--chart-dot-stroke)" stroke="var(--chart-post)" stroke-width="2.2"/>`;
+      }
+
+      st.points = rows.map((r, i) => {
+        const v = vals[i];
+        let deltaBaseNum = null;
+        let deltaBaseLabel = '';
+        if (activeDef.baseVal > 0) {
+          if (activeDef.isPp) {
+            deltaBaseNum = v - activeDef.baseVal;
+            deltaBaseLabel = `${deltaBaseNum >= 0 ? '+' : ''}${fmtPt(deltaBaseNum, 2)} p.p.`;
+          } else {
+            deltaBaseNum = ((v - activeDef.baseVal) / activeDef.baseVal) * 100;
+            deltaBaseLabel = `${deltaBaseNum >= 0 ? '+' : ''}${fmtPt(deltaBaseNum, 1)}%`;
+          }
+        }
+        return {
+          title: r.title,
+          subTag: r.subTag,
+          metricLabel: activeDef.shortLabel,
+          valLabel: activeDef.fmtVal(v),
+          deltaBaseNum,
+          deltaBaseLabel,
+        };
+      });
+
+      let hoverSvg = '';
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const hw = Math.max(12, plotW / Math.max(pts.length, 1) / 2);
+        hoverSvg += `<rect x="${(p.x - hw).toFixed(1)}" y="${padT}" width="${(hw * 2).toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;" onmouseenter="showDiarioVitrineChartTip(this, ${i})" onmouseleave="hideDiarioVitrineChartTip()"/>`;
+      }
+
+      let xAxisSvg = '';
+      for (let i = 0; i < rows.length; i++) {
+        const isLast = i === lastIdx;
+        xAxisSvg += `<text x="${xFor(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="${isLast ? '700' : '500'}" fill="${isLast ? '#FF7337' : '#8C8286'}">${escapeHtml(rows[i].xLabel)}</text>`;
+      }
+
+      const curVal = vals[lastIdx];
+      const hero = activeDef.splitHero(curVal);
+      const curPt = st.points[lastIdx];
+      const metaStatusTxt = activeDef.metaVal !== null
+        ? (curVal >= activeDef.metaVal ? 'Meta atingida' : `Falta ${activeDef.fmtVal(activeDef.metaVal - curVal)} para a meta`)
+        : `Ref. pré-ajuste: ${activeDef.fmtVal(activeDef.baseVal)}`;
+      const heroDescHtml = `<strong>${escapeHtml(rows[lastIdx].title)}</strong> (${escapeHtml(rows[lastIdx].subTag)})<br><strong>${escapeHtml(curPt.deltaBaseLabel || '—')}</strong> vs. pré-ajuste · ${escapeHtml(metaStatusTxt)}`;
+
+      return `
+        <div class="zapee-analytics-card" id="diario-vitrine-chart-box" style="margin-bottom:14px;">
+          <aside class="zapee-ind-rail" aria-label="Indicadores da Vitrine">
+            <div class="zapee-ind-head">INDICADORES</div>
+            ${metricDefs.map((md) => `
+              <button type="button" class="zapee-ind-btn ${metricKey === md.key ? 'active' : ''}" onclick="setDiarioVitrineChartMetric('${md.key}')">
+                ${icons[md.key] || ''}
+                <span>${escapeHtml(md.label)}</span>
+              </button>`).join('')}
+          </aside>
+
+          <div class="zapee-analytics-stage">
+            <div class="zapee-stage-head">
+              <div>
+                <div class="zapee-stage-title">${escapeHtml(activeDef.label)} — Vitrine BRK_OFICIAL</div>
+                <div class="zapee-stage-sub">${rows.length} ${viewMode === 'stages' ? 'etapas / janelas 7d' : 'dias fechados'} · Baseline Pré-Ajuste 23–29/11</div>
+              </div>
+              <div class="zapee-stage-controls">
+                <div class="zapee-seg-toggle">
+                  <button type="button" class="zapee-seg-btn ${viewMode === 'stages' ? 'active' : ''}" onclick="setDiarioVitrineChartView('stages')">ETAPAS</button>
+                  <button type="button" class="zapee-seg-btn ${viewMode === 'daily' ? 'active' : ''}" onclick="setDiarioVitrineChartView('daily')">DIÁRIO</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="zapee-hero-kpi-row">
+              <div class="zapee-hero-kpi">${escapeHtml(hero.main)}${hero.unit ? `<span class="zapee-hero-unit">${escapeHtml(hero.unit)}</span>` : ''}</div>
+              <div class="zapee-hero-desc">${heroDescHtml}</div>
+            </div>
+
+            <div class="zapee-svg-legend">
+              <span class="zapee-svg-legend-item"><i class="zapee-leg-line-solid"></i>Vitrine</span>
+              <span class="zapee-svg-legend-item is-ref"><i class="zapee-leg-line-dashed"></i>${escapeHtml(refLegendText)}</span>
+            </div>
+
+            <div class="diario-chart-svg-wrap" id="diario-vitrine-chart-svg-wrap">
+              <div class="diario-chart-tooltip" id="diario-vitrine-chart-tooltip"></div>
+              <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:244px;display:block;" role="img" aria-label="Gráfico de evolução das métricas da Vitrine">
+                ${gradDefs}
+                ${gridSvg}
+                ${areaD ? `<path d="${areaD}" fill="url(#zapeeDarkAreaVit)"/>` : ''}
+                ${refLineSvg}
+                ${lineD ? `<path d="${lineD}" fill="none" stroke="var(--chart-post)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+                ${dotsSvg}
+                ${xAxisSvg}
+                ${hoverSvg}
+              </svg>
+            </div>
+          </div>
+        </div>`;
+    }
+
     function buildVitrineMonitorInnerHtml(vitrine, { showHeader = true, showDecisionBtn = true, marcoStatus = null } = {}) {
       if (!vitrine) return '';
       const at = vitrine.atual || {};
@@ -26610,6 +27306,7 @@ function initNotificationSystem() {
       }
 
       return `
+        ${renderDiarioVitrineChart(vitrine)}
         ${liveBlockHtml}
         ${snaps.length > 0 ? `
         ${showHeader ? `
@@ -26624,7 +27321,7 @@ function initNotificationSystem() {
             ${!liveBlockHtml ? buildMarcoHeaderControlsHtml(marcoStatus) : ''}
             <span class="diario-did-pill ${pillCls(dl.ctrPp)}">CTR: ${fmtNum(at.vitrineCtr, 2)}% (${fmtSigned(dl.ctrPp, ' p.p.')})</span>
             <span class="diario-did-pill ${pillCls(dl.cliquesDiaPct)}">Cliques/dia: ${fmtNum(at.vitrineCliquesDia, 1)} (${fmtSigned(dl.cliquesDiaPct, '%')})</span>
-            ${showDecisionBtn ? `<button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Vitrine da Loja (Mobile & PC)')" style="padding:5px 10px;font-size:12px;">📝 Registrar decisão da Vitrine</button>` : ''}
+            ${showDecisionBtn ? `<button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Vitrine da Loja (Mobile & PC)')" style="padding:5px 10px;font-size:12px;">Registrar decisão da Vitrine</button>` : ''}
           </div>
         </div>` : `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -27303,7 +28000,7 @@ function initNotificationSystem() {
         ${showHeader ? `
         <div class="torre-project-head">
           <div>
-            <div class="torre-project-title">🔥 Campanha 12.12 &bull; Camisas FULL (${fmtInt(scope.total_shirts || nominatedCnt || 280)} anúncios)</div>
+            <div class="torre-project-title">Campanha 12.12 &bull; Camisas FULL (${fmtInt(scope.total_shirts || nominatedCnt || 280)} anúncios)</div>
             <div style="font-size:11.5px;color:var(--muted,#64748b);margin-top:2px;">
               Última coleta: <strong>${escapeHtml(dtStr)}</strong>${m.launch_date ? ` &bull; Início pós: <strong>${escapeHtml(fmtBrDateFull(m.launch_date))}</strong>` : ''} &bull; ${fmtInt(m.cached_days_count || 0)}d cache &bull; Fonte: <code>scratch/campaign_1212_monitor_latest.json</code>
             </div>
@@ -27312,8 +28009,8 @@ function initNotificationSystem() {
             ${buildMarcoHeaderControlsHtml(marcoStatus)}
             <span class="diario-did-pill ${pillImpCls}">DiD Imp: ${escapeHtml(fmtDeltaPp(didImpPp))}</span>
             <span class="diario-did-pill ${pillRecCls}">DiD Receita: ${escapeHtml(fmtDeltaPp(didRecPp))}</span>
-            ${showRefreshBtn ? `<button type="button" class="cockpit-pill-btn" onclick="refreshDiarioCampaign1212Monitor(this)" style="padding:5px 10px;font-size:12px;">🔄 Coletar da Shopee</button>` : ''}
-            ${showDecisionBtn ? `<button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Campanha 12.12 — Camisas FULL (280)')" style="padding:5px 10px;font-size:12px;">📝 Registrar decisão 12.12</button>` : ''}
+            ${showRefreshBtn ? `<button type="button" class="cockpit-pill-btn" onclick="refreshDiarioCampaign1212Monitor(this)" style="padding:5px 10px;font-size:12px;">Coletar da Shopee</button>` : ''}
+            ${showDecisionBtn ? `<button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Campanha 12.12 — Camisas FULL (280)')" style="padding:5px 10px;font-size:12px;">Registrar decisão 12.12</button>` : ''}
           </div>
         </div>` : ''}
         <div style="display:flex;flex-direction:column;gap:12px;">
@@ -27515,7 +28212,7 @@ function initNotificationSystem() {
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             ${buildMarcoHeaderControlsHtml(marcoStatus)}
             ${showRefreshBtn ? `<button type="button" class="cockpit-pill-btn" onclick="refreshDiarioCouponMonitor(this)" style="padding:5px 10px;font-size:12px;">🔄 Coletar da Shopee</button>` : ''}
-            ${showDecisionBtn ? `<button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Cupom BRKO12')" style="padding:5px 10px;font-size:12px;">📝 Registrar decisão</button>` : ''}
+            ${showDecisionBtn ? `<button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Cupom BRKO12')" style="padding:5px 10px;font-size:12px;">Registrar decisão</button>` : ''}
           </div>
         </div>
       ` : '';
@@ -28771,13 +29468,9 @@ function initNotificationSystem() {
       const gradDefs = `
         <defs>
           <linearGradient id="zapeeDarkAreaLot" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FF7337" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="#FF7337" stop-opacity="0.0"/>
+            <stop offset="0%" style="stop-color:var(--chart-post);stop-opacity:0.16;"/>
+            <stop offset="100%" style="stop-color:var(--chart-post);stop-opacity:0;"/>
           </linearGradient>
-          <filter id="zapeeGlowLot" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="4" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
         </defs>`;
 
       let changeLineSvg = '';
@@ -28787,9 +29480,9 @@ function initNotificationSystem() {
         const pillW = Math.max(82, chLbl.length * 6.8 + 18);
         const pillX = Math.min(W - padR - pillW, Math.max(padL, splitX - pillW / 2));
         changeLineSvg = `
-          <line x1="${splitX.toFixed(1)}" y1="${padT}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,115,55,0.45)" stroke-width="1" stroke-dasharray="2 3"/>
-          <rect x="${pillX.toFixed(1)}" y="${padT - 26}" width="${pillW.toFixed(1)}" height="20" rx="10" fill="#3B1E18" stroke="rgba(255,115,55,0.58)" stroke-width="1"/>
-          <text x="${(pillX + pillW / 2).toFixed(1)}" y="${padT - 12.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" letter-spacing="0.05em" fill="#FAF8F7">${escapeHtml(chLbl)}</text>`;
+          <line x1="${splitX.toFixed(1)}" y1="${padT}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+          <rect x="${pillX.toFixed(1)}" y="${padT - 24}" width="${pillW.toFixed(1)}" height="18" rx="4" fill="var(--bg-soft)" stroke="var(--line-strong)" stroke-width="1"/>
+          <text x="${(pillX + pillW / 2).toFixed(1)}" y="${padT - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" letter-spacing="0.04em" fill="var(--text-secondary)">${escapeHtml(chLbl)}</text>`;
       }
 
       state.chartPoints = slice.map((d, i) => {
@@ -28811,9 +29504,8 @@ function initNotificationSystem() {
         const p = ptsAll[idx];
         if (!p) continue;
         dotsSvg += `
-          <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,115,55,0.34)" stroke-width="1" stroke-dasharray="2 3"/>
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10" fill="#FF7337" opacity="0.30" filter="url(#zapeeGlowLot)"/>
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="#FFFFFF" stroke="#FF7337" stroke-width="2.6"/>`;
+          <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padT + plotH}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="2 3"/>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="var(--chart-dot-stroke)" stroke="var(--chart-post)" stroke-width="2.2"/>`;
       }
       for (let i = 0; i < ptsAll.length; i++) {
         const p = ptsAll[i];
@@ -28899,8 +29591,8 @@ function initNotificationSystem() {
                 ${gradDefs}
                 ${gridSvg}
                 ${areaD ? `<path d="${areaD}" fill="url(#zapeeDarkAreaLot)"/>` : ''}
-                ${storePathD ? `<path d="${storePathD}" fill="none" stroke="#8C8286" stroke-width="1.6" stroke-dasharray="2 4" opacity="0.85"/>` : ''}
-                ${lotPathD ? `<path d="${lotPathD}" fill="none" stroke="#FF7337" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+                ${storePathD ? `<path d="${storePathD}" fill="none" stroke="var(--chart-pre)" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.9"/>` : ''}
+                ${lotPathD ? `<path d="${lotPathD}" fill="none" stroke="var(--chart-post)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
                 ${changeLineSvg}
                 ${dotsSvg}
                 ${xAxisSvg}
@@ -29051,7 +29743,7 @@ function initNotificationSystem() {
           : '';
         return `
           <button type="button" class="diario-lot-tab ${isActive ? 'active' : ''}" onclick="selectDiarioExplorerLot('${escapeHtml(name).replace(/'/g, '&#39;')}')"${titleAttr}>
-            <span>${lObj.categoria === 'fotos' ? '📸' : '🏷️'} ${escapeHtml(name)}</span>
+            <span>${escapeHtml(name)}</span>
             <span class="diario-lot-tab-badge">${np > 0 ? `D+${np}` : 'D0'}</span>
             ${dotHtml}
           </button>
@@ -29163,7 +29855,7 @@ function initNotificationSystem() {
       const bucketProp = useClean ? 'cleanPerDay' : 'allPerDay';
       const weeklyTableHtml = buckets.length > 0 ? `
         <details class="torre-project-details" ${buckets.length <= 8 ? 'open' : ''}>
-          <summary>📅 Evolução Semanal — Média por Dia ao Longo do Tempo (${buckets.length} janelas)</summary>
+          <summary>Evolução Semanal — Média por Dia ao Longo do Tempo (${buckets.length} janelas)</summary>
           <div style="overflow-x:auto;margin-top:8px;">
             <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
               <thead>
@@ -29190,7 +29882,7 @@ function initNotificationSystem() {
                     : `${b.days}d`;
                   return `
                     <tr style="${rowBg}">
-                      <td style="padding:5px 7px;border-top:1px solid var(--line);white-space:nowrap;">${isPostRow ? '🟢 ' : (isChangeRow ? '🔄 ' : '')}${escapeHtml(b.label)}</td>
+                      <td style="padding:5px 7px;border-top:1px solid var(--line);white-space:nowrap;">${escapeHtml(b.label)}</td>
                       <td style="padding:5px 7px;border-top:1px solid var(--line);color:var(--muted,#64748b);white-space:nowrap;">${escapeHtml(pDates)}</td>
                       <td style="padding:5px 7px;border-top:1px solid var(--line);text-align:right;">${escapeHtml(fmtDiarioMetricVal('imp', g.imp, true))}</td>
                       <td style="padding:5px 7px;border-top:1px solid var(--line);text-align:right;">${escapeHtml(fmtDiarioMetricVal('ctr', g.ctr, false))}</td>
@@ -29210,14 +29902,14 @@ function initNotificationSystem() {
 
       container.innerHTML = `
         <div>
-          <div style="font-size:11.5px;font-weight:700;color:var(--muted,#64748b);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.03em;">Comparador Passado × Presente e Evolução Temporal (7 Lotes Monitorados)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Comparador Passado × Presente e Evolução Temporal</div>
           <div class="diario-lot-tabs">${tabsHtml}</div>
         </div>
 
         <div class="torre-project-head">
           <div>
-            <div style="font-size:16px;font-weight:800;">${lot.categoria === 'fotos' ? '📸' : '🏷️'} ${escapeHtml(lot.lotName)}</div>
-            <div style="font-size:12px;color:var(--muted,#64748b);margin-top:2px;">
+            <div style="font-size:16px;font-weight:700;">${escapeHtml(lot.lotName)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">
               Troca em <strong>${escapeHtml(formatTorreDateShort(lot.changed_date).full)}</strong> &bull;
               <strong>${lot.active_stock_count}/${lot.items_count}</strong> com estoque (${useClean && lot.zero_stock_count > 0 ? `${lot.zero_stock_count} zerado(s) excluído(s)` : 'lote completo'}) &bull;
               ${hasPost ? `Janela ativa: <strong>D+${nPost}</strong> (${escapeHtml(preLbl)} × ${escapeHtml(postLbl)})` : 'Estado atual: <strong>D0 • Aguardando fechamento de D+1</strong>'}
@@ -29231,13 +29923,13 @@ function initNotificationSystem() {
                 <button type="button" class="torre-filter-chip ${compareMode === 'avg7' ? 'active' : ''}" onclick="setDiarioCompareMode('avg7')">Média/dia 7d</button>
               </div>
             ` : ''}
-            <button type="button" class="cockpit-pill-btn primary" onclick="openDiarioForm(null, '${escapeHtml(lot.lotName).replace(/'/g, '&#39;')}')" style="padding:6px 11px;font-size:12px;">📝 Registrar decisão</button>
+            <button type="button" class="cockpit-pill-btn primary" onclick="openDiarioForm(null, '${escapeHtml(lot.lotName).replace(/'/g, '&#39;')}')" style="padding:6px 11px;font-size:12px;">Registrar decisão</button>
           </div>
         </div>
 
         ${!hasPost ? `
-          <div style="font-size:12px;padding:8px 12px;border-radius:9px;background:rgba(59,130,246,0.1);color:var(--text,#0f172a);">
-            📌 <strong>D0 em coleta:</strong> alteração feita em <strong>${escapeHtml(formatTorreDateShort(lot.changed_date).full)}</strong>. Os cards abaixo comparam a <strong>Média/dia 28d pré</strong> contra os últimos <strong>7d recentes</strong> como referência prévia, enquanto o gráfico traz todos os 35 dias até o fechamento de ontem.
+          <div style="font-size:12px;padding:8px 12px;border-radius:8px;background:var(--bg-soft);border:1px solid var(--line);color:var(--text);">
+            <strong>D0 em coleta:</strong> alteração feita em <strong>${escapeHtml(formatTorreDateShort(lot.changed_date).full)}</strong>. Os cards abaixo comparam a <strong>Média/dia 28d pré</strong> contra os últimos <strong>7d recentes</strong> como referência prévia, enquanto o gráfico traz todos os 35 dias até o fechamento de ontem.
           </div>
         ` : ''}
 
@@ -29261,8 +29953,8 @@ function initNotificationSystem() {
       if (compact) {
         return `
           <div style="background:var(--bg-soft,#f3f1ea);border:1px solid var(--line,#e2dfd0);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.42;">
-            <div style="font-weight:700;color:var(--text,#0d0d0b);margin-bottom:2px;">
-              ✏️ ${sum.changedCount} título(s) alterado(s) &bull; <span style="color:var(--muted,#66655c);font-weight:600;">média ${escapeHtml(lenLabel)}</span>
+            <div style="font-weight:700;color:var(--text);margin-bottom:2px;">
+              ${sum.changedCount} título(s) alterado(s) &bull; <span style="color:var(--muted);font-weight:600;">média ${escapeHtml(lenLabel)}</span>
             </div>
             <div style="color:var(--text-secondary,#46443f);">
               ${highlights.slice(0, 3).map((h) => escapeHtml(h)).join(' • ')}
@@ -29280,7 +29972,7 @@ function initNotificationSystem() {
       return `
         <div id="diario-title-changes-summary" style="background:var(--bg-soft,#f3f1ea);border:1px solid var(--line,#e2dfd0);border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:12.5px;color:var(--text,#0d0d0b);">✏️ Resumo do que foi alterado nos títulos (${sum.changedCount} anúncio(s) · média ${escapeHtml(lenLabel)})</strong>
+            <strong style="font-size:12.5px;color:var(--text);">Resumo do que foi alterado nos títulos (${sum.changedCount} anúncio(s) · média ${escapeHtml(lenLabel)})</strong>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${highlights.map((h) => `<span class="torre-tag" style="background:var(--panel,#fff);border:1px solid var(--line,#e2dfd0);color:var(--text,#0d0d0b);font-size:11.5px;font-weight:600;">${escapeHtml(h)}</span>`).join('')}
@@ -29442,15 +30134,15 @@ function initNotificationSystem() {
       const fmtInt = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number(v).toLocaleString('pt-BR') : '—';
       let metricRowHtml = '';
       if (mode === 'ctr') {
-        metricRowHtml = `<div>CTR (A × B): <strong>${escapeHtml(fmtAbChartPct(pt.ctrRateA))}</strong> × <strong style="color:#FF7337;">${escapeHtml(fmtAbChartPct(pt.ctrRateB))}</strong></div>`;
+        metricRowHtml = `<div>CTR (A × B): <strong>${escapeHtml(fmtAbChartPct(pt.ctrRateA))}</strong> × <strong style="color:var(--accent-primary);">${escapeHtml(fmtAbChartPct(pt.ctrRateB))}</strong></div>`;
       } else if (mode === 'carrinho') {
-        metricRowHtml = `<div>Vis.→Carrinho (A × B): <strong>${escapeHtml(fmtAbChartPct(pt.atcRateA))}</strong> × <strong style="color:#FF7337;">${escapeHtml(fmtAbChartPct(pt.atcRateB))}</strong></div>`;
+        metricRowHtml = `<div>Vis.→Carrinho (A × B): <strong>${escapeHtml(fmtAbChartPct(pt.atcRateA))}</strong> × <strong style="color:var(--accent-primary);">${escapeHtml(fmtAbChartPct(pt.atcRateB))}</strong></div>`;
       } else if (mode === 'visitas') {
-        metricRowHtml = `<div>Visitas (A × B): <strong>${escapeHtml(fmtInt(pt.uvA))}</strong> × <strong style="color:#FF7337;">${escapeHtml(fmtInt(pt.uvB))}</strong></div>`;
+        metricRowHtml = `<div>Visitas (A × B): <strong>${escapeHtml(fmtInt(pt.uvA))}</strong> × <strong style="color:var(--accent-primary);">${escapeHtml(fmtInt(pt.uvB))}</strong></div>`;
       } else if (mode === 'did') {
-        metricRowHtml = `<div>DiD (A × B): <strong>${escapeHtml(fmtAbChartPctSigned(pt.didVarA, 1))}</strong> × <strong style="color:${Number(pt.didVarB) >= 0 ? '#10b981' : '#ef4444'};">${escapeHtml(fmtAbChartPctSigned(pt.didVarB, 1))}</strong> <span style="color:var(--muted,#9C9296);">(${escapeHtml(fmtAbChartPctSigned(pt.didCarrinhoPct, 1))})</span></div>`;
+        metricRowHtml = `<div>DiD (A × B): <strong>${escapeHtml(fmtAbChartPctSigned(pt.didVarA, 1))}</strong> × <strong style="color:${Number(pt.didVarB) >= 0 ? 'var(--sem-pos-text)' : 'var(--sem-neg-text)'};">${escapeHtml(fmtAbChartPctSigned(pt.didVarB, 1))}</strong> <span style="color:var(--muted);">(${escapeHtml(fmtAbChartPctSigned(pt.didCarrinhoPct, 1))})</span></div>`;
       } else {
-        metricRowHtml = `<div>Conversão (A × B): <strong>${escapeHtml(fmtAbChartPct(pt.convRateA))}</strong> × <strong style="color:#FF7337;">${escapeHtml(fmtAbChartPct(pt.convRateB))}</strong></div>`;
+        metricRowHtml = `<div>Conversão (A × B): <strong>${escapeHtml(fmtAbChartPct(pt.convRateA))}</strong> × <strong style="color:var(--accent-primary);">${escapeHtml(fmtAbChartPct(pt.convRateB))}</strong></div>`;
       }
       tip.innerHTML = `
         <div style="font-weight:800;margin-bottom:3px;">${escapeHtml(pt.dateBr)} &bull; <span style="color:var(--muted,#9C9296);font-weight:600;">${escapeHtml(granTag)}</span></div>
@@ -29563,30 +30255,18 @@ function initNotificationSystem() {
           {
             key: 'didCarrinho',
             label: 'DiD Vis.→Carr.',
-            color: '#FF7337',
+            color: 'var(--chart-post)',
             isRef: false,
             vals: rows.map((r) => valOrNull(isCum ? r?.did?.carrinhoCumPct : r?.did?.carrinhoDailyPct)),
           },
           {
             key: 'didVisitas',
             label: 'DiD Visitas',
-            color: '#64748B',
+            color: 'var(--chart-pre)',
             isRef: true,
             vals: rows.map((r) => valOrNull(isCum ? r?.did?.visitasCumPct : r?.did?.visitasDailyPct)),
           },
         ];
-        if (isCum && hasOrdersBase) {
-          const convDidVals = rows.map((r) => valOrNull(r?.did?.conversaoCumPct));
-          if (convDidVals.some((v) => v !== null)) {
-            seriesList.push({
-              key: 'didConv',
-              label: 'DiD Conv.',
-              color: '#A78BFA',
-              isRef: false,
-              vals: convDidVals,
-            });
-          }
-        }
       } else if (mode === 'ctr') {
         unitType = 'pct2';
         chartSubtitle = `Teste A/B Fotos 3:4 · ${rows.length} dias fechados · Cliques ÷ Impressões`;
@@ -29594,14 +30274,14 @@ function initNotificationSystem() {
           {
             key: 'ctrB',
             label: 'Grupo B (3:4)',
-            color: '#FF7337',
+            color: 'var(--chart-post)',
             isRef: false,
             vals: rows.map((r) => valOrNull(isCum ? r?.B?.cumCtrPct : r?.B?.ctrPct)),
           },
           {
             key: 'ctrA',
             label: 'Grupo A (Sem)',
-            color: '#64748B',
+            color: 'var(--chart-pre)',
             isRef: true,
             vals: rows.map((r) => valOrNull(isCum ? r?.A?.cumCtrPct : r?.A?.ctrPct)),
           },
@@ -29613,14 +30293,14 @@ function initNotificationSystem() {
           {
             key: 'uvB',
             label: 'Grupo B (3:4)',
-            color: '#FF7337',
+            color: 'var(--chart-post)',
             isRef: false,
             vals: rows.map((r) => valOrNull(isCum ? r?.B?.cumUv : r?.B?.uv)),
           },
           {
             key: 'uvA',
             label: 'Grupo A (Sem)',
-            color: '#64748B',
+            color: 'var(--chart-pre)',
             isRef: true,
             vals: rows.map((r) => valOrNull(isCum ? r?.A?.cumUv : r?.A?.uv)),
           },
@@ -29632,14 +30312,14 @@ function initNotificationSystem() {
           {
             key: 'atcB',
             label: 'Grupo B (3:4)',
-            color: '#FF7337',
+            color: 'var(--chart-post)',
             isRef: false,
             vals: rows.map((r) => valOrNull(isCum ? r?.B?.cumTaxaCarrinhoPct : r?.B?.taxaCarrinhoPct)),
           },
           {
             key: 'atcA',
             label: 'Grupo A (Sem)',
-            color: '#64748B',
+            color: 'var(--chart-pre)',
             isRef: true,
             vals: rows.map((r) => valOrNull(isCum ? r?.A?.cumTaxaCarrinhoPct : r?.A?.taxaCarrinhoPct)),
           },
@@ -29651,14 +30331,14 @@ function initNotificationSystem() {
           {
             key: 'convB',
             label: 'Grupo B (3:4)',
-            color: '#FF7337',
+            color: 'var(--chart-post)',
             isRef: false,
             vals: rows.map((r) => valOrNull(isCum ? r?.B?.cumConversaoPct : r?.B?.conversaoPct)),
           },
           {
             key: 'convA',
             label: 'Grupo A (Sem)',
-            color: '#64748B',
+            color: 'var(--chart-pre)',
             isRef: true,
             vals: rows.map((r) => valOrNull(isCum ? r?.A?.cumConversaoPct : r?.A?.conversaoPct)),
           },
@@ -29720,13 +30400,9 @@ function initNotificationSystem() {
       const gradDefs = `
         <defs>
           <linearGradient id="zapeeDarkAreaAb" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FF7337" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="#FF7337" stop-opacity="0.0"/>
+            <stop offset="0%" style="stop-color:var(--chart-post);stop-opacity:0.16;"/>
+            <stop offset="100%" style="stop-color:var(--chart-post);stop-opacity:0;"/>
           </linearGradient>
-          <filter id="zapeeGlowAb" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="4" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
         </defs>`;
 
       let linesSvg = '';
@@ -29777,16 +30453,15 @@ function initNotificationSystem() {
         hl.push({ x: primaryLast.x, y: primaryLast.y, lbl: null });
         for (const h of hl) {
           dotsSvg += `
-            <line x1="${h.x.toFixed(1)}" y1="${h.y.toFixed(1)}" x2="${h.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,115,55,0.34)" stroke-width="1" stroke-dasharray="2 3"/>
-            <circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="10" fill="#FF7337" opacity="0.30" filter="url(#zapeeGlowAb)"/>
-            <circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="4.8" fill="#FFFFFF" stroke="#FF7337" stroke-width="2.6"/>`;
+            <line x1="${h.x.toFixed(1)}" y1="${h.y.toFixed(1)}" x2="${h.x.toFixed(1)}" y2="${padT + plotH}" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="2 3"/>
+            <circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="4.2" fill="var(--chart-dot-stroke)" stroke="var(--chart-post)" stroke-width="2.2"/>`;
           if (h.lbl) {
             const pillW = 50;
             const px = Math.min(W - padR - pillW, Math.max(padL, h.x - pillW / 2));
             const py = Math.max(padT - 24, h.y - 30);
             calloutsSvg += `
-              <rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW}" height="18" rx="9" fill="#3B1E18" stroke="rgba(255,115,55,0.58)" stroke-width="1"/>
-              <text x="${(px + pillW / 2).toFixed(1)}" y="${(py + 12.5).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#FAF8F7">${h.lbl}</text>`;
+              <rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW}" height="18" rx="4" fill="var(--bg-soft)" stroke="var(--line-strong)" stroke-width="1"/>
+              <text x="${(px + pillW / 2).toFixed(1)}" y="${(py + 12.5).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" letter-spacing="0.05em" fill="var(--text-secondary)">${h.lbl}</text>`;
           }
         }
       }
@@ -29889,7 +30564,7 @@ function initNotificationSystem() {
             </div>
 
             <div class="zapee-svg-legend">
-              ${seriesList.map((s) => `<span class="zapee-svg-legend-item ${s.isRef ? 'is-ref' : ''}"><i class="${s.isRef ? 'zapee-leg-line-dashed' : 'zapee-leg-line-solid'}" ${!s.isRef && s.color !== '#FF7337' ? `style="background:${s.color};"` : ''}></i>${escapeHtml(s.label)}</span>`).join('')}
+              ${seriesList.map((s) => `<span class="zapee-svg-legend-item ${s.isRef ? 'is-ref' : ''}"><i class="${s.isRef ? 'zapee-leg-line-dashed' : 'zapee-leg-line-solid'}"></i>${escapeHtml(s.label)}</span>`).join('')}
             </div>
 
             <div class="diario-chart-svg-wrap" id="diario-ab-chart-svg-wrap">
@@ -29978,8 +30653,8 @@ function initNotificationSystem() {
         <article class="diario-ab-card ${getMarcoCardClass(marcoStatus)}">
           <div class="torre-project-head">
             <div>
-              <div class="torre-project-title">🧪 ${escapeHtml(ab.titulo || 'Teste A/B Fotos 3:4')}</div>
-              <div style="font-size:11.5px;color:var(--muted,#64748b);margin-top:2px;">
+              <div class="torre-project-title">${escapeHtml(ab.titulo || 'Teste A/B Fotos 3:4')}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
                 Início: ${escapeHtml(ab.inicioTeste || '30/11/2026')} • Semanas completas: <strong>${ab.semanasCompletas ?? '—'}/${ab.semanasTotal ?? 4}</strong> • Fonte: <code>${escapeHtml(ab.fileName || '')}</code>
               </div>
             </div>
@@ -29987,14 +30662,14 @@ function initNotificationSystem() {
               ${buildMarcoHeaderControlsHtml(marcoStatus)}
               <span class="diario-did-pill ${String(ab.didEfeito || '').startsWith('-') ? 'is-neg' : 'is-pos'}">DiD: ${escapeHtml(ab.didEfeito || '—')}</span>
               <span class="diario-did-pill is-neutral">Pares B&gt;A: ${escapeHtml(ab.paresBSuperaA || '—')}</span>
-              <button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Teste A/B Fotos 3:4')" style="padding:5px 10px;font-size:12px;">📝 Registrar decisão deste teste</button>
+              <button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, 'Teste A/B Fotos 3:4')" style="padding:5px 10px;font-size:12px;">Registrar decisão deste teste</button>
             </div>
           </div>
           ${filterBarHtml}
           <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-            ${ab.didIc90 ? `<span class="torre-tag">IC 90%: <strong>${escapeHtml(ab.didIc90)}</strong></span>` : ''}
-            ${ab.participacaoB ? `<span class="torre-tag">Share UV B: <strong>${escapeHtml(ab.participacaoB)}</strong></span>` : ''}
-            ${ab.guardrailPedidos ? `<span class="torre-tag">Guardrail: <strong>${escapeHtml(ab.guardrailPedidos)}</strong></span>` : ''}
+            ${ab.didIc90 ? `<span class="torre-tag">IC 90%: <strong>${escapeHtml(String(ab.didIc90).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s{2,}/g, ' ').trim())}</strong></span>` : ''}
+            ${ab.participacaoB ? `<span class="torre-tag">Share UV B: <strong>${escapeHtml(String(ab.participacaoB).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s{2,}/g, ' ').trim())}</strong></span>` : ''}
+            ${ab.guardrailPedidos ? `<span class="torre-tag">Guardrail: <strong>${escapeHtml(String(ab.guardrailPedidos).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s{2,}/g, ' ').trim())}</strong></span>` : ''}
           </div>
           ${(() => {
             const parsePctNum = (s) => { const m = String(s || '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : 0; };
@@ -30005,29 +30680,29 @@ function initNotificationSystem() {
             return `
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
                 <div class="zapee-visual-meter-card">
-                  <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);">🛒 Taxa Visitante → Carrinho (A vs. B)</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Taxa Visitante → Carrinho (A vs. B)</div>
                   <div style="display:grid;grid-template-columns:92px 1fr 58px;align-items:center;gap:8px;font-size:12.5px;">
                     <span style="color:var(--muted);font-weight:600;">Grupo A (Sem)</span>
-                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((atcA / maxAtc) * 100))}%;border-radius:999px;background:#64748b;"></div></div>
+                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((atcA / maxAtc) * 100))}%;border-radius:999px;background:var(--chart-pre);"></div></div>
                     <strong style="text-align:right;">${escapeHtml(gA.taxaCarrinho || '—')}</strong>
                   </div>
                   <div style="display:grid;grid-template-columns:92px 1fr 58px;align-items:center;gap:8px;font-size:12.5px;">
                     <span style="color:var(--text);font-weight:700;">Grupo B (3:4)</span>
-                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((atcB / maxAtc) * 100))}%;border-radius:999px;background:#10b981;"></div></div>
-                    <strong style="text-align:right;color:var(--sem-pos-text);">${escapeHtml(gB.taxaCarrinho || '—')}</strong>
+                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((atcB / maxAtc) * 100))}%;border-radius:999px;background:var(--chart-post);"></div></div>
+                    <strong style="text-align:right;color:var(--text);">${escapeHtml(gB.taxaCarrinho || '—')}</strong>
                   </div>
                 </div>
                 <div class="zapee-visual-meter-card">
-                  <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);">🎯 Conversão em Pedidos (A vs. B)</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Conversão em Pedidos (A vs. B)</div>
                   <div style="display:grid;grid-template-columns:92px 1fr 58px;align-items:center;gap:8px;font-size:12.5px;">
                     <span style="color:var(--muted);font-weight:600;">Grupo A (${Number(gA.pedidos || 0)} ped)</span>
-                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((convA / maxConv) * 100))}%;border-radius:999px;background:#64748b;"></div></div>
+                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((convA / maxConv) * 100))}%;border-radius:999px;background:var(--chart-pre);"></div></div>
                     <strong style="text-align:right;">${escapeHtml(gA.conversao || '—')}</strong>
                   </div>
                   <div style="display:grid;grid-template-columns:92px 1fr 58px;align-items:center;gap:8px;font-size:12.5px;">
                     <span style="color:var(--text);font-weight:700;">Grupo B (${Number(gB.pedidos || 0)} ped)</span>
-                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((convB / maxConv) * 100))}%;border-radius:999px;background:#EE4D2D;"></div></div>
-                    <strong style="text-align:right;color:var(--sem-info-text);">${escapeHtml(gB.conversao || '—')}</strong>
+                    <div class="diario-bar-track"><div style="height:100%;width:${Math.max(5, Math.round((convB / maxConv) * 100))}%;border-radius:999px;background:var(--chart-post);"></div></div>
+                    <strong style="text-align:right;color:var(--text);">${escapeHtml(gB.conversao || '—')}</strong>
                   </div>
                 </div>
               </div>`;
@@ -30071,7 +30746,7 @@ function initNotificationSystem() {
               </tbody>
             </table>
           </div>
-          ${ab.veredito ? `<div style="font-size:12px;padding:7px 10px;border-radius:8px;background:rgba(59,130,246,0.1);color:var(--text,#0f172a);"><strong>Veredito:</strong> ${escapeHtml(ab.veredito.replace(/\*\*/g, ''))}</div>` : ''}
+          ${ab.veredito ? `<div style="font-size:12px;padding:7px 10px;border-radius:8px;background:var(--bg-soft);border:1px solid var(--line);color:var(--text);"><strong>Veredito:</strong> ${escapeHtml(String(ab.veredito).replace(/\*\*/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s{2,}/g, ' ').trim())}</div>` : ''}
           <details class="torre-project-details">
             <summary>Ver relatório Markdown completo (${escapeHtml(ab.fileName || 'relatorio')})</summary>
             <pre style="white-space:pre-wrap;font-size:11.5px;line-height:1.45;margin:8px 0 0;padding:10px;border-radius:8px;background:var(--bg,#f8fafc);border:1px solid var(--line);overflow-x:auto;">${escapeHtml(ab.rawMarkdown || '')}</pre>
@@ -30552,7 +31227,7 @@ function initNotificationSystem() {
 
             <div class="diario-card-pv-grid">${miniPvHtml}</div>
             ${renderDiarioTitleChangesBox(lot, true)}
-            ${renderDiarioMiniSparkline(lot, useClean)}
+            <!-- sparkline decorativa removida (Anti-AI) -->
 
             ${excludedZeroCount > 0 ? `
               <div style="font-size:11px;padding:5px 9px;border-radius:8px;background:rgba(148,163,184,0.12);color:var(--muted,#64748b);">
@@ -30569,7 +31244,7 @@ function initNotificationSystem() {
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;">
               <span style="font-size:11px;color:var(--muted,#64748b);">${useClean && zeroSkus.length > 0 ? `Média limpa (${lot.active_stock_count} ativos)` : `Total do lote (${lot.items_count} anúncios)`}</span>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, '${lotAttr}')" style="padding:5px 9px;font-size:11.5px;">📝 Registrar decisão</button>
+                <button type="button" class="cockpit-pill-btn" onclick="openDiarioForm(null, '${lotAttr}')" style="padding:5px 9px;font-size:11.5px;">Registrar decisão</button>
               </div>
             </div>
 

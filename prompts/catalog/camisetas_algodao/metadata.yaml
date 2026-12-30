@@ -1,0 +1,20 @@
+id: catalog_camisetas_algodao_v1
+version: 1
+domain: catalog
+family: camisetas_algodao
+owner: ai-engineer
+status: active
+updated_at: 2026-12-29
+compatible_models:
+  - nvidia/nemotron-3.5-super-vl-120b-a12b
+  - qwen/qwen3.8-27b
+  - gemini-flash-lite-latest
+  - gemini-3.5-flash
+max_output_tokens: 1800
+temperature: 0.2
+sources:
+  - .agents/rules/shopee_seo_titulos_rules.md
+  - .agents/rules/roteiros_brk_rules.md
+  - docs/ai/base_conhecimento_growth_2026-12.md
+changelog:
+  - v1 (2026-12-29): Módulo exclusivo para camisetas 100% algodão (APC*), árvores oficiais Blusas, regra Unissex e bloqueio de UV50+/XTech-Pro e odor.

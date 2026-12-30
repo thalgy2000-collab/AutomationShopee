@@ -22,7 +22,8 @@ import { parseFlexibleCsv } from "./csv_utils.mjs";
 import sharp from "sharp";
 import dotenv from "dotenv";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { getSystemPrompt, getUserPrompt, getCompactGroqPrompts } from "./prompt.mjs";
+import { getUserPrompt, getCompactGroqPrompts } from "./prompt.mjs";
+import { getPromptBundleForContext } from "./prompt_loader.mjs";
 import { validateAndNormalize, parseGeminiResponse } from "./schemas.mjs";
 import {
   groupRecordsByParent,
@@ -634,7 +635,14 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
       ? MODEL_CHAIN.slice(preferredIdx)
       : [preferredModel, ...MODEL_CHAIN];
 
-  const systemPrompt = getSystemPrompt();
+  const promptContext = {
+    sku,
+    titulo_bruto: tituloBruto,
+    title: referenceContext?.title || "",
+    modelo: referenceContext?.model || "",
+  };
+  const promptBundle = getPromptBundleForContext(promptContext);
+  const systemPrompt = promptBundle.system;
   const userPrompt = getUserPrompt(sku, tituloBruto, images.length, variacoesList, referenceContext);
 
   // Monta as partes do request: imagens + texto
@@ -685,6 +693,15 @@ async function enrichProduct(genAI, sku, tituloBruto, images, preferredModel, va
         const validation = validateAndNormalize(parsed, sku, null, { tituloBruto });
 
         if (validation.valid) {
+          validation.data.ia_provedor = "Google Gemini";
+          validation.data.ia_etiqueta = "✨ Gerado com Gemini";
+          validation.data.ia_modelo = modelName;
+          validation.data.ia_data = new Date().toISOString();
+          validation.data.ia_prompt_id = promptBundle.promptId;
+          validation.data.ia_prompt_version = promptBundle.promptVersion;
+          validation.data.ia_prompt_hash = promptBundle.promptHash;
+          validation.data.ia_prompt_family = promptBundle.family;
+
           const isIsca = /isca/i.test(validation.data.categoria_sugerida || "");
           const attrs = validation.data.atributos || {};
           if (isIsca && (!attrs.comprimento || !attrs.peso_do_produto || attrs.peso_do_produto === "10g")) {
@@ -829,7 +846,14 @@ async function enrichProductWithNvidia(sku, tituloBruto, images, variacoesList =
   const modelName = process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
   log(`  🟢 Processando via NVIDIA Build (${modelName})...`);
 
-  const systemPrompt = getSystemPrompt() + "\n\nIMPORTANTE: Retorne APENAS JSON puro válido, sem blocos markdown.";
+  const promptContext = {
+    sku,
+    titulo_bruto: tituloBruto,
+    title: referenceContext?.title || "",
+    modelo: referenceContext?.model || "",
+  };
+  const promptBundle = getPromptBundleForContext(promptContext);
+  const systemPrompt = promptBundle.system + "\n\nIMPORTANTE: Retorne APENAS JSON puro válido, sem blocos markdown.";
   const userPrompt = getUserPrompt(sku, tituloBruto, images.length, variacoesList, referenceContext);
 
   const contentParts = [{ type: "text", text: userPrompt }];
@@ -910,6 +934,10 @@ async function enrichProductWithNvidia(sku, tituloBruto, images, variacoesList =
       validation.data.ia_etiqueta = "🟢 Gerado com NVIDIA Build";
       validation.data.ia_modelo = `${modelName} (NVIDIA)`;
       validation.data.ia_data = new Date().toISOString();
+      validation.data.ia_prompt_id = promptBundle.promptId;
+      validation.data.ia_prompt_version = promptBundle.promptVersion;
+      validation.data.ia_prompt_hash = promptBundle.promptHash;
+      validation.data.ia_prompt_family = promptBundle.family;
 
       const isIsca = /isca/i.test(validation.data.categoria_sugerida || "");
       const attrs = validation.data.atributos || {};
@@ -1046,6 +1074,12 @@ async function enrichProductWithGroq(sku, tituloBruto, images, variacoesList = [
       validation.data.ia_etiqueta = "🦙 Gerado com LLaMA / Groq";
       validation.data.ia_modelo = `${modelName} (Groq)`;
       validation.data.ia_data = new Date().toISOString();
+      if (compactPrompts.promptMeta) {
+        validation.data.ia_prompt_id = compactPrompts.promptMeta.promptId;
+        validation.data.ia_prompt_version = compactPrompts.promptMeta.promptVersion;
+        validation.data.ia_prompt_hash = compactPrompts.promptMeta.promptHash;
+        validation.data.ia_prompt_family = compactPrompts.promptMeta.family;
+      }
 
       const isIsca = /isca/i.test(validation.data.categoria_sugerida || "");
       const attrs = validation.data.atributos || {};

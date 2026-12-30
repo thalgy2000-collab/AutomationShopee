@@ -86,7 +86,7 @@ export const AGENT_VOICES = {
       const modelo = data.modelo || 'Técnico';
       const attrCount = data.atributosCount || (data.atributos ? Object.keys(data.atributos).length : 0);
       const seoAud = data.seoTituloAuditoria || data.seo_titulo_auditoria || null;
-      const seoTag = seoAud?.perfil ? ` • SEO @Analista (${seoAud.perfil}, ideal ${seoAud.faixa_ideal}c)` : '';
+      const seoTag = seoAud?.perfil ? ` • SEO BRK (${seoAud.perfil}, ideal ${seoAud.faixa_ideal}c)` : '';
       const seoNotes = [];
       if (seoAud?.erros?.length) seoNotes.push(`Erros SEO: ${seoAud.erros.join('; ')}`);
       if (seoAud?.avisos?.length) seoNotes.push(`Avisos SEO: ${seoAud.avisos.join('; ')}`);
@@ -98,7 +98,7 @@ export const AGENT_VOICES = {
         `• **Categoria:** \`${cat}\`\n` +
         `• **Marca/Modelo:** ${marca} • ${modelo} | **${attrCount}** atributos preenchidos\n` +
         `<details><summary>Ver especificações completas</summary>` +
-        `\n- SKU: \`${sku}\`\n- SEO Score: ${seoAud ? (seoAud.aprovado ? 'Aprovado (@Analista)' : 'Com ressalvas (@Analista)') : 'Excelente'}${seoNotesLine}\n- Grade: Configurada com dimensões e peso oficiais</details>` +
+        `\n- SKU: \`${sku}\`\n- SEO Score: ${seoAud ? (seoAud.aprovado ? 'Aprovado (SEO BRK)' : 'Com ressalvas (SEO BRK)') : 'Excelente'}${seoNotesLine}\n- Grade: Configurada com dimensões e peso oficiais</details>` +
         baton;
     },
     failure: (sku, error, evidence) => formatStandardAgentFailure('agent2', sku, error, evidence)
@@ -139,7 +139,7 @@ export const AGENT_VOICES = {
     role: 'Auditoria Pré-Voo & Autocorreção Preventiva',
     icon: '🔍',
     color: '#EF4444',
-    starting: (sku) => `🔍 **Sherlock Holmes em auditoria pré-voo!**\nVerificando título (\`<=60\`), código Sankhya, preço, medidas físicas, fotos e duplicidade no Magis5 para \`${sku}\`...`,
+    starting: (sku) => `🔍 **Sherlock Holmes em auditoria pré-voo!**\nVerificando título (faixa SEO até \`100\` chars), código Sankhya, preço, medidas físicas, fotos e duplicidade no Magis5 para \`${sku}\`...`,
     success: (sku, data, nextAgent) => {
       const fixes = Array.isArray(data.autoFixes) ? data.autoFixes : [];
       const warnings = Array.isArray(data.warnings) ? data.warnings : [];

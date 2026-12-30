@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T16:28:00-03:00",
+  "updatedAt": "2026-12-24T14:30:06.761Z",
   "sprintAtual": {
     "id": "sprint-5",
     "nome": "Sprint 5 — Semana 12.12 & Escala",
@@ -422,7 +422,17 @@
       "responsavel": "Web Design",
       "dependeDeMim": true,
       "comoAcompanhar": "Rodar collect_7d_30d_metrics.mjs e conferir se CTR (>= 3,0%), Cliques/dia (>= 280) e Ticket Médio sustentaram após 12.12.",
-      "status": "pending"
+      "status": "done",
+      "validacao": {
+        "valores": {
+          "ctr_vitrine": "2,63",
+          "ticket_medio": "232,52",
+          "visual_mobile_pc": "imagens arrumadas"
+        },
+        "veredito": "aprovado",
+        "observacoes": "verificar o efeito natal na proxima semana",
+        "validadoEm": "2026-12-24T14:30:06.761Z"
+      }
     },
     {
       "id": "marco-vitrine-d30",

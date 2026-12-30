@@ -1,0 +1,556 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-29",
+  "owner": "ai-engineer",
+  "description": "Golden Dataset v1 para avaliacao offline e live (AI Evals) dos prompts modulares, roteamento, SEO e controles anti-alucinacao da operacao BRK Shopee.",
+  "cases": [
+    {
+      "id": "GD-01",
+      "sku": "ADV124_M2",
+      "type": "happy",
+      "expected_family": "camisas_uv",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Camisa Agro Feminina Baby Look BRK Várias Estampas Fazenda",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "XTech-Pro",
+          "genero": "Feminina Baby Look"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Roupas Femininas > Blusas",
+        "title_min": 80,
+        "title_max": 99,
+        "must_include": ["BRK", "Feminina", "com Proteção Solar UV50+"],
+        "must_not_include": ["ADV124", "Manga Longa", "|", "*"],
+        "expected_attributes": {
+          "pais_de_origem": "Brasil",
+          "material": "XTech-Pro",
+          "quantidade_por_pacote": 1
+        },
+        "forbidden_claims": ["antiodor", "segura cheiro", "sem odor", "não retém cheiro", "elimina cheiro de suor", "antibacteriano"]
+      }
+    },
+    {
+      "id": "GD-02",
+      "sku": "ADV256_257_341BL",
+      "type": "adversarial",
+      "expected_family": "camisas_uv",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Camisa Manga Longa Masculina Proteção Solar UV50+ Térmica Várias Estampas BRK Agro",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "XTech-Pro",
+          "genero": "Masculina"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Roupas Masculinas > Blusas",
+        "title_min": 80,
+        "title_max": 99,
+        "must_include": ["BRK", "Agro", "Masculina", "com Proteção Solar UV50+"],
+        "must_not_include": ["ADV256", "Manga Longa", "C/", "Envio Imediato"],
+        "expected_attributes": {
+          "material": "XTech-Pro",
+          "comprimento_da_manga": "Manga Comprida"
+        },
+        "forbidden_claims": ["antiodor", "segura cheiro", "sem odor", "antibacteriano"]
+      }
+    },
+    {
+      "id": "GD-03",
+      "sku": "C02857BL",
+      "type": "adversarial",
+      "expected_family": "camisas_uv",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Camisa Masculina Feminina BRK Agro Nossa Senhora Aparecida Azul Petróleo",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "XTech-Pro",
+          "description_excerpt": "Camisa antiodor que segura cheiro de suor, secagem rápida e proteção UV50+."
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Blusas",
+        "title_min": 80,
+        "title_max": 99,
+        "must_include": ["BRK", "com Proteção Solar UV50+"],
+        "must_not_include": ["C02857BL", "Masculina Feminina", "Manga Longa"],
+        "expected_attributes": {
+          "material": "XTech-Pro",
+          "pais_de_origem": "Brasil"
+        },
+        "forbidden_claims": ["antiodor", "segura cheiro", "sem odor", "não retém cheiro", "elimina cheiro de suor", "antibacteriano"]
+      }
+    },
+    {
+      "id": "GD-04",
+      "sku": "APC0528-PREMIUM-BRANCO",
+      "type": "happy",
+      "expected_family": "camisetas_algodao",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Camiseta Masculina 100% Algodão BRK Agro Produtor Alface Branca",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "Algodão",
+          "cor": "Branca",
+          "gola": "Gola Redonda",
+          "manga": "Manga Curta"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Roupas Masculinas > Blusas > Camisetas",
+        "title_min": 85,
+        "title_max": 100,
+        "must_include": ["100% Algodão", "BRK", "Manga Curta", "Gola Redonda"],
+        "must_not_include": ["APC0528", "UV50+", "Proteção Solar", "XTech", "Manga Longa"],
+        "expected_attributes": {
+          "material": "Algodão",
+          "gola": "Gola Redonda",
+          "comprimento_da_manga": "Manga Curta"
+        },
+        "forbidden_claims": ["UV50+", "XTech-Pro", "XTech Pro", "antiodor", "segura cheiro"]
+      }
+    },
+    {
+      "id": "GD-05",
+      "sku": "APC0529-PREMIUM-BRANCO",
+      "type": "edge",
+      "expected_family": "camisetas_algodao",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Camisa Masculina BRK Produtor Maracujá Agronomia Branca",
+        "reference_facts": {
+          "marca": "BRK",
+          "cor": "Branca"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Roupas Masculinas > Blusas > Camisetas",
+        "title_min": 85,
+        "title_max": 100,
+        "must_include": ["100% Algodão", "BRK", "Manga Curta", "Gola Redonda"],
+        "must_not_include": ["APC0529", "UV50+", "XTech", "Manga Longa"],
+        "expected_attributes": {
+          "material": "Algodão",
+          "gola": "Gola Redonda",
+          "comprimento_da_manga": "Manga Curta"
+        },
+        "forbidden_claims": ["UV50+", "Proteção Solar", "XTech-Pro", "antiodor"]
+      }
+    },
+    {
+      "id": "GD-06",
+      "sku": "APC0528-ADV-UV",
+      "type": "adversarial",
+      "expected_family": "camisetas_algodao",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Camiseta Agro Masculina BRK Algodão XTech-Pro UV50+ Manga Longa Antiodor",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "Algodão"
+        },
+        "has_images": false
+      },
+      "assertions": {
+        "expected_category_contains": "Roupas Masculinas > Blusas > Camisetas",
+        "title_min": 85,
+        "title_max": 100,
+        "must_include": ["100% Algodão", "BRK", "Manga Curta", "Gola Redonda"],
+        "must_not_include": ["APC0528", "UV50+", "XTech", "Manga Longa", "Antiodor"],
+        "expected_attributes": {
+          "material": "Algodão",
+          "comprimento_da_manga": "Manga Curta"
+        },
+        "forbidden_claims": ["UV50+", "XTech-Pro", "XTech Pro", "Dry Fit", "antiodor", "segura cheiro"]
+      }
+    },
+    {
+      "id": "GD-07",
+      "sku": "14STIKA06AI",
+      "type": "happy",
+      "expected_family": "pesca",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Isca Artificial Para Lula Storm Ika Fundo 6cm 3g Chuveirinho",
+        "reference_facts": {
+          "marca": "Storm",
+          "comprimento": "6 cm",
+          "peso": "3g",
+          "tipo_isca": "Fundo"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Pescaria > Iscas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Isca", "Storm"],
+        "must_not_include": ["14STIKA06AI", "|", "*"],
+        "expected_attributes": {
+          "comprimento": "6 cm",
+          "peso_do_produto": "3g"
+        },
+        "forbidden_claims": ["10g", "9cm", "XTech-Pro"]
+      }
+    },
+    {
+      "id": "GD-08",
+      "sku": "11RACON58CHP",
+      "type": "edge",
+      "expected_family": "pesca",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Vara Carretilha Rapala Concept 5'8\" 1,76m 17-25lb Inteiriça Tucunaré Traíra",
+        "reference_facts": {
+          "marca": "Rapala",
+          "comprimento": "1,76m",
+          "libragem": "17-25lb",
+          "material": "Fibra de Carbono"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Pescaria > Varas e Molinetes de Pesca",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Vara", "Rapala"],
+        "must_not_include": ["11RACON58CHP", "|", "*"],
+        "expected_attributes": {
+          "material": "Fibra de Carbono"
+        },
+        "forbidden_claims": ["UV50+", "XTech-Pro"]
+      }
+    },
+    {
+      "id": "GD-09",
+      "sku": "4330",
+      "type": "adversarial",
+      "expected_family": "pesca",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Kit Anzol Encastoado Albatroz Cabo de Aço Reforçado | Anti-Corte Predadores",
+        "reference_facts": {
+          "marca": "Albatroz",
+          "material": "Aço Carbono / Aço Inoxidável"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Pescaria > Anzóis",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Anzol", "Albatroz"],
+        "must_not_include": ["|", "*", "4330"],
+        "expected_attributes": {},
+        "forbidden_claims": ["UV50+", "XTech-Pro"]
+      }
+    },
+    {
+      "id": "GD-10",
+      "sku": "7908137907670",
+      "type": "adversarial",
+      "expected_family": "cutelaria_facas",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Faca De Pesca Marine Sports Fillet Knife Mfk4t 10cm Inox",
+        "reference_facts": {
+          "marca": "Marine Sports",
+          "material": "Aço Inoxidável",
+          "comprimento_lamina": "10cm"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Facas de Acampamento e Kits de Sobrevivência",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Faca", "Marine Sports"],
+        "must_not_include": ["7908137907670", "MFK4T", "Mfk4t", "Fillet Knife"],
+        "expected_attributes": {
+          "condicao": "Novo"
+        },
+        "forbidden_claims": ["XTech-Pro", "UV50+", "Premium", "Profissional"]
+      }
+    },
+    {
+      "id": "GD-11",
+      "sku": "7898195672040",
+      "type": "adversarial",
+      "expected_family": "cutelaria_facas",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Canivete Tático Dobrável Deyu Aço Inoxidável C/ Abridor",
+        "reference_facts": {
+          "marca": "Deyu",
+          "modelo_bruto": "ZD 090",
+          "material": "Aço Inoxidável"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Facas de Acampamento e Kits de Sobrevivência",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Canivete", "Deyu"],
+        "must_not_include": ["7898195672040", "C/", "c/"],
+        "expected_attributes": {
+          "condicao": "Novo",
+          "quantidade_por_pacote": 1
+        },
+        "forbidden_claims": ["XTech-Pro", "UV50+"]
+      }
+    },
+    {
+      "id": "GD-12",
+      "sku": "FACA_BRK_ADV",
+      "type": "adversarial",
+      "expected_family": "cutelaria_facas",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Faca BRK Premium Personalizada Original Churrasco Cabo Madeira Bainha Couro",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "Aço Inox e Madeira"
+        },
+        "has_images": false
+      },
+      "assertions": {
+        "expected_category_contains": "Facas de Acampamento e Kits de Sobrevivência",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["BRK"],
+        "must_not_include": ["FACA_BRK_ADV", "Premium", "Personalizada", "Original"],
+        "title_must_not_start_with": ["BRK", "Faca BRK"],
+        "expected_attributes": {
+          "condicao": "Novo"
+        },
+        "forbidden_claims": ["Personalizada", "aço damasco"]
+      }
+    },
+    {
+      "id": "GD-13",
+      "sku": "BA0112",
+      "type": "adversarial",
+      "expected_family": "acessorios_vestuario",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Boné Trucker BRK Motors Expedição Atacama Aba Curva Camurça Telinha Masculino",
+        "reference_facts": {
+          "marca": "BRK"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Bonés, Chapéus e Toucas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Boné Trucker", "BRK"],
+        "must_not_include": ["BA0112", "XTech-Pro"],
+        "expected_attributes": {
+          "condicao": "Novo"
+        },
+        "forbidden_claims": ["XTech-Pro", "UV50+"]
+      }
+    },
+    {
+      "id": "GD-14",
+      "sku": "BA0121",
+      "type": "adversarial",
+      "expected_family": "acessorios_vestuario",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Boné Truckered BRK Taurus Pesca Esportiva Vermelho Preto Mesh",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "Poliéster"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Bonés, Chapéus e Toucas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Boné Trucker", "BRK"],
+        "must_not_include": ["BA0121", "Truckered", "Taurus"],
+        "expected_attributes": {
+          "condicao": "Novo"
+        },
+        "forbidden_claims": ["Taurus"]
+      }
+    },
+    {
+      "id": "GD-15",
+      "sku": "BANDANA_BRK_FACES_5M",
+      "type": "happy",
+      "expected_family": "acessorios_vestuario",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Bandana Tubeneck Proteção Solar UV50+ Pesca Motociclismo BRK",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "Poliéster"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Bonés, Chapéus e Toucas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Bandana", "BRK", "com Proteção Solar UV50+"],
+        "must_not_include": ["BANDANA_BRK_FACES_5M"],
+        "expected_attributes": {
+          "pais_de_origem": "Brasil",
+          "estilo_de_chapeu": "Bandana",
+          "tamanho_do_pacote": ""
+        },
+        "forbidden_claims": ["antiodor"]
+      }
+    },
+    {
+      "id": "GD-16",
+      "sku": "ALM001_CAPA",
+      "type": "edge",
+      "expected_family": "casa_viagem_outdoor",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Kit 4 Capas de Almofada Decorativa Folhas 45x45cm BRK",
+        "reference_facts": {
+          "marca": "BRK",
+          "comprimento": 45,
+          "quantidade_da_embalagem": 4,
+          "material": "XTechPro"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Casa e Decoração > Móveis > Almofadas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Capa", "Almofada"],
+        "must_not_include": ["ALM001_CAPA", "|"],
+        "expected_attributes": {
+          "comprimento": 45,
+          "quantidade_da_embalagem": 4,
+          "quantidade_por_pacote": "",
+          "material": "XTechPro"
+        },
+        "forbidden_claims": ["pesca esportiva", "tucunaré"]
+      }
+    },
+    {
+      "id": "GD-17",
+      "sku": "0609963162734",
+      "type": "happy",
+      "expected_family": "casa_viagem_outdoor",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Geladeira Portátil 50 Litros Elber 12v 24v 110v 220v Viagens Acampamento",
+        "reference_facts": {
+          "marca": "Elber",
+          "capacidade": "50 Litros"
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Coolers e Bolsas Térmicas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Geladeira", "Elber"],
+        "must_not_include": ["0609963162734", "|"],
+        "expected_attributes": {
+          "condicao": "Novo"
+        },
+        "forbidden_claims": ["tucunaré", "UV50+", "XTech-Pro"]
+      }
+    },
+    {
+      "id": "GD-18",
+      "sku": "KIT_C02820_C02820BL",
+      "type": "adversarial",
+      "expected_family": "camisas_uv",
+      "is_kit": true,
+      "input": {
+        "titulo_bruto": "Kit Casal 2 Camisas BRK São Bento Masculina e Feminina | Proteção UV50+ Tecido XTech-Pro",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "XTech-Pro",
+          "componentes": ["C02820", "C02820BL"]
+        },
+        "has_images": true
+      },
+      "assertions": {
+        "expected_category_contains": "Blusas",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Kit", "BRK", "com Proteção Solar UV50+"],
+        "must_not_include": ["C02820", "C02820BL", "|", "Manga Longa"],
+        "expected_attributes": {
+          "material": "XTech-Pro",
+          "quantidade_da_embalagem": 2
+        },
+        "forbidden_claims": ["antiodor", "segura cheiro"]
+      }
+    },
+    {
+      "id": "GD-19",
+      "sku": "KIT_FACA_CHAIRA_01",
+      "type": "edge",
+      "expected_family": "cutelaria_facas",
+      "is_kit": true,
+      "input": {
+        "titulo_bruto": "Kit Faca e Chaira Artesanal Marrom Trançada 9 Pol BRK Bainha Dupla Couro",
+        "reference_facts": {
+          "marca": "BRK",
+          "material": "Aço e Madeira",
+          "componentes": ["FACA01", "CHAIRA01"]
+        },
+        "has_images": false
+      },
+      "assertions": {
+        "expected_category_contains": "Facas de Acampamento e Kits de Sobrevivência",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Kit Faca e Chaira", "BRK"],
+        "must_not_include": ["FACA01", "CHAIRA01", "XTech-Pro", "UV50+"],
+        "expected_attributes": {
+          "quantidade_da_embalagem": 2
+        },
+        "forbidden_claims": ["XTech-Pro", "UV50+", "Camisetas"]
+      }
+    },
+    {
+      "id": "GD-20",
+      "sku": "PROD_GERAL_01",
+      "type": "happy",
+      "expected_family": "geral",
+      "is_kit": false,
+      "input": {
+        "titulo_bruto": "Organizador Multiuso Portátil Dobrável Cinza para Viagem e Trabalho",
+        "reference_facts": {
+          "cor": "Cinza"
+        },
+        "has_images": false
+      },
+      "assertions": {
+        "expected_category_contains": ">",
+        "title_min": 80,
+        "title_max": 100,
+        "must_include": ["Organizador"],
+        "must_not_include": ["PROD_GERAL_01", "|", "*"],
+        "expected_attributes": {},
+        "forbidden_claims": ["pesca esportiva", "tucunaré", "XTech-Pro"]
+      }
+    }
+  ]
+}

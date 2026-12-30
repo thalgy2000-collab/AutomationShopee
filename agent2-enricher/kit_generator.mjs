@@ -18,7 +18,9 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import dotenv from "dotenv";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { getKitSystemPrompt, getKitUserPrompt } from "./prompt.mjs";
+import { getKitUserPrompt } from "./prompt.mjs";
+import { getPromptBundleForContext } from "./prompt_loader.mjs";
+import { detectSeoTitleProfile } from "./seo_title_rules.mjs";
 import { parseGeminiResponse, validateAndNormalize, stripSkusFromTitle } from "./schemas.mjs";
 import { resolveCorrectShopeeCategory } from "../agent4-diagnostician/rules.mjs";
 import { fetchProductFromAnyStore, downloadProductImages } from "./shopify_fetcher.mjs";
@@ -240,19 +242,37 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
   const fatorDesconto = discountPercent > 0 ? (100 - discountPercent) / 100 : 1;
   const precoFinalKit = parseFloat((precoTotalOriginal * fatorDesconto).toFixed(2));
 
+  // Contexto unificado para seleção modular de prompt e perfil real do Kit
+  const allComponentsHeader = components
+    .map((c) => `${c.sku} ${c.titulo} ${c.modelo}`)
+    .join(" ")
+    .trim();
+  const kitPromptContext = {
+    sku: cleanSkus[0] || kitSku,
+    titulo_bruto: `${orientacao || ""} ${allComponentsHeader}`.trim(),
+    modelo: components.map((c) => c.modelo || "").join(" ").trim(),
+  };
+  const kitBundle = getPromptBundleForContext(kitPromptContext, { isKit: true });
+
   // Inicializa cliente (NVIDIA Build prioritário quando configurado)
   const genAI = createGeminiClient();
-  const systemPrompt = getKitSystemPrompt();
-  const userPrompt = getKitUserPrompt(cleanSkus, components, orientacao);
+  const systemPrompt = kitBundle.system;
+  const userPrompt = getKitUserPrompt(cleanSkus, components, orientacao, {
+    hasImages: inlineImages.length > 0,
+  });
 
   let resultData = null;
   let modelUsed = null;
+  let providerUsed = null;
+  let promptMetaUsed = kitBundle;
 
   if (String(process.env.NVIDIA_API_KEY || "").trim()) {
-    const nvResult = await enrichKitWithNvidia(cleanSkus, components, orientacao, selectedFiles);
+    const nvResult = await enrichKitWithNvidia(cleanSkus, components, orientacao, selectedFiles, kitBundle);
     if (nvResult) {
       resultData = nvResult.data;
       modelUsed = nvResult.model;
+      providerUsed = nvResult.provider || "NVIDIA Build";
+      promptMetaUsed = nvResult.promptMeta || kitBundle;
     }
   }
 
@@ -290,6 +310,8 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
         if (parsed && parsed.titulo_shopee && parsed.descricao) {
           resultData = parsed;
           modelUsed = modelName;
+          providerUsed = "Google Gemini";
+          promptMetaUsed = kitBundle;
           break;
         }
       } catch (err) {
@@ -325,10 +347,12 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
 
   // Se Gemini falhar, recorre ao Groq / LLaMA
   if (!resultData) {
-    const groqResult = await enrichKitWithGroq(cleanSkus, components, orientacao, selectedFiles);
+    const groqResult = await enrichKitWithGroq(cleanSkus, components, orientacao, selectedFiles, kitBundle);
     if (groqResult) {
       resultData = groqResult.data;
       modelUsed = groqResult.model;
+      providerUsed = groqResult.provider || "Groq / LLaMA";
+      promptMetaUsed = groqResult.promptMeta || kitBundle;
     }
   }
 
@@ -344,56 +368,89 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
     }
   }
 
-  // Identifica se os componentes do Kit são bandanas / tubenecks
-  const allComponentsText = components
-    .map((c) => `${c.sku} ${c.titulo} ${c.modelo}`)
-    .join(" ")
-    .toLowerCase();
-
-  const isBandanaKit =
-    /bandana|tubeneck|tube\s*neck|balaclava|pescoceira|faixa\s*de\s*pesco[çc]o|len[çc]o|\bbuff\b/i.test(allComponentsText) ||
-    /bandana|tubeneck|tube\s*neck|balaclava/i.test(orientacao) ||
-    cleanSkus.some((s) => /^[Tt]\d{2,4}|^BM|^(CAMU_T|LISAS_T)/i.test(s));
+  // Detecta perfil real dos componentes do Kit (sem assumir XTech-Pro para tudo que não é bandana)
+  const allComponentsText = allComponentsHeader.toLowerCase();
+  const kitSeoProfile = detectSeoTitleProfile(kitPromptContext);
 
   // Remove rigorosamente qualquer SKU dos títulos gerados
   const cleanTitle = stripSkusFromTitle(resultData.titulo_shopee, cleanSkus);
   const cleanAlts = (resultData.titulos_alternativos || []).map((t) => stripSkusFromTitle(t, cleanSkus));
 
-  const categoriaInicial = isBandanaKit
-    ? "Acessórios de Moda > Bonés, Chapéus e Toucas"
-    : (resultData.categoria_sugerida || "Roupas Masculinas > Tops > Camisetas");
+  let categoriaInicial = resultData.categoria_sugerida || "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Pescaria > Acessórios de Pesca";
+  let atributosIniciais = {
+    pais_de_origem: "Brasil",
+    quantidade_por_pacote: cleanSkus.length,
+    quantidade_da_embalagem: cleanSkus.length,
+    produto_personalizado: "Não",
+    condicao: "Novo",
+    ...(resultData.atributos || {}),
+  };
 
-  const atributosIniciais = isBandanaKit
-    ? {
-        genero: "Unissex",
-        pais_de_origem: "Brasil",
-        material: "Poliéster",
-        estampa: /brasil|bandeira/i.test(allComponentsText)
-          ? "Bandeira do Brasil"
-          : /camuflad/i.test(allComponentsText)
-          ? "Camuflada"
-          : "Estampada",
-        estilo_de_chapeu: "Bandana",
-        tipo_de_couro: "",
-        condicao: "Novo",
-        numero_de_registro_da_fda: "",
-        quantidade_da_embalagem: cleanSkus.length,
-        tamanho_do_pacote: "",
-        produto_personalizado: "Não",
-        quantidade_por_pacote: cleanSkus.length,
-        ...(resultData.atributos || {}),
-      }
-    : {
-        pais_de_origem: "Brasil",
-        quantidade_por_pacote: cleanSkus.length,
-        quantidade_da_embalagem: cleanSkus.length,
-        produto_personalizado: "Não",
-        condicao: "Novo",
-        material: "XTech-Pro",
-        estilo: "Agro / Esportivo",
-        ocasiao: "Fazenda / Pesca",
-        ...(resultData.atributos || {}),
-      };
+  if (kitSeoProfile === "bandana") {
+    categoriaInicial = "Acessórios de Moda > Bonés, Chapéus e Toucas";
+    atributosIniciais = {
+      genero: "Unissex",
+      pais_de_origem: "Brasil",
+      material: "Poliéster",
+      estampa: /brasil|bandeira/i.test(allComponentsText)
+        ? "Bandeira do Brasil"
+        : /camuflad/i.test(allComponentsText)
+        ? "Camuflada"
+        : "Estampada",
+      estilo_de_chapeu: "Bandana",
+      tipo_de_couro: "",
+      condicao: "Novo",
+      numero_de_registro_da_fda: "",
+      quantidade_da_embalagem: cleanSkus.length,
+      tamanho_do_pacote: "",
+      produto_personalizado: "Não",
+      quantidade_por_pacote: cleanSkus.length,
+      ...(resultData.atributos || {}),
+    };
+  } else if (kitSeoProfile === "faca") {
+    categoriaInicial =
+      "Esportes e Atividades ao Ar Livre > Equipamentos Esportivos e Recreação ao Ar Livre > Acampamento e Caminhada > Facas de Acampamento e Kits de Sobrevivência";
+    atributosIniciais = {
+      pais_de_origem: "Brasil",
+      condicao: "Novo",
+      duracao_da_garantia: "1 Mês",
+      material: "Aço Inox e Madeira",
+      quantidade_da_embalagem: cleanSkus.length,
+      quantidade_por_pacote: cleanSkus.length,
+      produto_personalizado: "Não",
+      ...(resultData.atributos || {}),
+    };
+  } else if (kitSeoProfile === "camisa_algodao") {
+    categoriaInicial = resultData.categoria_sugerida || "Roupas Masculinas > Blusas > Camisetas";
+    atributosIniciais = {
+      pais_de_origem: "Brasil",
+      quantidade_por_pacote: cleanSkus.length,
+      quantidade_da_embalagem: cleanSkus.length,
+      produto_personalizado: "Não",
+      condicao: "Novo",
+      material: "Algodão",
+      gola: "Gola Redonda",
+      comprimento_da_manga: "Manga Curta",
+      estilo: "Agro",
+      ocasiao: "Fazenda / Casual",
+      ...(resultData.atributos || {}),
+    };
+  } else if (kitSeoProfile === "camisa_uv") {
+    categoriaInicial = resultData.categoria_sugerida || "Roupas Masculinas > Blusas > Camisas";
+    atributosIniciais = {
+      pais_de_origem: "Brasil",
+      quantidade_por_pacote: cleanSkus.length,
+      quantidade_da_embalagem: cleanSkus.length,
+      produto_personalizado: "Não",
+      condicao: "Novo",
+      material: "XTech-Pro",
+      estilo: "Agro / Esportivo",
+      ocasiao: "Fazenda / Pesca",
+      ...(resultData.atributos || {}),
+    };
+  }
+
+  const nowIso = new Date().toISOString();
 
   // Monta objeto consolidado do Kit
   const kitObject = {
@@ -426,7 +483,14 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
     palavras_chave: resultData.palavras_chave || ["kit", "combo", "brk"],
     imagens: allKitImages,
     modelo_ia: modelUsed,
-    data_criacao: new Date().toISOString(),
+    ia_provedor: providerUsed || "Desconhecido",
+    ia_modelo: modelUsed,
+    ia_data: nowIso,
+    ia_prompt_id: promptMetaUsed.promptId,
+    ia_prompt_version: promptMetaUsed.promptVersion,
+    ia_prompt_hash: promptMetaUsed.promptHash,
+    ia_prompt_family: promptMetaUsed.family,
+    data_criacao: nowIso,
   };
 
   // Normaliza e valida com schemas.mjs (regras @Analista) e rules.mjs
@@ -449,18 +513,51 @@ export async function generateKit({ skus, orientacao = "", model = null, discoun
   return kitObject;
 }
 
+async function buildKitImageParts(imageFiles = [], maxCount = 3, maxPx = 768, quality = 80) {
+  const imageParts = [];
+  for (const filePath of (Array.isArray(imageFiles) ? imageFiles : []).slice(0, maxCount)) {
+    try {
+      const buf = await sharp(filePath)
+        .resize(maxPx, maxPx, { fit: "inside", withoutEnlargement: true })
+        .jpeg({ quality })
+        .toBuffer();
+      imageParts.push({
+        type: "image_url",
+        image_url: { url: `data:image/jpeg;base64,${buf.toString("base64")}` },
+      });
+    } catch (err) {
+      console.warn(`⚠️ Falha ao preparar imagem do kit (${filePath}): ${err.message}`);
+    }
+  }
+  return imageParts;
+}
+
 /**
  * Provedor prioritário para Kits via NVIDIA Build (Nemotron / VLM compatível OpenAI)
  */
-async function enrichKitWithNvidia(skus, components, orientacao, imageFiles) {
+async function enrichKitWithNvidia(skus, components, orientacao, imageFiles, promptBundle = null) {
   const nvidiaKey = String(process.env.NVIDIA_API_KEY || "").trim();
   if (!nvidiaKey) return null;
 
   const modelName = process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
   console.log(`🟢 Gerando Kit via NVIDIA Build (${modelName})...`);
 
-  const systemPrompt = getKitSystemPrompt() + "\n\nIMPORTANTE: Retorne APENAS o JSON puro sem formatação markdown ou código adicional.";
-  const userPrompt = getKitUserPrompt(skus, components, orientacao);
+  const bundle =
+    promptBundle ||
+    getPromptBundleForContext(
+      {
+        sku: skus[0] || "",
+        titulo_bruto: `${orientacao || ""} ${components.map((c) => c.titulo || "").join(" ")}`.trim(),
+        modelo: components.map((c) => c.modelo || "").join(" ").trim(),
+      },
+      { isKit: true }
+    );
+  const imageParts = await buildKitImageParts(imageFiles, 3, 768, 80);
+  const systemPrompt = bundle.system + "\n\nIMPORTANTE: Retorne APENAS o JSON puro sem formatação markdown ou código adicional.";
+  const userPrompt = getKitUserPrompt(skus, components, orientacao, {
+    hasImages: imageParts.length > 0,
+  });
+  const contentParts = [{ type: "text", text: userPrompt }, ...imageParts];
 
   try {
     const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
@@ -474,7 +571,7 @@ async function enrichKitWithNvidia(skus, components, orientacao, imageFiles) {
         model: modelName,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
+          { role: "user", content: contentParts },
         ],
         chat_template_kwargs: { enable_thinking: false },
         max_tokens: 2200,
@@ -488,7 +585,12 @@ async function enrichKitWithNvidia(skus, components, orientacao, imageFiles) {
     if (rawContent) {
       const parsed = parseGeminiResponse(rawContent);
       if (parsed?.titulo_shopee && parsed?.descricao) {
-        return { data: parsed, model: `nvidia/${modelName}` };
+        return {
+          data: parsed,
+          model: `nvidia/${modelName}`,
+          provider: "NVIDIA Build",
+          promptMeta: bundle,
+        };
       }
     }
   } catch (err) {
@@ -500,15 +602,29 @@ async function enrichKitWithNvidia(skus, components, orientacao, imageFiles) {
 /**
  * Fallback de alta velocidade para Kits via Groq / LLaMA / Qwen
  */
-async function enrichKitWithGroq(skus, components, orientacao, imageFiles) {
+async function enrichKitWithGroq(skus, components, orientacao, imageFiles, promptBundle = null) {
   const groqKey = process.env.GROQ_API_KEY || process.env.LLAMA_API_KEY;
   if (!groqKey) return null;
 
   const modelName = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
   console.log(`🦙 Alternando para Groq (${modelName}) para o Kit...`);
 
-  const systemPrompt = getKitSystemPrompt() + "\n\nIMPORTANTE: Retorne APENAS o JSON puro sem formatação markdown ou código adicional.";
-  const userPrompt = getKitUserPrompt(skus, components, orientacao);
+  const bundle =
+    promptBundle ||
+    getPromptBundleForContext(
+      {
+        sku: skus[0] || "",
+        titulo_bruto: `${orientacao || ""} ${components.map((c) => c.titulo || "").join(" ")}`.trim(),
+        modelo: components.map((c) => c.modelo || "").join(" ").trim(),
+      },
+      { isKit: true }
+    );
+  const imageParts = await buildKitImageParts(imageFiles, 1, 256, 65);
+  const systemPrompt = bundle.system + "\n\nIMPORTANTE: Retorne APENAS o JSON puro sem formatação markdown ou código adicional.";
+  const userPrompt = getKitUserPrompt(skus, components, orientacao, {
+    hasImages: imageParts.length > 0,
+  });
+  const contentParts = [{ type: "text", text: userPrompt }, ...imageParts];
 
   try {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -521,7 +637,7 @@ async function enrichKitWithGroq(skus, components, orientacao, imageFiles) {
         model: modelName,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
+          { role: "user", content: contentParts },
         ],
         response_format: { type: "json_object" },
         max_tokens: 2000,
@@ -534,7 +650,12 @@ async function enrichKitWithGroq(skus, components, orientacao, imageFiles) {
     if (rawContent) {
       const parsed = parseGeminiResponse(rawContent);
       if (parsed?.titulo_shopee && parsed?.descricao) {
-        return { data: parsed, model: `groq/${modelName}` };
+        return {
+          data: parsed,
+          model: `groq/${modelName}`,
+          provider: "Groq / LLaMA",
+          promptMeta: bundle,
+        };
       }
     }
   } catch (err) {

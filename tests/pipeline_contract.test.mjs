@@ -1848,30 +1848,42 @@ test("SEO ANALISTA — Facas e Cutelaria: teto rígido 100c, ordem de corte e re
   assert.ok(!resellerKnife.warnings.some((w) => /Sem marca BRK/i.test(w)), "Não deve cobrar marca BRK em item Marine Sports");
 });
 
-test("SEO ANALISTA — Prompts do Agente 2 e Multi-Modelo seguem regras do @Analista", async () => {
+test("SEO SHOPEE BRK — Prompts modulares do Agente 2 e Multi-Modelo seguem teto único de 100c", async () => {
   const { getSystemPrompt, getUserPrompt, getCompactGroqPrompts, getKitSystemPrompt } = await import("../agent2-enricher/prompt.mjs");
   const { auditSeoTitle } = await import("../agent2-enricher/seo_title_rules.mjs");
 
   const sysPrompt = getSystemPrompt();
-  assert.match(sysPrompt, /PESQUISA EMPÍRICA @ANALISTA/i);
-  assert.match(sysPrompt, /80 a 99 caracteres/);
-  assert.match(sysPrompt, /TETO RÍGIDO ABSOLUTO: 100 caracteres/i);
+  assert.match(sysPrompt, /Diretrizes Oficiais de SEO Shopee BRK/i);
+  assert.match(sysPrompt, /100 caracteres/i);
+  assert.ok(!/@Analista/i.test(sysPrompt), "Prompt enviado ao LLM não deve conter @Analista");
   assert.ok(!/orgaREGRAS IMPORTANTES/i.test(sysPrompt));
+
+  const uvSysPrompt = getSystemPrompt({ sku: "C02820", titulo_bruto: "Camisa Agro Masculina BRK Bandeira Brasil" });
+  assert.match(uvSysPrompt, /80 a 99 caracteres/i);
+  assert.match(uvSysPrompt, /Unissex/i);
+  assert.match(uvSysPrompt, /antiodor/i);
+  assert.ok(!/Tabela de Medidas Total:\s*\n\s*Masculino Tamanho PP/i.test(uvSysPrompt), "System prompt não deve repetir tabela de medidas fixa");
 
   const cottonPrompt = getUserPrompt("APC0535-PREMIUM-BRANCO", "CAMISA ALGODAO TRIGO", 2);
   assert.match(cottonPrompt, /100% ALGODÃO/i);
   assert.match(cottonPrompt, /85 a 100 caracteres/);
+  assert.ok(!/@Analista/i.test(cottonPrompt));
 
   const knifePrompt = getUserPrompt("FACA19", "FACA BRASIL BRK", 2);
   assert.match(knifePrompt, /TETO RÍGIDO DE 100 CARACTERES/i);
+  assert.ok(!/@Analista/i.test(knifePrompt));
 
   const groqCotton = getCompactGroqPrompts("APC0535-PREMIUM-BRANCO", "CAMISA ALGODAO TRIGO");
   assert.match(groqCotton.system, /"material": "Algodão"/);
   assert.match(groqCotton.system, /"comprimento_da_manga": "Manga Curta"/);
+  assert.match(groqCotton.system, /Roupas Masculinas > Blusas > Camisetas/);
+  assert.ok(groqCotton.promptMeta?.promptHash, "getCompactGroqPrompts deve retornar promptMeta com promptHash");
 
-  const kitSys = getKitSystemPrompt();
-  assert.match(kitSys, /PESQUISA @ANALISTA/i);
-  assert.match(kitSys, /TETO RÍGIDO 100/i);
+  const kitSys = getKitSystemPrompt({ sku: "FACA19", titulo_bruto: "Kit Faca e Chaira Artesanal" });
+  assert.match(kitSys, /Diretrizes Oficiais de SEO Shopee BRK/i);
+  assert.match(kitSys, /TETO RÍGIDO ABSOLUTO: 100 caracteres/i);
+  assert.ok(!/@Analista/i.test(kitSys));
+  assert.ok(!/TABELA DE MEDIDAS TOTAL \(OBRIGATÓRIO/i.test(kitSys));
 
   // Verifica aprovação do painel e card do Wall-E até 100 caracteres (sem bloqueio legado em 60 chars)
   const painelHtml = fs.readFileSync(path.resolve("agent2-enricher", "painel.html"), "utf8");
@@ -3204,7 +3216,12 @@ test("RADAR EXECUTIVO: réguas de semáforo, tolerância a JSON ausente, priorid
         scan_summary: { denied_active_count: 1 },
         active_denied_orders: [{ order_sn: "CAN_OK", ship_by_date: nowSec + 48 * 3600 }],
       },
-      violationsState: { counts: { banned: 0, deleted: 0, deboosted: 2, reviewing: 0 } },
+      violationsState: {
+        counts: { banned: 0, deleted: 0, deboosted: 2, reviewing: 0 },
+        items: {
+          "deboosted:123": { id: "123", sku: "SKU_DEB_1", name: "Camisa Teste", type: "deboosted", reason: "[Severidade Baixa] Categoria Incorreta" },
+        },
+      },
     },
     { nowMs }
   );
@@ -3212,6 +3229,12 @@ test("RADAR EXECUTIVO: réguas de semáforo, tolerância a JSON ausente, priorid
   assert.equal(alertRes.saudeConta.envios.severity, "red");
   assert.equal(alertRes.saudeConta.cancelamentos.severity, "yellow");
   assert.equal(alertRes.saudeConta.compliance.severity, "yellow");
+  assert.equal(alertRes.saudeConta.compliance.violations.itemsByType.deboosted[0]?.sku, "SKU_DEB_1");
+  assert.equal(alertRes.saudeConta.compliance.violations.itemsByType.deboosted[0]?.reason, "[Severidade Baixa] Categoria Incorreta");
+  assert.match(alertRes.saudeConta.compliance.violations.itemsByType.deboosted[0]?.product_url || "", /portal\/product\/123$/);
+  assert.ok(alertRes.saudeConta.compliance.penaltyDetails && alertRes.saudeConta.compliance.penaltyDetails.accountHealthUrl);
+  const painelForComp = fs.readFileSync(path.join(process.cwd(), "agent2-enricher", "painel.html"), "utf8");
+  assert.match(painelForComp, /function toggleRadarComplianceExpand\(/, "painel.html deve expor toggleRadarComplianceExpand()");
   assert.equal(alertRes.saudeConta.estoquePreOrder.severity, "yellow");
   assert.equal(alertRes.overallSeverity, "red");
   assert.equal(alertRes.operationalAlertsCount, 4);

@@ -478,12 +478,55 @@ function summarizeBrands(brandState) {
   return [...latestByBrand.values()];
 }
 
+function normalizeViolationItems(violationsState) {
+  const rawItems = violationsState?.items;
+  const list = Array.isArray(rawItems)
+    ? rawItems
+    : (rawItems && typeof rawItems === 'object' ? Object.entries(rawItems).map(([k, v]) => ({ _key: k, ...(v || {}) })) : []);
+  const typeOrder = { banned: 0, deleted: 1, deboosted: 2, reviewing: 3 };
+  const normalized = list
+    .filter((it) => it && (it.id || it.sku || it.name))
+    .map((it) => {
+      const keyPrefix = typeof it._key === 'string' && it._key.includes(':') ? it._key.split(':')[0] : '';
+      const rawType = String(it.type || keyPrefix || 'deboosted').toLowerCase();
+      const type = rawType in typeOrder ? rawType : 'deboosted';
+      const id = String(it.id || '');
+      const sku = String(it.sku || it.parent_sku || id || '—');
+      return {
+        id,
+        sku,
+        name: String(it.name || ''),
+        type,
+        reason: String(it.reason || ''),
+        deadline_ts: toNum(it.deadline_ts),
+        violation_ts: toNum(it.violation_ts),
+        product_url: id ? `https://seller.shopee.com.br/portal/product/${encodeURIComponent(id)}` : '',
+      };
+    });
+  normalized.sort((a, b) => {
+    const ta = typeOrder[a.type] ?? 9;
+    const tb = typeOrder[b.type] ?? 9;
+    if (ta !== tb) return ta - tb;
+    return a.sku.localeCompare(b.sku);
+  });
+  return {
+    items: normalized,
+    itemsByType: {
+      banned: normalized.filter((i) => i.type === 'banned'),
+      deleted: normalized.filter((i) => i.type === 'deleted'),
+      deboosted: normalized.filter((i) => i.type === 'deboosted'),
+      reviewing: normalized.filter((i) => i.type === 'reviewing'),
+    },
+  };
+}
+
 function evaluateCompliance({ violationsState, brandState, csConsulta, accountHealth, acks = {}, nowMs }) {
   const counts = violationsState?.counts || {};
   const banned = Number(counts.banned ?? 0);
   const deleted = Number(counts.deleted ?? 0);
   const deboosted = Number(counts.deboosted ?? 0);
   const reviewing = Number(counts.reviewing ?? 0);
+  const { items: violationItems, itemsByType: violationItemsByType } = normalizeViolationItems(violationsState);
 
   const primary = csConsulta?.primary_case || null;
   const csStatusRaw = String(primary?.status || '');
@@ -494,7 +537,21 @@ function evaluateCompliance({ violationsState, brandState, csConsulta, accountHe
   const csNearSla = Boolean(primary && !csClosed && !csSlaOverdue && csHoursElapsed !== null && csHoursElapsed >= 36);
 
   const brands = summarizeBrands(brandState);
-  const penaltyPoints = accountHealth?.penalty?.points_available ? Number(accountHealth.penalty.points) : null;
+  const rawPenalty = accountHealth?.penalty || {};
+  const penaltyPoints = rawPenalty.points_available ? Number(rawPenalty.points) : null;
+  const rawChannels = Array.isArray(rawPenalty?.raw?.channel_point_list) ? rawPenalty.raw.channel_point_list : [];
+  const penaltyDetails = {
+    points: penaltyPoints,
+    pointsAvailable: Boolean(rawPenalty.points_available),
+    tier: rawPenalty.tier ?? null,
+    punishmentsCount: rawPenalty.punishments_count ?? null,
+    channels: rawChannels.map((c) => ({
+      channel: String(c?.channel || 'unspecified'),
+      total_point: Number(c?.total_point ?? 0),
+      this_week_points: Array.isArray(c?.this_week_point_list) ? c.this_week_point_list.length : 0,
+    })),
+    accountHealthUrl: 'https://seller.shopee.com.br/portal/accounthealth/home',
+  };
 
   // Avisos amarelos tratáveis manualmente (bloqueios graves permanecem 🔴 sem silenciamento)
   const yellowCandidates = [];
@@ -589,6 +646,8 @@ function evaluateCompliance({ violationsState, brandState, csConsulta, accountHe
       deleted,
       deboosted,
       reviewing,
+      items: violationItems,
+      itemsByType: violationItemsByType,
       freshness: computeFreshness(violationsState?.updated, nowMs),
     },
     cs: primary
@@ -607,6 +666,7 @@ function evaluateCompliance({ violationsState, brandState, csConsulta, accountHe
     brands,
     brandFreshness: computeFreshness(brandState?.updated, nowMs),
     penaltyPoints,
+    penaltyDetails,
     treatableAlerts,
     ackedComplianceAlerts,
   };

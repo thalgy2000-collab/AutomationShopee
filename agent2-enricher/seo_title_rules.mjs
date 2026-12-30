@@ -257,8 +257,8 @@ export function getSeoTitleLimits(profileOrContext = "geral") {
  * Bloco de diretrizes SEO do @Analista para o System Prompt do Agente 2.
  */
 export function getAnalistaSeoSystemBlock() {
-  return `REGRAS OBRIGATÓRIAS DE TÍTULO SEO SHOPEE (PESQUISA EMPÍRICA @ANALISTA):
-Você DEVE seguir rigorosamente os moldes e limites validados nos dados reais da loja BRK (NUNCA truncar artificialmente em 60 caracteres; os limites oficiais por perfil são 80–100+ caracteres conforme abaixo):
+  return `REGRAS OBRIGATÓRIAS DE TÍTULO SEO SHOPEE (DIRETRIZES OFICIAIS DE SEO SHOPEE BRK):
+Você DEVE seguir rigorosamente os moldes e limites validados nos dados reais da loja BRK (NUNCA truncar artificialmente em 60 caracteres; os limites oficiais por perfil ficam entre 80 e 100 caracteres — teto rígido absoluto de 100 caracteres):
 
 1. REGRAS TRANSVERSAIS (TODOS OS PRODUTOS):
    - NUNCA coloque SKU, EAN ou código interno no título ou alternativa (proibido C02820, T190, APC0535, MFK75T, GL-C581MHM, 789...).
@@ -271,7 +271,7 @@ Você DEVE seguir rigorosamente os moldes e limites validados nos dados reais da
    - Faixa campeã comprovada: **80 a 99 caracteres** (teto absoluto para títulos qualificados Shopee: **100**; evite < 80 ou >= 100 chars).
    - Estrutura: Camisa [Linha] [Gênero] BRK [Tema buscável + Cor] [Coleção] [Uso secundário] com Proteção Solar UV50+
    - Para coleção ALL_: Camisa Camiseta Agro [Gênero] BRK Básica Várias Estampas [Tema] [Uso] com Proteção Solar UV50+
-   - OBRIGATÓRIO: gênero explícito (Masculina, Feminina Baby Look, Unissex ou Infantil), palavra "Agro" na linha agro/country, e fechamento completo exato "com Proteção Solar UV50+" (nunca abreviar para UV, UV50 ou Uv50+).
+   - OBRIGATÓRIO: gênero explícito (Masculina, Feminina Baby Look, Unissex ou Infantil), palavra "Agro" na linha agro/country, e fechamento completo exato "com Proteção Solar UV50+" (nunca abreviar para UV, UV50 ou Uv50+). Quando o produto atender público masculino e feminino no mesmo anúncio, use "Unissex" — NUNCA escreva a redundância "Masculina Feminina".
    - PROIBIDO: jamais escreva "Manga Longa" no título de camisa UV50+ (0% no Top 20; derruba impressões).
 
 3. PERFIL CAMISETAS 100% ALGODÃO (Linha APC* e Camisas de Algodão):
@@ -305,7 +305,7 @@ export function getAnalistaSeoUserBlock(context = {}) {
       formula:
         "Camisa [Linha: Agro / de Pesca / Country / de Moto] [Gênero: Masculina / Feminina Baby Look / Infantil / Unissex] BRK [Tema buscável + Cor] [Coleção] [Uso secundário: Fazenda / Rodeio / Pesca] com Proteção Solar UV50+",
       rules:
-        '- Inclua gênero explícito logo após a abertura, mantenha "BRK" após o nicho e "Agro" na linha agro/country.\n- PROIBIDO usar "Manga Longa" ou abreviar "Proteção Solar UV50+". Termine EXATAMENTE com "com Proteção Solar UV50+".',
+        '- Inclua gênero explícito logo após a abertura, mantenha "BRK" após o nicho e "Agro" na linha agro/country. Quando o produto atender público masculino e feminino no mesmo anúncio, use "Unissex" — NUNCA escreva a redundância "Masculina Feminina".\n- PROIBIDO usar "Manga Longa" ou abreviar "Proteção Solar UV50+". Termine EXATAMENTE com "com Proteção Solar UV50+".',
       examples:
         '- Ex. 1 (92 chars): "Camisa Agro Masculina BRK Bandeira do Brasil Fazenda Roça Pesca com Proteção Solar UV50+"\n- Ex. 2 (93 chars): "Camisa de Pesca Feminina BRK Amazon Capivara Floral Baby Look com Proteção Solar UV50+"',
     },
@@ -349,7 +349,7 @@ export function getAnalistaSeoUserBlock(context = {}) {
 
   const guide = profileGuides[profile] || profileGuides.geral;
 
-  return `\nDIRETRIZ SEO OFICIAL @ANALISTA PARA ESTE PRODUTO (PERFIL: ${limits.label.toUpperCase()}):
+  return `\nDIRETRIZES OFICIAIS DE SEO SHOPEE BRK PARA ESTE PRODUTO (PERFIL: ${limits.label.toUpperCase()}):
 - Comprimento-alvo obrigatório: **${limits.minIdeal} a ${limits.maxIdeal} caracteres** (teto máximo absoluto: **${limits.maxHard} caracteres**).
 - Fórmula exata: ${guide.formula}
 ${guide.rules}
@@ -364,15 +364,15 @@ export function getAnalistaSeoCompactBlock(context = {}) {
   const limits = getSeoTitleLimits(profile);
 
   if (profile === "camisa_algodao") {
-    return `TÍTULO SEO (@Analista Camiseta Algodão): ${limits.minIdeal}-${limits.maxIdeal} chars (máx ${limits.maxHard}). Fórmula: Camiseta [Gênero] 100% Algodão BRK Agro [Tema] [Cor] Manga Curta Gola Redonda [Agronomia/Fazenda]. PROIBIDO UV50+, XTech-Pro, Manga Longa, SKU.`;
+    return `TÍTULO SEO (SEO Shopee BRK — Camiseta Algodão): ${limits.minIdeal}-${limits.maxIdeal} chars (máx ${limits.maxHard}). Fórmula: Camiseta [Gênero] 100% Algodão BRK Agro [Tema] [Cor] Manga Curta Gola Redonda [Agronomia/Fazenda]. PROIBIDO UV50+, XTech-Pro, Manga Longa, SKU, erros de ortografia/acento ou palavras repetidas.`;
   }
   if (profile === "camisa_uv") {
-    return `TÍTULO SEO (@Analista Camisa UV50+): ${limits.minIdeal}-${limits.maxIdeal} chars (máx ${limits.maxHard}). Fórmula: Camisa [Agro/de Pesca] [Gênero] BRK [Tema Cor] [Uso] com Proteção Solar UV50+. OBRIGATÓRIO gênero + fechamento exato "com Proteção Solar UV50+". PROIBIDO "Manga Longa", UV abreviado, SKU, marcas 3os.`;
+    return `TÍTULO SEO (SEO Shopee BRK — Camisa UV50+): ${limits.minIdeal}-${limits.maxIdeal} chars (máx ${limits.maxHard}). Fórmula: Camisa [Agro/de Pesca] [Gênero] BRK [Tema Cor] [Uso] com Proteção Solar UV50+. OBRIGATÓRIO gênero (use "Unissex" quando atender ambos, NUNCA "Masculina Feminina") + fechamento exato "com Proteção Solar UV50+". PROIBIDO "Manga Longa", UV abreviado, SKU, marcas 3os, erros de ortografia/acento ou palavras repetidas.`;
   }
   if (profile === "faca") {
-    return `TÍTULO SEO (@Analista Facas): ${limits.minIdeal}-${limits.maxIdeal} chars (TETO RÍGIDO ${limits.maxHard}). Fórmula: [Faca Artesanal/Kit Faca e Chaira/Cutelo Artesanal/Canivete Tático] [Tema] [Marca] [Cabo] [Bainha+Material] [Uso]. PROIBIDO começar com BRK, C/, Personalizada/Premium, SKU.`;
+    return `TÍTULO SEO (SEO Shopee BRK — Facas): ${limits.minIdeal}-${limits.maxIdeal} chars (TETO RÍGIDO ${limits.maxHard}). Fórmula: [Faca Artesanal/Kit Faca e Chaira/Cutelo Artesanal/Canivete Tático] [Tema] [Marca] [Cabo] [Bainha+Material] [Uso]. PROIBIDO começar com BRK, C/, Personalizada/Premium, SKU, erros de ortografia/acento ou palavras repetidas.`;
   }
-  return `TÍTULO SEO (@Analista): ${limits.minIdeal}-${limits.maxIdeal} chars (máx ${limits.maxHard}). Comece pelo termo de busca + marca BRK (nunca abra com BRK), sem SKU, sem símbolos proibidos e sem "Envio Imediato".`;
+  return `TÍTULO SEO (SEO Shopee BRK): ${limits.minIdeal}-${limits.maxIdeal} chars (máx ${limits.maxHard}). Comece pelo termo de busca + marca BRK (nunca abra com BRK), sem SKU, sem símbolos proibidos, sem "Envio Imediato" e PROIBIDO erros de ortografia/acento ou palavras repetidas.`;
 }
 
 function toPortugueseTitleCase(text) {

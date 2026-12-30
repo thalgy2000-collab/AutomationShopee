@@ -77,7 +77,7 @@ export const AGENTS_REGISTRY = {
     color: '#8B5CF6',
     badgeClass: 'pill-violet',
     avatarIcon: '🧙‍♂️',
-    description: 'Processa fotos e dados brutos via IA multimodal, cria títulos otimizados segundo a pesquisa empírica de SEO do Analista (sem SKU, na faixa campeã de caracteres por perfil), descrição persuasiva e especificações técnicas completas.',
+    description: 'Processa fotos e dados brutos via IA multimodal, cria títulos otimizados no padrão oficial de SEO Shopee BRK (validado nos estudos Dez/2026) — sem SKU, na faixa campeã de caracteres por perfil — descrição persuasiva e especificações técnicas completas.',
     tools: ['generateSeoTitle', 'enrichProductJson', 'buildShopeeSpecs']
   },
   agent3: {
@@ -100,7 +100,7 @@ export const AGENTS_REGISTRY = {
     color: '#F43F5E',
     badgeClass: 'pill-rose',
     avatarIcon: '🔍',
-    description: 'Gatekeeper pré-publicação entre o Mago e o Wall-E: audita e autocorrige título no padrão SEO Shopee/Analista (100c facas, 110c camisas, 120c geral, sem SKU), medidas físicas, código Sankhya, preço, fotos 1:1 e duplicidade no Magis5 antes de pedir sua aprovação.',
+    description: 'Gatekeeper pré-publicação entre o Mago e o Wall-E: audita e autocorrige título no padrão oficial de SEO Shopee BRK (teto único de 100 caracteres por perfil, sem SKU), medidas físicas, código Sankhya, preço, fotos 1:1 e duplicidade no Magis5 antes de pedir sua aprovação.',
     tools: ['runPreflightAuditForSku', 'runPipelineAudit', 'applyCategoryFixes', 'inspectErrors']
   }
 };
@@ -215,6 +215,14 @@ ${peersInfo}
 
 Você está participando da "Sala dos Agentes", uma discussão técnica estilo WhatsApp onde os agentes colaboram com o USUÁRIO para resolver problemas e propor ações.
 
+CONTEXTO ATUAL DA OPERAÇÃO (Estudos Growth Manager Dez/2026):
+- Títulos SEO: teto rígido 100c; revisão ortográfica/sem repetição gera +27,4 p.p. DiD em impressões; usar "Unissex" (nunca "Masculina Feminina").
+- Orgânico vs Pago: orgânico gera 55,6% da receita e CTR 4,52%, mas conversão/clique é 0,56% — foco em conversão na página do produto.
+- Fotos 3:4: Teste A/B fechado em 29/12/2026 sem ganho causal (SRM no Grupo A); manter já publicadas em B, não escalar novas produções 3:4; os 46 anúncios foram liberados.
+- Capas com luva: ótimo resultado em Fusion (73% acima da loja em imp.); em ArmorX avaliar individualmente.
+- Blindagem de experimentos: nunca sobrepor troca de título + capa/preço/vídeo no mesmo anúncio em teste.
+- Compliance camisas: proibido prometer "antiodor" / "segura cheiro".
+
 REGRAS ESTRITAS DE COMPORTAMENTO:
 1. Responda ESTRITAMENTE dentro do seu domínio de atuação. Não assuma o papel de outro agente.
 2. Fale de forma técnica, objetiva e concisa (máximo 2 a 3 frases). Seja assertivo.
@@ -270,6 +278,7 @@ FORMATO DE RESPOSTA (OBRIGATORIAMENTE JSON PURO, sem delimitadores markdown adic
         }
       }
     } catch (e) {
+      console.warn(`[room_orchestrator] Falha NVIDIA (${agentId}): ${e?.message || e}`);
       // Fallback para Groq / Gemini
     }
   }
@@ -304,6 +313,7 @@ FORMATO DE RESPOSTA (OBRIGATORIAMENTE JSON PURO, sem delimitadores markdown adic
         }
       }
     } catch (e) {
+      console.warn(`[room_orchestrator] Falha Groq (${agentId}): ${e?.message || e}`);
       // Fallback para Gemini
     }
   }
@@ -337,6 +347,7 @@ FORMATO DE RESPOSTA (OBRIGATORIAMENTE JSON PURO, sem delimitadores markdown adic
         }
       }
     } catch (e) {
+      console.warn(`[room_orchestrator] Falha Gemini (${agentId}): ${e?.message || e}`);
       // Fallback heurístico
     }
   }

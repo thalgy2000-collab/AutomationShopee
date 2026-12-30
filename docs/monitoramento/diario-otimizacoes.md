@@ -6,6 +6,8 @@
 
 | Data | Lote / Teste | Marco | Decisão | Resumo de Impacto |
 | :--- | :--- | :--- | :--- | :--- |
+| 28/12/2026 | Videos-Facas-Puro-17dez | D+7 | **Manter** | CTR 5,35%→5,82% \| UV 57→64 \| Carrinho 2→3 \| Pedidos Pagos 1→0 (R$ 215,91→R$ 0,00) |
+| 28/12/2026 | Videos-Facas-Puro-17dez | D+7 | **Manter** | CTR 5,35%→5,82% \| UV 57→64 \| Carrinho 2→3 \| Pedidos Pagos 1→0 (R$ 215,91→R$ 0,00) |
 | 08/12/2026 | Correção de Títulos 3 | D+5 (Pré-D+7) | **Manter** | CTR 4,62%→4,56% \| UV 1.192→1.184 \| Carrinho 116→147 (+26,7%) \| Pedidos Pagos 4→12 (R$ 654,13→R$ 2.007,76) |
 | 08/12/2026 | Fase2-Facas | D+5 (Pré-D+7) | **Observar** | CTR 2,60%→2,33% \| UV 8→10 (+25,0%) \| Carrinho 1→0 \| Pedidos Pagos 0→0 |
 | 07/12/2026 | Vitrine da Loja (Mobile & PC) | D+7 | **Escalar** | CTR da Vitrine subiu de 2,44% para 3,13% (meta > 3,0% batida) \| Ticket Médio atingiu R$ 241,48 |
@@ -14,6 +16,22 @@
 ---
 
 ## Fichas Detalhadas
+
+### 28/12/2026 — Videos-Facas-Puro-17dez (D+7) · Decisão: `MANTER`
+- **1. Data e Marco:** `2026-12-28` · `D+7`
+- **2. Limpeza de Estoque:** 0/2 zerados (100% com estoque ativo)
+- **3. Sinal de Descoberta (vs. Loja):** Imp. 1.084→1.306 (+20,5%; +61,2 p.p. vs loja -40,7%) | Buscas 42→41 (-2,4%; +37,9 p.p. vs loja -40,2%)
+- **4. Sinal de Interesse e Venda:** CTR 5,35%→5,82% | UV 57→64 | Carrinho 2→3 | Pedidos Pagos 1→0 (R$ 215,91→R$ 0,00)
+- **5. Fator Externo & Decisão:** Recorte sem SKUs zerados; monitor 09h Shopee · **Decisão: MANTER**
+- **Conclusão / Próximo passo:** —
+
+### 28/12/2026 — Videos-Facas-Puro-17dez (D+7) · Decisão: `MANTER`
+- **1. Data e Marco:** `2026-12-28` · `D+7`
+- **2. Limpeza de Estoque:** 0/2 zerados (100% com estoque ativo)
+- **3. Sinal de Descoberta (vs. Loja):** Imp. 1.084→1.306 (+20,5%; +61,2 p.p. vs loja -40,7%) | Buscas 42→41 (-2,4%; +37,9 p.p. vs loja -40,2%)
+- **4. Sinal de Interesse e Venda:** CTR 5,35%→5,82% | UV 57→64 | Carrinho 2→3 | Pedidos Pagos 1→0 (R$ 215,91→R$ 0,00)
+- **5. Fator Externo & Decisão:** Recorte sem SKUs zerados; monitor 09h Shopee · **Decisão: MANTER**
+- **Conclusão / Próximo passo:** —
 
 ### 08/12/2026 — Correção de Títulos 3 (D+5 (Pré-D+7)) · Decisão: `MANTER`
 - **1. Data e Marco:** `2026-12-08` · `D+5 (Pré-D+7)`
